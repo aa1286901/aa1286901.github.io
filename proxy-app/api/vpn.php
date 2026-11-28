@@ -187,11 +187,61 @@ function vpn_update_user(string $phone, string $mode, int $days = 0, bool $reset
     $stmt->execute([':exp' => $expires, ':token' => $token, ':phone' => $phone]);
 }
 
+function vpn_saved_config(): ?array
+{
+    db()->exec('CREATE TABLE IF NOT EXISTS vpn_config (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        body TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )');
+    return db()->query('SELECT body, updated_at FROM vpn_config WHERE id = 1')->fetch() ?: null;
+}
+
+function vpn_save_config(string $body): array
+{
+    if (strlen($body) > 2 * 1024 * 1024) {
+        json_response(['message' => 'Размер JSON превышает 2 МБ.'], 413);
+    }
+
+    $profiles = json_decode($body);
+    if (!is_array($profiles) || !$profiles) {
+        json_response(['message' => 'Нужен непустой JSON-массив профилей Xray.'], 422);
+    }
+
+    foreach ($profiles as $index => $profile) {
+        if (!is_object($profile) || !is_string($profile->remarks ?? null)
+            || trim($profile->remarks) === '' || !is_array($profile->outbounds ?? null) || !$profile->outbounds) {
+            json_response(['message' => 'Профиль №' . ($index + 1) . ': укажи название remarks и массив outbounds.'], 422);
+        }
+    }
+
+    // Проверяем, что подписку смогут импортировать и клиенты, которым нужны ссылки.
+    try {
+        if (vpn_json_to_links($body) === null) {
+            json_response(['message' => 'Добавь хотя бы один отдельный профиль VLESS или Hysteria.'], 422);
+        }
+    } catch (Throwable $error) {
+        json_response(['message' => 'Проверь настройки подключений в outbounds.'], 422);
+    }
+
+    $updatedAt = gmdate('c');
+    $stmt = db()->prepare('INSERT OR REPLACE INTO vpn_config (id, body, updated_at) VALUES (1, :body, :updated_at)');
+    $stmt->execute([':body' => $body, ':updated_at' => $updatedAt]);
+    return ['updatedAt' => $updatedAt];
+}
+
 function vpn_fetch_upstream(): array
 {
     static $memo = null;
     if ($memo !== null) {
         return $memo;
+    }
+    $saved = vpn_saved_config();
+    if ($saved !== null) {
+        return $memo = [
+            'body' => $saved['body'],
+            'headers' => ['content-type' => 'application/json; charset=utf-8'],
+        ];
     }
     $cacheFile = dirname(__DIR__) . '/database/vpn_upstream_cache.json';
     if (is_file($cacheFile) && (time() - (int) filemtime($cacheFile)) < 600) {
@@ -293,7 +343,8 @@ function vpn_outbound_to_link(array $o, string $name): ?string
     if (($o['protocol'] ?? '') === 'vless') {
         $vn = $o['settings']['vnext'][0] ?? null;
         $user = $vn['users'][0] ?? null;
-        if (!$vn || !$user || empty($user['id'])) {
+        if (!$vn || !$user || empty($user['id']) || empty($vn['address'])
+            || (int) ($vn['port'] ?? 0) < 1 || (int) $vn['port'] > 65535) {
             return null;
         }
         $q = ['encryption' => 'none', 'type' => $net, 'security' => $sec, 'flow' => $user['flow'] ?? ''];
@@ -323,7 +374,8 @@ function vpn_outbound_to_link(array $o, string $name): ?string
         $set = (array) ($o['settings'] ?? []);
         $auth = (string) ($ss['hysteriaSettings']['auth'] ?? '');
         $t = (array) ($ss['tlsSettings'] ?? []);
-        if (empty($set['address']) || $auth === '') {
+        if (empty($set['address']) || $auth === ''
+            || (int) ($set['port'] ?? 0) < 1 || (int) $set['port'] > 65535) {
             return null;
         }
         $q = ['sni' => $t['serverName'] ?? '', 'alpn' => implode(',', (array) ($t['alpn'] ?? [])), 'insecure' => !empty($t['allowInsecure']) ? '1' : ''];
@@ -381,6 +433,7 @@ function vpn_send_stub(string $title, string $message, int $expireTs): never
 function vpn_serve_subscription(string $token): never
 {
     header_remove('Content-Type');
+    header('Cache-Control: private, no-store');
     $token = preg_replace('/[^a-f0-9]/', '', strtolower($token)) ?? '';
     $user = null;
     if ($token !== '') {
@@ -456,10 +509,13 @@ function vpn_server_list(): array
             $protocol = '';
             $network = '';
             foreach (($entry['outbounds'] ?? []) as $ob) {
-                if (($ob['tag'] ?? '') === 'proxy') {
+                $tagged = ($ob['tag'] ?? '') === 'proxy';
+                if ($tagged || ($protocol === '' && in_array($ob['protocol'] ?? '', ['vless', 'hysteria'], true))) {
                     $protocol = (string) ($ob['protocol'] ?? '');
                     $network = (string) ($ob['streamSettings']['network'] ?? '');
-                    break;
+                    if ($tagged) {
+                        break;
+                    }
                 }
             }
             $items[] = ['name' => $name, 'protocol' => $protocol, 'network' => $network];

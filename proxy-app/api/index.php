@@ -979,6 +979,18 @@ if ($uri === '/api/demo' && $method === 'GET') {
     ]);
 }
 
+if ($uri === '/api/admin/vpn-config' && in_array($method, ['GET', 'PUT'], true)) {
+    require_admin();
+    header('Cache-Control: no-store');
+    $saved = vpn_saved_config();
+    if ($method === 'GET') {
+        json_response(['updatedAt' => $saved['updated_at'] ?? null]);
+    }
+
+    $body = file_get_contents('php://input', false, null, 0, 2 * 1024 * 1024 + 1);
+    json_response(vpn_save_config($body === false ? '' : $body));
+}
+
 if ($uri === '/api/vpn/servers' && $method === 'GET') {
     $auth = require_auth();
     if ((string) ($auth['role'] ?? 'user') !== 'admin') {

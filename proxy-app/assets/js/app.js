@@ -2874,6 +2874,12 @@ function adminOverview() {
       <span class="ui-tile-value" style="color:#8E8CFF;">${b.vpn.length} <small>из ${b.active.length} активных</small></span>
     </button>
 
+    <button class="ui-card ui-row-card" data-action="admin-tab" data-tab="vpn-config">
+      <span class="ui-row-icon" style="background:#5856D6;">${uiIcon("vpn", 18)}</span>
+      <span class="ui-qrow-text"><span class="ui-qrow-title">Конфигурация VPN</span></span>
+      <span class="ui-chev">${uiIcon("chevron", 14, 2.6)}</span>
+    </button>
+
     <button class="ui-card ui-tile" data-action="admin-tab" data-tab="proxies">
       <span style="display:flex;justify-content:space-between;align-items:center;"><span class="ui-tile-label">Серверы в сети</span><span class="ui-sub" style="font-size:13px;">TG ${byNet("telegram")} · WA ${byNet("whatsapp")}</span></span>
       <span class="ui-tile-value">${checking && !online ? `<small>Проверяем…</small>` : `${online} <small>из ${proxies.length}</small>`}</span>
@@ -3342,8 +3348,32 @@ function adminSheet() {
   return "";
 }
 
+function adminVpnConfigTab() {
+  const config = state.admin.vpnConfig || {};
+  const source = config.updatedAt
+    ? `Загруженный JSON · обновлён ${new Date(config.updatedAt).toLocaleString("ru-RU")}`
+    : "Источник по URL";
+  return `<section class="ui-page">
+    ${adminHead("Конфигурация VPN")}
+    <div class="ui-card ui-pad" style="display:grid;gap:12px;">
+      <span class="ui-sub">${esc(config.loading ? "Загружаем…" : config.error || source)}</span>
+      <label class="ui-label" for="admin-vpn-config-file">Загрузить JSON-файл</label>
+      <input id="admin-vpn-config-file" type="file" accept=".json,application/json" data-input="admin-vpn-config-file" ${config.busy ? "disabled" : ""} />
+      <label class="ui-label" for="admin-vpn-config-text">Или вставить JSON-массив профилей Xray</label>
+      <textarea id="admin-vpn-config-text" class="ui-textarea" rows="10" spellcheck="false" autocomplete="off" data-input="admin-vpn-config-text" ${config.busy ? "disabled" : ""}>${esc(config.draft || "")}</textarea>
+      <button class="ui-btn" data-action="admin-vpn-config-save" ${config.busy || config.loading ? "disabled" : ""}>${config.busy ? "Подожди…" : "Сохранить и опубликовать"}</button>
+      <span class="ui-sub" role="status">${esc(config.message || "Новый список появится у клиентов после обновления подписки.")}</span>
+    </div>
+  </section>`;
+}
+
+function setAdminVpnConfig(partial) {
+  setAdmin({ vpnConfig: { ...state.admin.vpnConfig, ...partial } });
+}
+
 function adminScreen() {
   const tab = state.admin.tab || "overview";
+  if (tab === "vpn-config") return adminVpnConfigTab() + adminTabbar();
   const body = tab === "payments" ? adminPaymentsTab() : tab === "users" ? adminUsersTab() : tab === "proxies" ? adminProxiesTab() : tab === "promo" ? adminPromoTab() : adminOverview();
   return body + adminTabbar();
 }
@@ -4233,6 +4263,12 @@ app.addEventListener("input", (event) => {
     }, 0);
   };
 
+  if (input === "admin-vpn-config-text") {
+    state.admin.vpnConfig = { ...state.admin.vpnConfig, draft: event.target.value };
+    releaseTyping();
+    return;
+  }
+
   if (input === "ann-field") {
     const field = event.target.dataset.field;
     state.admin.annForm = { ...state.admin.annForm, [field]: event.target.value };
@@ -4398,10 +4434,27 @@ app.addEventListener("input", (event) => {
   releaseTyping();
 });
 
-app.addEventListener("change", (event) => {
+app.addEventListener("change", async (event) => {
   if (state.pwaBlocked) return;
   const { input } = event.target.dataset;
   if (!input) return;
+  if (input === "admin-vpn-config-file" && state.role === "admin") {
+    const file = event.target.files?.[0];
+    if (!file || state.admin.vpnConfig?.busy) return;
+    if (file.size > 2 * 1024 * 1024) {
+      setAdminVpnConfig({ message: "Размер JSON превышает 2 МБ." });
+      return;
+    }
+    setAdminVpnConfig({ busy: true, message: "" });
+    try {
+      setAdminVpnConfig({ draft: await file.text(), message: "Файл загружен. Нажми «Сохранить и опубликовать»." });
+    } catch {
+      setAdminVpnConfig({ message: "Не удалось прочитать файл." });
+    } finally {
+      setAdminVpnConfig({ busy: false });
+    }
+    return;
+  }
   if (input === "admin-user-active") setAdmin({ userForm: { ...state.admin.userForm, is_active: event.target.checked } });
   if (input === "ann-active") setAdmin({ annForm: { ...state.admin.annForm, isActive: event.target.checked } });
   if (input === "ann-image") void annUploadImage(event.target.files?.[0]);
@@ -5006,6 +5059,38 @@ app.addEventListener("click", async (event) => {
     window.scrollTo(0, 0);
     if (tab === "proxies") await refreshAdminProxies();
     if (tab === "payments") await loadAdminOzon();
+    if (tab === "vpn-config") {
+      setAdminVpnConfig({ loading: true, error: "" });
+      try {
+        const data = await request("/admin/vpn-config", { headers: { Authorization: `Bearer ${state.token}` } });
+        setAdminVpnConfig({ updatedAt: data.updatedAt });
+      } catch (e) {
+        setAdminVpnConfig({ error: e.message || "Не удалось проверить источник VPN." });
+      } finally {
+        setAdminVpnConfig({ loading: false });
+      }
+    }
+    return;
+  }
+  if (action === "admin-vpn-config-save") {
+    const config = state.admin.vpnConfig || {};
+    if (config.busy || config.loading) return;
+    const body = (config.draft || "").trim();
+    if (!body) return setAdminVpnConfig({ message: "Загрузи файл или вставь JSON." });
+
+    setAdminVpnConfig({ busy: true, message: "" });
+    try {
+      const data = await request("/admin/vpn-config", {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${state.token}` },
+        body,
+      });
+      setAdminVpnConfig({ draft: "", updatedAt: data.updatedAt, error: "", message: "Конфигурация опубликована." });
+    } catch (e) {
+      setAdminVpnConfig({ message: e.message || "Не удалось сохранить конфигурацию." });
+    } finally {
+      setAdminVpnConfig({ busy: false });
+    }
     return;
   }
   if (action === "admin-push-bell") {
