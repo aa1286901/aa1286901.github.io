@@ -1782,11 +1782,11 @@ const GAMMA_VPN_URL = "https://t.me/gammaVPN_bot";
 
 function vpnMigrationNotice() {
   if (!(Number(userVpn().daysLeft) > 0)) return "";
-  return `<section class="ui-card ui-pad" style="display:grid;gap:12px;">
-    <h2 class="ui-h2">Перенос оплаченных дней VPN</h2>
-    <p class="ui-sub">VPN в ahmedov.proxy закрыт. Если у вас остались оплаченные дни, обратитесь в поддержку Gamma VPN и укажите, что подписка была оформлена в ahmedov.proxy.</p>
-    <a class="ui-btn" href="${GAMMA_VPN_URL}" target="_blank" rel="noopener noreferrer">Открыть Gamma VPN</a>
-  </section>`;
+  return `<a class="ui-card ui-row-card" style="text-decoration:none;" href="${GAMMA_VPN_URL}" target="_blank" rel="noopener noreferrer">
+    <span class="ui-row-icon" style="background:#5E5CE6;">${uiIcon("vpn", 18, 2.1)}</span>
+    <span class="ui-qrow-text"><span class="ui-qrow-title">VPN переехал в Gamma VPN</span></span>
+    <span class="ui-chev">${uiIcon("chevron", 14, 2.6)}</span>
+  </a>`;
 }
 
 function browserLoginBanner() {
