@@ -533,67 +533,39 @@
     }
   },
   {
-    "id": "6739035108",
-    "title": "Альфа-Банк (Поровну)",
-    "category": "finance",
-    "artistName": "Eyup KECIYOKUSU",
-    "bundleId": "com.splitactivities.app",
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/67/a4/7e/67a47e74-9e24-4cf5-b7e5-fa357143397b/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
-    "cover": null,
-    "description": "Мобильный банк Альфа-Банка для управления счетами и картами, переводов и оплаты услуг.",
-    "version": "28052025.3",
-    "fileSize": "402.0 МБ",
-    "system": null,
-    "updated": null,
-    "russian": null,
-    "catalogOnly": false,
-    "screenshots": [],
-    "metadataSource": {
-      "kind": "publisher",
-      "url": "https://alfabank.ru/everyday/online/"
-    }
-  },
-  {
-    "id": "6755534634",
-    "title": "Альфа-Банк (Альфото - Умная Камера)",
-    "category": "finance",
-    "artistName": "Selami SORGUNLU",
-    "bundleId": "com.alfoto.app",
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/60/b9/5f/60b95fc3-d5e5-44f7-a026-e49477c722a0/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/114x114bb.png",
-    "cover": null,
-    "description": "Мобильный банк Альфа-Банка для управления счетами и картами, переводов и оплаты услуг.",
-    "version": "2.0",
-    "fileSize": "330.7 МБ",
-    "system": null,
-    "updated": null,
-    "russian": null,
-    "catalogOnly": false,
-    "screenshots": [],
-    "metadataSource": {
-      "kind": "publisher",
-      "url": "https://alfabank.ru/everyday/online/"
-    }
-  },
-  {
     "id": "6774584229",
-    "title": "Альфа-Банк (Апгрейд - Умный помощник)",
+    "title": "Альфа-Банк",
     "category": "finance",
-    "artistName": "Alfa-Bank JSC",
-    "bundleId": null,
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/3f/29/d3/3f29d3c3-c80e-233c-1352-a19f4f5ba547/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
+    "artistName": "Альфа-Банк",
+    "bundleId": "com.advancy.app",
+    "img": "https://static.rustore.ru/afb07f02-5399-4f45-a366-e49a7b3420ad",
     "cover": null,
     "description": "Мобильный банк Альфа-Банка для управления счетами и картами, переводов и оплаты услуг.",
-    "version": null,
-    "fileSize": null,
+    "version": "1.2",
+    "fileSize": "232.8 MB",
     "system": null,
     "updated": null,
-    "russian": null,
+    "russian": {
+      "archivedRemoval": true,
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
     "catalogOnly": false,
     "screenshots": [],
     "metadataSource": {
       "kind": "publisher",
       "url": "https://alfabank.ru/everyday/online/"
-    }
+    },
+    "canonicalBrand": true,
+    "formerIds": [
+      "6739035108",
+      "6755534634",
+      "ru-d1fcf9eeec9fd8b8"
+    ],
+    "brandingSource": "https://www.rustore.ru/catalog/app/ru.alfabank.mobile.android",
+    "installAlias": "Апгрейд — умный помощник"
   },
   {
     "id": "564177498",
@@ -647,18 +619,19 @@
   },
   {
     "id": "6749962031",
-    "title": "ВТБ (Сириус)",
+    "title": "ВТБ Онлайн",
     "category": "finance",
-    "artistName": "VTB Bank",
-    "bundleId": null,
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/7a/4a/e1/7a4ae123-f112-8c8b-aab7-0be6399aa982/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/114x114bb.png",
+    "artistName": "Банк ВТБ",
+    "bundleId": "com.sm.FlowTime",
+    "img": "https://static.rustore.ru/2026/3/28/37/apk/404415/content/ICON/577a3521-f7ef-4322-ab3c-c96b9262c562.png",
     "cover": null,
     "description": "Архивная версия ВТБ Онлайн для просмотра счетов и карт, перевода денег и оплаты услуг.",
-    "version": null,
-    "fileSize": null,
+    "version": "2.0.1",
+    "fileSize": "379.3 MB",
     "system": null,
     "updated": null,
     "russian": {
+      "archivedRemoval": false,
       "category": "finance",
       "sources": [
         "Ahmedov"
@@ -669,7 +642,10 @@
     "metadataSource": {
       "kind": "publisher",
       "url": "https://www.vtb.ru/personal/online-servisy/vtb-online/"
-    }
+    },
+    "canonicalBrand": true,
+    "brandingSource": "https://www.rustore.ru/catalog/app/ru.vtb24.mobilebanking.android",
+    "installAlias": "Сириус"
   },
   {
     "id": "1367959794",
@@ -708,16 +684,17 @@
     "id": "1184367593",
     "title": "МТС Банк",
     "category": "finance",
-    "artistName": "MTS Bank",
-    "bundleId": null,
+    "artistName": "МТС Банк",
+    "bundleId": "ru.mts.money",
     "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple126/v4/df/8b/3b/df8b3b11-a424-2bd1-f481-b78f517b3440/AppIcon-0-1x_U007emarketing-0-7-0-sRGB-85-220.png/114x114bb.png",
     "cover": null,
     "description": "Мобильный банк МТС Банка для контроля баланса, управления картами, оплаты услуг и переводов.",
-    "version": null,
-    "fileSize": null,
+    "version": "1.62.0",
+    "fileSize": "319.2 MB",
     "system": null,
     "updated": null,
     "russian": {
+      "archivedRemoval": false,
       "category": "finance",
       "sources": [
         "Ahmedov"
@@ -728,7 +705,8 @@
     "metadataSource": {
       "kind": "publisher",
       "url": "https://www.mtsbank.ru/"
-    }
+    },
+    "canonicalBrand": true
   },
   {
     "id": "696551382",
@@ -801,40 +779,20 @@
     }
   },
   {
-    "id": "6754325353",
-    "title": "ПСБ (Наливаем кофе)",
-    "category": "finance",
-    "artistName": "PSB",
-    "bundleId": null,
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/0c/14/0e/0c140e1b-ba0b-2267-f46f-cf3c42159a67/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/114x114bb.png",
-    "cover": null,
-    "description": "Мобильный банк ПСБ для работы со счетами и картами, оплаты услуг и перевода денег.",
-    "version": null,
-    "fileSize": null,
-    "system": null,
-    "updated": null,
-    "russian": null,
-    "catalogOnly": false,
-    "screenshots": [],
-    "metadataSource": {
-      "kind": "publisher",
-      "url": "https://www.psbank.ru/"
-    }
-  },
-  {
     "id": "6754700095",
-    "title": "ПСБ (Чайная церемония)",
+    "title": "ПСБ",
     "category": "finance",
-    "artistName": "PSB",
-    "bundleId": null,
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/71/f3/78/71f378e9-1198-1172-4035-fbae1248813b/AppIcon-0-0-1x_U007ephone-0-1-85-220.jpeg/114x114bb.png",
+    "artistName": "ПСБ",
+    "bundleId": "com.dvoe.teaceremony",
+    "img": "https://static.rustore.ru/c4197aa4-c4ef-4097-8732-a81ac74071d6",
     "cover": null,
     "description": "Мобильный банк ПСБ для работы со счетами и картами, оплаты услуг и перевода денег.",
-    "version": null,
-    "fileSize": null,
+    "version": "1.6.3",
+    "fileSize": "222.4 MB",
     "system": null,
     "updated": null,
     "russian": {
+      "archivedRemoval": true,
       "category": "finance",
       "sources": [
         "Ahmedov"
@@ -845,22 +803,29 @@
     "metadataSource": {
       "kind": "publisher",
       "url": "https://www.psbank.ru/"
-    }
+    },
+    "canonicalBrand": true,
+    "formerIds": [
+      "6754325353"
+    ],
+    "brandingSource": "https://www.rustore.ru/catalog/app/logo.com.mbanking",
+    "installAlias": "Чайная церемония"
   },
   {
     "id": "6761844867",
-    "title": "Россельхозбанк (Тракторный Клуб)",
+    "title": "Мобильный банк, Россельхозбанк",
     "category": "finance",
-    "artistName": "Natalia Shevchnko",
-    "bundleId": null,
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c6/72/4e/c6724e29-a134-cc53-0c20-3313590e7246/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/114x114bb.png",
+    "artistName": "Россельхозбанк",
+    "bundleId": "com.agro.agriculturalApplication",
+    "img": "https://static.rustore.ru/da1b0b21-58b3-4cc1-9966-ad4b276a4d8e",
     "cover": null,
     "description": "Мобильный банк Россельхозбанка для проверки баланса, управления счетами, переводов и платежей.",
-    "version": null,
-    "fileSize": null,
+    "version": "1.0.6",
+    "fileSize": "228 MB",
     "system": null,
     "updated": null,
     "russian": {
+      "archivedRemoval": false,
       "category": "finance",
       "sources": [
         "Ahmedov"
@@ -871,201 +836,69 @@
     "metadataSource": {
       "kind": "publisher",
       "url": "https://www.rshb.ru/"
-    }
-  },
-  {
-    "id": "492224193",
-    "title": "Сбербанк Онлайн (Оригинал)",
-    "category": "finance",
-    "artistName": "Sberbank of Russia",
-    "bundleId": null,
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple126/v4/e3/fd/6c/e3fd6cdc-3121-b117-6bac-f8a7f04e8e0c/AppIcon-1x_U007emarketing-0-7-0-P3-85-220.png/114x114bb.png",
-    "cover": null,
-    "description": "Мобильный банк Сбера для просмотра счетов и карт, переводов, оплаты услуг и управления финансами.",
-    "version": null,
-    "fileSize": null,
-    "system": null,
-    "updated": null,
-    "russian": {
-      "category": "finance",
-      "sources": [
-        "Ahmedov",
-        "Архив Ahmedov"
-      ]
     },
-    "catalogOnly": false,
-    "screenshots": [],
-    "metadataSource": {
-      "kind": "publisher",
-      "url": "https://www.sberbank.com/ru/person/dist_services/inner_apps"
-    }
-  },
-  {
-    "id": "6473541769",
-    "title": "СберБанк Онлайн (Учёт Онлайн)",
-    "category": "finance",
-    "artistName": "Sberbank of Russia",
-    "bundleId": null,
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple126/v4/68/77/bc/6877bc7c-671e-2a9b-cc52-26770090f50d/AppIcon-1x_U007ephone-85-220.png/114x114bb.png",
-    "cover": null,
-    "description": "Мобильный банк Сбера для просмотра счетов и карт, переводов, оплаты услуг и управления финансами.",
-    "version": null,
-    "fileSize": null,
-    "system": null,
-    "updated": null,
-    "russian": null,
-    "catalogOnly": false,
-    "screenshots": [],
-    "metadataSource": {
-      "kind": "publisher",
-      "url": "https://www.sberbank.com/ru/person/dist_services/inner_apps"
-    }
-  },
-  {
-    "id": "6478108541",
-    "title": "СберБанк Онлайн (Умный Онлайн)",
-    "category": "finance",
-    "artistName": "Sberbank of Russia",
-    "bundleId": null,
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/eb/81/6f/eb816f2b-7444-3b3e-2ce9-8937be2c9ef8/AppIcon-0-0-1x_U007ephone-0-0-85-220.png/114x114bb.png",
-    "cover": null,
-    "description": "Мобильный банк Сбера для просмотра счетов и карт, переводов, оплаты услуг и управления финансами.",
-    "version": null,
-    "fileSize": null,
-    "system": null,
-    "updated": null,
-    "russian": null,
-    "catalogOnly": false,
-    "screenshots": [],
-    "metadataSource": {
-      "kind": "publisher",
-      "url": "https://www.sberbank.com/ru/person/dist_services/inner_apps"
-    }
-  },
-  {
-    "id": "6636482626",
-    "title": "СберБанк Онлайн (Бюджет Онлайн)",
-    "category": "finance",
-    "artistName": "Sberbank of Russia",
-    "bundleId": null,
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cf/a8/36/cfa836b7-6db3-5926-f455-c8620c26b113/AppIcon-0-0-1x_U007ephone-0-0-85-220.png/114x114bb.png",
-    "cover": null,
-    "description": "Мобильный банк Сбера для просмотра счетов и карт, переводов, оплаты услуг и управления финансами.",
-    "version": null,
-    "fileSize": null,
-    "system": null,
-    "updated": null,
-    "russian": null,
-    "catalogOnly": false,
-    "screenshots": [],
-    "metadataSource": {
-      "kind": "publisher",
-      "url": "https://www.sberbank.com/ru/person/dist_services/inner_apps"
-    }
-  },
-  {
-    "id": "6499320220",
-    "title": "СберБанк Онлайн (Бюджет Онлайн)",
-    "category": "finance",
-    "artistName": "Sberbank of Russia",
-    "bundleId": null,
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/58/98/d3/5898d34e-9965-49ac-acca-b806bf579806/AppIcon-0-0-1x_U007ephone-0-85-220.png/114x114bb.png",
-    "cover": null,
-    "description": "Мобильный банк Сбера для просмотра счетов и карт, переводов, оплаты услуг и управления финансами.",
-    "version": null,
-    "fileSize": null,
-    "system": null,
-    "updated": null,
-    "russian": null,
-    "catalogOnly": false,
-    "screenshots": [],
-    "metadataSource": {
-      "kind": "publisher",
-      "url": "https://www.sberbank.com/ru/person/dist_services/inner_apps"
-    }
-  },
-  {
-    "id": "6742457200",
-    "title": "СберБанк Онлайн (Активы Онлайн)",
-    "category": "finance",
-    "artistName": "Sberbank of Russia",
-    "bundleId": null,
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2d/e0/fd/2de0fd84-a982-766b-95f4-d78ef24cf557/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/114x114bb.png",
-    "cover": null,
-    "description": "Мобильный банк Сбера для просмотра счетов и карт, переводов, оплаты услуг и управления финансами.",
-    "version": null,
-    "fileSize": null,
-    "system": null,
-    "updated": null,
-    "russian": null,
-    "catalogOnly": false,
-    "screenshots": [],
-    "metadataSource": {
-      "kind": "publisher",
-      "url": "https://www.sberbank.com/ru/person/dist_services/inner_apps"
-    }
-  },
-  {
-    "id": "6749261529",
-    "title": "СберБанк Онлайн (Финансы Онлайн)",
-    "category": "finance",
-    "artistName": "Sberbank of Russia",
-    "bundleId": null,
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/33/bd/c4/33bdc466-70f0-0b85-db0c-982201dbf5e7/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/114x114bb.png",
-    "cover": null,
-    "description": "Мобильный банк Сбера для просмотра счетов и карт, переводов, оплаты услуг и управления финансами.",
-    "version": null,
-    "fileSize": null,
-    "system": null,
-    "updated": null,
-    "russian": null,
-    "catalogOnly": false,
-    "screenshots": [],
-    "metadataSource": {
-      "kind": "publisher",
-      "url": "https://www.sberbank.com/ru/person/dist_services/inner_apps"
-    }
+    "canonicalBrand": true,
+    "brandingSource": "https://www.rustore.ru/catalog/app/ru.rshb.dbo",
+    "installAlias": "Тракторный клуб"
   },
   {
     "id": "6769745089",
-    "title": "СберБанк Онлайн (Семейный Онлайн)",
+    "title": "СберБанк Онлайн",
     "category": "finance",
-    "artistName": "Sberbank of Russia",
-    "bundleId": null,
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/31/c7/15/31c7159d-8d1b-e798-b543-78ab325746b9/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/114x114bb.png",
+    "artistName": "Сбербанк",
+    "bundleId": "com.inv.gen",
+    "img": "https://static.rustore.ru/apk/462271/content/ICON/f1b3c68a-b734-48ce-b62f-490208d3fa0e.png",
     "cover": null,
     "description": "Мобильный банк Сбера для просмотра счетов и карт, переводов, оплаты услуг и управления финансами.",
-    "version": null,
-    "fileSize": null,
+    "version": "17.6.1",
+    "fileSize": "507.4 MB",
     "system": null,
     "updated": null,
-    "russian": null,
+    "russian": {
+      "archivedRemoval": true,
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
     "catalogOnly": false,
     "screenshots": [],
     "metadataSource": {
       "kind": "publisher",
       "url": "https://www.sberbank.com/ru/person/dist_services/inner_apps"
-    }
+    },
+    "canonicalBrand": true,
+    "formerIds": [
+      "492224193",
+      "6473541769",
+      "6478108541",
+      "6636482626",
+      "6499320220",
+      "6742457200",
+      "6749261529",
+      "ru-e8a3de100afb2fc2"
+    ],
+    "brandingSource": "https://www.rustore.ru/catalog/app/ru.sberbankmobile",
+    "installAlias": "Семейный Онлайн"
   },
   {
-    "id": "455652438",
-    "title": "Тинькофф (Оригинал)",
+    "id": "6774629936",
+    "title": "Т-Банк",
     "category": "finance",
-    "artistName": "Tinkoff Bank",
-    "bundleId": null,
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/ef/63/5b/ef635b1d-82c1-d770-a5a4-cfc7fd650d81/AppIcon-0-1x_U007emarketing-0-7-0-85-220.png/114x114bb.png",
+    "artistName": "Т-Банк",
+    "bundleId": "com.toastmaster.app",
+    "img": "https://static.rustore.ru/apk/220863/content/ICON/2238e3ca-e3e7-41d0-b037-777ddc637a5b.png",
     "cover": null,
-    "description": "Архивная версия мобильного банка Т-Банка для работы с картами и счетами, переводов и оплаты услуг.",
-    "version": null,
-    "fileSize": null,
+    "description": "Мобильный банк Т-Банка для управления картами и счетами, оплаты услуг и переводов.",
+    "version": "2.0.1",
+    "fileSize": "431.2 MB",
     "system": null,
     "updated": null,
     "russian": {
+      "archivedRemoval": true,
       "category": "finance",
       "sources": [
-        "Ahmedov",
-        "IAppsBest",
-        "Архив Ahmedov"
+        "Ahmedov"
       ]
     },
     "catalogOnly": false,
@@ -1073,124 +906,29 @@
     "metadataSource": {
       "kind": "publisher",
       "url": "https://www.tbank.ru/apps/"
-    }
-  },
-  {
-    "id": "6748913132",
-    "title": "Т-Банк (EasyCatch Sounder)",
-    "category": "finance",
-    "artistName": "Tinkoff Bank",
-    "bundleId": null,
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ce/10/e7/ce10e720-821a-81f8-0123-6d230ca261dd/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
-    "cover": null,
-    "description": "Мобильный банк Т-Банка для управления картами и счетами, оплаты услуг и переводов.",
-    "version": null,
-    "fileSize": null,
-    "system": null,
-    "updated": null,
-    "russian": null,
-    "catalogOnly": false,
-    "screenshots": [],
-    "metadataSource": {
-      "kind": "publisher",
-      "url": "https://www.tbank.ru/apps/"
-    }
-  },
-  {
-    "id": "6751548294",
-    "title": "Т-Банк (Clanstrix)",
-    "category": "finance",
-    "artistName": "Tinkoff Bank",
-    "bundleId": null,
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cd/1f/10/cd1f1004-3111-3b11-a2bb-4ba8323b54cc/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
-    "cover": null,
-    "description": "Мобильный банк Т-Банка для управления картами и счетами, оплаты услуг и переводов.",
-    "version": null,
-    "fileSize": null,
-    "system": null,
-    "updated": null,
-    "russian": null,
-    "catalogOnly": false,
-    "screenshots": [],
-    "metadataSource": {
-      "kind": "publisher",
-      "url": "https://www.tbank.ru/apps/"
-    }
-  },
-  {
-    "id": "6751416092",
-    "title": "Т-Банк (U Wheels)",
-    "category": "finance",
-    "artistName": "Tinkoff Bank",
-    "bundleId": null,
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/e8/d8/5e/e8d85e00-2472-d15d-635a-baaebbd1a240/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
-    "cover": null,
-    "description": "Мобильный банк Т-Банка для управления картами и счетами, оплаты услуг и переводов.",
-    "version": null,
-    "fileSize": null,
-    "system": null,
-    "updated": null,
-    "russian": null,
-    "catalogOnly": false,
-    "screenshots": [],
-    "metadataSource": {
-      "kind": "publisher",
-      "url": "https://www.tbank.ru/apps/"
-    }
-  },
-  {
-    "id": "6774629936",
-    "title": "Т-Банк (Toastmas)",
-    "category": "finance",
-    "artistName": "Tinkoff Bank",
-    "bundleId": null,
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/22/3f/b4/223fb450-113d-e7e6-edc4-feefa3935723/ToastmasterMajorSymbol-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
-    "cover": null,
-    "description": "Мобильный банк Т-Банка для управления картами и счетами, оплаты услуг и переводов.",
-    "version": null,
-    "fileSize": null,
-    "system": null,
-    "updated": null,
-    "russian": null,
-    "catalogOnly": false,
-    "screenshots": [],
-    "metadataSource": {
-      "kind": "publisher",
-      "url": "https://www.tbank.ru/apps/"
-    }
-  },
-  {
-    "id": "6473534105",
-    "title": "Т-Инвестиции (Календарь Инвестора)",
-    "category": "finance",
-    "artistName": "Tinkoff Bank",
-    "bundleId": null,
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple126/v4/69/2a/c5/692ac582-46ff-5df0-e796-252d65254ecb/AppIcon-1x_U007epad-85-220.png/114x114bb.png",
-    "cover": null,
-    "description": "Приложение Т-Инвестиций для просмотра котировок, работы с портфелем и сделок с ценными бумагами.",
-    "version": null,
-    "fileSize": null,
-    "system": null,
-    "updated": null,
-    "russian": null,
-    "catalogOnly": false,
-    "screenshots": [],
-    "metadataSource": {
-      "kind": "publisher",
-      "url": "https://www.tbank.ru/invest/"
-    }
+    },
+    "canonicalBrand": true,
+    "formerIds": [
+      "455652438",
+      "6748913132",
+      "6751548294",
+      "6751416092",
+      "ru-4d9f28672dbb8b4c"
+    ],
+    "brandingSource": "https://www.rustore.ru/catalog/app/com.idamob.tinkoff.android",
+    "installAlias": "Toastmas"
   },
   {
     "id": "6763549416",
-    "title": "Т-Инвестиции (SilentFund)",
+    "title": "Т-Инвестиции",
     "category": "finance",
-    "artistName": "Lachlan Sinclair",
-    "bundleId": null,
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7c/40/5b/7c405b04-1863-97b7-17c6-8885ec8e051a/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/114x114bb.png",
+    "artistName": "Т-Банк",
+    "bundleId": "com.silentmap.app",
+    "img": "https://static.rustore.ru/2026/11/23/69/apk/231103/content/ICON/127ba2ff-9df1-4f56-86bb-e96a78557e1f.png",
     "cover": null,
     "description": "Приложение Т-Инвестиций для просмотра котировок, работы с портфелем и сделок с ценными бумагами.",
-    "version": null,
-    "fileSize": null,
+    "version": "1.3.1",
+    "fileSize": "207.5 MB",
     "system": null,
     "updated": null,
     "russian": null,
@@ -1199,7 +937,13 @@
     "metadataSource": {
       "kind": "publisher",
       "url": "https://www.tbank.ru/invest/"
-    }
+    },
+    "canonicalBrand": true,
+    "formerIds": [
+      "6473534105"
+    ],
+    "brandingSource": "https://www.rustore.ru/catalog/app/ru.tinkoff.investing",
+    "installAlias": "SilentFund"
   },
   {
     "id": "bundle-com.adobe.adobe-reader",
@@ -16940,40 +16684,12 @@
     }
   },
   {
-    "id": "ru-d1fcf9eeec9fd8b8",
-    "title": "Альфа-Банк (Деньги всем)",
-    "category": "finance",
-    "artistName": "Альфа-Банк",
-    "bundleId": "com.kittycash.app",
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple112/v4/2a/79/94/2a7994e6-5383-29ef-f2a7-a9b08afcbc48/AppIconAKittyCash-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/114x114bb.png",
-    "cover": null,
-    "description": "Мобильный банк Альфа-Банка для управления счетами и картами, переводов и оплаты услуг.",
-    "version": null,
-    "fileSize": null,
-    "system": null,
-    "updated": null,
-    "russian": {
-      "category": "finance",
-      "sources": [
-        "Ahmedov",
-        "Архив Ahmedov"
-      ],
-      "archivedRemoval": true
-    },
-    "catalogOnly": true,
-    "screenshots": [],
-    "metadataSource": {
-      "kind": "publisher",
-      "url": "https://alfabank.ru/everyday/online/"
-    }
-  },
-  {
     "id": "ru-16d76dda852b323d",
-    "title": "Банк Русский Стандарт",
+    "title": "Русский Стандарт Онлайн",
     "category": "finance",
     "artistName": "Банк Русский Стандарт",
     "bundleId": "com.rsins.rs",
-    "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/15/10/e4/1510e4f9-0439-718e-5719-2d5cb3a071c0/AppIcon-1x_U007ephone-0-1-0-85-220-0.png/114x114bb.png",
+    "img": "https://static.rustore.ru/2026/6/22/8b/apk/1678481599/content/ICON/729d06f2-3956-47f9-bc18-44e58da90eb0.png",
     "cover": null,
     "description": "Приложение банка «Русский Стандарт» для просмотра счетов и карт, оплаты услуг и переводов.",
     "version": null,
@@ -16981,19 +16697,20 @@
     "system": null,
     "updated": null,
     "russian": {
+      "archivedRemoval": true,
       "category": "finance",
       "sources": [
-        "Ahmedov",
-        "Архив Ahmedov"
-      ],
-      "archivedRemoval": true
+        "Ahmedov"
+      ]
     },
     "catalogOnly": true,
     "screenshots": [],
     "metadataSource": {
       "kind": "publisher",
       "url": "https://www.rsb.ru/"
-    }
+    },
+    "canonicalBrand": true,
+    "brandingSource": "https://www.rustore.ru/catalog/app/ru.simpls.brs2.mobbank"
   },
   {
     "id": "ru-fd02b69dd2e60e94",
@@ -17029,32 +16746,6 @@
     "metadataSource": {
       "kind": "apple",
       "url": "https://apps.apple.com/ru/app/%D0%B3%D0%BE%D1%81%D0%BA%D0%BB%D1%8E%D1%87/id1566096745?uo=4"
-    }
-  },
-  {
-    "id": "ru-4d9f28672dbb8b4c",
-    "title": "Т-Бизнес",
-    "category": "finance",
-    "artistName": "Т-Банк",
-    "bundleId": "com.artsem.pekart.dangeroustreasures",
-    "img": null,
-    "cover": null,
-    "description": "Мобильный банк для предпринимателей с расчётными счетами, платежами и выписками.",
-    "version": null,
-    "fileSize": null,
-    "system": null,
-    "updated": null,
-    "russian": {
-      "category": "finance",
-      "sources": [
-        "P12"
-      ]
-    },
-    "catalogOnly": true,
-    "screenshots": [],
-    "metadataSource": {
-      "kind": "publisher",
-      "url": "https://www.tbank.ru/business/"
     }
   },
   {
@@ -17139,39 +16830,12 @@
     }
   },
   {
-    "id": "ru-e8a3de100afb2fc2",
-    "title": "СберБанк Онлайн (архивная версия)",
-    "category": "finance",
-    "artistName": "Сбербанк",
-    "bundleId": null,
-    "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/sonline2024.png",
-    "cover": null,
-    "description": "Мобильный банк Сбера для просмотра счетов и карт, переводов, оплаты услуг и управления финансами.",
-    "version": null,
-    "fileSize": null,
-    "system": null,
-    "updated": null,
-    "russian": {
-      "category": "finance",
-      "sources": [
-        "Архив Ahmedov"
-      ],
-      "archivedRemoval": true
-    },
-    "catalogOnly": true,
-    "screenshots": [],
-    "metadataSource": {
-      "kind": "publisher",
-      "url": "https://www.sberbank.com/ru/person/dist_services/inner_apps"
-    }
-  },
-  {
     "id": "ru-127a240f55ea5955",
-    "title": "Газпромбанк (Millioner Consulting)",
+    "title": "Газпромбанк",
     "category": "finance",
     "artistName": "Газпромбанк",
     "bundleId": null,
-    "img": "https://cdn6.aptoide.com/imgs/5/a/f/5afdcf861ce84e30096b5fe6d6a19101_icon.png",
+    "img": "https://static.rustore.ru/2026/3/31/bd/apk/811199/content/ICON/0660e89e-0417-44fb-bb9b-ba42357a0a2b.png",
     "cover": null,
     "description": "Архивная версия мобильного банка Газпромбанка для работы со счетами, платежами и переводами.",
     "version": null,
@@ -17179,26 +16843,28 @@
     "system": null,
     "updated": null,
     "russian": {
+      "archivedRemoval": true,
       "category": "finance",
       "sources": [
-        "Архив Ahmedov"
-      ],
-      "archivedRemoval": true
+        "Ahmedov"
+      ]
     },
     "catalogOnly": true,
     "screenshots": [],
     "metadataSource": {
       "kind": "publisher",
       "url": "https://www.gazprombank.ru/"
-    }
+    },
+    "canonicalBrand": true,
+    "brandingSource": "https://www.rustore.ru/catalog/app/ru.gazprombank.android.mobilebank.app"
   },
   {
     "id": "ru-df1710855dfd1e9c",
-    "title": "БСПБ Банк",
+    "title": "БСПБ",
     "category": "finance",
     "artistName": "Банк «Санкт-Петербург»",
     "bundleId": null,
-    "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/bspb.png",
+    "img": "https://static.rustore.ru/apk/1682720959/content/ICON/949d637a-d79a-4c69-8d86-77f1556de053.png",
     "cover": null,
     "description": "Мобильное приложение Банка «Санкт-Петербург» с балансами, историей операций, платежами и переводами.",
     "version": null,
@@ -17206,18 +16872,20 @@
     "system": null,
     "updated": null,
     "russian": {
+      "archivedRemoval": true,
       "category": "finance",
       "sources": [
-        "Архив Ahmedov"
-      ],
-      "archivedRemoval": true
+        "Ahmedov"
+      ]
     },
     "catalogOnly": true,
     "screenshots": [],
     "metadataSource": {
       "kind": "publisher",
       "url": "https://www.bspb.ru/"
-    }
+    },
+    "canonicalBrand": true,
+    "brandingSource": "https://www.rustore.ru/catalog/app/ru.bspb"
   },
   {
     "id": "ru-e7571747dff1a106",
@@ -17225,7 +16893,7 @@
     "category": "finance",
     "artistName": "Почта Банк",
     "bundleId": null,
-    "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/pochtabank.png",
+    "img": "https://static.rustore.ru/ad0fa054-9e88-470c-879e-f935431085bf",
     "cover": null,
     "description": "Мобильный банк для просмотра счетов, оплаты услуг и перевода денег.",
     "version": null,
@@ -17233,18 +16901,20 @@
     "system": null,
     "updated": null,
     "russian": {
+      "archivedRemoval": true,
       "category": "finance",
       "sources": [
-        "Архив Ahmedov"
-      ],
-      "archivedRemoval": true
+        "Ahmedov"
+      ]
     },
     "catalogOnly": true,
     "screenshots": [],
     "metadataSource": {
       "kind": "publisher",
       "url": "https://www.pochtabank.ru/"
-    }
+    },
+    "canonicalBrand": true,
+    "brandingSource": "https://www.rustore.ru/catalog/app/ru.letobank.Prometheus"
   },
   {
     "id": "ru-e4838e89b4eb6681",
@@ -17301,11 +16971,11 @@
   },
   {
     "id": "ru-b331db58c0e51514",
-    "title": "Ак Барс Банк",
+    "title": "Ак Барс Онлайн",
     "category": "finance",
     "artistName": "Ак Барс Банк",
     "bundleId": null,
-    "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/akbars.png",
+    "img": "https://static.rustore.ru/2026/1/22/93/apk/1759974847/content/ICON/efc59cca-de1c-4295-a598-44584edd769d.png",
     "cover": null,
     "description": "Мобильный банк для просмотра счетов и карт, оплаты услуг и денежных переводов.",
     "version": null,
@@ -17313,17 +16983,19 @@
     "system": null,
     "updated": null,
     "russian": {
+      "archivedRemoval": true,
       "category": "finance",
       "sources": [
-        "Архив Ahmedov"
-      ],
-      "archivedRemoval": true
+        "Ahmedov"
+      ]
     },
     "catalogOnly": true,
     "screenshots": [],
     "metadataSource": {
       "kind": "publisher",
       "url": "https://www.akbars.ru/"
-    }
+    },
+    "canonicalBrand": true,
+    "brandingSource": "https://www.rustore.ru/catalog/app/ru.akbars.mobile"
   }
 ]

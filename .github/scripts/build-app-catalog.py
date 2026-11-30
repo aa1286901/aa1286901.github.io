@@ -25,7 +25,13 @@ for app in products:
     if app_id in batch:
         raise ValueError(f"Duplicate app id: {app_id}")
     batch[app_id] = {field: app.get(field) for field in detail_fields}
+    if app.get("installAlias"):
+        batch[app_id]["installAlias"] = app["installAlias"]
     summary = {field: app[field] for field in index_fields}
+    if app.get("canonicalBrand"):
+        summary["canonicalBrand"] = True
+    if app.get("formerIds"):
+        summary["formerIds"] = app["formerIds"]
     if app.get("russian"):
         summary["russian"] = {"archivedRemoval": bool(app["russian"].get("archivedRemoval"))}
     index.append(summary | {"details": bucket})
