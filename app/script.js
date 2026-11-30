@@ -126,16 +126,24 @@ function empty(title, description, action = '') {
 
 function overviewSection(title, route, list) {
   if (!list.length) return '';
+  const pages = [];
+  for (let start = 0; start < Math.min(list.length, 9); start += 3) {
+    pages.push(appList(list.slice(start, start + 3)));
+  }
   return '<section class="collection"><h2><a href="#' + route + '">' + title + svg('chevron') +
-    '</a></h2>' + appList(list.slice(0, 3)) + '</section>';
+    '</a></h2><div class="shelf">' + pages.join('') + '</div></section>';
+}
+
+function feature(key, title, description, artwork) {
+  return '<a class="feature ' + artwork + '" href="#category/' + key + '">' +
+    '<span class="feature-caption"><strong>' + title + '</strong><small>' + description +
+    '</small></span><span class="feature-open">' + svg('arrow') + '</span></a>';
 }
 
 function overview() {
-  return '<h1>Обзор</h1><section class="hero" aria-labelledby="hero-title">' +
-    '<div class="hero-copy"><h2 id="hero-title">Приложения<br>для iPhone</h2>' +
-    '<p>Банки, нейросети и сервисы на каждый день.</p><a class="hero-action" href="#categories">Смотреть категории ' +
-    svg('arrow') + '</a></div><div class="hero-art" aria-hidden="true">' +
-    popularApps().map(app => appIcon(app)).join('') + '</div></section>' +
+  return '<h1>Обзор</h1><div class="features" aria-label="Подборки">' +
+    feature('ai', 'Нейросети', 'Для текста, поиска и идей', 'night') +
+    feature('network', 'VPN и сеть', 'Инструменты для подключения', 'ocean') + '</div>' +
     '<div class="collections">' + overviewSection('Популярное', 'popular', popularApps()) +
     ['ai', 'network', 'finance', 'social', 'media', 'shopping', 'work', 'tools'].map(key =>
       overviewSection(categories[key][0], 'category/' + key, apps.filter(app => app.category === key))
