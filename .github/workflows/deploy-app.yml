@@ -1,0 +1,66 @@
+name: Deploy ahmedov.apps to hosting
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - app/index.html
+      - app/style.css
+      - app/script.js
+      - app/apps2.json
+      - .github/workflows/deploy-app.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-ahmedov-app
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate catalog and prepare frontend
+        run: |
+          node --check app/script.js
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          catalog = json.loads(Path("app/apps2.json").read_text())
+          assert isinstance(catalog["apps"], list), "Expected an apps array"
+          assert all(
+              {"title", "appstoreId", "artistName", "genre", "img"} <= item.keys()
+              for item in catalog["apps"]
+          ), "Missing app metadata"
+          PY
+          # Only these files are managed by Git. PHP and per-app manifests stay on the host.
+          mkdir -p "$RUNNER_TEMP/ahmedov-app-frontend"
+          cp app/{index.html,style.css,script.js,apps2.json} "$RUNNER_TEMP/ahmedov-app-frontend/"
+
+      - name: Upload ahmedov.apps frontend
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp
+          port: 21
+          local-dir: ${{ runner.temp }}/ahmedov-app-frontend/
+          server-dir: /ahmedov.online/app/
+          state-name: .github-ftp-ahmedov-app.json
+
+      - name: Verify deployed frontend
+        run: |
+          for file in index.html style.css script.js apps2.json; do
+            curl --fail --silent --show-error --retry 3 --max-time 20 \
+              "https://ahmedov.online/app/${file}?deploy=${GITHUB_SHA}" \
+              --output "$RUNNER_TEMP/ahmedov-app-response"
+            cmp "app/$file" "$RUNNER_TEMP/ahmedov-app-response"
+          done
