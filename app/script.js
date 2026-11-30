@@ -26,6 +26,7 @@ const tabs = {
 };
 
 const categories = {
+  russian: ['Российские приложения', 'grid'],
   design: ['Графика и дизайн', 'grid'],
   health: ['Здоровье и фитнес', 'grid'],
   games: ['Игры', 'play'],
@@ -128,7 +129,7 @@ function appRow(app, saved = false) {
   const title = escapeHtml(app.title);
   const action = saved
     ? '<button class="icon-button saved-button" type="button" data-favorite="' + app.id + '" aria-label="Удалить из избранного: ' + title + '">' + svg('bookmark') + '</button>'
-    : '<span class="row-cloud" aria-hidden="true">' + svg(app.bundleId ? 'chevron' : 'cloud') + '</span>';
+    : '<span class="row-cloud" aria-hidden="true">' + svg(app.catalogOnly ? 'chevron' : 'cloud') + '</span>';
   return '<li class="app-row"><button class="app-link" type="button" data-app="' + app.id + '">' +
     appIcon(app) + '<span class="app-caption"><strong>' + title + '</strong><small>' +
     escapeHtml(app.artistName || categories[app.category][0]) + '</small></span>' +
@@ -169,15 +170,27 @@ function overview() {
     ).join('') + '</div>';
 }
 
+function inCategory(app, key) {
+  return key === 'russian' ? Boolean(app.russian) : app.category === key;
+}
+
 function categoryList() {
-  return '<h1>Категории</h1><div class="category-grid">' +
-    Object.entries(categories).map(([key, [title, symbol]]) => {
-      const count = apps.filter(app => app.category === key).length;
-      if (!count) return '';
-      return '<a class="category-tile" href="#category/' + key + '"><span class="category-icon">' +
-        svg(symbol) + '</span><span><strong>' + title + '</strong><small>' + count + '</small></span>' +
-        svg('chevron') + '</a>';
-    }).join('') + '</div>';
+  const directory = Object.entries(categories).sort((a, b) =>
+    a[1][0].localeCompare(b[1][0], 'ru'));
+  const rows = directory.map(([key, [title]]) => {
+    if (key === 'russian') return '';
+    const list = apps.filter(app => inCategory(app, key));
+    if (!list.length) return '';
+    return '<li><a href="#category/' + key + '">' + appIcon(list[0]) +
+      '<strong>' + title + '</strong><small>' + list.length + '</small>' + svg('chevron') + '</a></li>';
+  }).join('');
+  const local = apps.filter(app => app.russian);
+  const samples = ['Сбербанк Онлайн (Оригинал)', 'ВКонтакте', 'Госуслуги']
+    .map(title => local.find(app => app.title === title)).filter(Boolean);
+  return '<h1>Категории</h1><a class="directory-feature" href="#category/russian"><div>' +
+    '<strong>Российские приложения</strong><small>В подборке · ' + local.length + '</small></div>' +
+    '<span class="directory-stack" aria-hidden="true">' + samples.map(app => appIcon(app)).join('') +
+    '</span>' + svg('chevron') + '</a><ul class="directory-list">' + rows + '</ul>';
 }
 
 function profile() {
@@ -195,6 +208,7 @@ function profile() {
 
 function route() {
   const hash = location.hash.slice(1);
+  if (hash === 'category/russian/archive') return { page: 'category', tab: 'categories', key: 'russian', archive: true };
   const key = hash.startsWith('category/') ? hash.slice(9) : '';
   if (Object.hasOwn(categories, key)) return { page: 'category', tab: 'categories', key };
   if (hash === 'popular') return { page: hash, tab: 'overview' };
@@ -203,7 +217,7 @@ function route() {
 }
 
 function render() {
-  const { page, tab, key } = route();
+  const { page, tab, key, archive } = route();
   const query = search.value.trim().toLowerCase();
   nav.querySelectorAll('a').forEach(link => {
     if (link.hash === '#' + tab) link.setAttribute('aria-current', 'page');
@@ -220,8 +234,8 @@ function render() {
     return;
   }
   if (query) {
-    const list = apps.filter(app => (!key || app.category === key) &&
-      [app.title, app.artistName, app.id, categories[app.category][0]].some(value =>
+    const list = apps.filter(app => (!key || inCategory(app, key)) && (!archive || app.russian?.archivedRemoval) &&
+      [app.title, app.artistName, app.id, categories[app.category][0], app.russian ? categories.russian[0] : ''].some(value =>
         String(value ?? '').toLowerCase().includes(query)));
     view.innerHTML = '<h1>Результаты поиска</h1>' + (list.length ? appList(list) :
       empty('Ничего не найдено', 'Попробуйте другое название.'));
@@ -230,9 +244,13 @@ function render() {
   } else if (page === 'categories') {
     view.innerHTML = categoryList();
   } else if (page === 'category' || page === 'popular') {
-    const list = key ? apps.filter(app => app.category === key) : popularApps();
+    const list = key ? apps.filter(app => inCategory(app, key) && (!archive || app.russian?.archivedRemoval)) : popularApps();
+    const filters = key === 'russian' ? '<div class="directory-filters">' +
+      '<a href="#category/russian" aria-pressed="' + !archive + '">Все</a>' +
+      '<a href="#category/russian/archive" aria-pressed="' + Boolean(archive) + '">Удалённые по данным архива</a></div>' : '';
+    if (key === 'russian') list.sort((a, b) => a.title.localeCompare(b.title, 'ru'));
     view.innerHTML = '<a class="back-link" href="#' + tab + '">← ' + tabs[tab][0] +
-      '</a><h1>' + (key ? categories[key][0] : 'Популярное') + '</h1>' + appList(list);
+      '</a><h1>' + (key ? categories[key][0] : 'Популярное') + '</h1>' + filters + appList(list);
   } else if (page === 'favorites') {
     const list = apps.filter(app => favorites.has(app.id));
     view.innerHTML = '<h1>Избранное</h1>' + (list.length ? appList(list, true) :
@@ -278,6 +296,8 @@ function showAppDetails(app, data, status) {
     ['Размер', info.fileSize || app.fileSize], ['Совместимость', app.system || info.platform],
   ].filter(([, value]) => value);
   const fields = [
+    ['Подборка', app.russian && 'Российские приложения'], ['Источник', app.russian?.sources.join(', ')],
+    ['История', app.russian?.archivedRemoval && 'В архиве Ahmedov отмечено удаление приложения'],
     ['Разработчик', info.developer || app.artistName], ['Идентификатор', info.bundleId || app.bundleId],
     ['Обновлено в каталоге', app.updated], ['Сборка', info.build], ['Возраст', info.ageRating],
     ['Дата выхода', info.releaseDate], ['Тип продукта', info.productType],
@@ -290,7 +310,7 @@ function showAppDetails(app, data, status) {
     error: 'Не удалось проверить доступность установки.',
   };
   const media = productMedia[app.id] || {};
-  const description = info.description || media.description;
+  const description = info.description || app.description || media.description;
   let action = '<button class="download-cloud" disabled aria-label="Установка недоступна">' + svg('cloud') + '</button>';
   if (data) {
     const manifest = new URL(app.id + '/install.plist', 'https://ahmedov.online/app/');
@@ -321,10 +341,10 @@ async function openApp(id) {
   const request = new AbortController();
   detailRequest = request;
   selectedApp = app;
-  showAppDetails(app, null, app.bundleId ? 'catalog' : 'loading');
+  showAppDetails(app, null, app.catalogOnly ? 'catalog' : 'loading');
   detail.scrollTop = 0;
   if (!detail.open) detail.showModal();
-  if (app.bundleId) return;
+  if (app.catalogOnly) return;
   try {
     const response = await fetch('api.php?id=' + encodeURIComponent(id), { signal: request.signal });
     const result = await response.json();
@@ -345,7 +365,7 @@ async function loadCatalog() {
   view.setAttribute('aria-busy', 'true');
   render();
   try {
-    const [catalog, additions, media] = await Promise.all(['apps2.json?v=3', 'catalog.json?v=1', 'product-media.json?v=1'].map(async path => {
+    const [catalog, additions, media, russian] = await Promise.all(['apps2.json?v=3', 'catalog.json?v=1', 'product-media.json?v=1', 'russian.json?v=1'].map(async path => {
       if (path.startsWith('product-media')) {
         try {
           const response = await fetch(path);
@@ -363,7 +383,15 @@ async function loadCatalog() {
     }).filter(app => /^\d+$/.test(app.id));
     for (const item of additions) {
       if (!/^[a-z0-9.-]+$/i.test(item.bundleId) || !Object.hasOwn(categories, item.category)) continue;
-      apps.push({ ...item, id: 'bundle-' + item.bundleId.toLowerCase() });
+      apps.push({ ...item, catalogOnly: true, id: 'bundle-' + item.bundleId.toLowerCase() });
+    }
+    apps.push(...russian.apps);
+    for (const app of apps) {
+      const entry = russian.members[app.id];
+      if (entry) {
+        app.russian = entry;
+        app.category = entry.category;
+      }
     }
     catalogStatus = 'ready';
   } catch {

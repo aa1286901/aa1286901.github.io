@@ -1,0 +1,2446 @@
+{
+  "members": {
+    "511310430": {
+      "category": "social",
+      "sources": [
+        "Ahmedov",
+        "P12"
+      ]
+    },
+    "448868000": {
+      "category": "media",
+      "sources": [
+        "Ahmedov",
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "407804998": {
+      "category": "shopping",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "966511294": {
+      "category": "media",
+      "sources": [
+        "Ahmedov",
+        "Архив Ahmedov"
+      ]
+    },
+    "6760892177": {
+      "category": "media",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "417281773": {
+      "category": "shopping",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "6739035108": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "6755534634": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "6774584229": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "564177498": {
+      "category": "social",
+      "sources": [
+        "Ahmedov",
+        "P12",
+        "IAppsBest",
+        "Архив Ahmedov"
+      ]
+    },
+    "6447614666": {
+      "category": "media",
+      "sources": [
+        "Ahmedov",
+        "P12"
+      ]
+    },
+    "6749962031": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "1367959794": {
+      "category": "tools",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "1184367593": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "696551382": {
+      "category": "tools",
+      "sources": [
+        "Ahmedov",
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "6739530834": {
+      "category": "social",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "398465290": {
+      "category": "social",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "6754325353": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "6754700095": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "6761844867": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "492224193": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov",
+        "Архив Ahmedov"
+      ]
+    },
+    "6473541769": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov",
+        "IAppsBest"
+      ]
+    },
+    "6478108541": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "6636482626": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov",
+        "Архив Ahmedov"
+      ]
+    },
+    "6499320220": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "6742457200": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "6749261529": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "6769745089": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "455652438": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov",
+        "IAppsBest",
+        "Архив Ahmedov"
+      ]
+    },
+    "6748913132": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "6751548294": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "6751416092": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "6774629936": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "6473534105": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "6763549416": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "bundle-me.zahleb": {
+      "category": "books",
+      "sources": [
+        "IAppsBest",
+        "P12",
+        "Архив Ahmedov"
+      ]
+    },
+    "bundle-com.anisov.accreditation.medical": {
+      "category": "education",
+      "sources": [
+        "IAppsBest"
+      ]
+    },
+    "bundle-com.learnanat": {
+      "category": "education",
+      "sources": [
+        "IAppsBest"
+      ]
+    },
+    "bundle-com.music.vk": {
+      "category": "music",
+      "sources": [
+        "IAppsBest",
+        "Ahmedov",
+        "Архив Ahmedov"
+      ]
+    },
+    "bundle-ru.yandex.mobile.music": {
+      "category": "music",
+      "sources": [
+        "IAppsBest",
+        "Архив Ahmedov"
+      ]
+    },
+    "bundle-live.tvoe.app": {
+      "category": "media",
+      "sources": [
+        "IAppsBest"
+      ]
+    },
+    "bundle-info.goodline.bolshoe": {
+      "category": "media",
+      "sources": [
+        "IAppsBest",
+        "Архив Ahmedov"
+      ]
+    },
+    "bundle-com.horsltd.matreshka": {
+      "category": "network",
+      "sources": [
+        "IAppsBest"
+      ]
+    },
+    "bundle-com.bazavpn": {
+      "category": "network",
+      "sources": [
+        "IAppsBest"
+      ]
+    },
+    "bundle-com.cyberhaven": {
+      "category": "network",
+      "sources": [
+        "IAppsBest"
+      ]
+    },
+    "bundle-ru.zenmoney.zenmoneynative": {
+      "category": "finance",
+      "sources": [
+        "IAppsBest",
+        "Архив Ahmedov"
+      ]
+    },
+    "bundle-com.movavi.clips": {
+      "category": "photo",
+      "sources": [
+        "IAppsBest"
+      ]
+    },
+    "ru-0a8a2617dbbb3d1f": {
+      "category": "shopping",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "ru-c2d03f6cb0177170": {
+      "category": "tools",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "ru-507b6775782e4c39": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "ru-41dca2c1c55a56c7": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "ru-a487e2b7c75a23f0": {
+      "category": "navigation",
+      "sources": [
+        "Ahmedov",
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-d0601c9f3ad21ed1": {
+      "category": "media",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "ru-1808dd2a003fc11e": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "ru-d00e457475760bc8": {
+      "category": "shopping",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "ru-71066b36056ee586": {
+      "category": "business",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "ru-af05a79e5d7a77cf": {
+      "category": "shopping",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "ru-17cad3a5ff8750a8": {
+      "category": "tools",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "ru-b2e8b6aa62d9cd41": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "ru-3377866e744ced1b": {
+      "category": "tools",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "ru-91a7ec8bbf537ffe": {
+      "category": "shopping",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "ru-ed007cb87fcc0314": {
+      "category": "tools",
+      "sources": [
+        "Ahmedov",
+        "P12"
+      ]
+    },
+    "ru-d1fcf9eeec9fd8b8": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov",
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-c099928ea20c408a": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "ru-ca61c56283888574": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov",
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-6fe13df0f32da601": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "ru-4b04cbf953d31103": {
+      "category": "tools",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "ru-16d76dda852b323d": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov",
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-a3a4eb0f119a55ab": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov",
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-fae63a310b5d3902": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "ru-fd02b69dd2e60e94": {
+      "category": "tools",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "ru-1d2ae8a8c97f6ff2": {
+      "category": "tools",
+      "sources": [
+        "P12"
+      ]
+    },
+    "ru-4d9f28672dbb8b4c": {
+      "category": "finance",
+      "sources": [
+        "P12"
+      ]
+    },
+    "ru-97294d15f117ed54": {
+      "category": "finance",
+      "sources": [
+        "P12"
+      ]
+    },
+    "ru-5918183576152d6e": {
+      "category": "travel",
+      "sources": [
+        "P12"
+      ]
+    },
+    "ru-dea0c2dfa3bd4c41": {
+      "category": "travel",
+      "sources": [
+        "P12"
+      ]
+    },
+    "ru-d3abeaa0a9028658": {
+      "category": "travel",
+      "sources": [
+        "P12"
+      ]
+    },
+    "ru-94dbcb237049e1c4": {
+      "category": "social",
+      "sources": [
+        "P12"
+      ]
+    },
+    "ru-5a9b449d4c4529b4": {
+      "category": "news",
+      "sources": [
+        "P12"
+      ]
+    },
+    "ru-28aef315b76f2207": {
+      "category": "books",
+      "sources": [
+        "P12"
+      ]
+    },
+    "ru-0cc4fb68e3ba6cb3": {
+      "category": "travel",
+      "sources": [
+        "P12"
+      ]
+    },
+    "ru-71b9e248674568c6": {
+      "category": "finance",
+      "sources": [
+        "IAppsBest",
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-f9be20801d8a17d3": {
+      "category": "books",
+      "sources": [
+        "IAppsBest",
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-53985dd93a813a68": {
+      "category": "music",
+      "sources": [
+        "IAppsBest",
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-5ce6d025601fea95": {
+      "category": "music",
+      "sources": [
+        "IAppsBest",
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-9819eb54f760e0e9": {
+      "category": "media",
+      "sources": [
+        "IAppsBest"
+      ]
+    },
+    "ru-7f9eccab5bcf88f5": {
+      "category": "network",
+      "sources": [
+        "IAppsBest",
+        "Ahmedov"
+      ]
+    },
+    "ru-18536b5673c44298": {
+      "category": "music",
+      "sources": [
+        "IAppsBest"
+      ]
+    },
+    "ru-fe2761b25ed442ed": {
+      "category": "network",
+      "sources": [
+        "IAppsBest"
+      ]
+    },
+    "ru-fbe15c410d9e98a9": {
+      "category": "network",
+      "sources": [
+        "IAppsBest",
+        "Ahmedov"
+      ]
+    },
+    "ru-7ed74ead9993d4d0": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov"
+      ]
+    },
+    "ru-fbaa01bbe5b2755d": {
+      "category": "finance",
+      "sources": [
+        "Ahmedov",
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-ff5fb9103a32be6e": {
+      "category": "social",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-41ca33a8197fff4c": {
+      "category": "social",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-cbfe4566c7b6627f": {
+      "category": "social",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-b41e151731f0d98c": {
+      "category": "social",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-64f3138a29b6626e": {
+      "category": "music",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-42124c8753b45863": {
+      "category": "education",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-ca06703190e3e54f": {
+      "category": "navigation",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-0b114be3a8f1baaa": {
+      "category": "travel",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-bda078c7f02ca33a": {
+      "category": "travel",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-b6ad1f885317b865": {
+      "category": "education",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-7233367c55d9d6fd": {
+      "category": "education",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-205af3b909807e6c": {
+      "category": "navigation",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-c142eaec710682d2": {
+      "category": "media",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-028e5ac64e152024": {
+      "category": "photo",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-8f5476123f0de88d": {
+      "category": "travel",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-48152503007cf05a": {
+      "category": "travel",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-af6bd23870f5f495": {
+      "category": "games",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-c9071ce7ed0d7d49": {
+      "category": "games",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-57de3736a6ca2442": {
+      "category": "games",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-af9d90c00a475ac8": {
+      "category": "games",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-929ac9caa116c561": {
+      "category": "education",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-91db3ed736593869": {
+      "category": "games",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-c4a804e914780010": {
+      "category": "games",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-1590e31989771302": {
+      "category": "games",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-e936626699740941": {
+      "category": "education",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-d374ef1aeae83060": {
+      "category": "education",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-ef24f5bc2688febd": {
+      "category": "education",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-36b68f74db3a1fb2": {
+      "category": "education",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-7458eb958a84898e": {
+      "category": "education",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-fc0635c9d7d8bf5e": {
+      "category": "education",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-7c1d1445ac88975e": {
+      "category": "education",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-27236e777f7950f0": {
+      "category": "education",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-a4c3fff9db85606c": {
+      "category": "education",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-24978e77a8836ada": {
+      "category": "travel",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-ee522b5a72f8b96b": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-4bf21bbf78c10c98": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-5e5662ca1d1f128c": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-55449e4c7770e9a7": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-49369fe0522e3e4c": {
+      "category": "tools",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-4419e86048ab7966": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-a1d4792e91826c21": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-8b92c2db74b886e4": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-7abcc594a66e1a2a": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-657ef87ec5fa62eb": {
+      "category": "business",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-e8a3de100afb2fc2": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-96d360330bca4902": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-4184a255d85090a8": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-348839d3fb46f900": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-e9f6b353fdb40be5": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-7012c96a1462a3da": {
+      "category": "tools",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-3b4585a627c9840b": {
+      "category": "shopping",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-d5de0bd96583056b": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-127a240f55ea5955": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-0cd8ffe264654293": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-58766adb6acf22e1": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-9063590395ed3066": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-67b05126350bb33d": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-46d98cb3cc0c0d10": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-a3ead9a8be1e5f93": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-546c6b29ae1d8327": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-d166e1cc92240057": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-c49835c571d8ac57": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-fac80037a53db508": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-a1883b0a10451b36": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-df1710855dfd1e9c": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-8f8c06adbc76efae": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-2efc56ac5330374d": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-e7571747dff1a106": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-1918955d1ca154eb": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-ed433a5e2da39086": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-f102a09afda0bec2": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-152bb1a4a11a061a": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-06c1d70311f238b4": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-56663979948f839b": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-5e5d51c54894fac1": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-2e35f2246f8f3be1": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-353697657af4ab9c": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-3eec4b45ac2e7cbe": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-832643fb63024190": {
+      "category": "shopping",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-a276da34ea373f59": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-bbc4a9dc0a01339b": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-c539187f80aeb3dc": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-02f262e4f433edd4": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-467b423ce46484dc": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-e4838e89b4eb6681": {
+      "category": "travel",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-859e626b9dd10758": {
+      "category": "tools",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-f27cfeb75bd7c5d0": {
+      "category": "travel",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-9e35c680da9b88b7": {
+      "category": "shopping",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-801010ac7808288e": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-cd7545e7b3c25b5d": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-bcfe4c2a571af02b": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-8cb49d3b49b359cd": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-4182ae0bfbd64e87": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-1d64e5a528cf2492": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-a25b42afb8ae6029": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-f8abd221887ff629": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-3d0c2561e78855cd": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-5a4cb6364442725b": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-64670ea67b25eb18": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-3b0a8a76eefaab48": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-4371f5bb8744f6fd": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-9a0a25749a9c6751": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-59bd8e976c2a52d9": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-579be39f228fff02": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-3fd3a978a5b77191": {
+      "category": "tools",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-b331db58c0e51514": {
+      "category": "finance",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-b3f69e7fd670fd50": {
+      "category": "shopping",
+      "sources": [
+        "Архив Ahmedov"
+      ],
+      "archivedRemoval": true
+    },
+    "ru-415c1e4a6c695d10": {
+      "category": "games",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-cee6e7a02d36a6b1": {
+      "category": "games",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-b2a71e651ff49a8e": {
+      "category": "games",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    },
+    "ru-9eee68501d74afa1": {
+      "category": "travel",
+      "sources": [
+        "Архив Ahmedov"
+      ]
+    }
+  },
+  "apps": [
+    {
+      "id": "ru-0a8a2617dbbb3d1f",
+      "title": "Wildberries",
+      "category": "shopping",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a1/f9/d9/a1f9d981-77bf-015d-80d0-029a2c53beb6/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "RU.WILDBERRIES.MOBILEAPP"
+    },
+    {
+      "id": "ru-c2d03f6cb0177170",
+      "title": "Маруся",
+      "category": "tools",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/05/81/1f/05811fcf-6961-ed1f-1b60-fe728f708303/AppIcon-0-0-1x_U007emarketing-0-10-0-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "ru.mail.electroscope"
+    },
+    {
+      "id": "ru-507b6775782e4c39",
+      "title": "СБПэй Система Быстрых Платежей",
+      "category": "finance",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/3d/54/96/3d5496c6-d8e2-145d-8f06-1e884638c676/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "ru.nspk.sbpay"
+    },
+    {
+      "id": "ru-41dca2c1c55a56c7",
+      "title": "Совкомбанк (Мой Бюджет+)",
+      "category": "finance",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/bd/a5/e6/bda5e6c9-b8fe-54bf-5b9d-f1044cb23d76/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "ru.mybudgetplus"
+    },
+    {
+      "id": "ru-a487e2b7c75a23f0",
+      "title": "2ГИС",
+      "category": "navigation",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/41/46/77/4146776c-0a9a-7a21-5e31-1816e2ea7f6d/MainAppIcon-0-0-1x_U007epad-0-1-0-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "ru.doublegis.grymmobile"
+    },
+    {
+      "id": "ru-d0601c9f3ad21ed1",
+      "title": "Amediateka",
+      "category": "media",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d7/68/d9/d768d94f-ba1b-3e2d-a772-a7566f844a43/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "com.spbtv.ag.tv.Amedia"
+    },
+    {
+      "id": "ru-1808dd2a003fc11e",
+      "title": "CloudTips",
+      "category": "finance",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/7d/3a/b1/7d3ab160-f4af-cfe9-bc61-eb6a544858f4/AppIcon-0-0-1x_U007emarketing-0-11-0-0-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "ru.cloudtips.receiver"
+    },
+    {
+      "id": "ru-d00e457475760bc8",
+      "title": "FixPrice",
+      "category": "shopping",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7b/e9/0a/7be90a14-acc3-b780-73a3-9554de98264b/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "ru.fix-price.ios-app"
+    },
+    {
+      "id": "ru-71066b36056ee586",
+      "title": "HeadHunter",
+      "category": "business",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d9/91/0b/d9910bc9-46d9-91eb-8949-9016c2eaaada/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "ru.hh.iphone"
+    },
+    {
+      "id": "ru-af05a79e5d7a77cf",
+      "title": "Lamoda",
+      "category": "shopping",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/b9/74/78/b974786a-02d7-e2e5-01f1-d2f5a26c1a2a/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "com.lamoda.ios"
+    },
+    {
+      "id": "ru-17cad3a5ff8750a8",
+      "title": "Netcraze",
+      "category": "tools",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/70/c1/62/70c1629a-4ec3-9e8a-2196-4bcfcb5aa7dd/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "ru.netcraze.app"
+    },
+    {
+      "id": "ru-b2e8b6aa62d9cd41",
+      "title": "Ozon Банк",
+      "category": "finance",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/41/01/75/41017552-195d-ca9f-d8e7-fecc61a4c62a/AppIconBank-0-0-1x_U007emarketing-0-8-0-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "ru.ozon.fintech.finance"
+    },
+    {
+      "id": "ru-3377866e744ced1b",
+      "title": "T2",
+      "category": "tools",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a8/f8/cc/a8f8ccee-5743-adfb-8345-cd9a9ad496c4/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "ru.tele2.selfcare"
+    },
+    {
+      "id": "ru-91a7ec8bbf537ffe",
+      "title": "Авито (Аукцион Au.ru)",
+      "category": "shopping",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/de/7a/61/de7a6138-4f97-0672-ebfa-8ff22e0437b2/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "org.reactjs.native.prod.AuReactNativeApp"
+    },
+    {
+      "id": "ru-ed007cb87fcc0314",
+      "title": "Автотека",
+      "category": "tools",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2a/b7/a4/2ab7a421-1ef9-2e8b-a147-10791b5ca87d/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "ru.abd.autoteka.application"
+    },
+    {
+      "id": "ru-d1fcf9eeec9fd8b8",
+      "title": "Альфа-Банк (Деньги всем)",
+      "category": "finance",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple112/v4/2a/79/94/2a7994e6-5383-29ef-f2a7-a9b08afcbc48/AppIconAKittyCash-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "com.kittycash.app"
+    },
+    {
+      "id": "ru-c099928ea20c408a",
+      "title": "Альфа-Банк (Cashliner)",
+      "category": "finance",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/7e/fa/7f/7efa7f0e-2082-4bda-7842-804e81a22567/AppIcon-1x_U007emarketing-0-7-0-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "com.cashline.app"
+    },
+    {
+      "id": "ru-ca61c56283888574",
+      "title": "Альфа-Банк (Деньги есть)",
+      "category": "finance",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple126/v4/bf/a1/1d/bfa11dca-aad9-55c9-6fb6-5a05f22036c0/AppIcon-1x_U007emarketing-0-7-0-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "com.assistmekz.app"
+    },
+    {
+      "id": "ru-6fe13df0f32da601",
+      "title": "Альфа-Бизнес (Просто Бизнес)",
+      "category": "finance",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple122/v4/8b/47/fb/8b47fb64-11ea-7d32-cbc7-75eac66eecd2/AppIcon-1x_U007emarketing-0-7-0-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "ru.bpmteams.business"
+    },
+    {
+      "id": "ru-4b04cbf953d31103",
+      "title": "АльфаСтрахование",
+      "category": "tools",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/5d/1e/3b/5d1e3be6-6d69-26bd-2d22-e81d46f0be6e/AppIcon-0-0-1x_U007emarketing-0-7-0-0-sRGB-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "com.redmadrobot.alfastrahovanie"
+    },
+    {
+      "id": "ru-16d76dda852b323d",
+      "title": "Банк Русский Стандарт",
+      "category": "finance",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/15/10/e4/1510e4f9-0439-718e-5719-2d5cb3a071c0/AppIcon-1x_U007ephone-0-1-0-85-220-0.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "com.rsins.rs"
+    },
+    {
+      "id": "ru-a3a4eb0f119a55ab",
+      "title": "ВТБ (Браузер Луна)",
+      "category": "finance",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/86/25/57/8625570b-6898-143a-94a1-753caa0ace68/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "com.sapphire.browser"
+    },
+    {
+      "id": "ru-fae63a310b5d3902",
+      "title": "Газпромбанк (YourShopper)",
+      "category": "finance",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/95/4e/62/954e6282-b963-7c59-9f0b-c98bcde13220/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "ru.shopper.app.main.prod"
+    },
+    {
+      "id": "ru-fd02b69dd2e60e94",
+      "title": "Госключ",
+      "category": "tools",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/7a/fe/9f/7afe9fb6-5943-20fb-aeee-386f62f5b365/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
+      "catalogOnly": true,
+      "bundleId": "ru.gosuslugi.goskey"
+    },
+    {
+      "id": "ru-1d2ae8a8c97f6ff2",
+      "title": "Умный дом Сбера",
+      "category": "tools",
+      "img": "",
+      "catalogOnly": true,
+      "bundleId": "kz.ios.umniydom",
+      "description": "Управление умным домом"
+    },
+    {
+      "id": "ru-4d9f28672dbb8b4c",
+      "title": "Т-Бизнес",
+      "category": "finance",
+      "img": "",
+      "catalogOnly": true,
+      "bundleId": "com.artsem.pekart.dangeroustreasures",
+      "description": "Банк для бизнеса"
+    },
+    {
+      "id": "ru-97294d15f117ed54",
+      "title": "Алтай",
+      "category": "finance",
+      "img": "",
+      "catalogOnly": true,
+      "bundleId": "com.matila.EventPulse",
+      "description": "Банковское приложение"
+    },
+    {
+      "id": "ru-5918183576152d6e",
+      "title": "АЗС Татнефть",
+      "category": "travel",
+      "img": "",
+      "catalogOnly": true,
+      "bundleId": "ru.tatneft.gasstations",
+      "description": "Поиск и оплата топлива"
+    },
+    {
+      "id": "ru-dea0c2dfa3bd4c41",
+      "title": "ЛУКОЙЛ",
+      "category": "travel",
+      "img": "",
+      "catalogOnly": true,
+      "bundleId": "eae.potemka.LUKOIL",
+      "description": "Заправки и топливо"
+    },
+    {
+      "id": "ru-d3abeaa0a9028658",
+      "title": "Бак+Бонус",
+      "category": "travel",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/0b/ac/e2/0bace201-2eb8-dff2-393b-26c94b51e4b6/AppIcon-0-1x_U007ephone-0-1-0-sRGB-85-220-0.png/512x512bb.jpg",
+      "catalogOnly": true,
+      "bundleId": "ru.bakbonus.appstarter",
+      "description": "Бонусы на АЗС"
+    },
+    {
+      "id": "ru-94dbcb237049e1c4",
+      "title": "VK Знакомства",
+      "category": "social",
+      "img": "",
+      "catalogOnly": true,
+      "bundleId": "com.vk.dating",
+      "description": "Поиск и знакомства"
+    },
+    {
+      "id": "ru-5a9b449d4c4529b4",
+      "title": "Яндекс.Дзен",
+      "category": "news",
+      "img": "",
+      "catalogOnly": true,
+      "bundleId": "ru.yandex.mobile.zen",
+      "description": "Новости и статьи"
+    },
+    {
+      "id": "ru-28aef315b76f2207",
+      "title": "Яндекс Книги",
+      "category": "books",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/4b/da/7e/4bda7e79-d0b1-2693-2850-a46c43bdb29e/ProductionAppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
+      "catalogOnly": true,
+      "bundleId": "ru.plus.bookmate",
+      "description": "Чтение и аудиокниги"
+    },
+    {
+      "id": "ru-0cc4fb68e3ba6cb3",
+      "title": "Сибирь",
+      "category": "travel",
+      "img": "",
+      "catalogOnly": true,
+      "bundleId": "ru.pyanzin.siberia",
+      "description": "Путешествия и природа"
+    },
+    {
+      "id": "ru-71b9e248674568c6",
+      "title": "ЮMoney",
+      "category": "finance",
+      "img": "https://6bf76625-6f3828ef-5257-4031-8a8c-22817f2ca6b9.s3.twcstorage.ru/Icons_IAppsBest/YoMoney.PNG",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-f9be20801d8a17d3",
+      "title": "Книголюб",
+      "category": "books",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d5/34/08/d5340841-b6d0-ab30-4eee-ecf6d0e7b382/AppIcon-0-0-1x_U007epad-0-0-0-85-220.png/350x350.png",
+      "catalogOnly": true,
+      "bundleId": "com.knigolub.ruzmetov"
+    },
+    {
+      "id": "ru-53985dd93a813a68",
+      "title": "ГусьГусь",
+      "category": "music",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d3/b1/fc/d3b1fc51-dfb3-b302-d3b7-781d38e5a2f2/KidsAppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/350x350.png",
+      "catalogOnly": true,
+      "bundleId": "gg.goosegoose"
+    },
+    {
+      "id": "ru-5ce6d025601fea95",
+      "title": "Радио Arzamas",
+      "category": "music",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/72/a9/fe/72a9fe38-f3e9-cd8c-45ce-31546d40adc7/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/350x350.png",
+      "catalogOnly": true,
+      "bundleId": "com.arzamas.radio"
+    },
+    {
+      "id": "ru-9819eb54f760e0e9",
+      "title": "Лайт – ТВ, Шоу, Сериалы, Спорт",
+      "category": "media",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2e/8c/9b/2e8c9b85-4b4d-c4de-8e30-beb7acd90273/AppIcon-0-1x_U007emarketing-0-7-0-85-220-0.png/350x350.jpg",
+      "catalogOnly": true,
+      "bundleId": "tv.limehd.lite"
+    },
+    {
+      "id": "ru-7f9eccab5bcf88f5",
+      "title": "Дед ВПН — Быстрый Proxy",
+      "category": "network",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/9a/cb/c5/9acbc549-38c7-c154-c71a-26cce2837b6e/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/350x350.jpg",
+      "catalogOnly": true,
+      "bundleId": "com.limy.Turbo-NOVA"
+    },
+    {
+      "id": "ru-18536b5673c44298",
+      "title": "МТС Музыка — Песни и Подкасты",
+      "category": "music",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d2/57/87/d25787d7-5f3e-aa71-4992-609ded1b880f/RUAppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.png/350x350.jpg",
+      "catalogOnly": true,
+      "bundleId": "ru.mts.mobile.music"
+    },
+    {
+      "id": "ru-fe2761b25ed442ed",
+      "title": "Дедуля — Быстрый и Безопасный",
+      "category": "network",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b9/14/f6/b914f6b2-b711-f756-97f9-3ca5d4cfa71d/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/350x350.jpg",
+      "catalogOnly": true,
+      "bundleId": "com.burgervpn.app"
+    },
+    {
+      "id": "ru-fbe15c410d9e98a9",
+      "title": "VPN MIR",
+      "category": "network",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/35/a2/66/35a2669e-5602-3204-52f1-8e1baf182b48/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/350x350bb.jpg",
+      "catalogOnly": true,
+      "bundleId": "com.vpnmir.app"
+    },
+    {
+      "id": "ru-7ed74ead9993d4d0",
+      "title": "T-Помощь (Т-Банк)",
+      "category": "finance",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/20/5c/97/205c9700-def2-7b1a-88c7-2c614dd991cf/THelpAppIcon-1x_U007emarketing-0-7-0-0-85-220.png/114x114bb.jpg",
+      "catalogOnly": true,
+      "bundleId": "com.capyjune.client"
+    },
+    {
+      "id": "ru-fbaa01bbe5b2755d",
+      "title": "Тинькофф Инвестиции",
+      "category": "finance",
+      "img": "https://is2-ssl.mzstatic.com/image/thumb/Purple116/v4/ca/2e/a4/ca2ea432-66c9-fd52-9514-4468ec233278/AppIcon-0-1x_U007emarketing-0-7-0-0-85-220.png/114x114bb.jpg",
+      "catalogOnly": true,
+      "bundleId": "ru.tcsbank.Investing"
+    },
+    {
+      "id": "ru-ff5fb9103a32be6e",
+      "title": "VK Lite",
+      "category": "social",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/07/e9/ee/07e9eef9-9555-a37e-89e3-2abe27699b80/AppIcon-0-0-1x_U007emarketing-0-7-0-sRGB-85-220.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-41ca33a8197fff4c",
+      "title": "VK OLD | VKSettings",
+      "category": "social",
+      "img": "https://ds-blobs-1.cdn.devapps.ru/12386137.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-cbfe4566c7b6627f",
+      "title": "VK | Again",
+      "category": "social",
+      "img": "https://is3-ssl.mzstatic.com/image/thumb/Purple126/v4/9b/ea/28/9bea285a-8a45-e9ac-79b6-99a4aea6c801/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/230x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-b41e151731f0d98c",
+      "title": "VK | Again Stable",
+      "category": "social",
+      "img": "https://is5-ssl.mzstatic.com/image/thumb/Purple126/v4/55/74/be/5574be5e-376f-4517-1558-584d4fb186a7/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/230x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-64f3138a29b6626e",
+      "title": "Glazba",
+      "category": "music",
+      "img": "https://is4-ssl.mzstatic.com/image/thumb/Purple124/v4/2e/a2/a2/2ea2a2c6-4736-1977-ecb9-473d9dca9392/source/512x512bb.jpg",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-42124c8753b45863",
+      "title": "Учи мед | Learn Anatomy",
+      "category": "education",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/92/ca/81/92ca81df-3bf6-f5cf-d764-939244b4fff0/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-ca06703190e3e54f",
+      "title": "Антирадар Стрелка",
+      "category": "navigation",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple112/v4/ee/d3/f5/eed3f553-5f4c-eb4f-21ca-48f151e6a232/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-0b114be3a8f1baaa",
+      "title": "РЖД",
+      "category": "travel",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/rzd.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-bda078c7f02ca33a",
+      "title": "Автодор",
+      "category": "travel",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/avtodor.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-b6ad1f885317b865",
+      "title": "Рэй Экзамен ПДД",
+      "category": "education",
+      "img": "https://is2-ssl.mzstatic.com/image/thumb/Purple116/v4/60/dc/9a/60dc9a70-78e8-277f-c2d7-a4f5c04926c3/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-7233367c55d9d6fd",
+      "title": "Медик Тест",
+      "category": "education",
+      "img": "https://is2-ssl.mzstatic.com/image/thumb/Purple116/v4/cf/6a/38/cf6a38cc-e071-7d79-3118-59b8a89850c8/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.jpeg/246x0w.jpg",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-205af3b909807e6c",
+      "title": "Быстрокам",
+      "category": "navigation",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/39/ef/d1/39efd1be-c21a-bf95-cd7b-554a245456c1/AppIconRelease-0-0-1x_U007emarketing-0-7-0-85-220.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-c142eaec710682d2",
+      "title": "ТНТ PREMIER",
+      "category": "media",
+      "img": "https://raw.githubusercontent.com/laughaust/shshhdhdjss/main/D8F0EBB6-1A3E-463F-8066-C0D670067D4D.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-028e5ac64e152024",
+      "title": "Movavi Clips",
+      "category": "photo",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/93/1f/8c/931f8c93-cb12-5e22-760a-1e8e6bd6d3fd/AppIcon-0-0-1x_U007epad-0-85-220.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-8f5476123f0de88d",
+      "title": "РЖД Работникам",
+      "category": "travel",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/rjd_rabotnikam.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-48152503007cf05a",
+      "title": "РЖД Машинистам",
+      "category": "travel",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/rjd_machine.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-af6bd23870f5f495",
+      "title": "Синий Трактор: Для малышей",
+      "category": "games",
+      "img": "https://is2-ssl.mzstatic.com/image/thumb/Purple126/v4/f2/78/20/f2782045-7112-0065-3f7f-f69516ce74fa/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-c9071ce7ed0d7d49",
+      "title": "Синий Трактор: Развивашки",
+      "category": "games",
+      "img": "https://is4-ssl.mzstatic.com/image/thumb/Purple115/v4/f3/8c/de/f38cde07-b33f-2d6e-6fe9-10d321f80bf3/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-57de3736a6ca2442",
+      "title": "Синий Трактор: Песни, Мультики",
+      "category": "games",
+      "img": "https://is3-ssl.mzstatic.com/image/thumb/Purple124/v4/17/fd/61/17fd6190-66d9-4f5d-ef74-2e5e975153eb/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-af9d90c00a475ac8",
+      "title": "Три кота: Игры для детей",
+      "category": "games",
+      "img": "https://is2-ssl.mzstatic.com/image/thumb/Purple113/v4/38/0a/5c/380a5c4c-c20d-5f6e-adfb-81485869aa20/AppIcon-1x_U007emarketing-0-7-0-85-220.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-929ac9caa116c561",
+      "title": "Билеты ПДД",
+      "category": "education",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/81/0d/26/810d2625-6dc8-bd4c-f897-3e8efdb40df9/AppIcon-0-0-1x_U007epad-0-0-0-85-220.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-91db3ed736593869",
+      "title": "Фиксики Город",
+      "category": "games",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple126/v4/f8/a8/4f/f8a84f93-2e75-ac01-88b0-95b95bdadef4/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-c4a804e914780010",
+      "title": "Три Кота Цирк",
+      "category": "games",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple126/v4/ef/e8/ca/efe8ca28-ecdf-02e8-f6ce-b0463b74556b/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-1590e31989771302",
+      "title": "Маша и Медведь: Мои Друзья!",
+      "category": "games",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple126/v4/d8/81/98/d88198eb-1677-6047-f829-d84f04e2c2c5/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-e936626699740941",
+      "title": "ЕГЭ Русский язык",
+      "category": "education",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/1f/24/f3/1f24f342-3003-3a4a-c71f-bc37604e57ee/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-d374ef1aeae83060",
+      "title": "Памятка ГИБДД",
+      "category": "education",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple126/v4/c9/c3/ef/c9c3ef36-ca60-008e-f213-3fff00331512/AppIcon-1x_U007emarketing-0-7-0-0-85-220-0.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-ef24f5bc2688febd",
+      "title": "ГИМС",
+      "category": "education",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/37/dc/fd/37dcfded-f118-d7d4-10c3-2c1ed0c100e0/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-36b68f74db3a1fb2",
+      "title": "Тесты для Госслужбы",
+      "category": "education",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple126/v4/87/4d/83/874d83b2-81af-d37e-0f76-1a637bb2f372/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-7458eb958a84898e",
+      "title": "КоАП",
+      "category": "education",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/e5/c9/6a/e5c96a4c-82f9-faf0-d39f-20e0b040d60d/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-fc0635c9d7d8bf5e",
+      "title": "Закон о Полиции",
+      "category": "education",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple123/v4/62/da/86/62da868f-d73e-e980-f5b2-16fd6cb37176/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-7c1d1445ac88975e",
+      "title": "УК РФ",
+      "category": "education",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/65/76/de/6576de9c-3d15-ce32-b2a0-40613b1e4d61/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-27236e777f7950f0",
+      "title": "Трудовой Кодекс",
+      "category": "education",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple126/v4/4e/11/0c/4e110c87-4ec1-edb2-57b0-55c225b3aad2/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-a4c3fff9db85606c",
+      "title": "Статус адвоката",
+      "category": "education",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/d3/d3/6f/d3d36f7f-f8cb-540a-6bf5-30d1375292e8/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-24978e77a8836ada",
+      "title": "S7 Airlines",
+      "category": "travel",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/vka/s7air.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-ee522b5a72f8b96b",
+      "title": "Альфа-Банк (Деньги в порядке)",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/alpha_dengi.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-4bf21bbf78c10c98",
+      "title": "Альфа Банк(Деньги Пришли)",
+      "category": "finance",
+      "img": "https://github.com/pls01/hfkdn/releases/download/ico/alfabank.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-5e5662ca1d1f128c",
+      "title": "Т-Банк (TGuard)",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/tinkbank.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-55449e4c7770e9a7",
+      "title": "Т-Банк (DocStorage)",
+      "category": "finance",
+      "img": "https://github.com/pls01/hfkdn/releases/download/ico/tinkoff.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-49369fe0522e3e4c",
+      "title": "Тинькофф Мобайл",
+      "category": "tools",
+      "img": "https://github.com/pls01/hfkdn/releases/download/ico/tinkoffmobile.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-4419e86048ab7966",
+      "title": "Тинькофф Бизнес",
+      "category": "finance",
+      "img": "https://github.com/pls01/hfkdn/releases/download/ico/tinkbuisness.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-a1d4792e91826c21",
+      "title": "Тинькофф Бизнес (Бизнес Слова)",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/bussineslova.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-8b92c2db74b886e4",
+      "title": "T-Invest | Тинькофф Инвестиции",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/TBankInvest.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-7abcc594a66e1a2a",
+      "title": "Тинькофф Бухгалтерия",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/tink_buh.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-657ef87ec5fa62eb",
+      "title": "Тинькофф Подпись | T-Sign",
+      "category": "business",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/tink_podpis.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-e8a3de100afb2fc2",
+      "title": "СберБанк Онлайн (архивная версия)",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/sonline2024.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-96d360330bca4902",
+      "title": "Сбер Бизнес",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/vka/sber_bs.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-4184a255d85090a8",
+      "title": "СберИнвестор",
+      "category": "finance",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple115/v4/31/67/50/316750c7-d924-fcff-2ded-b95619f7258b/source/512x512bb.jpg",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-348839d3fb46f900",
+      "title": "СберИнвестор(Новый Инвестор)",
+      "category": "finance",
+      "img": "https://github.com/pls01/hfkdn/releases/download/ico/NewInvestor.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-e9f6b353fdb40be5",
+      "title": "СберСпасибо",
+      "category": "finance",
+      "img": "https://androidprogrammi.ru/wp-content/uploads/2021/09/sberbank_spasibo.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-7012c96a1462a3da",
+      "title": "СберМобайл",
+      "category": "tools",
+      "img": "https://sbermobile.ru/favicons/ICON_sbermobile.jpg?v=2",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-3b4585a627c9840b",
+      "title": "Сбермаркет",
+      "category": "shopping",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/sbermarket.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-d5de0bd96583056b",
+      "title": "СовкомБанк",
+      "category": "finance",
+      "img": "https://cs3b2e.4pda.ws/16195141.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-127a240f55ea5955",
+      "title": "Газпромбанк (Millioner Consulting)",
+      "category": "finance",
+      "img": "https://cdn6.aptoide.com/imgs/5/a/f/5afdcf861ce84e30096b5fe6d6a19101_icon.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-0cd8ffe264654293",
+      "title": "ПСБ Банк",
+      "category": "finance",
+      "img": "https://cdn.ruplay.market/data/images/62c7f132-8069-45c0-82e4-724e7098ef26?v=20220907",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-58766adb6acf22e1",
+      "title": "РНКБ",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/RNKB.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-9063590395ed3066",
+      "title": "Открытие",
+      "category": "finance",
+      "img": "https://cdni.comss.net/logo/2022-08-19_20-18-16.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-67b05126350bb33d",
+      "title": "РОСБАНК",
+      "category": "finance",
+      "img": "https://github.com/pls01/hfkdn/releases/download/ico/rosbank.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-46d98cb3cc0c0d10",
+      "title": "РОСБАНК Бизнес",
+      "category": "finance",
+      "img": "https://github.com/pls01/hfkdn/releases/download/ico/Rosbuisnes.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-a3ead9a8be1e5f93",
+      "title": "РОСБАНК Инвестор",
+      "category": "finance",
+      "img": "https://github.com/pls01/hfkdn/releases/download/ico/RosInvestor.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-546c6b29ae1d8327",
+      "title": "Россельхозбанк",
+      "category": "finance",
+      "img": "https://github.com/pls01/hfkdn/releases/download/ico/RSHB.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-d166e1cc92240057",
+      "title": "Россельхозбанк Бизнес",
+      "category": "finance",
+      "img": "https://github.com/pls01/hfkdn/releases/download/ico/RSHBBisnes.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-c49835c571d8ac57",
+      "title": "МКБ - Мск. Кредитный Банк",
+      "category": "finance",
+      "img": "https://ds-blobs-3.cdn.devapps.ru/11263046.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-fac80037a53db508",
+      "title": "МТС Банк (Кошелёк)",
+      "category": "finance",
+      "img": "https://ipalibrary.ru/public/uploads/20230225/0147426d073c7be53bc15c721005da5c.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-a1883b0a10451b36",
+      "title": "МТС Pay",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/mtspay2.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-df1710855dfd1e9c",
+      "title": "БСПБ Банк",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/bspb.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-8f8c06adbc76efae",
+      "title": "Хоум Банк",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/homebank.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-2efc56ac5330374d",
+      "title": "ПБ Бизнес",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/pochtabusiness.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-e7571747dff1a106",
+      "title": "Почта Банк",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/pochtabank.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-1918955d1ca154eb",
+      "title": "БСПБ Бизнес",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/bspbbussines.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-ed433a5e2da39086",
+      "title": "Зенит Онлайн",
+      "category": "finance",
+      "img": "https://github.com/pls01/hfkdn/releases/download/ico/zenitbank.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-f102a09afda0bec2",
+      "title": "Зенит Бизнес",
+      "category": "finance",
+      "img": "https://github.com/pls01/hfkdn/releases/download/ico/zenitbuisness.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-152bb1a4a11a061a",
+      "title": "Урбир Банк",
+      "category": "finance",
+      "img": "https://github.com/pls01/hfkdn/releases/download/ico/urbir.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-06c1d70311f238b4",
+      "title": "СДМ Банк",
+      "category": "finance",
+      "img": "https://github.com/pls01/hfkdn/releases/download/ico/sdmbank.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-56663979948f839b",
+      "title": "Уралсиб Банк",
+      "category": "finance",
+      "img": "https://github.com/pls01/hfkdn/releases/download/ico/uralsib.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-5e5d51c54894fac1",
+      "title": "Уралсиб Бизнес",
+      "category": "finance",
+      "img": "https://github.com/pls01/hfkdn/releases/download/ico/uralsibbuisness.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-2e35f2246f8f3be1",
+      "title": "Банк Приморье",
+      "category": "finance",
+      "img": "https://github.com/pls01/hfkdn/releases/download/ico/premorie.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-353697657af4ab9c",
+      "title": "ПримБизнес",
+      "category": "finance",
+      "img": "https://github.com/pls01/hfkdn/releases/download/ico/primbuisness.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-3eec4b45ac2e7cbe",
+      "title": "ПримИнвест",
+      "category": "finance",
+      "img": "https://github.com/pls01/hfkdn/releases/download/ico/priminvest.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-832643fb63024190",
+      "title": "М.Видео",
+      "category": "shopping",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/mvideo.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-a276da34ea373f59",
+      "title": "BL Онлайн(Банк Левобережный)",
+      "category": "finance",
+      "img": "https://github.com/pls01/hfkdn/releases/download/ico/blonline.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-bbc4a9dc0a01339b",
+      "title": "BL Бизнес(Банк Левобережный)",
+      "category": "finance",
+      "img": "https://github.com/pls01/hfkdn/releases/download/ico/blbuisness.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-c539187f80aeb3dc",
+      "title": "Абсолют Бизнес",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/absbusiness.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-02f262e4f433edd4",
+      "title": "Абсолют Переводы",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/absperevod.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-467b423ce46484dc",
+      "title": "Абсолют Банк",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/absbank.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-e4838e89b4eb6681",
+      "title": "Аэрофлот",
+      "category": "travel",
+      "img": "https://is2-ssl.mzstatic.com/image/thumb/Purple125/v4/61/be/be/61bebed7-56f2-0020-e6de-d54d77ffad98/source/512x512bb.jpg",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-859e626b9dd10758",
+      "title": "СОГАЗ",
+      "category": "tools",
+      "img": "https://play-lh.googleusercontent.com/vhU8urUja9DGbhv5cNz8_gXVUuvLj9yReWdu-YTqt7dK6jY0wJP8vLfDngRBmbhSVPM",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-f27cfeb75bd7c5d0",
+      "title": "Ситидрайв",
+      "category": "travel",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/citydrive.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-9e35c680da9b88b7",
+      "title": "Юла",
+      "category": "shopping",
+      "img": "https://play-lh.googleusercontent.com/heo0C7iKXRibE7LRN8QLRkbJuV0WjFVgEhcHvSlqeOKX2U_GL5AMC4CVkXm-heZTCqc=w480-h960",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-801010ac7808288e",
+      "title": "Домклик",
+      "category": "finance",
+      "img": "https://play-lh.googleusercontent.com/uL1EoAAXyQT0q1ldrRN3M5MjaCZJREM9polkQhw_wuVJeT2o_m3MoxbI6GJFIPnN5qsZ=s188",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-cd7545e7b3c25b5d",
+      "title": "Ланта Бизнес",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/lantabusiness.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-bcfe4c2a571af02b",
+      "title": "Ланта Банк",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/lantabank.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-8cb49d3b49b359cd",
+      "title": "Дата Банк Бизнес",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/databankbusiness.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-4182ae0bfbd64e87",
+      "title": "Дата Банк",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/databank.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-1d64e5a528cf2492",
+      "title": "Авангард Pay",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/avangardpay.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-a25b42afb8ae6029",
+      "title": "Авангард Бизнес",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/avangardbusiness.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-f8abd221887ff629",
+      "title": "Авангард Банк",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/avangardbank.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-3d0c2561e78855cd",
+      "title": "Челиндбанк Бизнес",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/chelindbusiness.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-5a4cb6364442725b",
+      "title": "Челинд Банк",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/chelindbank.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-64670ea67b25eb18",
+      "title": "Морской Банк Бизнес",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/morskoibusiness.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-3b0a8a76eefaab48",
+      "title": "Морской Банк",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/morskoibank.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-4371f5bb8744f6fd",
+      "title": "Модуль QR",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/modulqr.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-9a0a25749a9c6751",
+      "title": "Модуль Pay",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/modulpay.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-59bd8e976c2a52d9",
+      "title": "Модульбанк",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/modulbank.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-579be39f228fff02",
+      "title": "Привет!) Мир",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/privetmir.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-3fd3a978a5b77191",
+      "title": "Мир.Конф | Mir.Conf",
+      "category": "tools",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/mirconf.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-b331db58c0e51514",
+      "title": "Ак Барс Банк",
+      "category": "finance",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/bbic/akbars.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-b3f69e7fd670fd50",
+      "title": "Эльдорадо",
+      "category": "shopping",
+      "img": "https://play-lh.googleusercontent.com/oUdgsXfTNuwvSYg9QdOrvrusFEHeIfy12k4XsVbMVSRWAxGLqtMSNobNIGLE0DMRhKs=w480-h960",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-415c1e4a6c695d10",
+      "title": "Петька и Василий Иванович",
+      "category": "games",
+      "img": "https://is2-ssl.mzstatic.com/image/thumb/Purple62/v4/ec/3a/55/ec3a557b-0296-e616-8f74-914706a3e60d/mzl.apwlgxhh.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-cee6e7a02d36a6b1",
+      "title": "Петька и Василий Иванович 2",
+      "category": "games",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple122/v4/ef/77/f9/ef77f9c5-324d-8b2a-68bf-6d671634bbca/mzl.egoezxad.jpg/246x0w.jpg",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-b2a71e651ff49a8e",
+      "title": "Петька и Василий Иванович 3",
+      "category": "games",
+      "img": "https://is2-ssl.mzstatic.com/image/thumb/Purple62/v4/60/09/d8/6009d864-d21d-c9a6-062d-8299a1019299/AppIcon-1x_U007emarketing-0-0-GLES2_U002c0-512MB-sRGB-0-0-0-85-220-0-0-0-8.png/246x0w.png",
+      "catalogOnly": true
+    },
+    {
+      "id": "ru-9eee68501d74afa1",
+      "title": "Ситидрайв (Share Car)",
+      "category": "travel",
+      "img": "https://github.com/MdFurman/iappsrepo/releases/download/sign/citydrive.png",
+      "catalogOnly": true
+    }
+  ]
+}
