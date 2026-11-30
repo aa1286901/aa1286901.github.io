@@ -59,6 +59,7 @@ const categories = {
 const popularIds = ['6448311069', '417281773', '564177498'];
 
 const view = document.getElementById('view');
+const overviewHTML = view.innerHTML;
 const search = document.getElementById('search');
 const searchPanel = document.getElementById('search-panel');
 if (navigator.standalone === true) document.documentElement.classList.add('ios-standalone');
@@ -68,9 +69,6 @@ const nav = document.getElementById('tabs');
 let apps = [];
 let catalogStatus = 'loading';
 let selectedApp;
-let detailRequest;
-const detailBatches = new Map();
-const found = new Set();
 const favorites = new Set(readPreference('ahmedov-favorites', []));
 document.documentElement.dataset.theme = readPreference('theme', 'dark') === 'light' ? 'light' : 'dark';
 
@@ -139,32 +137,6 @@ function empty(title, description, action = '') {
   return '<div class="empty"><h2>' + title + '</h2><p>' + description + '</p>' + action + '</div>';
 }
 
-function overviewSection(title, route, list) {
-  if (!list.length) return '';
-  const pages = [];
-  for (let start = 0; start < Math.min(list.length, 9); start += 3) {
-    pages.push(appList(list.slice(start, start + 3)));
-  }
-  return '<section class="collection"><h2><a href="#' + route + '">' + title + svg('chevron') +
-    '</a></h2><div class="shelf">' + pages.join('') + '</div></section>';
-}
-
-function feature(key, title, description, artwork) {
-  return '<a class="feature ' + artwork + '" href="#category/' + key + '">' +
-    '<span class="feature-caption"><strong>' + title + '</strong><small>' + description +
-    '</small></span><span class="feature-open">' + svg('arrow') + '</span></a>';
-}
-
-function overview() {
-  return '<h1>Обзор</h1><div class="features" aria-label="Подборки">' +
-    feature('ai', 'Нейросети', 'Для текста, поиска и идей', 'night') +
-    feature('network', 'VPN и сеть', 'Инструменты для подключения', 'ocean') + '</div>' +
-    '<div class="collections">' + overviewSection('Популярное', 'popular', popularApps()) +
-    ['ai', 'games', 'photo', 'network', 'work', 'finance', 'music', 'education', 'social', 'media', 'shopping', 'tools'].map(key =>
-      overviewSection(categories[key][0], 'category/' + key, apps.filter(app => app.category === key))
-    ).join('') + '</div>';
-}
-
 function inCategory(app, key) {
   return key === 'russian' ? Boolean(app.russian) : app.category === key;
 }
@@ -204,7 +176,7 @@ function profile() {
     '<span class="setting-icon">' + svg('chat') + '</span><span>Поддержка</span>' + svg('chevron') +
     '</a><button type="button" data-about><span class="setting-icon">' + svg('info') +
     '</span><span>О приложении</span>' + svg('chevron') + '</button></div>' +
-    (found.size ? '<p class="account-session">Доступны для установки в этой сессии: ' + found.size + '</p>' : '') + '</section>';
+    '</section>';
 }
 
 function route() {
@@ -221,6 +193,7 @@ function route() {
 function render() {
   const { page, tab, key, archive } = route();
   searchPanel.hidden = page !== 'search';
+  view.setAttribute('aria-busy', String(page !== 'overview' && catalogStatus === 'loading'));
   const query = page === 'search' ? search.value.trim().toLowerCase() : '';
   nav.querySelectorAll('a').forEach(link => {
     if (link.hash === '#' + tab) link.setAttribute('aria-current', 'page');
@@ -228,6 +201,10 @@ function render() {
   });
   if (page === 'profile') {
     view.innerHTML = profile();
+    return;
+  }
+  if (page === 'overview') {
+    if (!view.querySelector('.features')) view.innerHTML = overviewHTML;
     return;
   }
   if (catalogStatus !== 'ready') {
@@ -242,8 +219,7 @@ function render() {
         String(value ?? '').toLowerCase().includes(query))) : popularApps();
     view.innerHTML = (query ? '' : '<h2 class="search-heading">Популярное</h2>') +
       (list.length ? appList(list) : empty('Ничего не найдено', 'Попробуйте другое название.'));
-  } else if (page === 'overview') {
-    view.innerHTML = overview();
+
   } else if (page === 'categories') {
     view.innerHTML = categoryList();
   } else if (page === 'category' || page === 'popular') {
@@ -299,58 +275,35 @@ function screenshotGallery(app) {
       (index + 1) + '">').join('') + '</div></section>';
 }
 
-function productDescription(text) {
-  const split = text.length > 650 ? text.lastIndexOf(' ', 480) : -1;
-  const description = split > 0
-    ? '<p>' + escapeHtml(text.slice(0, split)) + '</p><details><summary>Читать далее</summary><p>' +
-      escapeHtml(text.slice(split).trim()) + '</p></details>'
-    : '<p>' + escapeHtml(text) + '</p>';
-  return '<section class="product-description"><h3>Описание</h3>' + description + '</section>';
-}
-
-function showAppDetails(app, data, status, detailsStatus) {
-  const info = data || {};
+function showAppDetails(app) {
   const category = categories[app.category][0];
-  const title = app.canonicalBrand ? app.title : (info.title || app.title);
-  const icon = app.canonicalBrand ? app.img : (info.icon || app.img);
-  const system = app.system || (info.platform && /^ios$/i.test(info.platform) ? 'iOS' : info.platform);
+  const title = app.title;
   const updated = app.updated
     ? new Intl.DateTimeFormat('ru', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(app.updated))
     : null;
   const facts = [
     ['Категория', category],
-    ['Версия', info.version || app.version],
-    ['Размер', info.fileSize || app.fileSize],
-    ['Совместимость', system],
-    ['Разработчик', app.artistName || info.developer],
+    ['Версия', app.version],
+    ['Размер', app.fileSize],
+    ['Совместимость', app.system],
+    ['Разработчик', app.artistName],
     ['Обновлено', updated],
   ];
-  const statusText = {
-    catalog: 'Установочный файл пока не добавлен.',
-    loading: 'Проверяем доступность установки…',
-    unavailable: 'Установка сейчас недоступна.',
-    error: 'Не удалось проверить доступность установки.',
-  };
   let action = '<button class="download-cloud" disabled aria-label="Установка недоступна">' + svg('cloud') + '<span>Установить</span></button>';
-  if (data) {
+  if (!app.catalogOnly && /^\d+$/.test(app.id)) {
     const manifest = new URL(app.id + '/install.plist', 'https://ahmedov.online/app/');
     action = '<a class="download-cloud" aria-label="Установить приложение" href="itms-services://?action=download-manifest&amp;url=' +
       encodeURIComponent(manifest.href) + '">' + svg('cloud') + '<span>Установить</span></a>';
-  } else if (status === 'error') {
-    action = '<button class="download-cloud" aria-label="Повторить проверку установки" data-app="' + app.id + '">' + svg('cloud') + '<span>Повторить</span></button>';
   }
   detailContent.innerHTML = productCover(app, app.cover) + '<article class="product-body"><header class="product-header">' +
-    appIcon({ title, img: icon }, 'product-icon') +
+    appIcon(app, 'product-icon') +
     '<div><h2 id="detail-title">' + escapeHtml(title) + '</h2><a class="product-genre" data-related href="#category/' +
     app.category + '">' + escapeHtml(category) + '</a></div></header>' +
     '<div class="product-actions">' + action + favoriteButton(app) + '</div>' +
-    (statusText[status] ? '<p class="product-status" role="status">' + statusText[status] + '</p>' : '') +
+    (app.catalogOnly ? '<p class="product-status">Установочный файл пока не добавлен.</p>' : '') +
     (app.installAlias ? '<p class="product-status">Сборка в App Store — ' + escapeHtml(app.installAlias) + '</p>' : '') +
     screenshotGallery(app) +
-    (app.description ? productDescription(app.description) :
-      detailsStatus === 'error'
-        ? '<p class="product-status">Не удалось загрузить описание. <button type="button" data-app="' + app.id + '">Повторить</button></p>'
-        : '<p class="product-status" role="status">Загрузка описания…</p>') +
+    '<section class="product-description"><h3>Описание</h3><p>' + escapeHtml(app.description) + '</p></section>' +
     '<div class="product-facts-rail" tabindex="0" role="region" aria-label="Характеристики приложения">' +
     '<dl class="product-facts">' + facts.map(([label, value]) =>
       '<div><dt>' + label + '</dt><dd>' +
@@ -359,89 +312,60 @@ function showAppDetails(app, data, status, detailsStatus) {
     similarApps(app) + '</article>';
 }
 
-async function fetchJSON(path) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
-  try {
-    const response = await fetch(path, { signal: controller.signal });
-    if (!response.ok) throw new Error('Request failed: ' + response.status);
-    return await response.json();
-  } finally {
-    clearTimeout(timer);
+function syncProductRoute() {
+  const id = new URLSearchParams(location.search).get('app');
+  if (!id) {
+    if (detail.open) detail.close();
+    return;
   }
-}
-
-async function getProductDetails(app) {
-  if (!detailBatches.has(app.details)) {
-    const request = fetchJSON('product-details/' + app.details)
-      .catch(error => {
-        detailBatches.delete(app.details);
-        throw error;
-      });
-    detailBatches.set(app.details, request);
+  if (catalogStatus === 'loading' || selectedApp?.id === id) return;
+  if (catalogStatus === 'error') {
+    detailContent.innerHTML = '<h2 id="detail-title">Каталог не загрузился</h2>' +
+      '<button type="button" class="primary" data-retry>Повторить</button>';
+    if (!detail.open) detail.showModal();
+    return;
   }
-  const batch = await detailBatches.get(app.details);
-  if (!batch[app.id]) throw new Error('Product details missing');
-  return batch[app.id];
-}
-
-async function checkInstallation(id, signal) {
-  try {
-    const response = await fetch('api.php?id=' + encodeURIComponent(id), {
-      signal,
-    });
-    if (response.status === 404) return { status: 'unavailable' };
-    const result = await response.json();
-    if (response.ok && result.success && result.data) return { status: 'ready', data: result.data };
-  } catch {
-    // Keep the product details usable if the installation check fails.
-  }
-  return { status: 'error' };
-}
-
-async function openApp(id) {
-  const app = apps.find(item => item.id === id);
-  if (!app) return;
-  detailRequest?.abort();
-  const request = new AbortController();
-  detailRequest = request;
-  selectedApp = app;
-  let product = app;
-  let detailsStatus = 'loading';
-  let installation = { status: app.catalogOnly ? 'catalog' : 'loading' };
-  const paint = () => {
-    if (!request.signal.aborted) showAppDetails(product, installation.data, installation.status, detailsStatus);
-  };
-
-  paint();
+  const app = apps.find(item => item.id === id || item.formerIds?.includes(id));
+  selectedApp = app || null;
+  if (app) showAppDetails(app);
+  else detailContent.innerHTML = '<h2 id="detail-title">Приложение не найдено</h2>';
   detail.scrollTop = 0;
   if (!detail.open) detail.showModal();
+}
 
-  const details = getProductDetails(app).then(data => {
-    product = { ...app, ...data };
-    detailsStatus = 'ready';
-    paint();
-  }).catch(() => {
-    detailsStatus = 'error';
-    paint();
-  });
+function openApp(id) {
+  const url = new URL(location.href);
+  if (url.searchParams.get('app') === id) return;
+  url.searchParams.set('app', id);
+  history.pushState({ product: true }, '', url);
+  syncProductRoute();
+}
 
-  if (!app.catalogOnly) {
-    const result = await checkInstallation(id, request.signal);
-    if (request.signal.aborted) return;
-    installation = result;
-    if (result.data) found.add(id);
-    paint();
+function closeProduct() {
+  const url = new URL(location.href);
+  if (!url.searchParams.has('app')) {
+    detail.close();
+    return;
   }
-  await details;
+  if (history.state?.product) {
+    history.back();
+    return;
+  }
+  url.searchParams.delete('app');
+  history.replaceState(null, '', url);
+  syncProductRoute();
+  if (detail.open) detail.close();
 }
 
 async function loadCatalog() {
   catalogStatus = 'loading';
-  view.setAttribute('aria-busy', 'true');
   render();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30000);
   try {
-    const products = await fetchJSON('catalog-index.json');
+    const response = await fetch('products.json', { cache: 'no-store', signal: controller.signal });
+    if (!response.ok) throw new Error('Catalog unavailable');
+    const products = await response.json();
     if (!Array.isArray(products)) throw new Error('Invalid product catalog');
     apps = products;
     let favoritesChanged = false;
@@ -457,17 +381,39 @@ async function loadCatalog() {
     catalogStatus = 'ready';
   } catch {
     catalogStatus = 'error';
+  } finally {
+    clearTimeout(timer);
   }
-  view.setAttribute('aria-busy', 'false');
   render();
+  syncProductRoute();
 }
 
 nav.innerHTML = Object.entries(tabs).map(([key, [label, symbol]]) =>
   '<a href="#' + key + '">' + svg(symbol) + '<span>' + label + '</span></a>').join('');
 document.querySelectorAll('[data-icon]').forEach(node => { node.innerHTML = svg(node.dataset.icon); });
-document.getElementById('close-detail').addEventListener('click', () => detail.close());
-detail.addEventListener('close', () => { detailRequest?.abort(); selectedApp = undefined; detailContent.replaceChildren(); render(); });
-detail.addEventListener('click', event => { if (event.target === detail) detail.close(); });
+document.getElementById('close-detail').addEventListener('click', closeProduct);
+detail.addEventListener('cancel', event => { event.preventDefault(); closeProduct(); });
+detail.addEventListener('close', () => {
+  if (detail.open) return;
+  selectedApp = undefined;
+  detailContent.replaceChildren();
+  render();
+});
+detail.addEventListener('click', event => { if (event.target === detail) closeProduct(); });
+
+if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
+  let start;
+  detail.addEventListener('touchstart', event => {
+    const touch = event.touches[0];
+    start = event.touches.length === 1 && touch.clientX <= 22 ? touch : null;
+  }, { passive: true });
+  detail.addEventListener('touchcancel', () => { start = null; });
+  detail.addEventListener('touchend', event => {
+    const end = event.changedTouches[0];
+    if (start && end.clientX - start.clientX > 75 && Math.abs(end.clientY - start.clientY) < 45) closeProduct();
+    start = null;
+  }, { passive: true });
+}
 document.addEventListener('error', event => {
   if (event.target.matches?.('.app-icon img, .product-cover > img')) event.target.remove();
   if (event.target.matches?.('.preview-rail img')) {
@@ -487,7 +433,15 @@ document.addEventListener('click', event => {
       window.scrollTo(0, 0);
     }
   }
-  if (control.hasAttribute('data-related')) detail.close();
+  if (control.hasAttribute('data-related')) {
+    event.preventDefault();
+    const url = new URL(control.href);
+    url.searchParams.delete('app');
+    history.replaceState(null, '', url);
+    detail.close();
+    render();
+    window.scrollTo(0, 0);
+  }
   if (control.dataset.app) openApp(control.dataset.app);
   if (control.dataset.favorite) {
     const id = control.dataset.favorite;
@@ -516,6 +470,10 @@ document.addEventListener('click', event => {
 });
 
 search.addEventListener('input', render);
+window.addEventListener('popstate', () => {
+  if (!new URLSearchParams(location.search).has('app') && detail.open) detail.close();
+  else syncProductRoute();
+});
 window.addEventListener('hashchange', () => {
   search.value = '';
   render();
