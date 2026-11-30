@@ -6,7 +6,6 @@ on:
     paths:
       - "app/**"
       - .github/workflows/deploy-app.yml
-      - .github/scripts/build-app-catalog.py
   workflow_dispatch:
 
 permissions:
@@ -45,8 +44,7 @@ jobs:
             echo "::error::No project files to deploy"
             exit 1
           fi
-          python3 .github/scripts/build-app-catalog.py "$stage"
-          echo "Staged $count files and built catalog assets"
+          echo "Staged $count files"
 
       - name: Upload ahmedov.apps project
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
@@ -63,7 +61,7 @@ jobs:
       - name: Verify known public assets
         run: |
           stage="$RUNNER_TEMP/ahmedov-app-frontend"
-          for path in "$stage"/{index.html,style.css,catalog-ui.js,manifest.webmanifest,icons/*.png,catalog-index.json,product-details/*.json}; do
+          for path in "$stage"/{index.html,style.css,catalog-ui.js,manifest.webmanifest,icons/*.png,products.json}; do
             file="${path#"$stage"/}"
             [[ -f "$path" ]] || exit 1
             curl --fail --silent --show-error --retry 3 --max-time 20 \
