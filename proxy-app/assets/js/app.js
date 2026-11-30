@@ -2,6 +2,8 @@ const API_BASE = window.AHMEDOV_CONFIG?.apiBase || "/api";
 const WEB_BASE = window.AHMEDOV_CONFIG?.webBase || "";
 const TOKEN_KEY = "ahmedov_proxy_jwt";
 const TAB_KEY = "ahmedov_proxy_tab";
+const CLIENT_TABS = ["home", "telegram", "whatsapp", "account"];
+const savedTab = localStorage.getItem(TAB_KEY);
 const PAYMENT_PENDING_KEY = "ahmedov_proxy_pending_payment";
 const REQUIRE_PWA = true;
 // Кнопка «Оплатить через СБП» на странице оплаты. Сейчас оплата идёт через поддержку.
@@ -21,7 +23,7 @@ const state = {
   role: "user",
   user: null,
   subscription: null,
-  activeTab: localStorage.getItem(TAB_KEY) || "home",
+  activeTab: CLIENT_TABS.includes(savedTab) ? savedTab : "home",
   lastNetwork: localStorage.getItem(TAB_KEY) === "whatsapp" ? "whatsapp" : "telegram",
   serverFilter: "all",
   phoneInput: "",
@@ -1529,7 +1531,7 @@ async function paymentApplyPromo() {
 // ==========================
 const ANN_COLORS = ["#5B3FD6", "#C2410C", "#0F766E", "#BE185D", "#15803D", "#1D1D1F"];
 const ANN_TAGS = ["", "Объявление", "Реклама", "Акция", "Новое"];
-const ANN_ACTIONS = [["none", "Без кнопки"], ["link", "Ссылка"], ["pay", "Оплата прокси"], ["vpn", "Вкладка VPN"], ["referral", "Приведи друга"]];
+const ANN_ACTIONS = [["none", "Без кнопки"], ["link", "Ссылка"], ["pay", "Оплата прокси"], ["referral", "Приведи друга"]];
 let annTimer = null;
 let annTouchedAt = 0;
 
@@ -1778,15 +1780,13 @@ function demoSheet() {
 
 const GAMMA_VPN_URL = "https://t.me/gammaVPN_bot";
 
-function homeVpnCard() {
-  const hasDays = Number(userVpn().daysLeft) > 0;
-  return `<button class="ui-card ui-row-card" data-action="open-tab" data-tab="vpn">
-    <span class="ui-row-icon" style="background:#5E5CE6;">${uiIcon("vpn", 18, 2.1)}</span>
-    <span class="ui-qrow-text"><span class="ui-qrow-title">VPN переехал в Gamma VPN</span>
-      <span class="ui-sub">${hasDays ? "Как запросить перенос оставшихся дней" : "Открыть информацию о переходе"}</span>
-    </span>
-    <span class="ui-chev">${uiIcon("chevron", 14, 2.6)}</span>
-  </button>`;
+function vpnMigrationNotice() {
+  if (!(Number(userVpn().daysLeft) > 0)) return "";
+  return `<section class="ui-card ui-pad" style="display:grid;gap:12px;">
+    <h2 class="ui-h2">Перенос оплаченных дней VPN</h2>
+    <p class="ui-sub">VPN в ahmedov.proxy закрыт. Если у вас остались оплаченные дни, обратитесь в поддержку Gamma VPN и укажите, что подписка была оформлена в ahmedov.proxy.</p>
+    <a class="ui-btn" href="${GAMMA_VPN_URL}" target="_blank" rel="noopener noreferrer">Открыть Gamma VPN</a>
+  </section>`;
 }
 
 function browserLoginBanner() {
@@ -1871,7 +1871,7 @@ function homeScreen() {
       <div class="ui-card ui-list">${quickRow("telegram")}${quickRow("whatsapp")}</div>
     </section>
 
-    ${homeVpnCard()}
+    ${vpnMigrationNotice()}
 
     ${homeReferralCard()}
 
@@ -2001,7 +2001,6 @@ function accountScreen() {
         <div class="ui-row"><span class="ui-row-main"><span class="ui-row-label">Статус</span><span class="ui-row-value ${days <= 7 ? "orange" : "green"}">${days <= 7 ? "Скоро закончится" : "Активна"}</span></span></div>
         <div class="ui-row"><span class="ui-row-main"><span class="ui-row-label">Тариф</span><span class="ui-row-value">${esc(s.type || "—")}</span></span></div>
         <div class="ui-row"><span class="ui-row-main"><span class="ui-row-label">Осталось</span><span class="ui-row-value">${days} ${ruPlural(days, "день", "дня", "дней")}</span></span></div>
-        <button class="ui-row" data-action="open-tab" data-tab="vpn"><span class="ui-row-main"><span class="ui-row-label">VPN</span><span class="ui-row-value ">Gamma VPN</span><span class="ui-chev">${uiIcon("chevron", 14, 2.6)}</span></span></button>
         <button class="ui-row" data-action="extend-subscription" data-plan-id="301"><span class="ui-row-main"><span class="ui-row-label" style="color:var(--ui-accent-text);font-weight:600;">Продлить подписку</span><span class="ui-chev">${uiIcon("chevron", 14, 2.6)}</span></span></button>
       </div>
     </div>
@@ -2093,10 +2092,9 @@ function bottomBar() {
   const t = state.activeTab;
   const onServers = t === "telegram" || t === "whatsapp";
   const net = state.lastNetwork === "whatsapp" ? "whatsapp" : "telegram";
-  return `<nav class="ui-tabbar four" role="tablist" aria-label="Главная навигация">
+  return `<nav class="ui-tabbar" role="tablist" aria-label="Главная навигация">
     <button class="ui-tab ${t === "home" ? "active" : ""}" role="tab" aria-selected="${t === "home"}" data-action="open-tab" data-tab="home">${uiIcon(t === "home" ? "homeFill" : "home")}Главная</button>
     <button class="ui-tab ${onServers ? "active" : ""}" role="tab" aria-selected="${onServers}" data-action="open-tab" data-tab="${net}">${uiIcon(onServers ? "serversFill" : "servers")}Прокси</button>
-    <button class="ui-tab ${t === "vpn" || t === "free-vpn" ? "active" : ""}" role="tab" aria-selected="${t === "vpn"}" data-action="open-tab" data-tab="vpn">${uiIcon(t === "vpn" || t === "free-vpn" ? "vpnFill" : "vpn")}VPN</button>
     <button class="ui-tab ${t === "account" ? "active" : ""}" role="tab" aria-selected="${t === "account"}" data-action="open-tab" data-tab="account">${uiIcon(t === "account" ? "userFill" : "user")}Аккаунт</button>
   </nav>`;
 }
@@ -2613,19 +2611,6 @@ function vpnServerListSection(locked) {
   </section>`;
 }
 
-function vpnTabScreen() {
-  const hasDays = Number(userVpn().daysLeft) > 0;
-  return `<section class="ui-stack">
-    <h1 class="ui-h1">VPN</h1>
-    <div class="ui-card ui-pad" style="display:grid;gap:12px;">
-      <h2 class="ui-h2">VPN переехал в Gamma VPN</h2>
-      <p class="ui-sub">VPN в ahmedov.proxy закрыт. Для нового подключения откройте Gamma VPN в Telegram.</p>
-      ${hasDays ? `<p class="ui-sub">Если у вас остались оплаченные дни VPN, откройте бот и обратитесь в поддержку Gamma VPN с запросом на перенос. Укажите, что ваша подписка была оформлена в ahmedov.proxy. Перенос согласует поддержка Gamma VPN.</p>` : ""}
-      <a class="ui-btn" href="${GAMMA_VPN_URL}" target="_blank" rel="noopener noreferrer">Открыть Gamma VPN</a>
-    </div>
-  </section>`;
-}
-
 function vpnGuideCard(sub, copied) {
   const plat = devicePlatform();
   const url = sub.subUrl || "";
@@ -2671,11 +2656,6 @@ function vpnGuideCard(sub, copied) {
     </div>` : ""}
   </article>`;
 }
-
-function freeVpnScreen() {
-  return vpnTabScreen();
-}
-
 
 // ==========================
 // UI: админка
@@ -3564,11 +3544,11 @@ function ozonOrderView(o, inSheet) {
         <span class="ui-sub" style="font-size:15px;">${esc(o.planName)} · ${esc(o.displayPhone)}</span>
       </div>
       ${isVpn
-      ? `<p class="ui-caption" style="margin:0;text-align:center;">Откройте вкладку VPN для информации о переносе оплаченных дней.</p>
+      ? `<p class="ui-caption" style="margin:0;text-align:center;">Информация о переносе оплаченных дней доступна на главной странице кабинета.</p>
            <button class="ui-btn" data-action="ozon-close">Готово</button>`
       : o.inviteCode
         ? `<div class="ui-card ui-amount" style="padding:16px;"><span class="ui-sub" style="font-size:15px;">Ваш код доступа</span><span class="ui-invite-code">${esc(o.inviteCode)}</span></div>
-             ${o.kind === "combo" ? `<p class="ui-caption" style="margin:0;text-align:center;">По VPN откройте вкладку VPN для информации о переносе оплаченных дней.</p>` : ""}
+             ${o.kind === "combo" ? `<p class="ui-caption" style="margin:0;text-align:center;">Информация о переносе оплаченных дней VPN доступна на главной странице кабинета.</p>` : ""}
              <button class="ui-btn" data-action="go-app-home" data-invite="${esc(o.inviteCode)}" data-phone="${esc(o.phone)}">Открыть приложение</button>`
         : `<p class="ui-caption" style="margin:0;text-align:center;">Подписка продлена — откройте приложение.</p>
              <button class="ui-btn" data-action="go-app-route">Открыть приложение</button>`}`;
@@ -3591,7 +3571,7 @@ function ozonOrderView(o, inSheet) {
       <div class="ui-card ui-pad ui-steps" style="${flat}">
         <div class="ui-step"><span class="ui-step-num icon done">${uiIcon("check", 18, 2.8)}</span><span class="ui-step-text"><b>Заявка создана</b><span>${esc(o.planName)} · ${esc(o.displayPhone)}</span></span></div>
         <div class="ui-step"><span class="ui-step-num icon done">${uiIcon("check", 18, 2.8)}</span><span class="ui-step-text"><b>Вы оплатили</b><span>Отметка получена ${esc(clientTime(o.claimedAt))}</span></span></div>
-        <div class="ui-step"><span class="ui-step-num icon now"><span class="ui-spin"></span></span><span class="ui-step-text"><b>Проверка оплаты</b><span>${isVpn ? "После подтверждения откройте вкладку VPN для информации о переносе оплаченных дней." : "После подтверждения здесь появится доступ — можно закрыть и открыть позже."}</span></span></div>
+        <div class="ui-step"><span class="ui-step-num icon now"><span class="ui-spin"></span></span><span class="ui-step-text"><b>Проверка оплаты</b><span>${isVpn ? "После подтверждения информация о переносе оплаченных дней появится на главной странице кабинета." : "После подтверждения здесь появится доступ — можно закрыть и открыть позже."}</span></span></div>
       </div>
       <details class="ui-card ui-details" style="${flat}">
         <summary>Есть вопрос по оплате?</summary>
@@ -3833,12 +3813,6 @@ function render() {
       body += bottomBar();
     } else if (state.activeTab === "account") {
       body = accountScreen();
-      body += bottomBar();
-    } else if (state.activeTab === "vpn") {
-      body = vpnTabScreen();
-      body += bottomBar();
-    } else if (state.activeTab === "free-vpn") {
-      body = freeVpnScreen();
       body += bottomBar();
     } else {
       body = serversScreen(state.activeTab);
@@ -4507,7 +4481,7 @@ app.addEventListener("click", async (event) => {
     event.preventDefault();
     if (kind === "none") return;
     if (state.demo) return setState({ demoSheet: true });
-    if (kind === "vpn" || kind === "combo") return setState({ activeTab: "vpn" });
+    if (kind === "vpn" || kind === "combo") return window.open(GAMMA_VPN_URL, "_blank", "noopener,noreferrer");
     if (kind === "referral") {
       setState({ activeTab: "account" });
       setTimeout(() => document.getElementById("referral")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
