@@ -26,6 +26,24 @@ const tabs = {
 };
 
 const categories = {
+  design: ['Графика и дизайн', 'grid'],
+  health: ['Здоровье и фитнес', 'grid'],
+  games: ['Игры', 'play'],
+  music: ['Музыка', 'play'],
+  lifestyle: ['Образ жизни', 'grid'],
+  education: ['Образование', 'grid'],
+  photo: ['Фото и видео', 'grid'],
+  weather: ['Погода', 'grid'],
+  development: ['Разработка', 'grid'],
+  travel: ['Путешествия', 'grid'],
+  reference: ['Справочники', 'grid'],
+  business: ['Бизнес', 'grid'],
+  books: ['Книги', 'grid'],
+  navigation: ['Навигация', 'grid'],
+  medicine: ['Медицина', 'grid'],
+  sports: ['Спорт', 'play'],
+  food: ['Еда и напитки', 'grid'],
+  news: ['Новости', 'grid'],
   finance: ['Финансы', 'wallet', 'Finance'],
   ai: ['Нейросети', 'spark'],
   network: ['VPN и сеть', 'shield'],
@@ -91,7 +109,7 @@ function appIcon(app, className = '') {
   const src = safeIcon(app.img);
   return '<span class="app-icon ' + className + '"><span aria-hidden="true">' +
     escapeHtml(app.title?.charAt(0) || 'A') + '</span>' +
-    (src ? '<img src="' + escapeHtml(src) + '" alt="" decoding="async">' : '') + '</span>';
+    (src ? '<img src="' + escapeHtml(src) + '" alt="" loading="lazy" decoding="async">' : '') + '</span>';
 }
 
 function appCategory(app) {
@@ -109,7 +127,7 @@ function appRow(app, saved = false) {
   const title = escapeHtml(app.title);
   const action = saved
     ? '<button class="icon-button saved-button" type="button" data-favorite="' + app.id + '" aria-label="Удалить из избранного: ' + title + '">' + svg('bookmark') + '</button>'
-    : '<span class="row-cloud" aria-hidden="true">' + svg('cloud') + '</span>';
+    : '<span class="row-cloud" aria-hidden="true">' + svg(app.bundleId ? 'chevron' : 'cloud') + '</span>';
   return '<li class="app-row"><button class="app-link" type="button" data-app="' + app.id + '">' +
     appIcon(app) + '<span class="app-caption"><strong>' + title + '</strong><small>' +
     escapeHtml(app.artistName || categories[app.category][0]) + '</small></span>' +
@@ -145,7 +163,7 @@ function overview() {
     feature('ai', 'Нейросети', 'Для текста, поиска и идей', 'night') +
     feature('network', 'VPN и сеть', 'Инструменты для подключения', 'ocean') + '</div>' +
     '<div class="collections">' + overviewSection('Популярное', 'popular', popularApps()) +
-    ['ai', 'network', 'finance', 'social', 'media', 'shopping', 'work', 'tools'].map(key =>
+    ['ai', 'games', 'photo', 'network', 'work', 'finance', 'music', 'education', 'social', 'media', 'shopping', 'tools'].map(key =>
       overviewSection(categories[key][0], 'category/' + key, apps.filter(app => app.category === key))
     ).join('') + '</div>';
 }
@@ -231,30 +249,44 @@ function favoriteButton(app) {
 
 function showAppDetails(app, data, status) {
   const info = data || {};
-  const fields = [
-    ['Версия', info.version], ['Сборка', info.build], ['Размер', info.fileSize],
-    ['Разработчик', info.developer || app.artistName], ['Возраст', info.ageRating],
-    ['Bundle ID', info.bundleId], ['Дата выхода', info.releaseDate], ['Платформа', info.platform],
-    ['Тип продукта', info.productType], ['Расширение', info.fileExtension],
-    ['Последняя проверка', info.checkedAt],
-  ].filter(([, value]) => value);
-  const notices = {
-    loading: 'Проверяем доступность установки…',
-    unavailable: 'Приложение не найдено в истории покупок.',
-    error: 'Проверить доступность не удалось. Попробуйте ещё раз.',
-  };
+  const category = categories[app.category][0];
   const title = info.title || app.title;
-  detailContent.innerHTML = '<div class="detail-heading">' +
-    appIcon({ title, img: info.icon || app.img }, 'large') + '<div><h2 id="detail-title">' +
-    escapeHtml(title) + '</h2><p class="muted">' + escapeHtml(categories[app.category][0]) +
-    '</p></div></div><div class="detail-actions">' + (data
-      ? '<a class="primary" href="itms-services://?action=download-manifest&amp;url=' +
-        encodeURIComponent(new URL(app.id + '/install.plist', 'https://ahmedov.online/app/').href) +
-        '">' + svg('cloud') + 'Восстановить приложение</a>'
-      : status === 'error' ? '<button type="button" class="primary" data-app="' + app.id + '">Повторить</button>' : '') +
-    favoriteButton(app) + '</div>' + (notices[status] ? '<p class="notice" role="status">' + notices[status] + '</p>' : '') +
-    '<h3>О приложении</h3><dl class="metadata">' + fields.map(([key, val]) =>
-      '<div><dt>' + key + '</dt><dd>' + escapeHtml(val) + '</dd></div>').join('') + '</dl>';
+  const facts = [
+    ['Категория', category], ['Версия', info.version || app.version],
+    ['Размер', info.fileSize || app.fileSize], ['Совместимость', app.system || info.platform],
+  ].filter(([, value]) => value);
+  const fields = [
+    ['Разработчик', info.developer || app.artistName], ['Идентификатор', info.bundleId || app.bundleId],
+    ['Обновлено в каталоге', app.updated], ['Сборка', info.build], ['Возраст', info.ageRating],
+    ['Дата выхода', info.releaseDate], ['Тип продукта', info.productType],
+    ['Расширение', info.fileExtension], ['Последняя проверка', info.checkedAt],
+  ].filter(([, value]) => value);
+  const statusText = {
+    catalog: 'Установочный файл пока не добавлен.',
+    loading: 'Проверяем доступность установки…',
+    unavailable: 'Установка сейчас недоступна.',
+    error: 'Не удалось проверить доступность установки.',
+  };
+  let action = '';
+  if (data) {
+    const manifest = new URL(app.id + '/install.plist', 'https://ahmedov.online/app/');
+    action = '<a class="primary" href="itms-services://?action=download-manifest&amp;url=' +
+      encodeURIComponent(manifest.href) + '">' + svg('cloud') + 'Установить</a>';
+  } else if (status === 'error') {
+    action = '<button class="primary" data-app="' + app.id + '">Повторить</button>';
+  }
+  detailContent.innerHTML = '<header class="product-header">' +
+    appIcon({ title, img: info.icon || app.img }, 'product-icon') +
+    '<div><h2 id="detail-title">' + escapeHtml(title) + '</h2><p class="muted">' +
+    escapeHtml(info.developer || app.artistName || category) + '</p></div></header>' +
+    '<div class="product-actions">' + action + favoriteButton(app) + '</div>' +
+    (statusText[status] ? '<p class="product-status" role="status">' + statusText[status] + '</p>' : '') +
+    '<dl class="product-facts">' + facts.map(([key,value]) =>
+      '<div><dt>' + key + '</dt><dd>' + escapeHtml(value) + '</dd></div>').join('') + '</dl>' +
+    (fields.length ? '<h3>Информация</h3><dl class="metadata">' + fields.map(([key,value]) =>
+      '<div><dt>' + key + '</dt><dd>' + escapeHtml(value) + '</dd></div>').join('') + '</dl>' : '') +
+    '<a class="product-category" data-related href="#category/' + app.category + '">Ещё в категории «' +
+    escapeHtml(category) + '»' + svg('chevron') + '</a>';
 }
 
 async function openApp(id) {
@@ -264,8 +296,10 @@ async function openApp(id) {
   const request = new AbortController();
   detailRequest = request;
   selectedApp = app;
-  showAppDetails(app, null, 'loading');
+  showAppDetails(app, null, app.bundleId ? 'catalog' : 'loading');
+  detail.scrollTop = 0;
   if (!detail.open) detail.showModal();
+  if (app.bundleId) return;
   try {
     const response = await fetch('api.php?id=' + encodeURIComponent(id), { signal: request.signal });
     const result = await response.json();
@@ -286,13 +320,19 @@ async function loadCatalog() {
   view.setAttribute('aria-busy', 'true');
   render();
   try {
-    const response = await fetch('apps2.json?v=3');
-    if (!response.ok) throw new Error('Catalog unavailable');
-    const catalog = await response.json();
+    const [catalog, additions] = await Promise.all(['apps2.json?v=3', 'catalog.json?v=1'].map(async path => {
+      const response = await fetch(path);
+      if (!response.ok) throw new Error('Catalog unavailable');
+      return response.json();
+    }));
     apps = catalog.apps.map(app => {
       const item = { ...app, id: String(app.appstoreId ?? '') };
       return { ...item, category: appCategory(item) };
     }).filter(app => /^\d+$/.test(app.id));
+    for (const item of additions) {
+      if (!/^[a-z0-9.-]+$/i.test(item.bundleId) || !Object.hasOwn(categories, item.category)) continue;
+      apps.push({ ...item, id: 'bundle-' + item.bundleId.toLowerCase() });
+    }
     catalogStatus = 'ready';
   } catch {
     catalogStatus = 'error';
@@ -305,7 +345,7 @@ nav.innerHTML = Object.entries(tabs).map(([key, [label, symbol]]) =>
   '<a href="#' + key + '">' + svg(symbol) + '<span>' + label + '</span></a>').join('');
 document.querySelectorAll('[data-icon]').forEach(node => { node.innerHTML = svg(node.dataset.icon); });
 document.getElementById('close-detail').addEventListener('click', () => detail.close());
-detail.addEventListener('close', () => { detailRequest?.abort(); selectedApp = undefined; });
+detail.addEventListener('close', () => { detailRequest?.abort(); selectedApp = undefined; render(); });
 detail.addEventListener('click', event => { if (event.target === detail) detail.close(); });
 document.addEventListener('error', event => {
   if (event.target.matches?.('.app-icon img')) event.target.remove();
@@ -321,6 +361,7 @@ document.addEventListener('click', event => {
       window.scrollTo(0, 0);
     }
   }
+  if (control.hasAttribute('data-related')) detail.close();
   if (control.dataset.app) openApp(control.dataset.app);
   if (control.dataset.favorite) {
     const id = control.dataset.favorite;
@@ -342,7 +383,7 @@ document.addEventListener('click', event => {
     control.setAttribute('aria-checked', theme === 'dark');
   }
   if (control.hasAttribute('data-about')) {
-    detailContent.innerHTML = '<h2 id="detail-title">О приложении</h2><p class="muted">ahmedov.apps — каталог приложений для iPhone. В карточке можно проверить, доступно ли восстановление.</p>';
+    detailContent.innerHTML = '<h2 id="detail-title">О приложении</h2><p class="muted">ahmedov.apps — каталог приложений для iPhone. Выбирайте приложения по категориям и сохраняйте их в избранное.</p>';
     detail.showModal();
   }
   if (control.hasAttribute('data-retry')) loadCatalog();
