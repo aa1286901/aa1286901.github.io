@@ -277,3 +277,20 @@ body:has(dialog[open]) { overflow: hidden; }
 .directory-filters a { padding: 8px 13px; border-radius: 18px; color: var(--muted); background: var(--panel); font-size: 14px; }
 .directory-filters [aria-pressed=true] { background: var(--tint); color: var(--accent); }
 @media (max-width: 380px) { .directory-stack .app-icon:last-child { display: none; } }
+
+.account { max-width: 610px; margin-inline: auto; }
+.account-header { display: flex; align-items: center; gap: 17px; padding: 8px 0 24px; }
+.account-avatar { width: 68px; height: 68px; display: grid; place-items: center; flex: none; border-radius: 50%; color: var(--accent); background: linear-gradient(145deg,var(--tint),var(--raised)); border: 1px solid var(--line); }
+.account-avatar svg { width: 33px; height: 33px; }
+.account-header h2 { font-size: clamp(22px,4vw,30px); }
+.account-header p, .account-session { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.library-link { display: flex; align-items: center; gap: 10px; min-height: 75px; border-radius: 18px; padding: 13px 16px; background: linear-gradient(110deg,var(--tint),var(--panel)); }
+.library-link > svg, .account .settings > * > svg:last-child { width: 15px; color: var(--muted); }
+.library-preview { display: flex; margin-left: auto; }
+.library-preview .app-icon { width: 25px; height: 25px; margin-left: -6px; border-radius: 7px; border: 1px solid var(--panel); }
+.setting-icon { display: grid; place-items: center; flex: none; width: 33px; height: 33px; border-radius: 10px; background: var(--raised); color: var(--accent); }
+.library-link .setting-icon { background: var(--accent); color: var(--accent-ink); }
+.account .group-title { margin: 26px 0 9px 5px; color: var(--muted); font-size: 14px; font-weight: 600; letter-spacing: 0; }
+.account .settings { margin: 0; border: 0; }
+.account .settings > * { min-height: 57px; }
+.account-session { margin: 16px 5px; }

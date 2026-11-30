@@ -1,6 +1,8 @@
 'use strict';
 
 const glyphs = {
+  moon: '<path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/>',
   home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
   bookmark: '<path d="M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4-6 4z"/>',
@@ -195,15 +197,21 @@ function categoryList() {
 
 function profile() {
   const dark = document.documentElement.dataset.theme !== 'light';
-  return '<h1>Профиль</h1><div class="profile-panel"><span class="avatar" aria-hidden="true">AA</span>' +
-    '<div><h2>Гостевой профиль</h2><p class="muted">Избранное хранится в этом браузере.</p></div></div>' +
-    '<div class="settings"><a href="#favorites">' + svg('bookmark') + '<span>Избранное</span><small>' +
-    apps.filter(app => favorites.has(app.id)).length + '</small>' + svg('chevron') + '</a>' +
-    '<div>' + svg('cloud') + '<span>Приложений найдено</span><small>' + found.size + '</small></div>' +
-    '<button type="button" data-theme-toggle role="switch" aria-checked="' + dark +
-    '"><span>Тёмная тема</span><i class="switch"></i></button>' +
-    '<a href="mailto:support@ahmedov.online">Поддержка' + svg('chevron') + '</a>' +
-    '<button type="button" data-about>О приложении' + svg('chevron') + '</button></div>';
+  const saved = apps.filter(app => favorites.has(app.id));
+  const preview = saved.slice(0, 3).map(app => appIcon(app)).join('');
+  return '<section class="account"><h1>Профиль</h1><header class="account-header">' +
+    '<span class="account-avatar">' + svg('user') + '</span><div><h2>Гостевой профиль</h2>' +
+    '<p>Избранное хранится в этом браузере.</p></div></header>' +
+    '<a class="library-link" href="#favorites"><span class="setting-icon">' + svg('bookmark') +
+    '</span><strong>Избранное</strong><span class="library-preview" aria-hidden="true">' + preview +
+    '</span><span>' + saved.length + '</span>' + svg('chevron') + '</a>' +
+    '<h2 class="group-title">Настройки</h2><div class="settings"><button type="button" data-theme-toggle role="switch" aria-checked="' +
+    dark + '"><span class="setting-icon">' + svg('moon') + '</span><span>Тёмная тема</span><i class="switch"></i></button></div>' +
+    '<h2 class="group-title">О магазине</h2><div class="settings"><a href="mailto:support@ahmedov.online">' +
+    '<span class="setting-icon">' + svg('chat') + '</span><span>Поддержка</span>' + svg('chevron') +
+    '</a><button type="button" data-about><span class="setting-icon">' + svg('info') +
+    '</span><span>О приложении</span>' + svg('chevron') + '</button></div>' +
+    (found.size ? '<p class="account-session">Доступны для установки в этой сессии: ' + found.size + '</p>' : '') + '</section>';
 }
 
 function route() {
@@ -365,7 +373,7 @@ async function loadCatalog() {
   view.setAttribute('aria-busy', 'true');
   render();
   try {
-    const [catalog, additions, media, russian] = await Promise.all(['apps2.json?v=3', 'catalog.json?v=1', 'product-media.json?v=1', 'russian.json?v=1'].map(async path => {
+    const [catalog, additions, media, russian] = await Promise.all(['apps2.json?v=3', 'catalog.json?v=1', 'product-media.json?v=1', 'russian.json?v=2'].map(async path => {
       if (path.startsWith('product-media')) {
         try {
           const response = await fetch(path);
@@ -387,6 +395,7 @@ async function loadCatalog() {
     }
     apps.push(...russian.apps);
     for (const app of apps) {
+      app.category = russian.primaryCategories[app.id] || app.category;
       const entry = russian.members[app.id];
       if (entry) {
         app.russian = entry;
