@@ -67,6 +67,7 @@ let apps = [];
 let catalogStatus = 'loading';
 let selectedApp;
 let detailRequest;
+const detailBatches = new Map();
 const found = new Set();
 const favorites = new Set(readPreference('ahmedov-favorites', []));
 document.documentElement.dataset.theme = readPreference('theme', 'dark') === 'light' ? 'light' : 'dark';
@@ -286,7 +287,7 @@ function productCover(app, cover) {
 }
 
 function screenshotGallery(app) {
-  const images = app.screenshots.map(safeIcon).filter(Boolean);
+  const images = (app.screenshots || []).map(safeIcon).filter(Boolean);
   if (!images.length) return '';
   return '<section class="product-previews"><h3>Скриншоты</h3>' +
     '<div class="preview-rail" tabindex="0" role="region" aria-label="Скриншоты приложения">' +
@@ -303,7 +304,7 @@ function productDescription(text) {
   return '<section class="product-description"><h3>Описание</h3>' + description + '</section>';
 }
 
-function showAppDetails(app, data, status) {
+function showAppDetails(app, data, status, detailsStatus) {
   const info = data || {};
   const category = categories[app.category][0];
   const title = info.title || app.title;
@@ -340,13 +341,56 @@ function showAppDetails(app, data, status) {
     '<div class="product-actions">' + action + favoriteButton(app) + '</div>' +
     (statusText[status] ? '<p class="product-status" role="status">' + statusText[status] + '</p>' : '') +
     screenshotGallery(app) +
-    productDescription(app.description) +
+    (app.description ? productDescription(app.description) :
+      detailsStatus === 'error'
+        ? '<p class="product-status">Не удалось загрузить описание. <button type="button" data-app="' + app.id + '">Повторить</button></p>'
+        : '<p class="product-status" role="status">Загрузка описания…</p>') +
     '<div class="product-facts-rail" tabindex="0" role="region" aria-label="Характеристики приложения">' +
     '<dl class="product-facts">' + facts.map(([label, value]) =>
       '<div><dt>' + label + '</dt><dd>' +
       (value ? escapeHtml(value) : '<span class="muted">Не указано</span>') + '</dd></div>').join('') +
     '</dl></div>' +
     similarApps(app) + '</article>';
+}
+
+async function fetchJSON(path) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(path, { signal: controller.signal });
+    if (!response.ok) throw new Error('Request failed: ' + response.status);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function getProductDetails(app) {
+  if (!detailBatches.has(app.details)) {
+    const request = fetchJSON('product-details/' + app.details)
+      .catch(error => {
+        detailBatches.delete(app.details);
+        throw error;
+      });
+    detailBatches.set(app.details, request);
+  }
+  const batch = await detailBatches.get(app.details);
+  if (!batch[app.id]) throw new Error('Product details missing');
+  return batch[app.id];
+}
+
+async function checkInstallation(id, signal) {
+  try {
+    const response = await fetch('api.php?id=' + encodeURIComponent(id), {
+      signal,
+    });
+    if (response.status === 404) return { status: 'unavailable' };
+    const result = await response.json();
+    if (response.ok && result.success && result.data) return { status: 'ready', data: result.data };
+  } catch {
+    // Keep the product details usable if the installation check fails.
+  }
+  return { status: 'error' };
 }
 
 async function openApp(id) {
@@ -356,23 +400,34 @@ async function openApp(id) {
   const request = new AbortController();
   detailRequest = request;
   selectedApp = app;
-  showAppDetails(app, null, app.catalogOnly ? 'catalog' : 'loading');
+  let product = app;
+  let detailsStatus = 'loading';
+  let installation = { status: app.catalogOnly ? 'catalog' : 'loading' };
+  const paint = () => {
+    if (!request.signal.aborted) showAppDetails(product, installation.data, installation.status, detailsStatus);
+  };
+
+  paint();
   detail.scrollTop = 0;
   if (!detail.open) detail.showModal();
-  if (app.catalogOnly) return;
-  try {
-    const response = await fetch('api.php?id=' + encodeURIComponent(id), { signal: request.signal });
-    const result = await response.json();
+
+  const details = getProductDetails(app).then(data => {
+    product = { ...app, ...data };
+    detailsStatus = 'ready';
+    paint();
+  }).catch(() => {
+    detailsStatus = 'error';
+    paint();
+  });
+
+  if (!app.catalogOnly) {
+    const result = await checkInstallation(id, request.signal);
     if (request.signal.aborted) return;
-    if (response.ok && result.success && result.data) {
-      found.add(id);
-      showAppDetails(app, result.data, 'ready');
-    } else {
-      showAppDetails(app, null, response.status === 404 ? 'unavailable' : 'error');
-    }
-  } catch {
-    if (!request.signal.aborted) showAppDetails(app, null, 'error');
+    installation = result;
+    if (result.data) found.add(id);
+    paint();
   }
+  await details;
 }
 
 async function loadCatalog() {
@@ -380,9 +435,7 @@ async function loadCatalog() {
   view.setAttribute('aria-busy', 'true');
   render();
   try {
-    const response = await fetch('products.json?v=2');
-    if (!response.ok) throw new Error('Catalog unavailable');
-    const products = await response.json();
+    const products = await fetchJSON('catalog-index.json');
     if (!Array.isArray(products)) throw new Error('Invalid product catalog');
     apps = products;
     catalogStatus = 'ready';
