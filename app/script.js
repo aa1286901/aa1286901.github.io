@@ -63,6 +63,7 @@ const detail = document.getElementById('detail');
 const detailContent = document.getElementById('detail-content');
 const nav = document.getElementById('tabs');
 let apps = [];
+let productMedia = {};
 let catalogStatus = 'loading';
 let selectedApp;
 let detailRequest;
@@ -247,6 +248,27 @@ function favoriteButton(app) {
     '">' + svg('bookmark') + '</button>';
 }
 
+function similarApps(app) {
+  const peers = apps.filter(item => item.category === app.category);
+  const index = peers.findIndex(item => item.id === app.id);
+  const next = peers.slice(index + 1).concat(peers.slice(0, index)).slice(0, 6);
+  if (!next.length) return '';
+  const pages = [];
+  for (let i = 0; i < next.length; i += 2) pages.push(appList(next.slice(i, i + 2)));
+  return '<section class="related"><h3>Похожие приложения</h3>' +
+    '<div class="shelf" tabindex="0" role="region" aria-label="Похожие приложения">' +
+    pages.join('') + '</div></section>';
+}
+
+function productCover(app, cover) {
+  const icon = safeIcon(app.img);
+  const banner = safeIcon(cover);
+  return '<div class="product-cover" aria-hidden="true">' +
+    (icon ? '<img class="cover-wash" src="' + escapeHtml(icon) + '" alt="">' : '') +
+    appIcon(app, 'cover-mark') +
+    (banner ? '<img class="cover-art" src="' + escapeHtml(banner) + '" alt="">' : '') + '</div>';
+}
+
 function showAppDetails(app, data, status) {
   const info = data || {};
   const category = categories[app.category][0];
@@ -267,26 +289,29 @@ function showAppDetails(app, data, status) {
     unavailable: 'Установка сейчас недоступна.',
     error: 'Не удалось проверить доступность установки.',
   };
-  let action = '';
+  const media = productMedia[app.id] || {};
+  const description = info.description || media.description;
+  let action = '<button class="download-cloud" disabled aria-label="Установка недоступна">' + svg('cloud') + '</button>';
   if (data) {
     const manifest = new URL(app.id + '/install.plist', 'https://ahmedov.online/app/');
-    action = '<a class="primary" href="itms-services://?action=download-manifest&amp;url=' +
-      encodeURIComponent(manifest.href) + '">' + svg('cloud') + 'Установить</a>';
+    action = '<a class="download-cloud" aria-label="Установить приложение" href="itms-services://?action=download-manifest&amp;url=' +
+      encodeURIComponent(manifest.href) + '">' + svg('cloud') + '</a>';
   } else if (status === 'error') {
-    action = '<button class="primary" data-app="' + app.id + '">Повторить</button>';
+    action = '<button class="download-cloud" aria-label="Повторить проверку установки" data-app="' + app.id + '">' + svg('cloud') + '</button>';
   }
-  detailContent.innerHTML = '<header class="product-header">' +
+  detailContent.innerHTML = productCover(app, media.cover) + '<article class="product-body"><header class="product-header">' +
     appIcon({ title, img: info.icon || app.img }, 'product-icon') +
-    '<div><h2 id="detail-title">' + escapeHtml(title) + '</h2><p class="muted">' +
-    escapeHtml(info.developer || app.artistName || category) + '</p></div></header>' +
-    '<div class="product-actions">' + action + favoriteButton(app) + '</div>' +
+    '<div><h2 id="detail-title">' + escapeHtml(title) + '</h2><a class="product-genre" data-related href="#category/' +
+    app.category + '">' + escapeHtml(category) + '</a><div class="product-actions">' + action + favoriteButton(app) +
+    '</div></div></header>' +
     (statusText[status] ? '<p class="product-status" role="status">' + statusText[status] + '</p>' : '') +
+    '<section class="product-description"><h3>Описание</h3><p>' +
+    escapeHtml(description || 'Описание пока не добавлено.') + '</p></section>' +
     '<dl class="product-facts">' + facts.map(([key,value]) =>
       '<div><dt>' + key + '</dt><dd>' + escapeHtml(value) + '</dd></div>').join('') + '</dl>' +
     (fields.length ? '<h3>Информация</h3><dl class="metadata">' + fields.map(([key,value]) =>
       '<div><dt>' + key + '</dt><dd>' + escapeHtml(value) + '</dd></div>').join('') + '</dl>' : '') +
-    '<a class="product-category" data-related href="#category/' + app.category + '">Ещё в категории «' +
-    escapeHtml(category) + '»' + svg('chevron') + '</a>';
+    similarApps(app) + '</article>';
 }
 
 async function openApp(id) {
@@ -320,11 +345,18 @@ async function loadCatalog() {
   view.setAttribute('aria-busy', 'true');
   render();
   try {
-    const [catalog, additions] = await Promise.all(['apps2.json?v=3', 'catalog.json?v=1'].map(async path => {
+    const [catalog, additions, media] = await Promise.all(['apps2.json?v=3', 'catalog.json?v=1', 'product-media.json?v=1'].map(async path => {
+      if (path.startsWith('product-media')) {
+        try {
+          const response = await fetch(path);
+          return response.ok ? await response.json() : {};
+        } catch { return {}; }
+      }
       const response = await fetch(path);
       if (!response.ok) throw new Error('Catalog unavailable');
       return response.json();
     }));
+    productMedia = media;
     apps = catalog.apps.map(app => {
       const item = { ...app, id: String(app.appstoreId ?? '') };
       return { ...item, category: appCategory(item) };
@@ -345,10 +377,10 @@ nav.innerHTML = Object.entries(tabs).map(([key, [label, symbol]]) =>
   '<a href="#' + key + '">' + svg(symbol) + '<span>' + label + '</span></a>').join('');
 document.querySelectorAll('[data-icon]').forEach(node => { node.innerHTML = svg(node.dataset.icon); });
 document.getElementById('close-detail').addEventListener('click', () => detail.close());
-detail.addEventListener('close', () => { detailRequest?.abort(); selectedApp = undefined; render(); });
+detail.addEventListener('close', () => { detailRequest?.abort(); selectedApp = undefined; detailContent.replaceChildren(); render(); });
 detail.addEventListener('click', event => { if (event.target === detail) detail.close(); });
 document.addEventListener('error', event => {
-  if (event.target.matches?.('.app-icon img')) event.target.remove();
+  if (event.target.matches?.('.app-icon img, .product-cover > img')) event.target.remove();
 }, true);
 
 document.addEventListener('click', event => {
