@@ -1,0 +1,794 @@
+{
+  "apps": [
+    {
+      "title": "1Password 7",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/c8/21/57/c821574f-4153-3432-693a-49f96d51d2d1/AppIcon-0-0-1x_U007emarketing-0-0-0-6-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/114x114bb.png",
+      "Id": "com.agilebits.onepassword-ios",
+      "version": "v.7.10.2",
+      "appstoreId": "568903335",
+      "fileSize": "93126585",
+      "artistName": "AgileBits Inc.",
+      "genre": "Productivity"
+    },
+    {
+      "title": "2ГИС",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/41/46/77/4146776c-0a9a-7a21-5e31-1816e2ea7f6d/MainAppIcon-0-0-1x_U007epad-0-1-0-85-220.png/114x114bb.png",
+      "Id": "ru.doublegis.grymmobile",
+      "version": "v.7.25.1",
+      "appstoreId": "481627348",
+      "fileSize": "354067101",
+      "artistName": "LLC &#34;DoubleGIS&#34;",
+      "genre": "Navigation"
+    },
+    {
+      "title": "AdGuard",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/50/0c/48/500c48d6-d7db-1388-7ef3-6da090275201/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/114x114bb.png",
+      "Id": "com.adguard.AdguardExtension",
+      "version": "v.4.5.21",
+      "appstoreId": "1047223162",
+      "fileSize": "51081368",
+      "artistName": "Adguard Software Limited",
+      "genre": "Utilities"
+    },
+    {
+      "title": "Adobe Acrobat Reader",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/0c/c7/72/0cc77222-24b4-f4be-1e0c-e18f34b6b065/ReleaseAppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.png/114x114bb.png",
+      "Id": "com.adobe.Adobe-Reader",
+      "version": "v.26.06.50",
+      "appstoreId": "469337564",
+      "fileSize": "382977265",
+      "artistName": "Adobe Inc.",
+      "genre": "Business"
+    },
+    {
+      "title": "Adobe Lightroom",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/9c/a7/46/9ca746c2-af1c-08b5-23cd-2e1313295a8e/AppIcon-0-1x_U007ephone-0-1-0-0-85-220-0.png/114x114bb.png",
+      "Id": "com.adobe.lrmobilephone",
+      "version": "v.11.4.10",
+      "appstoreId": "878783582",
+      "fileSize": "252440000",
+      "artistName": "Adobe Inc.",
+      "genre": "Photo &amp; Video"
+    },
+    {
+      "title": "Adobe Photoshop Express",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/99/f1/47/99f147ec-4e08-a3ee-586d-24113421cb28/AppIcon-0-0-1x_U007epad-0-9-0-85-220.png/114x114bb.png",
+      "Id": "com.adobe.PSMobile",
+      "version": "v.26.26.0",
+      "appstoreId": "331975235",
+      "fileSize": "309870025",
+      "artistName": "Adobe Inc.",
+      "genre": "Photo &amp; Video"
+    },
+    {
+      "title": "AliExpress",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/4e/a3/2b/4ea32b40-84eb-9125-5aa1-21adc3cdb116/MainAppIcon-0-0-1x_U007ephone-0-11-0-sRGB-85-220.png/114x114bb.png",
+      "Id": "ru.aliexpress.buyer",
+      "version": "v.8.84.1",
+      "appstoreId": "1516453498",
+      "fileSize": "112137701",
+      "artistName": "Alibaba.com (RU), LLC",
+      "genre": "Shopping"
+    },
+    {
+      "title": "Amediateka",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d7/68/d9/d768d94f-ba1b-3e2d-a772-a7566f844a43/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/114x114bb.png",
+      "Id": "com.spbtv.ag.tv.Amedia",
+      "version": "v.4.58.1",
+      "appstoreId": "695094274",
+      "fileSize": "132680291",
+      "artistName": "A serial LLC",
+      "genre": "Entertainment"
+    },
+    {
+      "title": "AmneziaVPN",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/de/9b/e3/de9be381-2630-e812-a274-ba855292fd7a/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/114x114bb.png",
+      "Id": "org.amnezia.AmneziaVPN",
+      "version": "v.4.8.21",
+      "appstoreId": "1600529900",
+      "fileSize": "77193193",
+      "artistName": "Privacy Technologies",
+      "genre": "Utilities"
+    },
+    {
+      "title": "AmneziaWG",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/f3/8a/c2/f38ac25f-8bb0-2d88-354b-f806e88b248b/AppIcon-0-0-85-220-0-0-5-0-2x.png/114x114bb.png",
+      "Id": "org.amnezia.awg",
+      "version": "v.2.0.2",
+      "appstoreId": "6478942365",
+      "fileSize": "29733450",
+      "artistName": "Privacy Technologies",
+      "genre": "Utilities"
+    },
+    {
+      "title": "CamScanner",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/5b/a8/5c/5ba85c5f-77a7-3de5-a57c-36857af9adc9/AppIconLite-0-0-1x_U007ephone-0-6-0-0-sRGB-85-220.png/114x114bb.png",
+      "Id": "com.intsig.CamScannerLite",
+      "version": "v.7.21.5",
+      "appstoreId": "388627783",
+      "fileSize": "276884620",
+      "artistName": "INTSIG Information Co., Ltd",
+      "genre": "Productivity"
+    },
+    {
+      "title": "CapCut",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/48/e6/55/48e655ee-cabd-4a34-6a08-59cfe56e5179/AppIcon.png/114x114bb.png",
+      "Id": "com.lemon.lvoverseas",
+      "version": "v.18.6.0",
+      "appstoreId": "1500855883",
+      "fileSize": "611550757",
+      "artistName": "Bytedance Pte. Ltd",
+      "genre": "Photo &amp; Video"
+    },
+    {
+      "title": "ChatGPT",
+      "img": "png",
+      "Id": "",
+      "version": "v.",
+      "appstoreId": "6448311069",
+      "fileSize": "",
+      "artistName": "",
+      "genre": ""
+    },
+    {
+      "title": "Claude",
+      "img": "png",
+      "Id": "",
+      "version": "v.",
+      "appstoreId": "6473753684",
+      "fileSize": "",
+      "artistName": "",
+      "genre": ""
+    },
+    {
+      "title": "CloudTips",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/7d/3a/b1/7d3ab160-f4af-cfe9-bc61-eb6a544858f4/AppIcon-0-0-1x_U007emarketing-0-11-0-0-85-220.png/114x114bb.png",
+      "Id": "ru.cloudtips.receiver",
+      "version": "v.2.36",
+      "appstoreId": "1561321728",
+      "fileSize": "63247297",
+      "artistName": "CloudPayments LLC",
+      "genre": "Food &amp; Drink"
+    },
+    {
+      "title": "DeepSeek",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/49/c2/86/49c286c3-6b3e-c900-9fde-94cb06fa4c33/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/114x114bb.png",
+      "Id": "com.deepseek.chat",
+      "version": "v.2.2.2",
+      "appstoreId": "6737597349",
+      "fileSize": "33419671",
+      "artistName": "杭州深度求索人工智能基础技术研究有限公司",
+      "genre": "Productivity"
+    },
+    {
+      "title": "DefaultVPN",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/fb/c4/f8/fbc4f801-1b1a-6bce-5890-7e4879af4a5f/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/114x114bb.png",
+      "Id": "org.amneziaUnipessoal.DefaultVPN",
+      "version": "v.1.0.11",
+      "appstoreId": "6744725017",
+      "fileSize": "78399559",
+      "artistName": "AMNEZIA UNIPESSOAL LDA",
+      "genre": "Utilities"
+    },
+    {
+      "title": "Discord",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/27/e0/e1/27e0e19b-e5ec-89a1-2841-20b2c593618f/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/114x114bb.png",
+      "Id": "com.hammerandchisel.discord",
+      "version": "v.337.0",
+      "appstoreId": "985746746",
+      "fileSize": "134132089",
+      "artistName": "Discord Inc.",
+      "genre": "Social Networking"
+    },
+    {
+      "title": "Dropbox",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/71/ac/86/71ac86cc-abbf-4cd3-28fd-b600ab2dceac/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/114x114bb.png",
+      "Id": "com.getdropbox.Dropbox",
+      "version": "v.482.2",
+      "appstoreId": "327630330",
+      "fileSize": "184368240",
+      "artistName": "Dropbox, Inc.",
+      "genre": "Productivity"
+    },
+    {
+      "title": "Duolingo",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f2/bd/55/f2bd5505-6aa2-f843-2b2c-61374fe6f178/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
+      "Id": "com.duolingo.DuolingoMobile",
+      "version": "v.7.131.0",
+      "appstoreId": "570060128",
+      "fileSize": "334638942",
+      "artistName": "Duolingo",
+      "genre": "Education"
+    },
+    {
+      "title": "Facebook",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/f7/7d/9b/f77d9b8f-1ea8-b201-791d-e06014b8b5d1/Icon-Production-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/114x114bb.png",
+      "Id": "com.facebook.Facebook",
+      "version": "v.570.0.0",
+      "appstoreId": "284882215",
+      "fileSize": "366672322",
+      "artistName": "Meta Platforms, Inc.",
+      "genre": "Social Networking"
+    },
+    {
+      "title": "Firefox",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c9/7a/95/c97a95ac-90a4-37bf-8210-0358bb27b67f/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/114x114bb.png",
+      "Id": "org.mozilla.ios.Firefox",
+      "version": "v.152.4",
+      "appstoreId": "989804926",
+      "fileSize": "284459941",
+      "artistName": "Mozilla",
+      "genre": "Utilities"
+    },
+    {
+      "title": "FixPrice",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7b/e9/0a/7be90a14-acc3-b780-73a3-9554de98264b/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/114x114bb.png",
+      "Id": "ru.fix-price.ios-app",
+      "version": "v.4.27.0",
+      "appstoreId": "1460007771",
+      "fileSize": "164864385",
+      "artistName": "FixPrice Russia",
+      "genre": "Shopping"
+    },
+    {
+      "title": "Gboard",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/36/9c/fa/369cfa1c-232c-5ba0-8589-3c82e9bf6852/AppIcon-0-0-1x_U007emarketing-0-0-0-9-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/114x114bb.png",
+      "Id": "com.google.keyboard",
+      "version": "v.2.3.19",
+      "appstoreId": "1091700242",
+      "fileSize": "58157769",
+      "artistName": "Google",
+      "genre": "Utilities"
+    },
+    {
+      "title": "Google",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/08/c3/f2/08c3f254-e6d3-b4f8-809a-fe44a5e5d1ac/SuperG_ios26-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-0-0-0-85-220.png/114x114bb.png",
+      "Id": "com.google.GoogleMobile",
+      "version": "v.429.1",
+      "appstoreId": "284815942",
+      "fileSize": "341109052",
+      "artistName": "Google",
+      "genre": "Utilities"
+    },
+    {
+      "title": "Google Authenticator",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/11/0f/93/110f93c3-6d2f-b505-f571-71c4a1752b9d/app_icon-0-0-1x_U007epad-0-0-0-1-0-0-0-85-220.png/114x114bb.png",
+      "Id": "com.google.Authenticator",
+      "version": "v.5.0.2",
+      "appstoreId": "388497605",
+      "fileSize": "27043569",
+      "artistName": "Google",
+      "genre": "Utilities"
+    },
+    {
+      "title": "Google Chrome",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/aa/f3/73/aaf37329-4990-6c49-dfb7-94e1ed785d2f/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-85-220.png/114x114bb.png",
+      "Id": "com.google.chrome.ios",
+      "version": "v.151.7922.25",
+      "appstoreId": "535886823",
+      "fileSize": "255593629",
+      "artistName": "Google",
+      "genre": "Utilities"
+    },
+    {
+      "title": "Google Drive",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e2/d4/fb/e2d4fb0d-4a8b-4b06-9daa-d2e9af27255b/drive_2026_ios-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-0-0-85-220.png/114x114bb.png",
+      "Id": "com.google.Drive",
+      "version": "v.4.2628.31200",
+      "appstoreId": "507874739",
+      "fileSize": "273022742",
+      "artistName": "Google",
+      "genre": "Productivity"
+    },
+    {
+      "title": "Google Photomath",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/0a/7f/46/0a7f4650-c4ad-91ed-a71c-388a3398839f/AppIcon-0-0-1x_U007emarketing-0-8-0-0-85-220.png/114x114bb.png",
+      "Id": "com.microblink.PhotoMath",
+      "version": "v.8.46.0",
+      "appstoreId": "919087726",
+      "fileSize": "22997386",
+      "artistName": "Google",
+      "genre": "Education"
+    },
+    {
+      "title": "Google TV",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6c/68/c3/6c68c3d5-2151-af9a-f08b-0ed76ed210ad/logo_google_tv_color-0-0-1x_U007emarketing-0-0-0-7-0-0-0-0-0-85-220.png/114x114bb.png",
+      "Id": "com.google.Movies",
+      "version": "v.3.33.00001",
+      "appstoreId": "746894884",
+      "fileSize": "55020305",
+      "artistName": "Google",
+      "genre": "Entertainment"
+    },
+    {
+      "title": "Google Документы",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9f/01/48/9f01484f-4153-6d85-0760-db3836c2f55b/docs_2026_ios-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-0-85-220.png/114x114bb.png",
+      "Id": "com.google.Docs",
+      "version": "v.1.2026.28104",
+      "appstoreId": "842842640",
+      "fileSize": "197057729",
+      "artistName": "Google",
+      "genre": "Productivity"
+    },
+    {
+      "title": "Google Карты",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/f7/b9/65/f7b965a9-44c6-4b9e-98b8-64112f6a9e7e/maps_2025-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-0-0-85-220.png/114x114bb.png",
+      "Id": "com.google.Maps",
+      "version": "v.26.29.1",
+      "appstoreId": "585027354",
+      "fileSize": "295581531",
+      "artistName": "Google",
+      "genre": "Navigation"
+    },
+    {
+      "title": "Google Переводчик",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/00/ab/99/00ab9941-679d-8a5b-65e6-6df82bc75b6a/TranslateApp-0-0-1x_U007epad-0-0-0-1-0-0-0-85-220.png/114x114bb.png",
+      "Id": "com.google.Translate",
+      "version": "v.10.28.310",
+      "appstoreId": "414706506",
+      "fileSize": "200063688",
+      "artistName": "Google",
+      "genre": "Reference"
+    },
+    {
+      "title": "Google Таблицы",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/f7/ca/0f/f7ca0fa4-5543-7b04-b15b-a18a872c57d4/sheets_2026_ios-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-0-85-220.png/114x114bb.png",
+      "Id": "com.google.Sheets",
+      "version": "v.1.2026.28100",
+      "appstoreId": "842849113",
+      "fileSize": "226623398",
+      "artistName": "Google",
+      "genre": "Productivity"
+    },
+    {
+      "title": "Google Фото",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/96/fc/2d/96fc2d2c-5f61-8c7f-3663-a7439fd6c70f/Photos-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-0-0-85-220.png/114x114bb.png",
+      "Id": "com.google.photos",
+      "version": "v.7.84.0",
+      "appstoreId": "962194608",
+      "fileSize": "312701680",
+      "artistName": "Google",
+      "genre": "Photo &amp; Video"
+    },
+    {
+      "title": "Grok",
+      "img": "png",
+      "Id": "",
+      "version": "v.",
+      "appstoreId": "6670324846",
+      "fileSize": "",
+      "artistName": "",
+      "genre": ""
+    },
+    {
+      "title": "Happ - Proxy Utility",
+      "img": "png",
+      "Id": "",
+      "version": "v.",
+      "appstoreId": "6504287215",
+      "fileSize": "",
+      "artistName": "",
+      "genre": ""
+    },
+    {
+      "title": "Happ - Proxy Utility Plus",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/52/24/2a/52242a17-d4b4-672b-f75b-017c0faa3d36/AppIcon-0-0-1x_U007euniversal-0-0-0-1-0-0-85-220.png/114x114bb.png",
+      "Id": "su.ffg.happ.plus",
+      "version": "v.4.13.0",
+      "appstoreId": "6746188973",
+      "fileSize": "298074706",
+      "artistName": "Flyfrog LLC",
+      "genre": "Utilities"
+    },
+    {
+      "title": "Happ - Proxy Utility+",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/eb/a4/0c/eba40c4c-2291-ebb2-e93c-7a4d977dfcec/AppIcon-0-0-1x_U007euniversal-0-0-0-1-0-0-85-220.png/114x114bb.png",
+      "Id": "su.ffg.happ.ruplus",
+      "version": "v.4.13.0",
+      "appstoreId": "6783623643",
+      "fileSize": "298067354",
+      "artistName": "Flyfrog LLC",
+      "genre": "Utilities"
+    },
+    {
+      "title": "HeadHunter",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d9/91/0b/d9910bc9-46d9-91eb-8949-9016c2eaaada/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
+      "Id": "ru.hh.iphone",
+      "version": "v.26.26",
+      "appstoreId": "502838820",
+      "fileSize": "205379635",
+      "artistName": "HeadHunter",
+      "genre": "Business"
+    },
+    {
+      "title": "Instagram",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/fd/4d/56/fd4d5647-b299-0ca9-67cd-a256af840bc4/Prod-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/114x114bb.png",
+      "Id": "com.burbn.instagram",
+      "version": "v.438.0.0",
+      "appstoreId": "389801252",
+      "fileSize": "481234946",
+      "artistName": "Instagram, Inc.",
+      "genre": "Photo &amp; Video"
+    },
+    {
+      "title": "Karing",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/3a/1c/5f/3a1c5ff7-3387-f86b-fedd-0f7ff17f98cb/AppIcon-85-220-4-0-0-2x-0-0.png/114x114bb.png",
+      "Id": "com.nebula.karing",
+      "version": "v.1.2.22",
+      "appstoreId": "6472431552",
+      "fileSize": "109261203",
+      "artistName": "Supernova Nebula LLC",
+      "genre": "Utilities"
+    },
+    {
+      "title": "Lamoda",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/b9/74/78/b974786a-02d7-e2e5-01f1-d2f5a26c1a2a/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
+      "Id": "com.lamoda.ios",
+      "version": "v.5.36.0",
+      "appstoreId": "777645417",
+      "fileSize": "428489467",
+      "artistName": "Lamoda",
+      "genre": "Shopping"
+    },
+    {
+      "title": "Mail.ru",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/49/cf/4a/49cf4a25-5f23-6b42-210f-b3736ed3143e/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
+      "Id": "ru.mail.mail",
+      "version": "v.15.92.0",
+      "appstoreId": "511310430",
+      "fileSize": "574537826",
+      "artistName": "VK LLC",
+      "genre": "Productivity"
+    },
+    {
+      "title": "Microsoft Copilot",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ef/99/cc/ef99cc2e-3630-734e-7b32-51bce9005a82/AppIcon_Production-0-0-1x_U007epad-0-4-85-220.png/114x114bb.png",
+      "Id": "com.microsoft.copilot",
+      "version": "v.440707001.30.0",
+      "appstoreId": "6472538445",
+      "fileSize": "153495260",
+      "artistName": "Microsoft Corporation",
+      "genre": "Productivity"
+    },
+    {
+      "title": "Microsoft Edge",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/0b/ce/d9/0bced9a1-79af-9105-1f09-3eda8f61cabe/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-0-85-220.png/114x114bb.png",
+      "Id": "com.microsoft.msedge",
+      "version": "v.150.4078.65",
+      "appstoreId": "1288723196",
+      "fileSize": "366623819",
+      "artistName": "Microsoft Corporation",
+      "genre": "Utilities"
+    },
+    {
+      "title": "Microsoft Excel",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/0e/ab/16/0eab16c0-e5cf-ec63-1c38-cab8c0245cf1/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-0-0-0-85-220.png/114x114bb.png",
+      "Id": "com.microsoft.Office.Excel",
+      "version": "v.2.111.5",
+      "appstoreId": "586683407",
+      "fileSize": "272249712",
+      "artistName": "Microsoft Corporation",
+      "genre": "Productivity"
+    },
+    {
+      "title": "Microsoft OneDrive",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/58/d9/ed/58d9ed95-5d71-f153-8746-fbf436314bae/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/114x114bb.png",
+      "Id": "com.microsoft.skydrive",
+      "version": "v.18.5.4",
+      "appstoreId": "477537958",
+      "fileSize": "260526492",
+      "artistName": "Microsoft Corporation",
+      "genre": "Productivity"
+    },
+    {
+      "title": "Microsoft Word",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8a/32/34/8a32345b-9366-b4cb-3b8a-eb75b35bbf3b/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-0-0-0-85-220.png/114x114bb.png",
+      "Id": "com.microsoft.Office.Word",
+      "version": "v.2.111.5",
+      "appstoreId": "586447913",
+      "fileSize": "294133787",
+      "artistName": "Microsoft Corporation",
+      "genre": "Productivity"
+    },
+    {
+      "title": "Netcraze",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/70/c1/62/70c1629a-4ec3-9e8a-2196-4bcfcb5aa7dd/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/114x114bb.png",
+      "Id": "ru.netcraze.app",
+      "version": "v.70",
+      "appstoreId": "6738113127",
+      "fileSize": "38302226",
+      "artistName": "Netcraze LLC",
+      "genre": "Utilities"
+    },
+    {
+      "title": "Okko",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d0/00/3a/d0003a92-e611-fd39-d454-e9c1f2598e27/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-0-85-220.png/114x114bb.png",
+      "Id": "ru.more.yotaplay",
+      "version": "v.14.4.0",
+      "appstoreId": "448868000",
+      "fileSize": "325226425",
+      "artistName": "Okko OOO",
+      "genre": "Entertainment"
+    },
+    {
+      "title": "Ozon",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/24/ab/82/24ab8272-d5b3-ab30-41ee-e7c35239f782/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/114x114bb.png",
+      "Id": "ru.ozon.OzonStore",
+      "version": "v.19.26.0",
+      "appstoreId": "407804998",
+      "fileSize": "343119973",
+      "artistName": "OZON.ru",
+      "genre": "Shopping"
+    },
+    {
+      "title": "Ozon Банк",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/41/01/75/41017552-195d-ca9f-d8e7-fecc61a4c62a/AppIconBank-0-0-1x_U007emarketing-0-8-0-85-220.png/114x114bb.png",
+      "Id": "ru.ozon.fintech.finance",
+      "version": "v.19.27.0",
+      "appstoreId": "1629869891",
+      "fileSize": "151673256",
+      "artistName": "OZON MARKETPLEIS KAZAKHSTAN, TOO",
+      "genre": "Finance"
+    },
+    {
+      "title": "Perplexity",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/56/04/ae/5604ae0d-a879-4686-daeb-444fa0c9e833/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-85-220.png/114x114bb.png",
+      "Id": "ai.perplexity.app",
+      "version": "v.26.28.1",
+      "appstoreId": "1668000334",
+      "fileSize": "154906329",
+      "artistName": "Perplexity AI, Inc.",
+      "genre": "Productivity"
+    },
+    {
+      "title": "Rutube",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/49/53/4d/49534df1-d686-6486-4bbf-1220692c3f02/AppIcon-0-0-1x_U007epad-0-0-85-220.png/114x114bb.png",
+      "Id": "ru.rutube.main",
+      "version": "v.46.6",
+      "appstoreId": "966511294",
+      "fileSize": "54736275",
+      "artistName": "Rutube",
+      "genre": "Entertainment"
+    },
+    {
+      "title": "Spark Mail",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/1b/33/63/1b336315-25e7-ce02-043f-14f7eb941cab/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-0-85-220.png/114x114bb.png",
+      "Id": "com.readdle.smartemail",
+      "version": "v.3.19.21",
+      "appstoreId": "997102246",
+      "fileSize": "526946175",
+      "artistName": "Readdle Technologies Limited",
+      "genre": "Productivity"
+    },
+    {
+      "title": "Streisand",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/fb/fd/e7/fbfde74a-55a9-6dc5-e0dc-38b927b0f46f/AppIcon-0-0-1x_U007epad-0-0-0-1-0-85-220.png/114x114bb.png",
+      "Id": "com.effect.streisand",
+      "version": "v.1.6.75",
+      "appstoreId": "6450534064",
+      "fileSize": "139564041",
+      "artistName": "ARCADIA ODYSSEY INC.",
+      "genre": "Utilities"
+    },
+    {
+      "title": "T2",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a8/f8/cc/a8f8ccee-5743-adfb-8345-cd9a9ad496c4/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/114x114bb.png",
+      "Id": "ru.tele2.selfcare",
+      "version": "v.6.45.0",
+      "appstoreId": "1010648429",
+      "fileSize": "218548578",
+      "artistName": "T2 MOBILE, LLC",
+      "genre": "Utilities"
+    },
+    {
+      "title": "Telegram",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/bd/eb/c5/bdebc573-5de3-f649-f199-83ccec4c519d/Telegram-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/114x114bb.png",
+      "Id": "ph.telegra.Telegraph",
+      "version": "v.12.9.1",
+      "appstoreId": "686449807",
+      "fileSize": "199674274",
+      "artistName": "Telegram FZ-LLC",
+      "genre": "Social Networking"
+    },
+    {
+      "title": "TikTok",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d0/d1/ea/d0d1eae0-540c-2a47-7977-6edd9f1898e3/TikTok_AppIcon26-0-0-1x_U007epad-0-1-0-85-220.png/114x114bb.png",
+      "Id": "com.zhiliaoapp.musically",
+      "version": "v.46.0.0",
+      "appstoreId": "835599320",
+      "fileSize": "545360047",
+      "artistName": "TikTok Ltd.",
+      "genre": "Entertainment"
+    },
+    {
+      "title": "V2Box",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/15/09/89/150989d0-89c0-883d-73b0-ca25607272e1/V2BoxIcon-0-0-1x_U007euniversal-0-1-85-220.png/114x114bb.png",
+      "Id": "hossin.asaadi.V2Box",
+      "version": "v.10.1.6",
+      "appstoreId": "6446814690",
+      "fileSize": "111489590",
+      "artistName": "techlaim",
+      "genre": "Utilities"
+    },
+    {
+      "title": "V2RayTun",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cc/1c/03/cc1c03b9-cdea-bb7c-b3a3-8217c8919631/AppIcon-0-0-85-220-0-5-0-2x.png/114x114bb.png",
+      "Id": "com.databridges.privacy.v2RayTun",
+      "version": "v.2.4.7",
+      "appstoreId": "6476628951",
+      "fileSize": "100247354",
+      "artistName": "DATABRIDGES TECHNOLOGIES LTD",
+      "genre": "Utilities"
+    },
+    {
+      "title": "Авито",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/f3/ac/14/f3ac141b-fb83-54d1-36c4-4db235025cc8/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/114x114bb.png",
+      "Id": "ru.avito.app",
+      "version": "v.200.5",
+      "appstoreId": "417281773",
+      "fileSize": "843675734",
+      "artistName": "LLC Doubletapp",
+      "genre": "Shopping"
+    },
+    {
+      "title": "Авито (Аукцион Au.ru)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/de/7a/61/de7a6138-4f97-0672-ebfa-8ff22e0437b2/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
+      "Id": "org.reactjs.native.prod.AuReactNativeApp",
+      "version": "v.224.0",
+      "appstoreId": "1467701468",
+      "fileSize": "579850284",
+      "artistName": "Au.ru",
+      "genre": "Shopping"
+    },
+    {
+      "title": "Автотека",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2a/b7/a4/2ab7a421-1ef9-2e8b-a147-10791b5ca87d/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/114x114bb.png",
+      "Id": "ru.abd.autoteka.application",
+      "version": "v.2.5.3",
+      "appstoreId": "1511897367",
+      "fileSize": "190912009",
+      "artistName": "CLEVER IT MEDIA, MASULIYATI CHEKLANGAN JAMIYATI",
+      "genre": "Reference"
+    },
+    {
+      "title": "Альфа-Банк (Деньги всем)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple112/v4/2a/79/94/2a7994e6-5383-29ef-f2a7-a9b08afcbc48/AppIconAKittyCash-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/114x114bb.png",
+      "Id": "com.kittycash.app",
+      "version": "v.1.1",
+      "appstoreId": "6444695749",
+      "fileSize": "333314384",
+      "artistName": "Algori.io",
+      "genre": "Utilities"
+    },
+    {
+      "title": "Альфа-Банк (Cashliner)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/7e/fa/7f/7efa7f0e-2082-4bda-7842-804e81a22567/AppIcon-1x_U007emarketing-0-7-0-85-220.png/114x114bb.png",
+      "Id": "com.cashline.app",
+      "version": "v.1.3.0",
+      "appstoreId": "6449499210",
+      "fileSize": "279383417",
+      "artistName": "Kuk Bakharev",
+      "genre": "Finance"
+    },
+    {
+      "title": "Альфа-Банк (Деньги есть)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple126/v4/bf/a1/1d/bfa11dca-aad9-55c9-6fb6-5a05f22036c0/AppIcon-1x_U007emarketing-0-7-0-85-220.png/114x114bb.png",
+      "Id": "com.assistmekz.app",
+      "version": "v.1.2",
+      "appstoreId": "6462336276",
+      "fileSize": "283874300",
+      "artistName": "KVELL LTD",
+      "genre": "Finance"
+    },
+    {
+      "title": "Альфа-Банк (Поровну)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/67/a4/7e/67a47e74-9e24-4cf5-b7e5-fa357143397b/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
+      "Id": "com.splitactivities.app",
+      "version": "v.28052025.3",
+      "appstoreId": "6739035108",
+      "fileSize": "421499504",
+      "artistName": "Eyup KECIYOKUSU",
+      "genre": "Finance"
+    },
+    {
+      "title": "Альфа-Банк (Альфото - Умная Камера)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/60/b9/5f/60b95fc3-d5e5-44f7-a026-e49477c722a0/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/114x114bb.png",
+      "Id": "com.alfoto.app",
+      "version": "v.2.0",
+      "appstoreId": "6755534634",
+      "fileSize": "346780902",
+      "artistName": "Selami SORGUNLU",
+      "genre": "Photo &amp; Video"
+    },
+    {
+      "title": "Альфа-Бизнес (Просто Бизнес)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple122/v4/8b/47/fb/8b47fb64-11ea-7d32-cbc7-75eac66eecd2/AppIcon-1x_U007emarketing-0-7-0-85-220.png/114x114bb.png",
+      "Id": "ru.bpmteams.business",
+      "version": "v.12.10.0",
+      "appstoreId": "1634185342",
+      "fileSize": "143627281",
+      "artistName": "BPMTeam LLC",
+      "genre": "Finance"
+    },
+    {
+      "title": "АльфаСтрахование",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/5d/1e/3b/5d1e3be6-6d69-26bd-2d22-e81d46f0be6e/AppIcon-0-0-1x_U007emarketing-0-7-0-0-sRGB-85-220.png/114x114bb.png",
+      "Id": "com.redmadrobot.alfastrahovanie",
+      "version": "v.3.34.2",
+      "appstoreId": "1039418352",
+      "fileSize": "116129911",
+      "artistName": "ALFASTRAKHOVANIE, PAO",
+      "genre": "Finance"
+    },
+    {
+      "title": "Банк Русский Стандарт",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/15/10/e4/1510e4f9-0439-718e-5719-2d5cb3a071c0/AppIcon-1x_U007ephone-0-1-0-85-220-0.png/114x114bb.png",
+      "Id": "com.rsins.rs",
+      "version": "v.6.47.3",
+      "appstoreId": "6446702225",
+      "fileSize": "122641952",
+      "artistName": "Русский Стандарт Страхование",
+      "genre": "Finance"
+    },
+    {
+      "title": "ВКонтакте",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/32/cd/25/32cd25a9-faae-d169-3330-4c855c1e4b52/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.png/114x114bb.png",
+      "Id": "com.vk.vkclient",
+      "version": "v.8.183",
+      "appstoreId": "564177498",
+      "fileSize": "437225945",
+      "artistName": "VK LLC",
+      "genre": "Social Networking"
+    },
+    {
+      "title": "ВК Музыка",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/34/f1/bc/34f1bc35-aaee-2b18-56d8-b338e797d775/AppIcon-0-0-1x_U007emarketing-0-6-0-P3-85-220.png/114x114bb.png",
+      "Id": "com.music.vk",
+      "version": "v.8.30",
+      "appstoreId": "1054372220",
+      "fileSize": "189498001",
+      "artistName": "VK LLC",
+      "genre": "Music"
+    },
+    {
+      "title": "ВТБ (Браузер Луна)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/86/25/57/8625570b-6898-143a-94a1-753caa0ace68/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/114x114bb.png",
+      "Id": "com.sapphire.browser",
+      "version": "v.6.7.3",
+      "appstoreId": "1665892408",
+      "fileSize": "297132885",
+      "artistName": "INNOVATIVE DEVELOPMENT LLC",
+      "genre": "Utilities"
+    },
+    {
+      "title": "Газпромбанк (YourShopper)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/95/4e/62/954e6282-b963-7c59-9f0b-c98bcde13220/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/114x114bb.png",
+      "Id": "ru.shopper.app.main.prod",
+      "version": "v.5.1.1",
+      "appstoreId": "6738935433",
+      "fileSize": "374874833",
+      "artistName": "Цифровой офис",
+      "genre": "Shopping"
+    },
+    {
+      "title": "Госключ",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/7a/fe/9f/7afe9fb6-5943-20fb-aeee-386f62f5b365/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
+      "Id": "ru.gosuslugi.goskey",
+      "version": "v.2.20.0",
+      "appstoreId": "1566096745",
+      "fileSize": "48476740",
+      "artistName": "Минкомсвязь РФ",
+      "genre": "Business"
+    },
+    {
+      "title": "Госуслуги",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/43/bc/9e/43bc9ece-4af1-0267-994c-c6e15b140886/AppIcon-0-1x_U007epad-0-1-85-220-0.png/114x114bb.png",
+      "Id": "com.minsvyaz.gosuslugi",
+      "version": "v.26.3.2",
+      "appstoreId": "1367959794",
+      "fileSize": "520625440",
+      "artistName": "Минкомсвязь РФ",
+      "genre": "Productivity"
+    }
+  ]
+}

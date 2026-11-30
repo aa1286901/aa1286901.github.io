@@ -1,0 +1,361 @@
+{
+  "apps": [
+    {
+      "title": "AmneziaVPN",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/de/9b/e3/de9be381-2630-e812-a274-ba855292fd7a/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/114x114bb.png",
+      "Id": "org.amnezia.AmneziaVPN",
+      "version": "v.4.8.21",
+      "appstoreId": "1600529900"
+    },
+    {
+      "title": "AmneziaWG",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/f3/8a/c2/f38ac25f-8bb0-2d88-354b-f806e88b248b/AppIcon-0-0-85-220-0-0-5-0-2x.png/114x114bb.png",
+      "Id": "org.amnezia.awg",
+      "version": "v.2.0.2",
+      "appstoreId": "6478942365"
+    },
+    {
+      "title": "ChatGPT",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/1b/b8/66/1bb86608-721f-bc92-5c02-1f2ddf30b055/AppIcon-0-0-1x_U007epad-0-0-0-1-0-P3-85-220.png/114x114bb.png",
+      "Id": "com.openai.chat",
+      "version": "v.1.2026.188",
+      "appstoreId": "6448311069"
+    },
+    {
+      "title": "Claude",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/09/56/f5/0956f5d8-19e7-5aab-24e5-6dc7cef01611/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
+      "Id": "com.anthropic.claude",
+      "version": "v.1.260716.0",
+      "appstoreId": "6473753684"
+    },
+    {
+      "title": "Google Gemini",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/46/a7/53/46a75369-61ed-b52a-0913-8b9b9a486a26/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-0-0-85-220.png/114x114bb.png",
+      "Id": "com.google.gemini",
+      "version": "v.1.2026.2770503",
+      "appstoreId": "6477489729"
+    },
+    {
+      "title": "Grok",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/65/5b/d9/655bd9e4-8257-db16-d96e-53665adb16e0/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-P3-0-85-220.png/114x114bb.png",
+      "Id": "ai.x.GrokApp",
+      "version": "v.1.4.8",
+      "appstoreId": "6670324846"
+    },
+    {
+      "title": "Happ - Proxy Utility",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/05/15/77/05157710-1029-b214-a8c3-135cd1e4027a/AppIcon-0-0-1x_U007euniversal-0-0-0-1-0-0-85-220.png/114x114bb.png",
+      "Id": "su.ffg.happ",
+      "version": "v.5.1.0",
+      "appstoreId": "6504287215"
+    },
+    {
+      "title": "Keenetic",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c2/35/ba/c235ba4f-31e1-228c-bb6e-b1cfe4b7b783/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/114x114bb.png",
+      "Id": "com.keenetic.app",
+      "version": "v.70",
+      "appstoreId": "1413650865"
+    },
+    {
+      "title": "Mail.ru",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/49/cf/4a/49cf4a25-5f23-6b42-210f-b3736ed3143e/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
+      "Id": "ru.mail.mail",
+      "version": "v.15.92.0",
+      "appstoreId": "511310430"
+    },
+    {
+      "title": "Okko",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d0/00/3a/d0003a92-e611-fd39-d454-e9c1f2598e27/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-0-85-220.png/114x114bb.png",
+      "Id": "ru.more.yotaplay",
+      "version": "v.14.4.0",
+      "appstoreId": "448868000"
+    },
+    {
+      "title": "Rave",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9e/9e/14/9e9e1486-46e1-e1ed-ba47-5f619aca8318/AppIcon-0-0-1x_U007emarketing-0-0-0-8-0-0-85-220.png/114x114bb.png",
+      "Id": "sh.weme.wemesh",
+      "version": "v.8.1.2",
+      "appstoreId": "929775122"
+    },
+    {
+      "title": "Roblox",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/96/84/da/9684da49-4027-e780-09e8-25d1dcc3950a/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/114x114bb.png",
+      "Id": "com.roblox.robloxmobile",
+      "version": "v.2.730.790",
+      "appstoreId": "431946152"
+    },
+    {
+      "title": "Rutube",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/49/53/4d/49534df1-d686-6486-4bbf-1220692c3f02/AppIcon-0-0-1x_U007epad-0-0-85-220.png/114x114bb.png",
+      "Id": "ru.rutube.main",
+      "version": "v.46.6",
+      "appstoreId": "966511294"
+    },
+    {
+      "title": "Spark Mail",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/1b/33/63/1b336315-25e7-ce02-043f-14f7eb941cab/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-0-85-220.png/114x114bb.png",
+      "Id": "com.readdle.smartemail",
+      "version": "v.3.19.21",
+      "appstoreId": "997102246"
+    },
+    {
+      "title": "Streisand",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/fb/fd/e7/fbfde74a-55a9-6dc5-e0dc-38b927b0f46f/AppIcon-0-0-1x_U007epad-0-0-0-1-0-85-220.png/114x114bb.png",
+      "Id": "com.effect.streisand",
+      "version": "v.1.6.75",
+      "appstoreId": "6450534064"
+    },
+    {
+      "title": "V2Box",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/15/09/89/150989d0-89c0-883d-73b0-ca25607272e1/V2BoxIcon-0-0-1x_U007euniversal-0-1-85-220.png/114x114bb.png",
+      "Id": "hossin.asaadi.V2Box",
+      "version": "v.10.1.6",
+      "appstoreId": "6446814690"
+    },
+    {
+      "title": "V2RayTun",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cc/1c/03/cc1c03b9-cdea-bb7c-b3a3-8217c8919631/AppIcon-0-0-85-220-0-5-0-2x.png/114x114bb.png",
+      "Id": "com.databridges.privacy.v2RayTun",
+      "version": "v.2.4.7",
+      "appstoreId": "6476628951"
+    },
+    {
+      "title": "Wildberries",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a1/f9/d9/a1f9d981-77bf-015d-80d0-029a2c53beb6/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/114x114bb.png",
+      "Id": "RU.WILDBERRIES.MOBILEAPP",
+      "version": "v.7.7.2001",
+      "appstoreId": "597880187"
+    },
+    {
+      "title": "Авито",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/f3/ac/14/f3ac141b-fb83-54d1-36c4-4db235025cc8/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/114x114bb.png",
+      "Id": "ru.avito.app",
+      "version": "v.200.5",
+      "appstoreId": "417281773"
+    },
+    {
+      "title": "Альфа-Банк (Поровну)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/67/a4/7e/67a47e74-9e24-4cf5-b7e5-fa357143397b/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
+      "Id": "com.splitactivities.app",
+      "version": "v.28052025.3",
+      "appstoreId": "6739035108"
+    },
+    {
+      "title": "Альфа-Банк (Альфото - Умная Камера)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/60/b9/5f/60b95fc3-d5e5-44f7-a026-e49477c722a0/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/114x114bb.png",
+      "Id": "com.alfoto.app",
+      "version": "v.2.0",
+      "appstoreId": "6755534634"
+    },
+    {
+      "title": "Альфа-Банк (Апгрейд - Умный помощник)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/3f/29/d3/3f29d3c3-c80e-233c-1352-a19f4f5ba547/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
+      "Id": "com.advancy.app",
+      "version": "v.1.2",
+      "appstoreId": "6774584229"
+    },
+    {
+      "title": "ВК Видео",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/bf/c4/97/bfc497b9-7c7b-327d-76ef-d81dcbdcdc7c/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/114x114bb.png",
+      "Id": "com.vk.vkvideo.prod",
+      "version": "v.8.183",
+      "appstoreId": "6447614666"
+    },
+    {
+      "title": "ВКонтакте",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/32/cd/25/32cd25a9-faae-d169-3330-4c855c1e4b52/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.png/114x114bb.png",
+      "Id": "com.vk.vkclient",
+      "version": "v.8.183",
+      "appstoreId": "564177498"
+    },
+    {
+      "title": "ВТБ (Сириус)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/7a/4a/e1/7a4ae123-f112-8c8b-aab7-0be6399aa982/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/114x114bb.png",
+      "Id": "com.sm.FlowTime",
+      "version": "v.2.0.1",
+      "appstoreId": "6749962031"
+    },
+    {
+      "title": "Госуслуги",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/43/bc/9e/43bc9ece-4af1-0267-994c-c6e15b140886/AppIcon-0-1x_U007epad-0-1-85-220-0.png/114x114bb.png",
+      "Id": "com.minsvyaz.gosuslugi",
+      "version": "v.26.3.2",
+      "appstoreId": "1367959794"
+    },
+    {
+      "title": "Макс",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/3c/78/4c/3c784c95-2fc7-270b-2d64-f224e96decb4/AppIcon-0-0-1x_U007ephone-0-1-sRGB-85-220.png/114x114bb.png",
+      "Id": "ru.oneme.app",
+      "version": "v.26.17.3",
+      "appstoreId": "6739530834"
+    },
+    {
+      "title": "Маруся",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/05/81/1f/05811fcf-6961-ed1f-1b60-fe728f708303/AppIcon-0-0-1x_U007emarketing-0-10-0-85-220.png/114x114bb.png",
+      "Id": "ru.mail.electroscope",
+      "version": "v.1.81.0",
+      "appstoreId": "1467719381"
+    },
+    {
+      "title": "МТС Банк",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple126/v4/df/8b/3b/df8b3b11-a424-2bd1-f481-b78f517b3440/AppIcon-0-1x_U007emarketing-0-7-0-sRGB-85-220.png/114x114bb.png",
+      "Id": "ru.mts.money",
+      "version": "v.1.62.0",
+      "appstoreId": "1184367593"
+    },
+    {
+      "title": "Облако Mail",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8b/1c/77/8b1c77b2-6e84-551d-da58-7c069cca900c/AppIcon-Store-0-0-1x_U007epad-0-1-0-85-220.png/114x114bb.png",
+      "Id": "ru.mail.cloud",
+      "version": "v.9.92.0",
+      "appstoreId": "696551382"
+    },
+    {
+      "title": "Одноклассники",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a4/91/56/a49156c9-c5fa-5dca-f0e0-23590da80826/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/114x114bb.png",
+      "Id": "ru.odnoklassniki.iphone",
+      "version": "v.11.63.1",
+      "appstoreId": "398465290"
+    },
+    {
+      "title": "ПСБ (Наливаем кофе)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/0c/14/0e/0c140e1b-ba0b-2267-f46f-cf3c42159a67/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/114x114bb.png",
+      "Id": "com.vasin.CoffeeAddicted",
+      "version": "v.1.4.1",
+      "appstoreId": "6754325353"
+    },
+    {
+      "title": "ПСБ (Чайная церемония)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/71/f3/78/71f378e9-1198-1172-4035-fbae1248813b/AppIcon-0-0-1x_U007ephone-0-1-85-220.jpeg/114x114bb.png",
+      "Id": "com.dvoe.teaceremony",
+      "version": "v.1.6.3",
+      "appstoreId": "6754700095"
+    },
+    {
+      "title": "Россельхозбанк Бизнес (Тракторный Клуб)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c6/72/4e/c6724e29-a134-cc53-0c20-3313590e7246/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/114x114bb.png",
+      "Id": "com.agro.agriculturalApplication",
+      "version": "v.1.0.5",
+      "appstoreId": "6761844867"
+    },
+    {
+      "title": "Сбербанк Онлайн",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple126/v4/e3/fd/6c/e3fd6cdc-3121-b117-6bac-f8a7f04e8e0c/AppIcon-1x_U007emarketing-0-7-0-P3-85-220.png/114x114bb.png",
+      "Id": "ru.sberbank.onlineiphone",
+      "version": "v.12.15.0",
+      "appstoreId": "492224193"
+    },
+    {
+      "title": "СберБанк Онлайн (Учёт Онлайн)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple126/v4/68/77/bc/6877bc7c-671e-2a9b-cc52-26770090f50d/AppIcon-1x_U007ephone-85-220.png/114x114bb.png",
+      "Id": "com.accountingonline.app",
+      "version": "v.15.3.0",
+      "appstoreId": "6473541769"
+    },
+    {
+      "title": "СберБанк Онлайн (Умный Онлайн)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/eb/81/6f/eb816f2b-7444-3b3e-2ce9-8937be2c9ef8/AppIcon-0-0-1x_U007ephone-0-0-85-220.png/114x114bb.png",
+      "Id": "com.smartonline.myapp",
+      "version": "v.15.10.0",
+      "appstoreId": "6478108541"
+    },
+    {
+      "title": "СберБанк Онлайн (Бюджет Онлайн)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cf/a8/36/cfa836b7-6db3-5926-f455-c8620c26b113/AppIcon-0-0-1x_U007ephone-0-0-85-220.png/114x114bb.png",
+      "Id": "com.bdgt.online",
+      "version": "v.16.0.0",
+      "appstoreId": "6636482626"
+    },
+    {
+      "title": "СберБанк Онлайн (Бюджет Онлайн)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/58/98/d3/5898d34e-9965-49ac-acca-b806bf579806/AppIcon-0-0-1x_U007ephone-0-85-220.png/114x114bb.png",
+      "Id": "com.budgetonline.ios",
+      "version": "v.16.0.1",
+      "appstoreId": "6499320220"
+    },
+    {
+      "title": "СберБанк Онлайн (Активы Онлайн)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2d/e0/fd/2de0fd84-a982-766b-95f4-d78ef24cf557/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/114x114bb.png",
+      "Id": "com.assetsonline.ios",
+      "version": "v.16.13.0",
+      "appstoreId": "6742457200"
+    },
+    {
+      "title": "СберБанк Онлайн (Финансы Онлайн)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/33/bd/c4/33bdc466-70f0-0b85-db0c-982201dbf5e7/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/114x114bb.png",
+      "Id": "com.digit.budg",
+      "version": "v.17.0.0",
+      "appstoreId": "6749261529"
+    },
+    {
+      "title": "СберБанк Онлайн (Семейный Онлайн)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/31/c7/15/31c7159d-8d1b-e798-b543-78ab325746b9/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/114x114bb.png",
+      "Id": "com.inv.gen",
+      "version": "v.17.6.1",
+      "appstoreId": "6769745089"
+    },
+    {
+      "title": "СБПэй Система Быстрых Платежей",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/3d/54/96/3d5496c6-d8e2-145d-8f06-1e884638c676/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/114x114bb.png",
+      "Id": "ru.nspk.sbpay",
+      "version": "v.1.11.8",
+      "appstoreId": "1574648369"
+    },
+    {
+      "title": "Совкомбанк (Мой Бюджет+)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/bd/a5/e6/bda5e6c9-b8fe-54bf-5b9d-f1044cb23d76/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/114x114bb.png",
+      "Id": "ru.mybudgetplus",
+      "version": "v.1.0.0",
+      "appstoreId": "6743214681"
+    },
+    {
+      "title": "Тинькофф",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/ef/63/5b/ef635b1d-82c1-d770-a5a4-cfc7fd650d81/AppIcon-0-1x_U007emarketing-0-7-0-85-220.png/114x114bb.png",
+      "Id": "ru.tcsbank.mobileclient",
+      "version": "v.6.13.5",
+      "appstoreId": "455652438"
+    },
+    {
+      "title": "Т-Банк (EasyCatch Sounder)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ce/10/e7/ce10e720-821a-81f8-0123-6d230ca261dd/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
+      "Id": "com.easycatch.sounder",
+      "version": "v.3.0.1",
+      "appstoreId": "6748913132"
+    },
+    {
+      "title": "Т-Банк (Clanstrix)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cd/1f/10/cd1f1004-3111-3b11-a2bb-4ba8323b54cc/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
+      "Id": "com.family.lore",
+      "version": "v.1.345.1",
+      "appstoreId": "6751548294"
+    },
+    {
+      "title": "Т-Банк (U Wheels)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/e8/d8/5e/e8d85e00-2472-d15d-635a-baaebbd1a240/AppIcon-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
+      "Id": "com.uvehicle.car.app",
+      "version": "v.1.13.1",
+      "appstoreId": "6751416092"
+    },
+    {
+      "title": "Т-Банк (Toastmas)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/22/3f/b4/223fb450-113d-e7e6-edc4-feefa3935723/ToastmasterMajorSymbol-0-0-1x_U007epad-0-1-85-220.png/114x114bb.png",
+      "Id": "com.toastmaster.app",
+      "version": "v.2.0.1",
+      "appstoreId": "6774629936"
+    },
+    {
+      "title": "Т-Инвестиции (Календарь Инвестора)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple126/v4/69/2a/c5/692ac582-46ff-5df0-e796-252d65254ecb/AppIcon-1x_U007epad-85-220.png/114x114bb.png",
+      "Id": "com.investtools.dividends.calendar",
+      "version": "v.1.0.6",
+      "appstoreId": "6473534105"
+    },
+    {
+      "title": "Т-Инвестиции (SilentFund)",
+      "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7c/40/5b/7c405b04-1863-97b7-17c6-8885ec8e051a/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/114x114bb.png",
+      "Id": "com.silentmap.app",
+      "version": "v.1.3",
+      "appstoreId": "6763549416"
+    }
+  ]
+}
