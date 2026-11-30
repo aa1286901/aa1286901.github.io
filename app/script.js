@@ -57,8 +57,6 @@ const categories = {
   tools: ['Утилиты и сервисы', 'grid'],
 };
 const popularIds = ['6448311069', '417281773', '564177498'];
-const aiIds = ['6448311069', '6473753684', '6477489729', '6670324846', '6472538445', '1668000334'];
-const networkIds = ['1600529900', '6478942365', '6504287215', '6450534064', '6446814690', '6476628951'];
 
 const view = document.getElementById('view');
 const search = document.getElementById('search');
@@ -66,7 +64,6 @@ const detail = document.getElementById('detail');
 const detailContent = document.getElementById('detail-content');
 const nav = document.getElementById('tabs');
 let apps = [];
-let productMedia = {};
 let catalogStatus = 'loading';
 let selectedApp;
 let detailRequest;
@@ -114,13 +111,6 @@ function appIcon(app, className = '') {
   return '<span class="app-icon ' + className + '"><span aria-hidden="true">' +
     escapeHtml(app.title?.charAt(0) || 'A') + '</span>' +
     (src ? '<img src="' + escapeHtml(src) + '" alt="" loading="lazy" decoding="async">' : '') + '</span>';
-}
-
-function appCategory(app) {
-  if (aiIds.includes(app.id)) return 'ai';
-  if (networkIds.includes(app.id)) return 'network';
-  if (app.id === '6447614666') return 'media';
-  return Object.keys(categories).find(key => categories[key][2] === app.genre && app.genre) || 'tools';
 }
 
 function popularApps() {
@@ -299,26 +289,23 @@ function showAppDetails(app, data, status) {
   const info = data || {};
   const category = categories[app.category][0];
   const title = info.title || app.title;
+  const system = app.system || (info.platform && /^ios$/i.test(info.platform) ? 'iOS' : info.platform);
+  const updated = app.updated
+    ? new Intl.DateTimeFormat('ru', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(app.updated))
+    : null;
   const facts = [
-    ['Категория', category], ['Версия', info.version || app.version],
-    ['Размер', info.fileSize || app.fileSize], ['Совместимость', app.system || info.platform],
-  ].filter(([, value]) => value);
-  const fields = [
-    ['Подборка', app.russian && 'Российские приложения'], ['Источник', app.russian?.sources.join(', ')],
-    ['История', app.russian?.archivedRemoval && 'В архиве Ahmedov отмечено удаление приложения'],
-    ['Разработчик', info.developer || app.artistName], ['Идентификатор', info.bundleId || app.bundleId],
-    ['Обновлено в каталоге', app.updated], ['Сборка', info.build], ['Возраст', info.ageRating],
-    ['Дата выхода', info.releaseDate], ['Тип продукта', info.productType],
-    ['Расширение', info.fileExtension], ['Последняя проверка', info.checkedAt],
-  ].filter(([, value]) => value);
+    ['Категория', category],
+    ['Версия', info.version || app.version],
+    ['Размер', info.fileSize || app.fileSize],
+    ['Совместимость', system],
+    ['Обновлено', updated],
+  ];
   const statusText = {
     catalog: 'Установочный файл пока не добавлен.',
     loading: 'Проверяем доступность установки…',
     unavailable: 'Установка сейчас недоступна.',
     error: 'Не удалось проверить доступность установки.',
   };
-  const media = productMedia[app.id] || {};
-  const description = info.description || app.description || media.description;
   let action = '<button class="download-cloud" disabled aria-label="Установка недоступна">' + svg('cloud') + '</button>';
   if (data) {
     const manifest = new URL(app.id + '/install.plist', 'https://ahmedov.online/app/');
@@ -327,18 +314,19 @@ function showAppDetails(app, data, status) {
   } else if (status === 'error') {
     action = '<button class="download-cloud" aria-label="Повторить проверку установки" data-app="' + app.id + '">' + svg('cloud') + '</button>';
   }
-  detailContent.innerHTML = productCover(app, media.cover) + '<article class="product-body"><header class="product-header">' +
+  detailContent.innerHTML = productCover(app, app.cover) + '<article class="product-body"><header class="product-header">' +
     appIcon({ title, img: info.icon || app.img }, 'product-icon') +
     '<div><h2 id="detail-title">' + escapeHtml(title) + '</h2><a class="product-genre" data-related href="#category/' +
     app.category + '">' + escapeHtml(category) + '</a><div class="product-actions">' + action + favoriteButton(app) +
     '</div></div></header>' +
     (statusText[status] ? '<p class="product-status" role="status">' + statusText[status] + '</p>' : '') +
     '<section class="product-description"><h3>Описание</h3><p>' +
-    escapeHtml(description || 'Описание пока не добавлено.') + '</p></section>' +
-    '<dl class="product-facts">' + facts.map(([key,value]) =>
-      '<div><dt>' + key + '</dt><dd>' + escapeHtml(value) + '</dd></div>').join('') + '</dl>' +
-    (fields.length ? '<h3>Информация</h3><dl class="metadata">' + fields.map(([key,value]) =>
-      '<div><dt>' + key + '</dt><dd>' + escapeHtml(value) + '</dd></div>').join('') + '</dl>' : '') +
+    escapeHtml(app.description) + '</p></section>' +
+    '<div class="product-facts-rail" tabindex="0" role="region" aria-label="Характеристики приложения">' +
+    '<dl class="product-facts">' + facts.map(([label, value]) =>
+      '<div><dt>' + label + '</dt><dd>' +
+      (value ? escapeHtml(value) : '<span class="muted">Не указано</span>') + '</dd></div>').join('') +
+    '</dl></div>' +
     similarApps(app) + '</article>';
 }
 
@@ -373,35 +361,11 @@ async function loadCatalog() {
   view.setAttribute('aria-busy', 'true');
   render();
   try {
-    const [catalog, additions, media, russian] = await Promise.all(['apps2.json?v=3', 'catalog.json?v=1', 'product-media.json?v=1', 'russian.json?v=2'].map(async path => {
-      if (path.startsWith('product-media')) {
-        try {
-          const response = await fetch(path);
-          return response.ok ? await response.json() : {};
-        } catch { return {}; }
-      }
-      const response = await fetch(path);
-      if (!response.ok) throw new Error('Catalog unavailable');
-      return response.json();
-    }));
-    productMedia = media;
-    apps = catalog.apps.map(app => {
-      const item = { ...app, id: String(app.appstoreId ?? '') };
-      return { ...item, category: appCategory(item) };
-    }).filter(app => /^\d+$/.test(app.id));
-    for (const item of additions) {
-      if (!/^[a-z0-9.-]+$/i.test(item.bundleId) || !Object.hasOwn(categories, item.category)) continue;
-      apps.push({ ...item, catalogOnly: true, id: 'bundle-' + item.bundleId.toLowerCase() });
-    }
-    apps.push(...russian.apps);
-    for (const app of apps) {
-      app.category = russian.primaryCategories[app.id] || app.category;
-      const entry = russian.members[app.id];
-      if (entry) {
-        app.russian = entry;
-        app.category = entry.category;
-      }
-    }
+    const response = await fetch('products.json?v=1');
+    if (!response.ok) throw new Error('Catalog unavailable');
+    const products = await response.json();
+    if (!Array.isArray(products)) throw new Error('Invalid product catalog');
+    apps = products;
     catalogStatus = 'ready';
   } catch {
     catalogStatus = 'error';
