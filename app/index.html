@@ -1,183 +1,33 @@
-<!DOCTYPE html>
-<html lang="ru">
-
+<!doctype html>
+<html lang="ru" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ahmedov.apps</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101014">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>ahmedov.apps — приложения для iPhone</title>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script src="script.js?v=3" defer></script>
 </head>
-
 <body>
-  <!-- ===== HOME ===== -->
-  <section class="screen active" id="screen-home" data-tab="home">
-    <header class="home-header">
-      <div class="home-header-content">
-        <div class="logo-pill">
-          <div class="logo-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/>
-              <line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-          </div>
-          <span>ahmedov.apps</span>
-        </div>
-      </div>
-    </header>
-
-    <div class="search-section">
-      <div class="search-field">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"/>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-        </svg>
-        <input type="text" id="search-input" placeholder="Поиск приложения" autocomplete="off" />
-      </div>
-    </div>
-
-    <div class="categories-scroll" id="categories-scroll">
-      <div class="categories-track" id="categories-track"></div>
-    </div>
-
-    <div class="apps-list" id="apps-list"></div>
-  </section>
-
-  <!-- ===== APP FOUND ===== -->
-  <section class="screen" id="screen-found" data-tab="home">
-    <div class="screen-inner">
-      <button class="back-btn" onclick="showScreen('home')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="15 18 9 12 15 6"/>
-        </svg>
-      </button>
-
-      <div class="app-hero" id="found-hero"></div>
-      <div class="app-details" id="found-details"></div>
-      <div class="app-actions" id="found-actions"></div>
-    </div>
-  </section>
-
-  <!-- ===== APP NOT FOUND ===== -->
-  <section class="screen" id="screen-notfound">
-    <div class="screen-inner">
-      <button class="back-btn" onclick="showScreen('home')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="15 18 9 12 15 6"/>
-        </svg>
-      </button>
-
-      <div class="notfound-content" id="notfound-content"></div>
-    </div>
-  </section>
-
-  <!-- ===== PROFILE ===== -->
-  <section class="screen" id="screen-profile" data-tab="profile">
-    <div class="screen-inner">
-      <h1 class="profile-title">Профиль</h1>
-
-      <div class="profile-card glass">
-        <div class="profile-header">
-          <div class="profile-avatar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-              <circle cx="12" cy="7" r="4"/>
-            </svg>
-          </div>
-          <div class="profile-name">Гость</div>
-        </div>
-      </div>
-
-      <div class="profile-group">
-        <div class="glass profile-stat-row">
-          <span class="stat-label">Приложений найдено</span>
-          <span class="stat-value" id="stat-count">0</span>
-        </div>
-      </div>
-
-      <div class="profile-group">
-        <div class="glass profile-link-row" onclick="showAbout()">
-          <span>О приложении</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="9 18 15 12 9 6"/>
-          </svg>
-        </div>
-        <div class="glass profile-link-row" onclick="showSupport()">
-          <span>Поддержка</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="9 18 15 12 9 6"/>
-          </svg>
-        </div>
-      </div>
-
-      <div class="profile-group">
-        <div class="glass profile-toggle-row" onclick="toggleTheme()">
-          <span>Тёмная тема</span>
-          <div class="toggle-indicator active" id="theme-toggle">
-            <div class="toggle-dot"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="profile-group profile-group-bottom">
-        <div class="version-text">ahmedov.apps v1.0</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== ABOUT MODAL ===== -->
-  <div class="modal-overlay" id="modal-about">
-    <div class="modal glass">
-      <div class="modal-content">
-        <h2 class="modal-title">О приложении</h2>
-        <p class="modal-text">ahmedov.apps — каталог приложений App Store с возможностью восстановления.</p>
-        <p class="modal-text">Выберите приложение из списка и нажмите «Восстановить», чтобы установить его на ваше устройство.</p>
-        <button class="modal-btn" onclick="closeModal('modal-about')">Закрыть</button>
-      </div>
-    </div>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="wordmark" href="#overview"><span class="brand-icon" data-icon="cloud"></span> <span>ahmedov<span class="accent">.apps</span></span></a>
+      <nav id="tabs" aria-label="Разделы"></nav>
+      <a class="sidebar-support" href="mailto:support@ahmedov.online">Поддержка</a>
+    </aside>
+    <main>
+      <header class="topbar">
+        <a class="wordmark mobile-brand" href="#overview"><span class="brand-icon" data-icon="cloud"></span> <span>ahmedov<span class="accent">.apps</span></span></a>
+        <label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Поиск приложений" aria-label="Поиск приложений"></label>
+      </header>
+      <div id="view" aria-busy="true"><h1>Обзор</h1><p class="muted" role="status">Загрузка каталога…</p></div>
+    </main>
   </div>
-
-  <!-- ===== SUPPORT MODAL ===== -->
-  <div class="modal-overlay" id="modal-support">
-    <div class="modal glass">
-      <div class="modal-content">
-        <h2 class="modal-title">Поддержка</h2>
-        <p class="modal-text">Если у вас возникли вопросы, напишите нам:</p>
-        <a href="mailto:support@ahmedov.online" class="modal-email">support@ahmedov.online</a>
-        <button class="modal-btn" onclick="closeModal('modal-support')">Закрыть</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== LOADING OVERLAY ===== -->
-  <div class="loading-overlay" id="loading-overlay">
-    <div class="loading-card glass">
-      <div class="loading-spinner"></div>
-      <p class="loading-text">Проверка истории покупок…</p>
-    </div>
-  </div>
-
-  <!-- ===== BOTTOM TAB BAR ===== -->
-  <nav class="tabbar" id="tabbar">
-    <button class="tabbar-item active" data-tab="home" onclick="switchTab('home')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-        <polyline points="9 22 9 12 15 12 15 22"/>
-      </svg>
-      <span>Главная</span>
-    </button>
-    <button class="tabbar-item" data-tab="profile" onclick="switchTab('profile')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-        <circle cx="12" cy="7" r="4"/>
-      </svg>
-      <span>Профиль</span>
-    </button>
-  </nav>
-
-  <script src="script.js?v=2"></script>
+  <dialog id="detail" aria-labelledby="detail-title">
+    <button type="button" class="icon-button close" id="close-detail" aria-label="Закрыть" data-icon="close"></button>
+    <div id="detail-content"></div>
+  </dialog>
 </body>
-
 </html>
