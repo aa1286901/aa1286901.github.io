@@ -259,3 +259,21 @@ body:has(dialog[open]) { overflow: hidden; }
 .related .shelf { margin-top: 8px; grid-auto-columns: 91%; gap: 16px; }
 .related .shelf:not(:has(.app-list + .app-list)) { grid-auto-columns: 100%; }
 .related .app-row:last-child { border: 0; }
+
+.directory-feature, .directory-list a { display: flex; align-items: center; gap: 14px; }
+.directory-feature { padding: 21px 18px; border-radius: 18px; background: linear-gradient(115deg,var(--tint),var(--panel)); margin-bottom: 20px; }
+.directory-feature strong { display: block; font-size: clamp(19px,3vw,26px); line-height: 1.13; letter-spacing: -.035em; }
+.directory-feature small { display: block; margin-top: 5px; color: var(--muted); }
+.directory-stack { display: flex; flex: none; padding-left: 7px; margin-left: auto; }
+.directory-stack .app-icon { width: 34px; height: 34px; border: 2px solid var(--panel); border-radius: 9px; margin-left: -7px; }
+.directory-list { padding: 0 16px; margin: 0; list-style: none; border-radius: 16px; background: var(--panel); }
+.directory-list li + li { border-top: 1px solid var(--line); }
+.directory-list a { min-height: 61px; padding: 8px 0; }
+.directory-list .app-icon { width: 36px; height: 36px; border-radius: 9px; }
+.directory-list strong { font-weight: 570; }
+.directory-list small { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.directory-feature > svg, .directory-list svg { width: 15px; color: var(--muted); }
+.directory-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.directory-filters a { padding: 8px 13px; border-radius: 18px; color: var(--muted); background: var(--panel); font-size: 14px; }
+.directory-filters [aria-pressed=true] { background: var(--tint); color: var(--accent); }
+@media (max-width: 380px) { .directory-stack .app-icon:last-child { display: none; } }
