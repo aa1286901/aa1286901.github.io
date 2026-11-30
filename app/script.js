@@ -285,6 +285,24 @@ function productCover(app, cover) {
     (banner ? '<img class="cover-art" src="' + escapeHtml(banner) + '" alt="">' : '') + '</div>';
 }
 
+function screenshotGallery(app) {
+  const images = app.screenshots.map(safeIcon).filter(Boolean);
+  if (!images.length) return '';
+  return '<section class="product-previews"><h3>Скриншоты</h3>' +
+    '<div class="preview-rail" tabindex="0" role="region" aria-label="Скриншоты приложения">' +
+    images.map((url, index) => '<img src="' + escapeHtml(url) + '" loading="lazy" decoding="async" alt="Скриншот ' +
+      (index + 1) + '">').join('') + '</div></section>';
+}
+
+function productDescription(text) {
+  const split = text.length > 650 ? text.lastIndexOf(' ', 480) : -1;
+  const description = split > 0
+    ? '<p>' + escapeHtml(text.slice(0, split)) + '</p><details><summary>Читать далее</summary><p>' +
+      escapeHtml(text.slice(split).trim()) + '</p></details>'
+    : '<p>' + escapeHtml(text) + '</p>';
+  return '<section class="product-description"><h3>Описание</h3>' + description + '</section>';
+}
+
 function showAppDetails(app, data, status) {
   const info = data || {};
   const category = categories[app.category][0];
@@ -298,6 +316,7 @@ function showAppDetails(app, data, status) {
     ['Версия', info.version || app.version],
     ['Размер', info.fileSize || app.fileSize],
     ['Совместимость', system],
+    ['Разработчик', app.artistName || info.developer],
     ['Обновлено', updated],
   ];
   const statusText = {
@@ -306,22 +325,22 @@ function showAppDetails(app, data, status) {
     unavailable: 'Установка сейчас недоступна.',
     error: 'Не удалось проверить доступность установки.',
   };
-  let action = '<button class="download-cloud" disabled aria-label="Установка недоступна">' + svg('cloud') + '</button>';
+  let action = '<button class="download-cloud" disabled aria-label="Установка недоступна">' + svg('cloud') + '<span>Установить</span></button>';
   if (data) {
     const manifest = new URL(app.id + '/install.plist', 'https://ahmedov.online/app/');
     action = '<a class="download-cloud" aria-label="Установить приложение" href="itms-services://?action=download-manifest&amp;url=' +
-      encodeURIComponent(manifest.href) + '">' + svg('cloud') + '</a>';
+      encodeURIComponent(manifest.href) + '">' + svg('cloud') + '<span>Установить</span></a>';
   } else if (status === 'error') {
-    action = '<button class="download-cloud" aria-label="Повторить проверку установки" data-app="' + app.id + '">' + svg('cloud') + '</button>';
+    action = '<button class="download-cloud" aria-label="Повторить проверку установки" data-app="' + app.id + '">' + svg('cloud') + '<span>Повторить</span></button>';
   }
   detailContent.innerHTML = productCover(app, app.cover) + '<article class="product-body"><header class="product-header">' +
     appIcon({ title, img: info.icon || app.img }, 'product-icon') +
     '<div><h2 id="detail-title">' + escapeHtml(title) + '</h2><a class="product-genre" data-related href="#category/' +
-    app.category + '">' + escapeHtml(category) + '</a><div class="product-actions">' + action + favoriteButton(app) +
-    '</div></div></header>' +
+    app.category + '">' + escapeHtml(category) + '</a></div></header>' +
+    '<div class="product-actions">' + action + favoriteButton(app) + '</div>' +
     (statusText[status] ? '<p class="product-status" role="status">' + statusText[status] + '</p>' : '') +
-    '<section class="product-description"><h3>Описание</h3><p>' +
-    escapeHtml(app.description) + '</p></section>' +
+    screenshotGallery(app) +
+    productDescription(app.description) +
     '<div class="product-facts-rail" tabindex="0" role="region" aria-label="Характеристики приложения">' +
     '<dl class="product-facts">' + facts.map(([label, value]) =>
       '<div><dt>' + label + '</dt><dd>' +
@@ -361,7 +380,7 @@ async function loadCatalog() {
   view.setAttribute('aria-busy', 'true');
   render();
   try {
-    const response = await fetch('products.json?v=1');
+    const response = await fetch('products.json?v=2');
     if (!response.ok) throw new Error('Catalog unavailable');
     const products = await response.json();
     if (!Array.isArray(products)) throw new Error('Invalid product catalog');
@@ -382,6 +401,11 @@ detail.addEventListener('close', () => { detailRequest?.abort(); selectedApp = u
 detail.addEventListener('click', event => { if (event.target === detail) detail.close(); });
 document.addEventListener('error', event => {
   if (event.target.matches?.('.app-icon img, .product-cover > img')) event.target.remove();
+  if (event.target.matches?.('.preview-rail img')) {
+    const rail = event.target.parentElement;
+    event.target.remove();
+    if (!rail.children.length) rail.closest('.product-previews').remove();
+  }
 }, true);
 
 document.addEventListener('click', event => {
