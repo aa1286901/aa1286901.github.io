@@ -180,7 +180,7 @@ function categoryList() {
       '<strong>' + title + '</strong><small>' + list.length + '</small>' + svg('chevron') + '</a></li>';
   }).join('');
   const local = apps.filter(app => app.russian);
-  const samples = ['Сбербанк Онлайн (Оригинал)', 'ВКонтакте', 'Госуслуги']
+  const samples = ['СберБанк Онлайн', 'ВКонтакте', 'Госуслуги']
     .map(title => local.find(app => app.title === title)).filter(Boolean);
   return '<h1>Категории</h1><a class="directory-feature" href="#category/russian"><div>' +
     '<strong>Российские приложения</strong><small>В подборке · ' + local.length + '</small></div>' +
@@ -311,7 +311,8 @@ function productDescription(text) {
 function showAppDetails(app, data, status, detailsStatus) {
   const info = data || {};
   const category = categories[app.category][0];
-  const title = info.title || app.title;
+  const title = app.canonicalBrand ? app.title : (info.title || app.title);
+  const icon = app.canonicalBrand ? app.img : (info.icon || app.img);
   const system = app.system || (info.platform && /^ios$/i.test(info.platform) ? 'iOS' : info.platform);
   const updated = app.updated
     ? new Intl.DateTimeFormat('ru', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(app.updated))
@@ -339,11 +340,12 @@ function showAppDetails(app, data, status, detailsStatus) {
     action = '<button class="download-cloud" aria-label="Повторить проверку установки" data-app="' + app.id + '">' + svg('cloud') + '<span>Повторить</span></button>';
   }
   detailContent.innerHTML = productCover(app, app.cover) + '<article class="product-body"><header class="product-header">' +
-    appIcon({ title, img: info.icon || app.img }, 'product-icon') +
+    appIcon({ title, img: icon }, 'product-icon') +
     '<div><h2 id="detail-title">' + escapeHtml(title) + '</h2><a class="product-genre" data-related href="#category/' +
     app.category + '">' + escapeHtml(category) + '</a></div></header>' +
     '<div class="product-actions">' + action + favoriteButton(app) + '</div>' +
     (statusText[status] ? '<p class="product-status" role="status">' + statusText[status] + '</p>' : '') +
+    (app.installAlias ? '<p class="product-status">Сборка в App Store — ' + escapeHtml(app.installAlias) + '</p>' : '') +
     screenshotGallery(app) +
     (app.description ? productDescription(app.description) :
       detailsStatus === 'error'
@@ -442,6 +444,16 @@ async function loadCatalog() {
     const products = await fetchJSON('catalog-index.json');
     if (!Array.isArray(products)) throw new Error('Invalid product catalog');
     apps = products;
+    let favoritesChanged = false;
+    for (const app of apps) {
+      for (const formerId of app.formerIds || []) {
+        if (favorites.delete(formerId)) {
+          favorites.add(app.id);
+          favoritesChanged = true;
+        }
+      }
+    }
+    if (favoritesChanged) writePreference('ahmedov-favorites', JSON.stringify([...favorites]));
     catalogStatus = 'ready';
   } catch {
     catalogStatus = 'error';
