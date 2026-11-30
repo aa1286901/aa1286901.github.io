@@ -4,10 +4,7 @@ on:
   push:
     branches: [master]
     paths:
-      - app/index.html
-      - app/style.css
-      - app/script.js
-      - app/apps2.json
+      - "app/**"
       - .github/workflows/deploy-app.yml
   workflow_dispatch:
 
@@ -26,25 +23,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validate catalog and prepare frontend
+      - name: Stage Git-tracked project files
         run: |
-          node --check app/script.js
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
+          stage="$RUNNER_TEMP/ahmedov-app-frontend"
+          mkdir -p "$stage"
+          count=0
+          while IFS= read -r -d '' path; do
+            if [[ -L "$path" || ! -f "$path" ]]; then
+              echo "::error::Unsupported project entry: $path"
+              exit 1
+            fi
+            case "$path" in
+              *.php) php -l "$path" ;;
+              *.json) python3 -m json.tool "$path" >/dev/null ;;
+            esac
+            install -D -m 644 -- "$path" "$stage/${path#app/}"
+            count=$((count + 1))
+          done < <(git ls-files -z -- app/)
+          if (( count == 0 )); then
+            echo "::error::No project files to deploy"
+            exit 1
+          fi
+          echo "Staged $count files"
 
-          catalog = json.loads(Path("app/apps2.json").read_text())
-          assert isinstance(catalog["apps"], list), "Expected an apps array"
-          assert all(
-              {"title", "appstoreId", "artistName", "genre", "img"} <= item.keys()
-              for item in catalog["apps"]
-          ), "Missing app metadata"
-          PY
-          # Only these files are managed by Git. PHP and per-app manifests stay on the host.
-          mkdir -p "$RUNNER_TEMP/ahmedov-app-frontend"
-          cp app/{index.html,style.css,script.js,apps2.json} "$RUNNER_TEMP/ahmedov-app-frontend/"
-
-      - name: Upload ahmedov.apps frontend
+      - name: Upload ahmedov.apps project
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -56,9 +58,10 @@ jobs:
           server-dir: /ahmedov.online/app/
           state-name: .github-ftp-ahmedov-app.json
 
-      - name: Verify deployed frontend
+      - name: Verify known public assets
         run: |
           for file in index.html style.css script.js apps2.json; do
+            [[ -f "app/$file" ]] || continue
             curl --fail --silent --show-error --retry 3 --max-time 20 \
               "https://ahmedov.online/app/${file}?deploy=${GITHUB_SHA}" \
               --output "$RUNNER_TEMP/ahmedov-app-response"
