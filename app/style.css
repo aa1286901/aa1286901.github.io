@@ -44,17 +44,17 @@ h3 { font-size: 18px; }
 .sidebar { position: sticky; top: 0; align-self: start; height: 100dvh; border-right: 1px solid var(--line); padding: 35px 20px 22px; display: flex; flex-direction: column; }
 .wordmark { display: inline-flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 760; letter-spacing: -.06em; white-space: nowrap; }
 .accent { color: var(--accent); }
-.brand-icon { display: grid; place-items: center; width: 34px; height: 34px; background: var(--tint); color: var(--accent); border: 1px solid var(--line); border-radius: 10px; }
-.brand-icon svg { width: 18px; height: 18px; }
+.brand-icon { display: block; flex: none; width: 36px; height: 36px; border-radius: 9px; }
 .sidebar nav { display: grid; gap: 5px; margin-top: 42px; }
 .sidebar nav a { display: flex; align-items: center; gap: 12px; color: var(--muted); padding: 11px 12px; border-radius: 11px; font-weight: 600; }
 .sidebar nav a:hover { background: var(--panel); color: var(--ink); }
 .sidebar nav a[aria-current="page"] { color: var(--accent); background: var(--tint); }
 .sidebar-support { color: var(--muted); font-size: 13px; margin-top: auto; padding: 10px 12px; }
 main { min-width: 0; padding: 26px clamp(28px, 5vw, 76px) 64px; }
-.topbar { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 18px; }
-.mobile-brand { display: none; }
-.search { display: flex; align-items: center; gap: 9px; min-height: 41px; width: min(100%, 290px); padding: 0 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); color: var(--muted); }
+.topbar, .mobile-brand { display: none; }
+#search-panel { margin-bottom: 22px; }
+.search-heading { margin-bottom: 10px; }
+.search { display: flex; align-items: center; gap: 9px; min-height: 41px; width: min(100%, 460px); padding: 0 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); color: var(--muted); }
 .search:focus-within { border-color: var(--accent); }
 .search svg { width: 17px; height: 17px; }
 .search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); }
@@ -156,17 +156,16 @@ dialog::backdrop { background: #08060ab8; }
   .sidebar nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; margin: 0 auto; max-width: 540px; }
   .sidebar nav a { display: grid; place-items: center; gap: 4px; padding: 6px 2px; font-size: 11px; }
   .sidebar nav a svg { width: 20px; height: 20px; }
-  main { max-width: 600px; margin: 0 auto; padding: max(15px, env(safe-area-inset-top)) 18px calc(78px + env(safe-area-inset-bottom)); }
-  .topbar { justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 19px; }
-  .mobile-brand { display: inline-flex; font-size: 18px; }
-  .mobile-brand .brand-icon { width: 29px; height: 29px; }
-  .search { width: min(47%, 230px); font-size: 12px; min-height: 35px; padding-inline: 8px; }
+  main { max-width: 600px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 12px) 18px calc(72px + env(safe-area-inset-bottom)); }
+  .topbar { display: block; margin-bottom: 19px; }
+  .mobile-brand { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 8px; width: 100%; min-height: 44px; font-size: 23px; line-height: 1.1; }
+  .mobile-brand > span { text-align: center; }
+  .mobile-brand .brand-icon { width: 40px; height: 40px; border-radius: 10px; }
   h1 { margin-bottom: 16px; }
   .collections { grid-template-columns: 1fr; gap: 25px; margin-top: 24px; }
   .category-tile > svg { display: none; }
 }
 @media (max-width: 340px) {
-  .topbar .search { width: 100%; }
   .category-grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -357,4 +356,11 @@ body:has(dialog[open]) { overflow: hidden; }
   cursor: pointer;
   width: fit-content;
   padding-block: 8px;
+}
+
+@media (max-width: 780px) {
+  .ios-standalone .sidebar { bottom: max(5px, calc(env(safe-area-inset-bottom) - 15px)); }
+}
+@media (max-width: 780px) and (display-mode: standalone) {
+  .sidebar { bottom: max(5px, calc(env(safe-area-inset-bottom) - 15px)); }
 }

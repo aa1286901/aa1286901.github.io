@@ -4,25 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101014">
+  <meta name="apple-mobile-web-app-title" content="ahmedov.apps">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <title>ahmedov.apps — приложения для iPhone</title>
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
   <link rel="preload" href="catalog-index.json" as="fetch" crossorigin="anonymous">
-  <script src="script.js?v=11" defer></script>
+  <script src="script.js?v=12" defer></script>
 </head>
 <body>
   <div class="shell">
     <aside class="sidebar">
-      <a class="wordmark" href="#overview"><span class="brand-icon" data-icon="cloud"></span> <span>ahmedov<span class="accent">.apps</span></span></a>
+      <a class="wordmark" href="#overview"><img class="brand-icon" src="icons/app-192.png" alt="" width="40" height="40"> <span>ahmedov<span class="accent">.apps</span></span></a>
       <nav id="tabs" aria-label="Разделы"></nav>
       <a class="sidebar-support" href="mailto:support@ahmedov.online">Поддержка</a>
     </aside>
     <main>
       <header class="topbar">
-        <a class="wordmark mobile-brand" href="#overview"><span class="brand-icon" data-icon="cloud"></span> <span>ahmedov<span class="accent">.apps</span></span></a>
-        <label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Поиск" aria-label="Поиск приложений"></label>
+        <a class="wordmark mobile-brand" href="#overview"><img class="brand-icon" src="icons/app-192.png" alt="" width="40" height="40"> <span>ahmedov<span class="accent">.apps</span></span></a>
       </header>
+      <section id="search-panel" hidden aria-labelledby="search-title">
+        <h1 id="search-title">Поиск</h1>
+        <label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Приложения и категории" aria-label="Поиск приложений"></label>
+      </section>
       <div id="view" aria-busy="true"><h1>Обзор</h1><p class="muted" role="status">Загрузка каталога…</p></div>
     </main>
   </div>

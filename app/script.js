@@ -23,7 +23,7 @@ const glyphs = {
 const tabs = {
   overview: ['Обзор', 'home'],
   categories: ['Категории', 'grid'],
-  favorites: ['Избранное', 'bookmark'],
+  search: ['Поиск', 'search'],
   profile: ['Профиль', 'user'],
 };
 
@@ -60,6 +60,8 @@ const popularIds = ['6448311069', '417281773', '564177498'];
 
 const view = document.getElementById('view');
 const search = document.getElementById('search');
+const searchPanel = document.getElementById('search-panel');
+if (navigator.standalone === true) document.documentElement.classList.add('ios-standalone');
 const detail = document.getElementById('detail');
 const detailContent = document.getElementById('detail-content');
 const nav = document.getElementById('tabs');
@@ -210,6 +212,7 @@ function route() {
   if (hash === 'category/russian/archive') return { page: 'category', tab: 'categories', key: 'russian', archive: true };
   const key = hash.startsWith('category/') ? hash.slice(9) : '';
   if (Object.hasOwn(categories, key)) return { page: 'category', tab: 'categories', key };
+  if (hash === 'favorites') return { page: 'favorites', tab: 'profile' };
   if (hash === 'popular') return { page: hash, tab: 'overview' };
   const tab = Object.hasOwn(tabs, hash) ? hash : 'overview';
   return { page: tab, tab };
@@ -217,27 +220,28 @@ function route() {
 
 function render() {
   const { page, tab, key, archive } = route();
-  const query = search.value.trim().toLowerCase();
+  searchPanel.hidden = page !== 'search';
+  const query = page === 'search' ? search.value.trim().toLowerCase() : '';
   nav.querySelectorAll('a').forEach(link => {
     if (link.hash === '#' + tab) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
-  if (page === 'profile' && !query) {
+  if (page === 'profile') {
     view.innerHTML = profile();
     return;
   }
   if (catalogStatus !== 'ready') {
     view.innerHTML = catalogStatus === 'error'
       ? '<h1>Каталог</h1>' + empty('Каталог не загрузился', 'Попробуйте ещё раз.', '<button type="button" class="primary" data-retry>Повторить</button>')
-      : '<h1>' + tabs[tab][0] + '</h1><p class="muted" role="status">Загрузка каталога…</p>';
+      : (page === 'search' ? '' : '<h1>' + tabs[tab][0] + '</h1>') + '<p class="muted" role="status">Загрузка каталога…</p>';
     return;
   }
-  if (query) {
-    const list = apps.filter(app => (!key || inCategory(app, key)) && (!archive || app.russian?.archivedRemoval) &&
+  if (page === 'search') {
+    const list = query ? apps.filter(app =>
       [app.title, app.artistName, app.id, categories[app.category][0], app.russian ? categories.russian[0] : ''].some(value =>
-        String(value ?? '').toLowerCase().includes(query)));
-    view.innerHTML = '<h1>Результаты поиска</h1>' + (list.length ? appList(list) :
-      empty('Ничего не найдено', 'Попробуйте другое название.'));
+        String(value ?? '').toLowerCase().includes(query))) : popularApps();
+    view.innerHTML = (query ? '' : '<h2 class="search-heading">Популярное</h2>') +
+      (list.length ? appList(list) : empty('Ничего не найдено', 'Попробуйте другое название.'));
   } else if (page === 'overview') {
     view.innerHTML = overview();
   } else if (page === 'categories') {
