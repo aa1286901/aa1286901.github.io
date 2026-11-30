@@ -103,7 +103,7 @@ function ozon_order_public(array $o, bool $withCode = false): array
         'payer' => $o['payer'] ?? null,
         'claimedAt' => $o['claimed_at'] ?? null,
         'status' => $status,
-        'payUrl' => ozon_pay_url(),
+        'payUrl' => $o['kind'] === 'proxy' ? ozon_pay_url() : '',
         'phone' => (string) $o['phone'],
         'displayPhone' => display_phone((string) $o['phone']),
         'createdAt' => (string) $o['created_at'],
@@ -266,19 +266,16 @@ function ozon_handle_routes(string $uri, string $method): void
     ensure_ozon_schema();
 
     if ($uri === '/api/ozon/orders' && $method === 'POST') {
+        $data = read_json_body();
+        $kind = (string) ($data['kind'] ?? 'proxy');
+        if (in_array($kind, ['vpn', 'combo'], true)) {
+            json_response(['message' => 'Продажи VPN и комбо закрыты. VPN доступен в Gamma VPN: https://t.me/gammaVPN_bot'], 410);
+        }
         if (!ozon_enabled()) {
             json_response(['message' => 'Оплата через Ozon сейчас отключена'], 403);
         }
-        $data = read_json_body();
-        $kind = (string) ($data['kind'] ?? 'proxy');
-        $kind = in_array($kind, ['vpn', 'combo'], true) ? $kind : 'proxy';
-        if ($kind === 'vpn') {
-            $auth = require_auth();
-            $user = require_active_subscription_user($auth);
-            $phone = normalize_phone((string) $user['phone']);
-        } else {
-            $phone = normalize_phone((string) ($data['phone'] ?? ''));
-        }
+        $kind = 'proxy';
+        $phone = normalize_phone((string) ($data['phone'] ?? ''));
         if ($phone === '') {
             json_response(['message' => 'Укажите корректный номер телефона'], 422);
         }

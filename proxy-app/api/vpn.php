@@ -136,20 +136,15 @@ function vpn_is_active(?string $expiresAt): bool
     return new DateTimeImmutable($expiresAt) > new DateTimeImmutable('now');
 }
 
-function vpn_payload(string $phone, bool $withLink = true): array
+function vpn_payload(string $phone): array
 {
     $row = vpn_row_fields($phone);
-    $active = vpn_is_active($row['vpn_expires_at'] ?? null);
-    $payload = [
-        'active' => $active,
+    return [
+        'active' => false,
         'expiresAt' => $row['vpn_expires_at'] ?? null,
         'daysLeft' => vpn_days_left($row['vpn_expires_at'] ?? null),
         'subUrl' => null,
     ];
-    if ($active && $withLink && !empty($row['vpn_token'])) {
-        $payload['subUrl'] = vpn_public_base() . '/api/vpn/sub/' . $row['vpn_token'];
-    }
-    return $payload;
 }
 
 function vpn_new_token(): string
@@ -430,53 +425,11 @@ function vpn_send_stub(string $title, string $message, int $expireTs): never
     exit;
 }
 
-function vpn_serve_subscription(string $token): never
+function vpn_serve_subscription(): never
 {
     header_remove('Content-Type');
     header('Cache-Control: private, no-store');
-    $token = preg_replace('/[^a-f0-9]/', '', strtolower($token)) ?? '';
-    $user = null;
-    if ($token !== '') {
-        $stmt = db()->prepare('SELECT phone, vpn_expires_at FROM users WHERE vpn_token = :token LIMIT 1');
-        $stmt->execute([':token' => $token]);
-        $user = $stmt->fetch() ?: null;
-    }
-
-    $title = 'VPN | ahmedov.proxy';
-    if (!$user) {
-        vpn_send_stub($title, '⛔ Подписка не найдена — откройте вкладку VPN в ahmedov.proxy', 0);
-    }
-    $expireTs = !empty($user['vpn_expires_at']) ? (new DateTimeImmutable((string) $user['vpn_expires_at']))->getTimestamp() : 0;
-    if (!vpn_is_active($user['vpn_expires_at'] ?? null)) {
-        vpn_send_stub($title, '⛔ Подписка VPN окончена — продлите в приложении ahmedov.proxy', $expireTs);
-    }
-
-    $upstream = vpn_fetch_upstream();
-    if (($upstream['body'] ?? '') === '') {
-        vpn_send_stub($title, '⏳ Список серверов обновляется — обновите подписку через минуту', $expireTs);
-    }
-
-    $headers = $upstream['headers'] ?? [];
-    $body = (string) $upstream['body'];
-    $contentType = $headers['content-type'] ?? 'text/plain; charset=utf-8';
-    if (!vpn_wants_json()) {
-        $links = vpn_json_to_links($body);
-        if ($links !== null) {
-            $body = $links;
-            $contentType = 'text/plain; charset=utf-8';
-        }
-    }
-    header('Content-Type: ' . $contentType);
-    foreach (VPN_PASS_HEADERS as $name) {
-        if (isset($headers[$name]) && $headers[$name] !== '') {
-            header($name . ': ' . $headers[$name]);
-        }
-    }
-    header('Profile-Title: ' . ($headers['profile-title'] ?? ('base64:' . base64_encode($title))));
-    header("Content-Disposition: inline; filename*=utf-8''" . rawurlencode($title));
-    header('Subscription-Userinfo: upload=0; download=0; total=0; expire=' . $expireTs);
-    echo $body;
-    exit;
+    vpn_send_stub('VPN | ahmedov.proxy', 'VPN в ahmedov.proxy закрыт. Переход: https://t.me/gammaVPN_bot', 0);
 }
 
 // Список серверов для вкладки VPN: только названия, без ключей и адресов.

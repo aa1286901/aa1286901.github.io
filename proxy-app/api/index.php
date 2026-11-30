@@ -477,8 +477,8 @@ function user_subscription_payload(array $user): array
         'daysLeft' => $daysLeft,
         'supportUrl' => config()['support_url'],
         'vpn' => vpn_payload((string) ($user['phone'] ?? '')),
-        'vpnPlans' => vpn_plans_payload(),
-        'comboPlans' => combo_plans_payload(),
+        'vpnPlans' => [],
+        'comboPlans' => [],
         'referral' => ref_payload((string) ($user['phone'] ?? '')),
     ];
 }
@@ -810,9 +810,7 @@ function map_user_admin_row(array $row): array
         'vpnExpiresAt' => $row['vpn_expires_at'] ?? null,
         'vpnDaysLeft' => vpn_days_left($row['vpn_expires_at'] ?? null),
         'vpnActive' => vpn_is_active($row['vpn_expires_at'] ?? null),
-        'vpnUrl' => (vpn_is_active($row['vpn_expires_at'] ?? null) && !empty($row['vpn_token']))
-            ? vpn_public_base() . '/api/vpn/sub/' . $row['vpn_token']
-            : null,
+        'vpnUrl' => null,
     ];
 }
 
@@ -949,7 +947,7 @@ if ($uri === '/api/health' && $method === 'GET') {
 }
 
 if (preg_match('#^/api/vpn/sub/([A-Za-z0-9]+)$#', $uri, $vpnMatch) === 1 && $method === 'GET') {
-    vpn_serve_subscription((string) $vpnMatch[1]);
+    vpn_serve_subscription();
 }
 
 // Демо-режим кабинета: только названия серверов — без адресов, ключей и ссылок.
@@ -968,14 +966,12 @@ if ($uri === '/api/demo' && $method === 'GET') {
         }
         $proxies[$net][] = ['name' => (string) $row['name'], 'isRecommended' => ((int) $row['is_recommended']) === 1];
     }
-    $vpnServers = vpn_server_list();
-    $vpnTotal = count(array_filter($vpnServers, static fn (array $s): bool => !$s['group'] && !$s['auto']));
     json_response([
         'proxies' => $proxies,
-        'vpnServers' => $vpnServers,
-        'vpnTotal' => $vpnTotal,
+        'vpnServers' => [],
+        'vpnTotal' => 0,
         'plans' => plans_payload()['plans'] ?? [],
-        'vpnPlans' => vpn_plans_payload(),
+        'vpnPlans' => [],
     ]);
 }
 
@@ -996,9 +992,7 @@ if ($uri === '/api/vpn/servers' && $method === 'GET') {
     if ((string) ($auth['role'] ?? 'user') !== 'admin') {
         require_active_subscription_user($auth);
     }
-    $servers = vpn_server_list();
-    $total = count(array_filter($servers, static fn (array $s): bool => !$s['group'] && !$s['auto']));
-    json_response(['servers' => $servers, 'total' => $total]);
+    json_response(['servers' => [], 'total' => 0]);
 }
 
 // Отметить, что клиенту отправили сообщение «вернитесь»
@@ -1042,8 +1036,8 @@ push_handle_routes($uri, $method);
 
 if ($uri === '/api/plans' && $method === 'GET') {
     json_response(array_merge(plans_payload(), [
-        'vpnPlans' => vpn_plans_payload(),
-        'comboPlans' => combo_plans_payload(),
+        'vpnPlans' => [],
+        'comboPlans' => [],
         'ozonEnabled' => ozon_enabled(),
         'banks' => payment_banks_payload(),
         'paymentEnabled' => payment_configured(),

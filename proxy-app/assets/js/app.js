@@ -507,7 +507,7 @@ async function loadPaymentPage() {
     paymentEnabled: plansData.paymentEnabled,
     ozonEnabled: plansData.ozonEnabled,
     comboPlans: plansData.comboPlans || [],
-    withVpn: !!routeState.vpn,
+    withVpn: false,
     creating: false,
     checking: false,
     payment,
@@ -1464,8 +1464,6 @@ function messageFor(key) {
     const plan = plans.find((x) => Number(x.id) === Number(pp.selectedPlanId)) || plans[0];
     const price = pp.promoData ? (pp.promoData.priceLabel || `${pp.promoData.amount} ₽`) : plan?.price;
     const ph = phoneOf(pp.phoneInput);
-    const combo = pp.withVpn && !pp.promoData ? comboFor(pp.comboPlans, plan?.id) : null;
-    if (combo) return `${hello} Хочу оплатить комплект прокси + VPN ahmedov.proxy на ${combo.durationDays} дней (${combo.price}).${ph ? ` Мой номер: ${ph}.` : ""}`;
     return `${hello} Хочу оплатить прокси ahmedov.proxy${plan ? ` на ${plan.name}` : ""}${price ? ` (${price})` : ""}.${ph ? ` Мой номер: ${ph}.` : ""}${pp.promoData?.code ? ` Промокод: ${pp.promoData.code}.` : ""}`;
   }
   if (key === "overlay") {
@@ -1531,7 +1529,7 @@ async function paymentApplyPromo() {
 // ==========================
 const ANN_COLORS = ["#5B3FD6", "#C2410C", "#0F766E", "#BE185D", "#15803D", "#1D1D1F"];
 const ANN_TAGS = ["", "Объявление", "Реклама", "Акция", "Новое"];
-const ANN_ACTIONS = [["none", "Без кнопки"], ["link", "Ссылка"], ["pay", "Оплата прокси"], ["combo", "Прокси + VPN"], ["vpn", "Вкладка VPN"], ["referral", "Приведи друга"]];
+const ANN_ACTIONS = [["none", "Без кнопки"], ["link", "Ссылка"], ["pay", "Оплата прокси"], ["vpn", "Вкладка VPN"], ["referral", "Приведи друга"]];
 let annTimer = null;
 let annTouchedAt = 0;
 
@@ -1673,10 +1671,6 @@ function homeReferralCard() {
     </button>`;
 }
 
-function comboFor(plans, planId) {
-  return (plans || []).find((c) => Number(c.planId) === Number(planId)) || null;
-}
-
 function planCards(plans, selectedId) {
   const base = plans.length ? planPerMonth(plans[0]) : null;
   return `<div class="ui-plans" role="radiogroup" aria-label="Тариф">${plans.map((plan) => {
@@ -1782,21 +1776,17 @@ function demoSheet() {
   </div>`;
 }
 
+const GAMMA_VPN_URL = "https://t.me/gammaVPN_bot";
+
 function homeVpnCard() {
-  const v = userVpn();
-  if (v.active) {
-    const days = Math.max(0, Number(v.daysLeft) || 0);
-    return `<button class="ui-card ui-row-card" data-action="open-tab" data-tab="vpn">
-      <span class="ui-row-icon" style="background:#5E5CE6;">${uiIcon("vpn", 18, 2.1)}</span>
-      <span class="ui-qrow-text"><span class="ui-qrow-title" style="font-size:16px;">VPN активен</span><span class="ui-qrow-sub"><span class="ui-dot ${days <= 7 ? "slow" : "ok"}"></span>${days} ${ruPlural(days, "день", "дня", "дней")} · до ${esc(formatDateOnly(v.expiresAt))}</span></span>
-      <span class="ui-chev">${uiIcon("chevron", 14, 2.6)}</span>
-    </button>`;
-  }
-  return `<button class="ui-card ui-row-card" data-action="open-tab" data-tab="vpn" style="background:linear-gradient(140deg, rgba(94,92,230,.18), rgba(10,132,255,.12));">
-      <span class="ui-row-icon" style="background:#5E5CE6;">${uiIcon("vpn", 18, 2.1)}</span>
-      <span class="ui-qrow-text"><span class="ui-qrow-title" style="font-size:16px;">${v.expiresAt ? "VPN закончился" : "Подключите VPN"}</span><span class="ui-sub" style="font-size:13px;">Для всех приложений и сайтов · от ${esc(vpnPlans()[0]?.price || "")}</span></span>
-      <span class="ui-btn-sm" style="pointer-events:none;">${v.expiresAt ? "Продлить" : "Подробнее"}</span>
-    </button>`;
+  const hasDays = Number(userVpn().daysLeft) > 0;
+  return `<button class="ui-card ui-row-card" data-action="open-tab" data-tab="vpn">
+    <span class="ui-row-icon" style="background:#5E5CE6;">${uiIcon("vpn", 18, 2.1)}</span>
+    <span class="ui-qrow-text"><span class="ui-qrow-title">VPN переехал в Gamma VPN</span>
+      <span class="ui-sub">${hasDays ? "Как запросить перенос оставшихся дней" : "Открыть информацию о переходе"}</span>
+    </span>
+    <span class="ui-chev">${uiIcon("chevron", 14, 2.6)}</span>
+  </button>`;
 }
 
 function browserLoginBanner() {
@@ -2011,7 +2001,7 @@ function accountScreen() {
         <div class="ui-row"><span class="ui-row-main"><span class="ui-row-label">Статус</span><span class="ui-row-value ${days <= 7 ? "orange" : "green"}">${days <= 7 ? "Скоро закончится" : "Активна"}</span></span></div>
         <div class="ui-row"><span class="ui-row-main"><span class="ui-row-label">Тариф</span><span class="ui-row-value">${esc(s.type || "—")}</span></span></div>
         <div class="ui-row"><span class="ui-row-main"><span class="ui-row-label">Осталось</span><span class="ui-row-value">${days} ${ruPlural(days, "день", "дня", "дней")}</span></span></div>
-        <button class="ui-row" data-action="open-tab" data-tab="vpn"><span class="ui-row-main"><span class="ui-row-label">VPN</span><span class="ui-row-value ${userVpn().active ? "green" : ""}">${userVpn().active ? `до ${esc(formatDateOnly(userVpn().expiresAt))}` : "не подключён"}</span><span class="ui-chev">${uiIcon("chevron", 14, 2.6)}</span></span></button>
+        <button class="ui-row" data-action="open-tab" data-tab="vpn"><span class="ui-row-main"><span class="ui-row-label">VPN</span><span class="ui-row-value ">Gamma VPN</span><span class="ui-chev">${uiIcon("chevron", 14, 2.6)}</span></span></button>
         <button class="ui-row" data-action="extend-subscription" data-plan-id="301"><span class="ui-row-main"><span class="ui-row-label" style="color:var(--ui-accent-text);font-weight:600;">Продлить подписку</span><span class="ui-chev">${uiIcon("chevron", 14, 2.6)}</span></span></button>
       </div>
     </div>
@@ -2192,11 +2182,9 @@ function paymentScreen() {
   const selectedPlan = planOptions.find((plan) => Number(plan.id) === Number(p.selectedPlanId)) || planOptions[0] || null;
   const waitingMode = !!p.payment?.token;
   const fulfilled = !!p.fulfillment;
-  const combo = p.ozonEnabled && !p.promoData ? comboFor(p.comboPlans, selectedPlan?.id) : null;
-  const useCombo = !!(combo && p.withVpn);
   const amountLabel = p.payment?.amount
     ? `${p.payment.amount} ₽`
-    : p.promoData ? (p.promoData.priceLabel || `${p.promoData.amount} ₽`) : useCombo ? combo.price : selectedPlan?.price || "";
+    : p.promoData ? (p.promoData.priceLabel || `${p.promoData.amount} ₽`) : selectedPlan?.price || "";
 
   const top = `<div style="display:flex;align-items:center;gap:12px;">
       <img class="ui-logo sm" src="./assets/icons/icon-512.svg" alt="ahmedov.proxy" width="48" height="48" />
@@ -2240,14 +2228,6 @@ function paymentScreen() {
         </div>` : ""}
       ${p.refValid ? `<div class="ui-msg ok" style="display:flex;align-items:center;gap:8px;">${uiIcon("gift", 18, 2.1)}Вас пригласил друг — добро пожаловать!</div>` : ""}
       ${!p.promoData ? `<div class="ui-sec" style="gap:8px;"><span class="ui-label">Тариф</span>${planCards(planOptions, selectedPlan?.id)}</div>` : ""}
-      ${combo ? `<label class="ui-card ui-combo ${useCombo ? "on" : ""}">
-          <span class="ui-row-icon" style="background:#5E5CE6;">${uiIcon("vpn", 18, 2.1)}</span>
-          <span class="ui-qrow-text">
-            <span class="ui-qrow-title" style="font-size:16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Добавить VPN<span class="ui-plan-save">−${esc(combo.save)} ₽</span></span>
-            <span class="ui-sub" style="font-size:13px;">Прокси + VPN на ${esc(combo.durationDays)} дней — <b style="color:var(--ui-text);">${esc(combo.price)}</b> вместо <s>${esc(combo.fullPrice)}</s>. Instagram, YouTube и все сайты.</span>
-          </span>
-          <input type="checkbox" class="ui-switch" data-action="payment-toggle-vpn" ${useCombo ? "checked" : ""} aria-label="Добавить VPN" />
-        </label>` : ""}
       <div class="ui-card ui-promo">
         <span class="ui-sub" style="display:flex;">${uiIcon("tag", 20)}</span>
         <label for="pay-promo" style="position:absolute;left:-9999px;">Промокод</label>
@@ -2257,10 +2237,10 @@ function paymentScreen() {
       ${p.promoData ? `<div class="ui-msg ok">Промокод ${esc(p.promoData.code)} применён · ${esc(p.promoData.priceLabel || `${p.promoData.amount || 0} ₽`)}${p.promoData.name ? " · " + esc(p.promoData.name) : ""}</div>` : ""}
       ${!p.promoData && p.promoMessage ? `<div class="ui-msg err">${esc(p.promoMessage)}</div>` : ""}
       ${selectedPlan ? `<div class="ui-card ui-kv">
-          <div><span>Тариф</span><b>${esc(useCombo ? combo.name : (p.promoData?.name || selectedPlan.name))}</b></div>
+          <div><span>Тариф</span><b>${esc(p.promoData?.name || selectedPlan.name)}</b></div>
           <div><span>К оплате</span><b style="font-size:18px;">${esc(amountLabel)}</b></div>
         </div>` : ""}
-      ${p.ozonEnabled ? `<button class="ui-btn" data-action="ozon-start" data-kind="${useCombo ? "combo" : "proxy"}" ${p.ozonCreating ? "disabled" : ""}>${uiIcon("bank", 20, 2.1)}${p.ozonCreating ? "Создаём заявку…" : `Оплатить ${esc(amountLabel)} по СБП`}</button>
+      ${p.ozonEnabled ? `<button class="ui-btn" data-action="ozon-start" data-kind="proxy" ${p.ozonCreating ? "disabled" : ""}>${uiIcon("bank", 20, 2.1)}${p.ozonCreating ? "Создаём заявку…" : `Оплатить ${esc(amountLabel)} по СБП`}</button>
         <p class="ui-caption" style="margin:-6px 0 0;text-align:center;">По СБП через Ozon, без комиссии.</p>` : ""}
       ${SHOW_SBP_BUTTON && p.paymentEnabled ? `<button class="ui-btn" data-action="payment-create" ${p.creating ? "disabled" : ""}>${uiIcon("bank", 20, 2.1)}${p.creating ? "Создаём платёж…" : `Оплатить ${esc(amountLabel)} через СБП`}</button>` : ""}
       <div class="ui-card ui-pad" style="display:flex;flex-direction:column;gap:10px;">
@@ -2634,27 +2614,15 @@ function vpnServerListSection(locked) {
 }
 
 function vpnTabScreen() {
-  const sub = userVpn();
-  if (!sub.active) return vpnPaywall();
-  const days = Math.max(0, Number(sub.daysLeft) || 0);
-  const copied = state.vpn.copiedRaw === sub.subUrl;
+  const hasDays = Number(userVpn().daysLeft) > 0;
   return `<section class="ui-stack">
-    <div style="display:flex;flex-direction:column;gap:2px;padding:0 4px;">
-      <h1 class="ui-h1" style="padding:0;">VPN</h1>
-      <span class="ui-sub" style="font-size:15px;">ahmedov.vpn · ваша личная подписка</span>
+    <h1 class="ui-h1">VPN</h1>
+    <div class="ui-card ui-pad" style="display:grid;gap:12px;">
+      <h2 class="ui-h2">VPN переехал в Gamma VPN</h2>
+      <p class="ui-sub">VPN в ahmedov.proxy закрыт. Для нового подключения откройте Gamma VPN в Telegram.</p>
+      ${hasDays ? `<p class="ui-sub">Если у вас остались оплаченные дни VPN, откройте бот и обратитесь в поддержку Gamma VPN с запросом на перенос. Укажите, что ваша подписка была оформлена в ahmedov.proxy. Перенос согласует поддержка Gamma VPN.</p>` : ""}
+      <a class="ui-btn" href="${GAMMA_VPN_URL}" target="_blank" rel="noopener noreferrer">Открыть Gamma VPN</a>
     </div>
-
-    <article class="ui-hero ${days <= 7 ? "warn" : ""}" style="gap:12px;">
-      <div class="ui-hero-top"><span class="ui-hero-chip"><i></i>${days <= 7 ? "VPN скоро закончится" : "VPN активен"}</span></div>
-      <div class="ui-hero-bottom">
-        <div><div class="ui-hero-num" style="font-size:44px;line-height:48px;">${days}</div><div class="ui-hero-cap">${ruPlural(days, "день", "дня", "дней")} · до ${esc(formatDateLong(sub.expiresAt))}</div></div>
-        <button class="ui-hero-btn" data-action="vpn-open-buy">Продлить</button>
-      </div>
-    </article>
-
-    ${vpnGuideCard(sub, copied)}
-    ${state.vpnBuyOpen ? `<section class="ui-sec" id="vpn-buy"><h2 class="ui-h2" style="padding:0 4px;">Продлить VPN</h2>${vpnBuyBlock()}</section>` : ""}
-    ${vpnServerListSection(false)}
   </section>`;
 }
 
@@ -2774,7 +2742,7 @@ function winbackText(u) {
   const when = ago <= 1 ? "недавно закончилась" : `закончилась ${ago} ${ruPlural(ago, "день", "дня", "дней")} назад`;
   const offer = promo
     ? `Для вас скидка: прокси${({ 301: " на 90 дней", 302: " на 180 дней", 303: " на 360 дней" })[Number(promo.plan_id)] || ""} всего за ${promo.price_label || `${promo.discount_amount} ₽`} по промокоду ${promo.code} — он уже в ссылке.`
-    : "Можно продлить прокси, а со скидкой — сразу вместе с VPN для всех сайтов и приложений.";
+    : "Вы можете снова подключить прокси для Telegram и WhatsApp.";
   return `Здравствуйте! Ваша подписка ahmedov.proxy ${when}. Будем рады вернуть вас! ${offer}\nОплатить: ${url.toString()}\nЕсли что-то не устроило — напишите, поможем.`;
 }
 
@@ -3113,36 +3081,13 @@ async function annUploadImage(file) {
 }
 
 function adminVpnBlock(u) {
-  if (!u) return "";
-  const active = !!u.vpnActive;
-  const sendText = active && u.vpnUrl
-    ? `Ваш VPN ahmedov.proxy подключён до ${formatDateOnly(u.vpnExpiresAt)}.\n1) Установите бесплатное приложение: iPhone — v2RAGE ${V2RAGE_STORE_URL}, Android — v2RayTun ${V2RAYTUN_PLAY_URL}\n2) Добавьте вашу личную подписку: ${u.vpnUrl}\nПроще всего — откройте вкладку VPN в приложении ahmedov.proxy и нажмите «Добавить».`
-    : "";
-  return `<div class="ui-card ui-pad" style="background:var(--ui-fill);box-shadow:none;display:flex;flex-direction:column;gap:12px;margin-top:4px;">
-    <div style="display:flex;align-items:center;gap:10px;">
-      <span class="ui-row-icon" style="background:#5E5CE6;">${uiIcon("vpn", 18, 2.1)}</span>
-      <span class="ui-qrow-text"><span class="ui-qrow-title" style="font-size:16px;">VPN</span>
-        <span class="ui-qrow-sub">${active ? `Активен до ${esc(formatDateOnly(u.vpnExpiresAt))} · ${esc(u.vpnDaysLeft)} дн.` : u.vpnExpiresAt ? "Закончился" : "Не подключён"}</span></span>
-    </div>
-    <label class="ui-label" for="adm-vpn-days" style="padding:0;">Сколько дней VPN будет с сегодняшнего дня</label>
-    <div class="ui-stepper">
-      <button data-action="admin-vpn-step" data-delta="-30" aria-label="Минус 30 дней">−30</button>
-      <button data-action="admin-vpn-step" data-delta="-1" aria-label="Минус 1 день">−1</button>
-      <div class="ui-field"><input id="adm-vpn-days" type="number" inputmode="numeric" min="0" value="${esc(state.admin.vpnDays)}" data-input="admin-vpn-days" /></div>
-      <button data-action="admin-vpn-step" data-delta="1" aria-label="Плюс 1 день">+1</button>
-      <button data-action="admin-vpn-step" data-delta="30" aria-label="Плюс 30 дней">+30</button>
-    </div>
-    <div class="ui-chips">${[30, 90, 180, 360].map((d) => `<button class="ui-chip ${Number(state.admin.vpnDays) === d ? "on" : ""}" data-action="admin-vpn-preset" data-days="${d}">${d} дн.</button>`).join("")}${active ? `<button class="ui-chip" data-action="admin-vpn-preset" data-days="${Math.max(0, Number(u.vpnDaysLeft) || 0) + 30}">+30 к остатку</button>` : ""}</div>
-    <span class="ui-caption" style="padding:0;">${Number(state.admin.vpnDays) > 0 ? `VPN будет до ${esc(formatDateOnly(new Date(Date.now() + Number(state.admin.vpnDays) * 86400000).toISOString()))}` : "0 дней — VPN будет отключён"}</span>
-    <button class="ui-btn" style="height:50px;font-size:16px;" data-action="admin-vpn-save" data-phone="${esc(u.phone)}" ${state.admin.saving ? "disabled" : ""}>${active ? "Сохранить срок VPN" : "Выдать VPN"}</button>
-    ${active ? `<div class="ui-grid2">
-        <a class="ui-btn wa" style="height:46px;font-size:15px;" href="${esc(waLink(u.phone, sendText))}" target="_blank" rel="noopener">${uiIcon("wa", 18, 2.2)}Отправить</a>
-        <button class="ui-btn ghost" style="height:46px;font-size:15px;background:var(--ui-card);" data-action="admin-copy" data-text="${esc(u.vpnUrl || "")}">${uiIcon("copy", 16)}Ссылка</button>
-      </div>
-      <div class="ui-grid2">
-        <button class="ui-text-btn" style="height:38px;font-size:14px;" data-action="admin-vpn" data-mode="reset" data-phone="${esc(u.phone)}">Новая ссылка</button>
-        <button class="ui-text-btn red" style="height:38px;font-size:14px;" data-action="admin-vpn" data-mode="off" data-phone="${esc(u.phone)}">Отключить VPN</button>
-      </div>` : ""}
+  if (!u?.vpnExpiresAt) return "";
+  const remaining = Number(u.vpnDaysLeft) > 0;
+  const message = `Здравствуйте! VPN в ahmedov.proxy закрыт. Если у вас остались оплаченные дни, откройте Gamma VPN и обратитесь в поддержку бота с запросом на перенос. Укажите, что подписка была оформлена в ahmedov.proxy. Спасибо, что пользовались нашим сервисом! ${GAMMA_VPN_URL}`;
+  return `<div class="ui-card ui-pad" style="display:grid;gap:12px;">
+    <strong>VPN закрыт</strong>
+    <span class="ui-sub">Срок по подписке до ${esc(formatDateOnly(u.vpnExpiresAt))}</span>
+    ${remaining ? `<a class="ui-btn wa" href="${esc(waLink(u.phone, message))}" target="_blank" rel="noopener">Подготовить сообщение в WhatsApp</a>` : ""}
   </div>`;
 }
 
@@ -3619,11 +3564,11 @@ function ozonOrderView(o, inSheet) {
         <span class="ui-sub" style="font-size:15px;">${esc(o.planName)} · ${esc(o.displayPhone)}</span>
       </div>
       ${isVpn
-      ? `<p class="ui-caption" style="margin:0;text-align:center;">VPN подключён — во вкладке VPN нажмите «Добавить».</p>
+      ? `<p class="ui-caption" style="margin:0;text-align:center;">Откройте вкладку VPN для информации о переносе оплаченных дней.</p>
            <button class="ui-btn" data-action="ozon-close">Готово</button>`
       : o.inviteCode
         ? `<div class="ui-card ui-amount" style="padding:16px;"><span class="ui-sub" style="font-size:15px;">Ваш код доступа</span><span class="ui-invite-code">${esc(o.inviteCode)}</span></div>
-             ${o.kind === "combo" ? `<p class="ui-caption" style="margin:0;text-align:center;">VPN тоже подключён — в приложении откройте вкладку VPN.</p>` : ""}
+             ${o.kind === "combo" ? `<p class="ui-caption" style="margin:0;text-align:center;">По VPN откройте вкладку VPN для информации о переносе оплаченных дней.</p>` : ""}
              <button class="ui-btn" data-action="go-app-home" data-invite="${esc(o.inviteCode)}" data-phone="${esc(o.phone)}">Открыть приложение</button>`
         : `<p class="ui-caption" style="margin:0;text-align:center;">Подписка продлена — откройте приложение.</p>
              <button class="ui-btn" data-action="go-app-route">Открыть приложение</button>`}`;
@@ -3646,13 +3591,18 @@ function ozonOrderView(o, inSheet) {
       <div class="ui-card ui-pad ui-steps" style="${flat}">
         <div class="ui-step"><span class="ui-step-num icon done">${uiIcon("check", 18, 2.8)}</span><span class="ui-step-text"><b>Заявка создана</b><span>${esc(o.planName)} · ${esc(o.displayPhone)}</span></span></div>
         <div class="ui-step"><span class="ui-step-num icon done">${uiIcon("check", 18, 2.8)}</span><span class="ui-step-text"><b>Вы оплатили</b><span>Отметка получена ${esc(clientTime(o.claimedAt))}</span></span></div>
-        <div class="ui-step"><span class="ui-step-num icon now"><span class="ui-spin"></span></span><span class="ui-step-text"><b>Проверка оплаты</b><span>${isVpn ? "После подтверждения VPN включится сам во вкладке VPN." : "После подтверждения здесь появится доступ — можно закрыть и открыть позже."}</span></span></div>
+        <div class="ui-step"><span class="ui-step-num icon now"><span class="ui-spin"></span></span><span class="ui-step-text"><b>Проверка оплаты</b><span>${isVpn ? "После подтверждения откройте вкладку VPN для информации о переносе оплаченных дней." : "После подтверждения здесь появится доступ — можно закрыть и открыть позже."}</span></span></div>
       </div>
       <details class="ui-card ui-details" style="${flat}">
         <summary>Есть вопрос по оплате?</summary>
         <p>Напишите нам — сообщение уже готово.</p>
         ${contactButtons("pay-ozon")}
       </details>`;
+  }
+  if (o.kind !== "proxy") {
+    return `<div class="ui-msg info">Продажи VPN и комбо закрыты. Если вы уже перевели деньги, сообщите нам об оплате.</div>
+      <button class="ui-btn" data-action="ozon-claim" data-token="${esc(o.token)}" ${state.ozonClaiming ? "disabled" : ""}>Я уже оплатил(а)</button>
+      ${contactButtons("pay-ozon")}`;
   }
   const opened = ozonPayOpenedFor(o.token);
   const copied = state.ozonCopied === o.token;
@@ -4047,7 +3997,6 @@ async function bootstrap() {
       await loadUserProxies(state.activeTab);
     } else if (state.activeTab === "vpn") {
       startSessionHeartbeat();
-      void loadVpnList();
     } else {
       startSessionHeartbeat();
       ensureHomeProxies();
@@ -4558,14 +4507,14 @@ app.addEventListener("click", async (event) => {
     event.preventDefault();
     if (kind === "none") return;
     if (state.demo) return setState({ demoSheet: true });
-    if (kind === "vpn") return setState({ activeTab: "vpn" });
+    if (kind === "vpn" || kind === "combo") return setState({ activeTab: "vpn" });
     if (kind === "referral") {
       setState({ activeTab: "account" });
       setTimeout(() => document.getElementById("referral")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
       return;
     }
-    if (kind === "pay" || kind === "combo") {
-      openPaymentPage({ phone: state.user?.phone || "", planId: 301, vpn: kind === "combo" });
+    if (kind === "pay") {
+      openPaymentPage({ phone: state.user?.phone || "", planId: 301 });
       return;
     }
     return;
@@ -5017,7 +4966,7 @@ app.addEventListener("click", async (event) => {
     const inProgress = list.some((x) => x.isChecking);
     if (isNet && !fresh && !inProgress) await loadUserProxies(tab);
     if (tab === "home") ensureHomeProxies();
-    if (tab === "vpn" || tab === "free-vpn") void loadVpnList();
+
     return;
   }
 
