@@ -28,7 +28,7 @@ const tabs = {
 };
 
 const categories = {
-  russian: ['Удалённые и популярные', 'grid'],
+  russian: ['Российские приложения', 'grid'],
   vk: ['Приложения VK', 'chat'],
   mail: ['Сервисы Mail', 'chat'],
   yandex: ['Яндекс', 'grid'],
@@ -59,7 +59,16 @@ const categories = {
   work: ['Продуктивность', 'grid', 'Productivity'],
   tools: ['Утилиты и сервисы', 'grid'],
 };
-const popularIds = ['481627348', '1367959794'];
+const popularIds = [
+  '481627348', '1367959794', '6742757464', '743974925', '364901807', '333710667',
+  '293622097', '6477489729', '469337564', '1199564834', '962194608',
+  '570060128', '572688855', '904237743', '300704847',
+];
+const storeLabels = {
+  removed: 'Удалено из App Store',
+  unavailable: 'Карточка App Store недоступна',
+  'unavailable-ru': 'Недоступно в App Store РФ',
+};
 
 const view = document.getElementById('view');
 const overviewHTML = view.innerHTML;
@@ -68,10 +77,16 @@ const searchPanel = document.getElementById('search-panel');
 if (navigator.standalone === true) document.documentElement.classList.add('ios-standalone');
 const detail = document.getElementById('detail');
 const detailContent = document.getElementById('detail-content');
+const detailScroll = detail.querySelector('.sheet-scroll');
+const sheetGrab = detail.querySelector('.sheet-grab');
+const closeDetail = document.getElementById('close-detail');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let sheetMotion;
 const nav = document.getElementById('tabs');
 let apps = [];
 let catalogStatus = 'loading';
 let selectedApp;
+let refreshSavedView = false;
 const favorites = new Set(readPreference('ahmedov-favorites', []));
 document.documentElement.dataset.theme = readPreference('theme', 'dark') === 'light' ? 'light' : 'dark';
 
@@ -154,13 +169,14 @@ function categoryList() {
     return '<li><a href="#category/' + key + '">' + appIcon(list[0]) +
       '<strong>' + title + '</strong><small>' + list.length + '</small>' + svg('chevron') + '</a></li>';
   }).join('');
+  const archived = apps.filter(isArchived);
   const local = apps.filter(app => app.russian);
-  const archivedCount = local.filter(app => app.russian.archivedRemoval).length;
-  const samples = local.filter(app => app.russian.archivedRemoval).slice(0, 3);
-  return '<h1>Категории</h1><a class="directory-feature recovery-directory" href="#category/russian/archive"><div>' +
-    '<strong>Удалённые из App Store</strong><small>Архив каталога · ' + archivedCount + '</small></div>' +
-    '<span class="directory-stack" aria-hidden="true">' + samples.map(app => appIcon(app)).join('') +
-    '</span>' + svg('chevron') + '</a><ul class="directory-list">' + rows + '</ul>';
+  const russianRow = '<li><a href="#category/russian">' + (local.length ? appIcon(local[0]) : '') +
+    '<strong>Российские приложения</strong><small>' + local.length + '</small>' + svg('chevron') + '</a></li>';
+  return '<h1>Категории</h1><a class="directory-feature recovery-directory" href="#archive"><div>' +
+    '<strong>Удалённые из App Store</strong><small>Архив каталога · ' + archived.length + '</small></div>' +
+    '<span class="directory-stack" aria-hidden="true">' + archived.slice(0, 3).map(app => appIcon(app)).join('') +
+    '</span>' + svg('chevron') + '</a><ul class="directory-list">' + russianRow + rows + '</ul>';
 }
 
 function profile() {
@@ -182,8 +198,13 @@ function profile() {
     '</section>';
 }
 
+function isArchived(app) {
+  return app.storeStatus === 'removed' || Boolean(app.russian?.archivedRemoval);
+}
+
 function route() {
   const hash = location.hash.slice(1);
+  if (hash === 'archive' || hash === 'unavailable-ru') return { page: hash, tab: 'categories' };
   if (hash === 'category/russian/archive') return { page: 'category', tab: 'categories', key: 'russian', archive: true };
   const key = hash.startsWith('category/') ? hash.slice(9) : '';
   if (Object.hasOwn(categories, key)) return { page: 'category', tab: 'categories', key };
@@ -225,6 +246,13 @@ function render() {
 
   } else if (page === 'categories') {
     view.innerHTML = categoryList();
+  } else if (page === 'archive' || page === 'unavailable-ru') {
+    const archived = page === 'archive';
+    const list = apps.filter(app => archived ? isArchived(app) : app.storeStatus === 'unavailable-ru');
+    view.innerHTML = '<a class="back-link" href="#categories">← Категории</a><h1>' +
+      (archived ? 'Удалённые из App Store' : 'Недоступные в App Store РФ') +
+      '</h1><div class="directory-filters"><a href="#archive" aria-pressed="' + archived +
+      '">Удалённые</a><a href="#unavailable-ru" aria-pressed="' + !archived + '">Недоступные в РФ</a></div>' + appList(list);
   } else if (page === 'category' || page === 'popular') {
     const list = key ? apps.filter(app => inCategory(app, key) && (!archive || app.russian?.archivedRemoval)) : popularApps();
     const filters = key === 'russian' ? '<div class="directory-filters">' +
@@ -260,13 +288,10 @@ function similarApps(app) {
     pages.join('') + '</div></section>';
 }
 
-function productCover(app, cover) {
-  const icon = safeIcon(app.img);
+function productCover(cover) {
   const banner = safeIcon(cover);
-  return '<div class="product-cover" aria-hidden="true">' +
-    (icon ? '<img class="cover-wash" src="' + escapeHtml(icon) + '" alt="">' : '') +
-    appIcon(app, 'cover-mark') +
-    (banner ? '<img class="cover-art" src="' + escapeHtml(banner) + '" alt="">' : '') + '</div>';
+  return banner ? '<div class="product-cover" aria-hidden="true"><img src="' +
+    escapeHtml(banner) + '" alt=""></div>' : '';
 }
 
 function screenshotPlaceholder() {
@@ -292,48 +317,85 @@ function showAppDetails(app) {
     ['Совместимость', app.system],
     ['Разработчик', app.artistName],
   ];
+  const storeUrl = safeIcon(app.storeUrl);
+  const status = storeLabels[app.storeStatus];
   let action = '<button class="download-cloud" disabled aria-label="Установка недоступна">' + svg('cloud') + '<span>Установить</span></button>';
+  if (app.storeStatus === 'available' && storeUrl) {
+    action = '<a class="download-cloud" href="' + escapeHtml(storeUrl) + '" target="_blank" rel="noopener">' +
+      svg('arrow') + '<span>Открыть в App Store</span></a>';
+  }
   if (!app.catalogOnly && /^\d+$/.test(app.id)) {
     const manifest = new URL(app.id + '/install.plist', 'https://ahmedov.online/app/');
     action = '<a class="download-cloud" aria-label="Установить приложение" href="itms-services://?action=download-manifest&amp;url=' +
       encodeURIComponent(manifest.href) + '">' + svg('cloud') + '<span>Установить</span></a>';
   }
-  detailContent.innerHTML = productCover(app, app.cover) + '<article class="product-body"><header class="product-header">' +
+  detailContent.innerHTML = productCover(app.cover) + '<article class="product-body"><header class="product-header">' +
     appIcon(app, 'product-icon') +
     '<div><h2 id="detail-title">' + escapeHtml(title) + '</h2><a class="product-genre" data-related href="#category/' +
     app.category + '">' + escapeHtml(category) + '</a></div></header>' +
     '<div class="product-actions">' + action + favoriteButton(app) + '</div>' +
-    (app.catalogOnly ? '<p class="product-status">Установочный файл пока не добавлен.</p>' : '') +
+    (status ? '<p class="product-status">' + escapeHtml(status) + '</p>' : '') +
+    (app.catalogOnly && app.storeStatus !== 'available' ? '<p class="product-status">Установочный файл пока не добавлен.</p>' : '') +
     (app.detailsNote ? '<p class="product-status">' + escapeHtml(app.detailsNote) + '</p>' : '') +
-    screenshotGallery(app) +
     '<section class="product-description"><h3>Описание</h3><p>' + escapeHtml(app.description) + '</p></section>' +
     '<div class="product-facts-rail" tabindex="0" role="region" aria-label="Характеристики приложения">' +
     '<dl class="product-facts">' + facts.map(([label, value]) =>
       '<div><dt>' + label + '</dt><dd>' +
       (value ? escapeHtml(value) : '<span class="muted">Не указано</span>') + '</dd></div>').join('') +
-    '</dl></div>' +
+    '</dl></div>' + screenshotGallery(app) +
     similarApps(app) + '</article>';
+}
+
+function moveSheet(offset, duration) {
+  const from = getComputedStyle(detail).transform;
+  const to = 'translateY(' + offset + 'px)';
+  sheetMotion?.cancel();
+  detail.style.transform = to;
+  if (reducedMotion.matches) return Promise.resolve();
+  sheetMotion = detail.animate({ transform: [from, to] }, {
+    duration, easing: 'cubic-bezier(.22,.74,.27,1)',
+  });
+  return sheetMotion.finished;
+}
+
+function showSheet() {
+  if (!detail.open) {
+    detail.showModal();
+    detail.style.transform = 'translateY(' + detail.offsetHeight + 'px)';
+  }
+  detail.classList.remove('closing');
+  moveSheet(0, 360).catch(() => {});
+}
+
+function dismissSheet() {
+  if (!detail.open || detail.classList.contains('closing')) return;
+  detail.classList.add('closing');
+  moveSheet(detail.offsetHeight, 245).then(() => detail.close(), () => {});
 }
 
 function syncProductRoute() {
   const id = new URLSearchParams(location.search).get('app');
   if (!id) {
-    if (detail.open) detail.close();
+    dismissSheet();
     return;
   }
-  if (catalogStatus === 'loading' || selectedApp?.id === id) return;
+  if (catalogStatus === 'loading') return;
+  if (selectedApp?.id === id && detail.open) {
+    if (detail.classList.contains('closing')) showSheet();
+    return;
+  }
   if (catalogStatus === 'error') {
     detailContent.innerHTML = '<h2 id="detail-title">Каталог не загрузился</h2>' +
       '<button type="button" class="primary" data-retry>Повторить</button>';
-    if (!detail.open) detail.showModal();
-    return;
+  } else {
+    const app = apps.find(item => item.id === id || item.formerIds?.includes(id));
+    selectedApp = app || null;
+    if (app) showAppDetails(app);
+    else detailContent.innerHTML = '<h2 id="detail-title">Приложение не найдено</h2>';
   }
-  const app = apps.find(item => item.id === id || item.formerIds?.includes(id));
-  selectedApp = app || null;
-  if (app) showAppDetails(app);
-  else detailContent.innerHTML = '<h2 id="detail-title">Приложение не найдено</h2>';
-  detail.scrollTop = 0;
-  if (!detail.open) detail.showModal();
+  detailScroll.scrollTop = 0;
+  if (!detail.open || detail.classList.contains('closing')) showSheet();
+  else closeDetail.focus({ preventScroll: true });
 }
 
 function openApp(id) {
@@ -347,7 +409,7 @@ function openApp(id) {
 function closeProduct() {
   const url = new URL(location.href);
   if (!url.searchParams.has('app')) {
-    detail.close();
+    dismissSheet();
     return;
   }
   if (history.state?.product) {
@@ -356,8 +418,7 @@ function closeProduct() {
   }
   url.searchParams.delete('app');
   history.replaceState(null, '', url);
-  syncProductRoute();
-  if (detail.open) detail.close();
+  dismissSheet();
 }
 
 async function loadCatalog() {
@@ -394,15 +455,48 @@ async function loadCatalog() {
 nav.innerHTML = Object.entries(tabs).map(([key, [label, symbol]]) =>
   '<a href="#' + key + '">' + svg(symbol) + '<span>' + label + '</span></a>').join('');
 document.querySelectorAll('[data-icon]').forEach(node => { node.innerHTML = svg(node.dataset.icon); });
-document.getElementById('close-detail').addEventListener('click', closeProduct);
+closeDetail.addEventListener('click', closeProduct);
 detail.addEventListener('cancel', event => { event.preventDefault(); closeProduct(); });
 detail.addEventListener('close', () => {
   if (detail.open) return;
   selectedApp = undefined;
+  detail.style.transform = '';
+  detail.classList.remove('closing');
   detailContent.replaceChildren();
-  render();
+  if (refreshSavedView && ['profile', 'favorites'].includes(route().page)) render();
+  refreshSavedView = false;
 });
 detail.addEventListener('click', event => { if (event.target === detail) closeProduct(); });
+
+let sheetDrag;
+sheetGrab.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || detail.classList.contains('closing')) return;
+  sheetGrab.setPointerCapture(event.pointerId);
+  const transform = getComputedStyle(detail).transform;
+  const offset = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
+  sheetMotion?.cancel();
+  detail.style.transform = 'translateY(' + offset + 'px)';
+  sheetDrag = { id: event.pointerId, startY: event.clientY, offset, y: event.clientY, time: event.timeStamp, velocity: 0 };
+});
+sheetGrab.addEventListener('pointermove', event => {
+  if (sheetDrag?.id !== event.pointerId) return;
+  sheetDrag.velocity = (event.clientY - sheetDrag.y) / Math.max(1, event.timeStamp - sheetDrag.time);
+  sheetDrag.y = event.clientY;
+  sheetDrag.time = event.timeStamp;
+  const offset = Math.max(0, sheetDrag.offset + event.clientY - sheetDrag.startY);
+  if (!reducedMotion.matches) detail.style.transform = 'translateY(' + offset + 'px)';
+});
+function finishSheetDrag(event) {
+  if (sheetDrag?.id !== event.pointerId) return;
+  const distance = event.clientY - sheetDrag.startY;
+  const velocity = event.timeStamp - sheetDrag.time < 90 ? sheetDrag.velocity : 0;
+  sheetDrag = null;
+  if (event.type === 'pointerup' && distance > 25 && distance + Math.max(0, velocity) * 120 > 100) closeProduct();
+  else moveSheet(0, 260).catch(() => {});
+}
+sheetGrab.addEventListener('pointerup', finishSheetDrag);
+sheetGrab.addEventListener('pointercancel', finishSheetDrag);
+sheetGrab.addEventListener('lostpointercapture', finishSheetDrag);
 
 if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
   let start;
@@ -441,7 +535,7 @@ document.addEventListener('click', event => {
     const url = new URL(control.href);
     url.searchParams.delete('app');
     history.replaceState(null, '', url);
-    detail.close();
+    dismissSheet();
     render();
     window.scrollTo(0, 0);
   }
@@ -452,6 +546,7 @@ document.addEventListener('click', event => {
     else favorites.add(id);
     writePreference('ahmedov-favorites', JSON.stringify([...favorites]));
     if (detail.open && selectedApp) {
+      refreshSavedView = true;
       const saved = favorites.has(id);
       control.setAttribute('aria-pressed', saved);
       control.setAttribute('aria-label', saved ? 'Удалить из избранного' : 'В избранное');
@@ -467,19 +562,23 @@ document.addEventListener('click', event => {
   }
   if (control.hasAttribute('data-about')) {
     detailContent.innerHTML = '<h2 id="detail-title">О приложении</h2><p class="muted">ahmedov.apps — каталог приложений для iPhone. Выбирайте приложения по категориям и сохраняйте их в избранное.</p>';
-    detail.showModal();
+    detailScroll.scrollTop = 0;
+    showSheet();
   }
   if (control.hasAttribute('data-retry')) loadCatalog();
 });
 
 search.addEventListener('input', render);
-window.addEventListener('popstate', () => {
-  if (!new URLSearchParams(location.search).has('app') && detail.open) detail.close();
-  else syncProductRoute();
-});
+window.addEventListener('popstate', syncProductRoute);
 window.addEventListener('hashchange', () => {
   search.value = '';
   render();
   window.scrollTo(0, 0);
+  if (!reducedMotion.matches) {
+    view.firstElementChild?.animate([
+      { opacity: .6, transform: 'translateY(5px)' },
+      { opacity: 1, transform: 'translateY(0)' },
+    ], { duration: 230, easing: 'ease-out' });
+  }
 });
 loadCatalog();
