@@ -364,3 +364,22 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (max-width: 780px) and (display-mode: standalone) {
   .sidebar { bottom: max(5px, calc(env(safe-area-inset-bottom) - 15px)); }
 }
+
+.feature.recovery-vk {
+  background-image: radial-gradient(ellipse at 78% 9%, #6656ca 0%, transparent 54%), linear-gradient(145deg, #2a2054, #141324 80%);
+}
+.feature.recovery-finance {
+  background-image: radial-gradient(ellipse at 80% 8%, #367a69 0%, transparent 54%), linear-gradient(145deg, #183c32, #101e1d 80%);
+}
+.feature.recovery-vk, .feature.recovery-finance { aspect-ratio: 2.1; }
+.recovery-directory { background: linear-gradient(118deg, var(--tint), var(--panel) 82%); }
+.preview-placeholder {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 90px; padding: 16px; margin-top: 10px;
+  border: 1px dashed var(--line); border-radius: 15px; color: var(--muted);
+  background: var(--panel);
+}
+.preview-placeholder svg { color: var(--accent); }
+@media (max-width: 780px) {
+  .feature.recovery-vk, .feature.recovery-finance { aspect-ratio: 1.75; }
+}

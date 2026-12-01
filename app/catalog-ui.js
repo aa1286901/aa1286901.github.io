@@ -28,7 +28,10 @@ const tabs = {
 };
 
 const categories = {
-  russian: ['Российские приложения', 'grid'],
+  russian: ['Удалённые и популярные', 'grid'],
+  vk: ['Приложения VK', 'chat'],
+  mail: ['Сервисы Mail', 'chat'],
+  yandex: ['Яндекс', 'grid'],
   design: ['Графика и дизайн', 'grid'],
   health: ['Здоровье и фитнес', 'grid'],
   games: ['Игры', 'play'],
@@ -56,7 +59,7 @@ const categories = {
   work: ['Продуктивность', 'grid', 'Productivity'],
   tools: ['Утилиты и сервисы', 'grid'],
 };
-const popularIds = ['6448311069', '417281773', '564177498'];
+const popularIds = ['481627348', '1367959794'];
 
 const view = document.getElementById('view');
 const overviewHTML = view.innerHTML;
@@ -138,7 +141,7 @@ function empty(title, description, action = '') {
 }
 
 function inCategory(app, key) {
-  return key === 'russian' ? Boolean(app.russian) : app.category === key;
+  return key === 'russian' ? Boolean(app.russian) : app.category === key || app.publisherGroup === key;
 }
 
 function categoryList() {
@@ -152,10 +155,10 @@ function categoryList() {
       '<strong>' + title + '</strong><small>' + list.length + '</small>' + svg('chevron') + '</a></li>';
   }).join('');
   const local = apps.filter(app => app.russian);
-  const samples = ['СберБанк Онлайн', 'ВКонтакте', 'Госуслуги']
-    .map(title => local.find(app => app.title === title)).filter(Boolean);
-  return '<h1>Категории</h1><a class="directory-feature" href="#category/russian"><div>' +
-    '<strong>Российские приложения</strong><small>В подборке · ' + local.length + '</small></div>' +
+  const archivedCount = local.filter(app => app.russian.archivedRemoval).length;
+  const samples = local.filter(app => app.russian.archivedRemoval).slice(0, 3);
+  return '<h1>Категории</h1><a class="directory-feature recovery-directory" href="#category/russian/archive"><div>' +
+    '<strong>Удалённые из App Store</strong><small>Архив каталога · ' + archivedCount + '</small></div>' +
     '<span class="directory-stack" aria-hidden="true">' + samples.map(app => appIcon(app)).join('') +
     '</span>' + svg('chevron') + '</a><ul class="directory-list">' + rows + '</ul>';
 }
@@ -215,7 +218,7 @@ function render() {
   }
   if (page === 'search') {
     const list = query ? apps.filter(app =>
-      [app.title, app.artistName, app.id, categories[app.category][0], app.russian ? categories.russian[0] : ''].some(value =>
+      [app.title, app.artistName, app.id, categories[app.category][0], categories[app.publisherGroup]?.[0], app.russian ? categories.russian[0] : ''].some(value =>
         String(value ?? '').toLowerCase().includes(query))) : popularApps();
     view.innerHTML = (query ? '' : '<h2 class="search-heading">Популярное</h2>') +
       (list.length ? appList(list) : empty('Ничего не найдено', 'Попробуйте другое название.'));
@@ -229,7 +232,7 @@ function render() {
       '<a href="#category/russian/archive" aria-pressed="' + Boolean(archive) + '">Удалённые по данным архива</a></div>' : '';
     if (key === 'russian') list.sort((a, b) => a.title.localeCompare(b.title, 'ru'));
     view.innerHTML = '<a class="back-link" href="#' + tab + '">← ' + tabs[tab][0] +
-      '</a><h1>' + (key ? categories[key][0] : 'Популярное') + '</h1>' + filters + appList(list);
+      '</a><h1>' + (archive ? 'Удалённые из App Store' : key ? categories[key][0] : 'Популярное') + '</h1>' + filters + appList(list);
   } else if (page === 'favorites') {
     const list = apps.filter(app => favorites.has(app.id));
     view.innerHTML = '<h1>Избранное</h1>' + (list.length ? appList(list, true) :
@@ -266,28 +269,28 @@ function productCover(app, cover) {
     (banner ? '<img class="cover-art" src="' + escapeHtml(banner) + '" alt="">' : '') + '</div>';
 }
 
+function screenshotPlaceholder() {
+  return '<div class="preview-placeholder">' + svg('grid') + '<span>Архивные скриншоты недоступны</span></div>';
+}
+
 function screenshotGallery(app) {
   const images = (app.screenshots || []).map(safeIcon).filter(Boolean);
-  if (!images.length) return '';
   return '<section class="product-previews"><h3>Скриншоты</h3>' +
+    (app.screenshotNote ? '<p class="product-status">' + escapeHtml(app.screenshotNote) + '</p>' : '') +
+    (images.length ?
     '<div class="preview-rail" tabindex="0" role="region" aria-label="Скриншоты приложения">' +
     images.map((url, index) => '<img src="' + escapeHtml(url) + '" loading="lazy" decoding="async" alt="Скриншот ' +
-      (index + 1) + '">').join('') + '</div></section>';
+      (index + 1) + '">').join('') + '</div>' : screenshotPlaceholder()) + '</section>';
 }
 
 function showAppDetails(app) {
   const category = categories[app.category][0];
   const title = app.title;
-  const updated = app.updated
-    ? new Intl.DateTimeFormat('ru', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(app.updated))
-    : null;
   const facts = [
     ['Категория', category],
     ['Версия', app.version],
-    ['Размер', app.fileSize],
     ['Совместимость', app.system],
     ['Разработчик', app.artistName],
-    ['Обновлено', updated],
   ];
   let action = '<button class="download-cloud" disabled aria-label="Установка недоступна">' + svg('cloud') + '<span>Установить</span></button>';
   if (!app.catalogOnly && /^\d+$/.test(app.id)) {
@@ -301,7 +304,7 @@ function showAppDetails(app) {
     app.category + '">' + escapeHtml(category) + '</a></div></header>' +
     '<div class="product-actions">' + action + favoriteButton(app) + '</div>' +
     (app.catalogOnly ? '<p class="product-status">Установочный файл пока не добавлен.</p>' : '') +
-    (app.installAlias ? '<p class="product-status">Сборка в App Store — ' + escapeHtml(app.installAlias) + '</p>' : '') +
+    (app.detailsNote ? '<p class="product-status">' + escapeHtml(app.detailsNote) + '</p>' : '') +
     screenshotGallery(app) +
     '<section class="product-description"><h3>Описание</h3><p>' + escapeHtml(app.description) + '</p></section>' +
     '<div class="product-facts-rail" tabindex="0" role="region" aria-label="Характеристики приложения">' +
@@ -419,7 +422,7 @@ document.addEventListener('error', event => {
   if (event.target.matches?.('.preview-rail img')) {
     const rail = event.target.parentElement;
     event.target.remove();
-    if (!rail.children.length) rail.closest('.product-previews').remove();
+    if (!rail.children.length) rail.outerHTML = screenshotPlaceholder();
   }
 }, true);
 
