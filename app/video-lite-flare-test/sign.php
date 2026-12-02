@@ -1,0 +1,135 @@
+<?php
+declare(strict_types=1);
+
+const VIDEO_LITE_SHA256 = '3ec1fbb79b3e60ef0229e268e358ea9fd5ef2388101b9d5f9d29b0a28ea714a5';
+const VIDEO_LITE_BYTES = 46853488;
+const ORIGINAL_BUNDLE_ID = 'com.videobrowser.ios';
+const FLARESTORE_ORIGIN = 'https://flarestore.app';
+
+ini_set('display_errors', '0');
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+
+function respond(int $code, array $result): never
+{
+    http_response_code($code);
+    echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    exit;
+}
+
+function upload(string $field, string $label, int $maxBytes): string
+{
+    $file = $_FILES[$field] ?? [];
+    $status = $file['error'] ?? UPLOAD_ERR_NO_FILE;
+    if (in_array($status, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+        respond(413, ['error' => 'Хостинг ограничил размер файла «' . $label . '».']);
+    }
+    if ($status !== UPLOAD_ERR_OK || !is_string($file['tmp_name'] ?? null)
+        || !is_uploaded_file($file['tmp_name'])) {
+        respond(400, ['error' => 'Выберите файл «' . $label . '» и повторите загрузку.']);
+    }
+    if ($file['size'] < 1 || $file['size'] > $maxBytes) {
+        respond(413, ['error' => 'Проверьте размер файла «' . $label . '».']);
+    }
+    return $file['tmp_name'];
+}
+
+function profileBundleId(string $path): ?string
+{
+    $decoded = tmpfile();
+    if ($decoded === false) throw new RuntimeException('Temporary file unavailable');
+    try {
+        $output = stream_get_meta_data($decoded)['uri'];
+        if (!@openssl_cms_verify($path, OPENSSL_CMS_NOVERIFY | OPENSSL_CMS_BINARY,
+            null, [], null, $output, null, null, OPENSSL_ENCODING_DER)) {
+            return null;
+        }
+        $xml = simplexml_load_string(stream_get_contents($decoded), SimpleXMLElement::class, LIBXML_NONET);
+        if ($xml === false) return null;
+        $ids = $xml->xpath("/plist/dict/key[text()='Entitlements']/following-sibling::*[1]/key[text()='application-identifier']/following-sibling::*[1]");
+        $expiry = $xml->xpath("/plist/dict/key[text()='ExpirationDate']/following-sibling::*[1]");
+        $bundle = explode('.', (string) ($ids[0] ?? ''), 2)[1] ?? '';
+        if (strtotime((string) ($expiry[0] ?? '')) <= time()) return null;
+
+        if ($bundle === '*' || (str_ends_with($bundle, '.*') && str_starts_with(ORIGINAL_BUNDLE_ID, substr($bundle, 0, -1)))) {
+            return ORIGINAL_BUNDLE_ID;
+        }
+        if (str_ends_with($bundle, '.*')) $bundle = substr($bundle, 0, -1) . 'videolite';
+        return strlen($bundle) <= 255 && preg_match('/\A[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\z/', $bundle) ? $bundle : null;
+    } finally {
+        fclose($decoded);
+    }
+}
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    header('Allow: POST');
+    respond(405, ['error' => 'Запустите подпись через тестовую страницу.']);
+}
+if (isset($_SERVER['HTTP_ORIGIN']) && $_SERVER['HTTP_ORIGIN'] !== 'https://ahmedov.online') {
+    respond(403, ['error' => 'Запустите подпись с ahmedov.online.']);
+}
+if (!$_FILES && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > VIDEO_LITE_BYTES) {
+    respond(413, ['error' => 'Сайт не получил файлы. Возможно, превышен лимит загрузки хостинга.']);
+}
+
+try {
+    $ipa = upload('ipa', 'Video Lite IPA', VIDEO_LITE_BYTES);
+    if (filesize($ipa) !== VIDEO_LITE_BYTES || hash_file('sha256', $ipa) !== VIDEO_LITE_SHA256) {
+        respond(422, ['error' => 'Для этого теста нужен исходный IPA Video Lite из папки Apps в Google Drive.']);
+    }
+    $profile = upload('provision', 'mobileprovision', 1024 * 1024);
+    $p12 = upload('p12', 'p12', 1024 * 1024);
+    $password = $_POST['p12_password'] ?? '';
+    if (!is_string($password) || strlen($password) > 1024) {
+        respond(400, ['error' => 'Проверьте пароль сертификата.']);
+    }
+    $bundleId = profileBundleId($profile);
+    if ($bundleId === null) {
+        respond(422, ['error' => 'Профиль подписи повреждён, истёк или не содержит подходящий App ID.']);
+    }
+
+    $curl = curl_init(FLARESTORE_ORIGIN . '/sign');
+    $response = '';
+    curl_setopt_array($curl, [
+        CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => 115,
+        CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_HTTPHEADER => ['Accept: application/json', 'Expect:'],
+        CURLOPT_POSTFIELDS => [
+            'ipa' => new CURLFile($ipa, 'application/octet-stream', 'VideoLite.ipa'),
+            'p12' => new CURLFile($p12, 'application/x-pkcs12', 'certificate.p12'),
+            'provision' => new CURLFile($profile, 'application/octet-stream', 'profile.mobileprovision'),
+            'p12_password' => $password,
+            'bundle_id' => $bundleId,
+            'remove_all_extensions' => 'true',
+        ],
+        CURLOPT_WRITEFUNCTION => static function ($handle, string $chunk) use (&$response): int {
+            if (strlen($response) + strlen($chunk) > 65536) return 0;
+            $response .= $chunk;
+            return strlen($chunk);
+        },
+    ]);
+    $ok = curl_exec($curl);
+    $status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+    curl_close($curl);
+
+    if ($status === 429) respond(503, ['error' => 'FlareStore ограничил число запросов. Попробуйте позже.']);
+    if ($status === 400 || $status === 422) {
+        respond(422, ['error' => 'FlareStore отклонил подпись. Проверьте пароль и соответствие .p12 и профиля.']);
+    }
+    if ($ok === false || $status !== 200) throw new RuntimeException('FlareStore request failed');
+    $result = json_decode($response, true, 16, JSON_THROW_ON_ERROR);
+    $link = $result['install_url'] ?? '';
+    if (is_string($link) && str_starts_with($link, FLARESTORE_ORIGIN)) {
+        $link = substr($link, strlen(FLARESTORE_ORIGIN));
+    }
+    if (($result['success'] ?? false) !== true || !is_string($link)
+        || !preg_match('~\A/i/[A-Za-z0-9_-]{1,128}\z~', $link)) {
+        throw new RuntimeException('Unexpected FlareStore response');
+    }
+    respond(200, ['install' => FLARESTORE_ORIGIN . $link]);
+} catch (Throwable) {
+    respond(502, ['error' => 'Тестовый сервер не получил ссылку установки. Попробуйте ещё раз.']);
+}
