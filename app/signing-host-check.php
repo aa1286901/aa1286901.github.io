@@ -19,7 +19,10 @@ echo json_encode([
     'os' => PHP_OS_FAMILY,
     'arch' => php_uname('m'),
     'php' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION,
-    'proc_open' => function_exists('proc_open'),
+    'process_functions' => array_values(array_filter(
+        ['proc_open', 'exec', 'shell_exec', 'system', 'passthru', 'popen'],
+        'function_exists'
+    )),
     'run_binary' => canRun(['/bin/true']),
     'zsign_available' => canRun(['/usr/bin/env', 'which', 'zsign']),
     'zip' => extension_loaded('zip'),
