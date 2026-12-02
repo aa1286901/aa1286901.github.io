@@ -2,6 +2,9 @@
     AddType text/xml .plist
 </IfModule>
 <IfModule mod_headers.c>
+    <Files "install.plist">
+        Header always set Content-Type "text/xml; charset=UTF-8"
+    </Files>
     Header always set Cache-Control "no-store"
     Header always set X-Robots-Tag "noindex, nofollow"
 </IfModule>
