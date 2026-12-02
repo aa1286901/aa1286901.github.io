@@ -66,8 +66,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
     respond(405, ['error' => 'Запустите подпись через тестовую страницу.']);
 }
-if (isset($_SERVER['HTTP_ORIGIN']) && $_SERVER['HTTP_ORIGIN'] !== 'https://ahmedov.online') {
-    respond(403, ['error' => 'Запустите подпись с ahmedov.online.']);
+$backendKey = $_SERVER['HTTP_X_VIDEO_LITE_KEY'] ?? '';
+if (!is_string($backendKey) || strlen($backendKey) > 128
+    || !hash_equals('3742442374812293ed33beb8b4f97bd420477949090fd0cae7188ea10d3fcf8f', hash('sha256', $backendKey))) {
+    respond(403, ['error' => 'Подпись выполняется на сервере.']);
 }
 if (!$_FILES && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > VIDEO_LITE_BYTES) {
     respond(413, ['error' => 'Сайт не получил файлы. Возможно, превышен лимит загрузки хостинга.']);
@@ -129,7 +131,11 @@ try {
         || !preg_match('~\A/i/[A-Za-z0-9_-]{1,128}\z~', $link)) {
         throw new RuntimeException('Unexpected FlareStore response');
     }
-    respond(200, ['install' => FLARESTORE_ORIGIN . $link]);
+    respond(200, [
+        'install' => FLARESTORE_ORIGIN . $link,
+        'ipa_url' => FLARESTORE_ORIGIN . $link . '/app.ipa',
+        'manifest_url' => FLARESTORE_ORIGIN . $link . '/manifest.plist',
+    ]);
 } catch (Throwable) {
     respond(502, ['error' => 'Тестовый сервер не получил ссылку установки. Попробуйте ещё раз.']);
 }
