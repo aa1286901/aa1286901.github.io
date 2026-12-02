@@ -120,7 +120,7 @@ function driveFile(string $id, string $token, int $limit, $destination): void
     rewind($destination);
 }
 
-function profileMatches($profile): bool
+function profileBundleId($profile): ?string
 {
     $decoded = tmpfile();
     if ($decoded === false) throw new RuntimeException('Temporary files unavailable');
@@ -134,15 +134,39 @@ function profileMatches($profile): bool
         $ids = $xml->xpath("/plist/dict/key[text()='Entitlements']/following-sibling::*[1]/key[text()='application-identifier']/following-sibling::*[1]");
         $expires = $xml->xpath("/plist/dict/key[text()='ExpirationDate']/following-sibling::*[1]");
         $appId = explode('.', (string) ($ids[0] ?? ''), 2)[1] ?? '';
-        $match = $appId === BUNDLE_ID || $appId === '*'
-            || (str_ends_with($appId, '.*') && str_starts_with(BUNDLE_ID, substr($appId, 0, -1)));
-        return $match && strtotime((string) ($expires[0] ?? '')) > time();
+        if (strtotime((string) ($expires[0] ?? '')) <= time()) return null;
+        if ($appId === '*' || (str_ends_with($appId, '.*') && str_starts_with(BUNDLE_ID, substr($appId, 0, -1)))) {
+            return BUNDLE_ID;
+        }
+        return isBundleId($appId) ? $appId : null;
     } finally {
         fclose($decoded);
     }
 }
 
-function manifest(string $ipa): void
+function isBundleId(string $value): bool
+{
+    return strlen($value) <= 255 && preg_match('/\A[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\z/', $value) === 1;
+}
+
+function removeExtensions(string $path): void
+{
+    $zip = new ZipArchive();
+    if ($zip->open($path) !== true) throw new RuntimeException('Invalid source IPA');
+    try {
+        for ($index = $zip->numFiles - 1; $index >= 0; --$index) {
+            $entry = $zip->getNameIndex($index);
+            if ($entry !== false && preg_match('~\APayload/[^/]+\.app/(?:PlugIns|Extensions)(?:/|\z)~', $entry)
+                && !$zip->deleteIndex($index)) {
+                throw new RuntimeException('Extension removal failed');
+            }
+        }
+    } finally {
+        if (!$zip->close()) throw new RuntimeException('Could not save source IPA');
+    }
+}
+
+function manifest(string $ipa, string $bundleId): void
 {
     $url = htmlspecialchars($ipa, ENT_XML1 | ENT_QUOTES, 'UTF-8');
     header('Content-Type: text/xml; charset=utf-8');
@@ -154,7 +178,7 @@ function manifest(string $ipa): void
 <key>metadata</key><dict>
 <key>bundle-identifier</key><string>
 XML;
-    echo BUNDLE_ID . '</string><key>bundle-version</key><string>' . BUILD
+    echo $bundleId . '</string><key>bundle-version</key><string>' . BUILD
         . '</string><key>kind</key><string>software</string><key>title</key><string>' . APP_TITLE
         . '</string></dict></dict></array></dict></plist>';
 }
@@ -172,20 +196,30 @@ $base = rtrim($config['resign_base_url'], '/');
 
 try {
     if ($method === 'GET' && $action === 'manifest') {
-        $uuid = authorizedLink($config, 'manifest');
-        if (!preg_match('/\A[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\z/', $uuid)) fail(404, 'Сборка не найдена.');
-        manifest($base . '/download/' . $uuid . '/resigned.ipa');
+        [$uuid, $bundleId] = array_pad(explode('|', authorizedLink($config, 'manifest'), 2), 2, '');
+        if (!isBundleId($bundleId) || !preg_match('/\A[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\z/', $uuid)) fail(404, 'Сборка не найдена.');
+        manifest($base . '/download/' . $uuid . '/resigned.ipa', $bundleId);
         exit;
     }
     if ($method === 'GET' && $action === 'source') {
         if (authorizedLink($config, 'source') !== 'video-lite') fail(404, 'Файл не найден.');
-        $ipa = tmpfile();
+        $ipa = tempnam(sys_get_temp_dir(), 'ahmedov-ipa-');
         if ($ipa === false) throw new RuntimeException('Temporary files unavailable');
-        driveFile($config['ipa_file_id'], driveAccessToken($config), 64 * 1024 * 1024, $ipa);
-        header('Content-Type: application/octet-stream');
-        header('Content-Length: ' . fstat($ipa)['size']);
-        fpassthru($ipa);
-        fclose($ipa);
+        try {
+            $download = fopen($ipa, 'wb');
+            if ($download === false) throw new RuntimeException('Temporary file unavailable');
+            try {
+                driveFile($config['ipa_file_id'], driveAccessToken($config), 64 * 1024 * 1024, $download);
+            } finally {
+                fclose($download);
+            }
+            if (!empty($config['strip_extensions'])) removeExtensions($ipa);
+            header('Content-Type: application/octet-stream');
+            header('Content-Length: ' . filesize($ipa));
+            readfile($ipa);
+        } finally {
+            unlink($ipa);
+        }
         exit;
     }
     if ($method !== 'POST' || $action !== '') fail(405, 'Метод запроса не поддерживается.');
@@ -204,7 +238,8 @@ try {
     try {
         $access = driveAccessToken($config);
         driveFile($config['profile_file_id'], $access, 1024 * 1024, $profile);
-        if (!profileMatches($profile)) fail(422, 'Профиль истёк или выдан для другого App ID. Для Video Lite нужен профиль для com.videobrowser.ios.');
+        $bundleId = profileBundleId($profile);
+        if ($bundleId === null) fail(422, 'Профиль истёк или не разрешает подходящий Bundle ID.');
         driveFile($config['p12_file_id'], $access, 1024 * 1024, $certificate);
         $secret = file_get_contents($config['p12_password_file']);
         if ($secret === false || $secret === '') fail(503, 'Пароль контейнера подписи не настроен на сервере.');
@@ -214,7 +249,7 @@ try {
             CURLOPT_TIMEOUT => 105,
             CURLOPT_POSTFIELDS => [
                 'ipa_url' => publicLink($config, 'source', 'video-lite'),
-                'bundle_id' => BUNDLE_ID,
+                'bundle_id' => $bundleId,
                 'app_name' => APP_TITLE,
                 'p12' => new CURLFile(stream_get_meta_data($certificate)['uri'], 'application/x-pkcs12', 'certificate.p12'),
                 'mobileprovision' => new CURLFile(stream_get_meta_data($profile)['uri'], 'application/octet-stream', 'profile.mobileprovision'),
@@ -224,12 +259,12 @@ try {
         $result = json_decode($raw, true, 16, JSON_THROW_ON_ERROR);
         $uuid = $result['uuid'] ?? '';
         if (!is_string($uuid) || !preg_match('/\A[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\z/', $uuid)
-            || ($result['bundle_id'] ?? '') !== BUNDLE_ID
+            || ($result['bundle_id'] ?? '') !== $bundleId
             || ($result['ipa_url'] ?? '') !== $base . '/download/' . $uuid . '/resigned.ipa') {
             throw new RuntimeException('Unexpected signing response');
         }
         header('Content-Type: application/json; charset=utf-8');
-        echo json_encode(['manifest' => publicLink($config, 'manifest', $uuid)], JSON_THROW_ON_ERROR);
+        echo json_encode(['manifest' => publicLink($config, 'manifest', $uuid . '|' . $bundleId)], JSON_THROW_ON_ERROR);
     } finally {
         fclose($certificate);
         fclose($profile);
