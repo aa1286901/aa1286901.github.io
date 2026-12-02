@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Тест установки Video Lite · ahmedov.apps</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; color: #f5f3f8; background: #0c0c0f; }
+    body { display: grid; min-height: 100dvh; place-items: center; margin: 0; }
+    main { box-sizing: border-box; width: min(460px, calc(100% - 32px)); margin-block: 20px; padding: clamp(20px, 6vw, 32px); border: 1px solid #2c2b34; border-radius: 24px; background: #19191f; }
+    h1 { margin: 0; font-size: clamp(28px, 7vw, 38px); line-height: 1.12; letter-spacing: -.04em; }
+    p { margin: 9px 0 16px; color: #c9c3d4; }
+    form { display: grid; gap: 12px; }
+    label { display: grid; gap: 4px; font-size: 15px; }
+    input { box-sizing: border-box; min-height: 44px; width: 100%; padding: 8px; border: 1px solid #514966; border-radius: 10px; background: #212128; color: inherit; font: inherit; }
+    ::file-selector-button { margin-right: 8px; padding: 4px 8px; border: 0; border-radius: 6px; background: #393248; color: #fff; font: inherit; }
+    small, summary { color: #c9c3d4; }
+    a { color: #d7c7ff; }
+    .action { display: grid; min-height: 48px; place-items: center; padding-inline: 12px; border: 0; border-radius: 12px; color: #1d1230; background: #bca6ff; font: inherit; font-weight: 700; text-decoration: none; }
+    a.action { margin-top: 12px; }
+    .action:disabled { opacity: .6; }
+    :focus-visible { outline: 2px solid #e8dfff; outline-offset: 3px; }
+    [hidden] { display: none; }
+    #status { margin: 12px 0 0; }
+    #status:empty { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Установка Video Lite</h1>
+    <p>Тестовая сборка для iPhone · подпись через FlareStore</p>
+    <form method="post" enctype="multipart/form-data" action="sign.php">
+      <label>Тестовый IPA
+        <input required name="ipa" type="file" accept=".ipa,application/zip,application/octet-stream">
+      </label>
+      <label>Сертификат .p12
+        <input required name="p12" type="file" accept=".p12,application/x-pkcs12">
+      </label>
+      <label>Профиль .mobileprovision
+        <input required name="provision" type="file" accept=".mobileprovision,application/x-apple-aspen-mobileprovision">
+      </label>
+      <label>Пароль сертификата
+        <input name="p12_password" type="password" maxlength="256" autocapitalize="none" autocomplete="off">
+      </label>
+      <details>
+        <summary>Где взять тестовые файлы</summary>
+        <p><a href="https://drive.google.com/file/d/1YPqwtRx1zbBXfFhzSSwKDx-08Jav80hs/view" target="_blank" rel="noopener">Video Lite в Google Drive</a>. Сертификат и профиль выбери из своих файлов в приложении «Файлы».</p>
+      </details>
+      <small>При подписи файлы и пароль передаются во FlareStore. Из тестовой копии приложения удаляется расширение.</small>
+      <button class="action" type="submit">Подписать Video Lite</button>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+    <a class="action" id="install" hidden>Установить на iPhone</a>
+    <noscript><p>Для подготовки установки включите JavaScript.</p></noscript>
+  </main>
+  <script>
+    const form = document.querySelector('form');
+    const status = document.getElementById('status');
+    const install = document.getElementById('install');
+    const sign = form.querySelector('button');
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      sign.disabled = true;
+      install.hidden = true;
+      status.textContent = 'Отправляем файлы. Подпись может занять несколько минут…';
+      try {
+        const response = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error);
+        const destination = new URL(result.install);
+        if (destination.origin !== 'https://flarestore.app' || !/^\/i\/[a-zA-Z0-9_-]+$/.test(destination.pathname)) {
+          throw new Error('Сервис вернул неверную ссылку установки.');
+        }
+        install.href = destination.href;
+        install.hidden = false;
+        form.elements.p12_password.value = '';
+        status.textContent = 'Сборка готова. Откройте установку в Safari на iPhone.';
+      } catch (error) {
+        status.textContent = error instanceof SyntaxError
+          ? 'Сервер не вернул результат. Проверьте размер загрузки или попробуйте ещё раз.'
+          : error.message;
+      } finally {
+        sign.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
