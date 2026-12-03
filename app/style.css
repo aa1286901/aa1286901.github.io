@@ -279,7 +279,11 @@ body:has(#detail[open]) { overflow: hidden; }
 .product-header h2 { font-size: clamp(19px, 4.8vw, 23px); line-height: 1.15; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .app-icon.product-icon { width: var(--product-icon-size); height: auto; aspect-ratio: 1; border-radius: 23%; font-size: 34px; }
 .product-genre { color: var(--muted); padding-block: 4px; font-size: 14px; }
-.product-actions { margin-top: auto; padding-top: 5px; max-width: 100%; }
+.product-actions { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 5px; max-width: 100%; }
+.product-actions .download-cloud { min-width: 0; gap: 5px; padding-inline: clamp(8px, 2.4vw, 14px); font-size: clamp(13px, 3.55vw, 14px); }
+.product-share { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; color: var(--accent); }
+.product-share:hover { background: var(--tint); }
+.share-status:empty { margin: 0; }
 .product-facts-rail {
   margin-block: 11px 16px;
   overflow-x: auto;
