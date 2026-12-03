@@ -14,3 +14,8 @@
     RewriteRule ^source/([a-f0-9]{64})\.ipa$ sign.php?source=$1 [L]
     RewriteRule ^build/([A-Za-z0-9_-]{1,128})/install\.plist$ build-manifest.php?id=$1 [L]
 </IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteRule ^live/([a-f0-9]{32})/install\.plist$ prepare.php?action=manifest&job=$1 [L]
+    RewriteRule ^live/([a-f0-9]{32})/app\.ipa$ prepare.php?action=ipa&job=$1 [L]
+</IfModule>
