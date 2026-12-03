@@ -50,7 +50,7 @@ jobs:
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
           stage="$RUNNER_TEMP/ahmedov-app-frontend"
           published="$RUNNER_TEMP/published-products.json"
@@ -84,20 +84,43 @@ jobs:
                   target.parent.mkdir(parents=True, exist_ok=True)
                   shutil.copyfile(path, target)
           PYTHON
-          if [[ -d "$media" ]]; then
-            if ! command -v lftp >/dev/null; then
-              sudo apt-get update -qq
-              sudo apt-get install -y --no-install-recommends lftp
-            fi
-            cd "$media"
-            lftp --env-password -u "$FTP_USERNAME" "ftp://$FTP_SERVER:21" -e "
-              set cmd:fail-exit yes
-              set ftp:ssl-allow no
-              set net:timeout 45
-              set net:max-retries 3
-              mirror --reverse --parallel=5 --ignore-time --no-perms . /ahmedov.online/app/media/catalog
-              bye"
-          fi
+          python3 - "$media" <<'PYTHON'
+          import concurrent.futures
+          import ftplib
+          import os
+          import sys
+          from pathlib import Path
+
+          media = Path(sys.argv[1])
+          remote = "/ahmedov.online/app/media/catalog"
+
+          def upload(directory):
+              for attempt in range(3):
+                  try:
+                      with ftplib.FTP() as ftp:
+                          ftp.connect(os.environ["FTP_SERVER"], 21, timeout=20)
+                          ftp.login(os.environ["FTP_USERNAME"], os.environ["FTP_PASSWORD"])
+                          ftp.cwd(remote)
+                          try:
+                              ftp.cwd(directory.name)
+                          except ftplib.error_perm as error:
+                              if not str(error).startswith("550"):
+                                  raise
+                              ftp.mkd(directory.name)
+                              ftp.cwd(directory.name)
+                          for path in sorted(directory.glob("*.webp")):
+                              with path.open("rb") as image:
+                                  ftp.storbinary(f"STOR {path.name}", image)
+                      print(f"Uploaded catalog images for {directory.name}", flush=True)
+                      return
+                  except ftplib.all_errors:
+                      if attempt == 2:
+                          raise
+
+          if media.is_dir():
+              with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+                  list(pool.map(upload, sorted(media.iterdir())))
+          PYTHON
 
       - name: Upload ahmedov.apps project
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
