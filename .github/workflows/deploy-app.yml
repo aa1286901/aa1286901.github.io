@@ -85,41 +85,45 @@ jobs:
                   shutil.copyfile(path, target)
           PYTHON
           python3 - "$media" <<'PYTHON'
-          import concurrent.futures
           import ftplib
           import os
           import sys
+          import time
           from pathlib import Path
 
           media = Path(sys.argv[1])
           remote = "/ahmedov.online/app/media/catalog"
 
-          def upload(directory):
-              for attempt in range(3):
+          def connect(ftp):
+              for attempt in range(30):
                   try:
-                      with ftplib.FTP() as ftp:
-                          ftp.connect(os.environ["FTP_SERVER"], 21, timeout=20)
-                          ftp.login(os.environ["FTP_USERNAME"], os.environ["FTP_PASSWORD"])
-                          ftp.cwd(remote)
-                          try:
-                              ftp.cwd(directory.name)
-                          except ftplib.error_perm as error:
-                              if not str(error).startswith("550"):
-                                  raise
-                              ftp.mkd(directory.name)
-                              ftp.cwd(directory.name)
-                          for path in sorted(directory.glob("*.webp")):
-                              with path.open("rb") as image:
-                                  ftp.storbinary(f"STOR {path.name}", image)
-                      print(f"Uploaded catalog images for {directory.name}", flush=True)
+                      ftp.connect(os.environ["FTP_SERVER"], 21, timeout=20)
+                      ftp.login(os.environ["FTP_USERNAME"], os.environ["FTP_PASSWORD"])
                       return
-                  except ftplib.all_errors:
-                      if attempt == 2:
+                  except ftplib.error_perm as error:
+                      ftp.close()
+                      if attempt == 29 or "maximum number of clients" not in str(error):
                           raise
+                      if attempt == 0:
+                          print("Waiting for an available hosting FTP session", flush=True)
+                      time.sleep(12)
 
           if media.is_dir():
-              with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-                  list(pool.map(upload, sorted(media.iterdir())))
+              with ftplib.FTP() as ftp:
+                  connect(ftp)
+                  for directory in sorted(media.iterdir()):
+                      ftp.cwd(remote)
+                      try:
+                          ftp.cwd(directory.name)
+                      except ftplib.error_perm as error:
+                          if not str(error).startswith("550"):
+                              raise
+                          ftp.mkd(directory.name)
+                          ftp.cwd(directory.name)
+                      for path in sorted(directory.glob("*.webp")):
+                          with path.open("rb") as image:
+                              ftp.storbinary(f"STOR {path.name}", image)
+                      print(f"Uploaded catalog images for {directory.name}", flush=True)
           PYTHON
 
       - name: Upload ahmedov.apps project
