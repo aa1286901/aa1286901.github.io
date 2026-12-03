@@ -9,6 +9,8 @@
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    RewriteRule ^install\.plist$ published-manifest.php [L]
+    RewriteRule ^video-lite-f720b9e7\.ipa$ artifact.php [L]
     RewriteRule ^source/([a-f0-9]{64})\.ipa$ sign.php?source=$1 [L]
     RewriteRule ^build/([A-Za-z0-9_-]{1,128})/install\.plist$ build-manifest.php?id=$1 [L]
 </IfModule>
