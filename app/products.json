@@ -3126,5 +3126,439 @@
     "storeStatus": "removed",
     "evidence": "https://www.interfax.ru/digital/1108821",
     "iconSource": "https://cdn3.appshunter.io/i/Purple211/3d8c1fc05d5cac331e89e1deb472e868/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/512x0w.png"
+  },
+  {
+    "id": "1054372220",
+    "title": "VK Музыка",
+    "category": "media",
+    "description": "Музыкальный сервис с треками, подкастами, подборками и персональными рекомендациями.",
+    "artistName": "VK",
+    "img": "media/catalog/1054372220/icon-22113f0c85.webp",
+    "version": "8.30",
+    "system": "iOS 16.6",
+    "fileSize": "285,55 МБ",
+    "screenshots": [
+      "media/catalog/1054372220/iphone-01-49c0a6c756.webp",
+      "media/catalog/1054372220/iphone-02-eca6e8f35a.webp",
+      "media/catalog/1054372220/iphone-03-41f4250282.webp",
+      "media/catalog/1054372220/iphone-04-9f9b94207b.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://cdn3.appshunter.io/i/Purple211/34f1bc35aaee2b1856d8b338e797d775/AppIcon-0-0-1x_U007emarketing-0-6-0-P3-85-220.png/512x0w.png",
+    "metadataSource": "https://appshunter.io/ios/app/id1054372220",
+    "sizeSource": "https://appshunter.io/ios/app/id1054372220",
+    "screenshotSource": "https://appshunter.io/ios/app/id1054372220",
+    "catalogReference": "https://appsget.ru/apps/vk-muzyka",
+    "evidence": "https://rebound.so/guides/vk-muzyka",
+    "searchAliases": [
+      "ВК Музыка"
+    ]
+  },
+  {
+    "id": "6817277802",
+    "title": "Россельхозбанк (Любовь и гуси)",
+    "category": "banks",
+    "description": "Управление счетами, картами, вкладами и кредитами Россельхозбанка, платежи и переводы.",
+    "artistName": "Россельхозбанк",
+    "img": "media/catalog/6817277802/icon-50a355be1a.webp",
+    "version": "1.1",
+    "system": "iOS 15.5",
+    "fileSize": "212,53 МБ",
+    "screenshots": [],
+    "catalogOnly": true,
+    "iconSource": "https://static.rustore.ru/da1b0b21-58b3-4cc1-9966-ad4b276a4d8e",
+    "metadataSource": "https://appshunter.io/ios/app/id6817277802",
+    "sizeSource": "https://appshunter.io/ios/app/id6817277802",
+    "catalogReference": "https://appsget.ru/apps/rosselhozbank",
+    "evidence": "https://rebound.so/guides/rosselhozbank",
+    "searchAliases": [
+      "РСХБ"
+    ]
+  },
+  {
+    "id": "1574648369",
+    "title": "СБПэй",
+    "category": "finance",
+    "description": "Оплата покупок через Систему быстрых платежей по QR-коду или платёжной ссылке.",
+    "artistName": "НСПК",
+    "img": "media/catalog/1574648369/icon-26270b7344.webp",
+    "version": "1.11.8",
+    "system": "iOS 13.0",
+    "fileSize": "25,99 МБ",
+    "screenshots": [
+      "media/catalog/1574648369/iphone-01-8e10842c96.webp",
+      "media/catalog/1574648369/iphone-02-a3eda6d45d.webp",
+      "media/catalog/1574648369/iphone-03-617be61b57.webp",
+      "media/catalog/1574648369/iphone-04-e0c3acf335.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://cdn3.appshunter.io/i/Purple116/3d5496c6d8e2145d8f061e884638c676/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/512x0w.png",
+    "metadataSource": "https://appshunter.io/ios/app/id1574648369",
+    "sizeSource": "https://appshunter.io/ios/app/id1574648369",
+    "screenshotSource": "https://appshunter.io/ios/app/id1574648369",
+    "catalogReference": "https://appsget.ru/apps/sbpey",
+    "evidence": "https://sirius-bridge.ru/apps/sbpey/",
+    "searchAliases": [
+      "СБП",
+      "СБПэй"
+    ]
+  },
+  {
+    "id": "6759642222",
+    "title": "Альфа-Бизнес (Бизнес-треки)",
+    "category": "business",
+    "description": "Мобильный банк для предпринимателей и компаний с расчётными счетами, платежами и выписками.",
+    "artistName": "Альфа-Банк",
+    "img": "media/catalog/6759642222/icon-66f6926109.webp",
+    "version": "1.1.0",
+    "system": "iOS 16.4",
+    "fileSize": "436,18 МБ",
+    "screenshots": [
+      "media/catalog/6759642222/iphone-01-591f5acd36.webp",
+      "media/catalog/6759642222/iphone-02-287e78cbe6.webp",
+      "media/catalog/6759642222/iphone-03-feaa67a3aa.webp",
+      "media/catalog/6759642222/iphone-04-e0b77ac8eb.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://static.rustore.ru/afb07f02-5399-4f45-a366-e49a7b3420ad",
+    "metadataSource": "https://appshunter.io/ios/app/id6759642222",
+    "sizeSource": "https://appshunter.io/ios/app/id6759642222",
+    "screenshotSource": "https://appvisor.ru/app/ios/alfabiznes-18039/",
+    "screenshotNote": "Скриншоты предыдущего выпуска «Альфа-Бизнес» для iPhone.",
+    "catalogReference": "https://appsget.ru/apps/alfa-biznes",
+    "evidence": "https://okseven.ru/catalog/alefa-biznes-biznes-treki",
+    "searchAliases": [
+      "Альфа Бизнес"
+    ]
+  },
+  {
+    "id": "1035253732",
+    "title": "АЗС Роснефть",
+    "category": "transport",
+    "description": "Карта заправок Роснефти, бонусы программы «Семейная команда» и бесконтактная оплата топлива.",
+    "artistName": "РН-Лояльность",
+    "img": "media/catalog/1035253732/icon-9fd9625dc4.webp",
+    "version": "5.5.23",
+    "system": "iOS 13.0",
+    "fileSize": "298,1 МБ",
+    "screenshots": [
+      "media/catalog/1035253732/iphone-01-b2e05a7115.webp",
+      "media/catalog/1035253732/iphone-02-7f375b3b80.webp",
+      "media/catalog/1035253732/iphone-03-0f44893673.webp",
+      "media/catalog/1035253732/iphone-04-fc860a4658.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/95/ea/12/95ea124f-9e8a-3d35-2998-48cb76129478/AppIcon-0-1x_U007emarketing-0-8-0-85-220-0.png/512x512bb.jpg",
+    "metadataSource": "https://apps.apple.com/ru/app/%D0%B0%D0%B7%D1%81-%D1%80%D0%BE%D1%81%D0%BD%D0%B5%D1%84%D1%82%D1%8C/id1035253732?uo=4",
+    "sizeSource": "https://apps.apple.com/ru/app/%D0%B0%D0%B7%D1%81-%D1%80%D0%BE%D1%81%D0%BD%D0%B5%D1%84%D1%82%D1%8C/id1035253732?uo=4",
+    "screenshotSource": "https://apps.apple.com/ru/app/%D0%B0%D0%B7%D1%81-%D1%80%D0%BE%D1%81%D0%BD%D0%B5%D1%84%D1%82%D1%8C/id1035253732?uo=4",
+    "catalogReference": "https://appsget.ru/apps/azs-rosneft"
+  },
+  {
+    "id": "833449999",
+    "title": "Звук",
+    "category": "media",
+    "description": "Музыкальный сервис с треками, плейлистами, подкастами и персональными рекомендациями.",
+    "artistName": "Звук",
+    "img": "media/catalog/833449999/icon-13f8e8675d.webp",
+    "version": "4.18.0",
+    "system": null,
+    "fileSize": null,
+    "screenshots": [
+      "media/catalog/833449999/iphone-01-c53072d50e.webp",
+      "media/catalog/833449999/iphone-02-dc53171cd0.webp",
+      "media/catalog/833449999/iphone-03-e38497e9b9.webp",
+      "media/catalog/833449999/iphone-04-aeb97b5b59.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://sirius-bridge.ru/apps/catalogue/apple-833449999.jpg",
+    "metadataSource": "https://sirius-bridge.ru/apps/zvuk-muzyka-i-podkasty/",
+    "screenshotSource": "https://appvisor.ru/app/ios/muzyka-dlya-iphone-i-pleylisty-ot-zvooq-1816/",
+    "screenshotNote": "Архивные скриншоты приложения под названием «СберЗвук» для iPhone.",
+    "catalogReference": "https://appsget.ru/apps/sberzvuk",
+    "evidence": "https://sirius-bridge.ru/apps/zvuk-muzyka-i-podkasty/",
+    "searchAliases": [
+      "СберЗвук"
+    ]
+  },
+  {
+    "id": "481627348",
+    "title": "2ГИС",
+    "category": "transport",
+    "description": "Карты городов с поиском организаций, офлайн-картами и навигацией для разных видов транспорта.",
+    "artistName": "2ГИС",
+    "img": "media/catalog/481627348/icon-e5803f3692.webp",
+    "version": "7.32",
+    "system": "iOS 16.0",
+    "fileSize": "478,9 МБ",
+    "screenshots": [
+      "media/catalog/481627348/iphone-01-b3bf749409.webp",
+      "media/catalog/481627348/iphone-02-a8e0d0226a.webp",
+      "media/catalog/481627348/iphone-03-e327c672dc.webp",
+      "media/catalog/481627348/iphone-04-6dea14519e.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d7/b6/ef/d7b6efb0-23d9-3273-46df-55b5e06e65d9/MainAppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
+    "metadataSource": "https://apps.apple.com/ru/app/2%D0%B3%D0%B8%D1%81-%D0%BA%D0%B0%D1%80%D1%82%D1%8B-%D0%BD%D0%B0%D0%B2%D0%B8%D0%B3%D0%B0%D1%82%D0%BE%D1%80-%D0%B4%D1%80%D1%83%D0%B7%D1%8C%D1%8F/id481627348?uo=4",
+    "sizeSource": "https://apps.apple.com/ru/app/2%D0%B3%D0%B8%D1%81-%D0%BA%D0%B0%D1%80%D1%82%D1%8B-%D0%BD%D0%B0%D0%B2%D0%B8%D0%B3%D0%B0%D1%82%D0%BE%D1%80-%D0%B4%D1%80%D1%83%D0%B7%D1%8C%D1%8F/id481627348?uo=4",
+    "screenshotSource": "https://apps.apple.com/ru/app/2%D0%B3%D0%B8%D1%81-%D0%BA%D0%B0%D1%80%D1%82%D1%8B-%D0%BD%D0%B0%D0%B2%D0%B8%D0%B3%D0%B0%D1%82%D0%BE%D1%80-%D0%B4%D1%80%D1%83%D0%B7%D1%8C%D1%8F/id481627348?uo=4",
+    "catalogReference": "https://appsget.ru/apps/2gis"
+  },
+  {
+    "id": "1367959794",
+    "title": "Госуслуги",
+    "category": "services",
+    "description": "Государственные услуги на iPhone с заявлениями, уведомлениями, документами и оплатой начислений.",
+    "artistName": "Минцифры России",
+    "img": "media/catalog/1367959794/icon-5746f86234.webp",
+    "version": "28.0.1",
+    "system": "iOS 14.0",
+    "fileSize": "631,8 МБ",
+    "screenshots": [
+      "media/catalog/1367959794/iphone-01-3a4f051702.webp",
+      "media/catalog/1367959794/iphone-02-7a77e815a8.webp",
+      "media/catalog/1367959794/iphone-03-2f9f823ba0.webp",
+      "media/catalog/1367959794/iphone-04-66cf8c6445.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d3/5b/49/d35b496d-6398-4c74-12fd-e6694dd70c1e/AppIcon-0-1x_U007epad-0-1-85-220-0.png/512x512bb.jpg",
+    "metadataSource": "https://apps.apple.com/ru/app/%D0%B3%D0%BE%D1%81%D1%83%D1%81%D0%BB%D1%83%D0%B3%D0%B8/id1367959794?uo=4",
+    "sizeSource": "https://apps.apple.com/ru/app/%D0%B3%D0%BE%D1%81%D1%83%D1%81%D0%BB%D1%83%D0%B3%D0%B8/id1367959794?uo=4",
+    "screenshotSource": "https://apps.apple.com/ru/app/%D0%B3%D0%BE%D1%81%D1%83%D1%81%D0%BB%D1%83%D0%B3%D0%B8/id1367959794?uo=4",
+    "catalogReference": "https://appsget.ru/apps/gosuslugi"
+  },
+  {
+    "id": "1566096745",
+    "title": "Госключ",
+    "category": "services",
+    "description": "Создание электронной подписи и подписание документов на смартфоне.",
+    "artistName": "Минцифры России",
+    "img": "media/catalog/1566096745/icon-0d9dc960fd.webp",
+    "version": "2.24.0",
+    "system": "iOS 14.0",
+    "fileSize": "85,6 МБ",
+    "screenshots": [
+      "media/catalog/1566096745/iphone-01-45ef20405f.webp",
+      "media/catalog/1566096745/iphone-02-824bc7c49d.webp",
+      "media/catalog/1566096745/iphone-03-ad22fc712a.webp",
+      "media/catalog/1566096745/iphone-04-53e41d4001.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a5/2d/69/a52d692c-7b26-4b1a-2402-db3ae4f18d3a/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+    "metadataSource": "https://apps.apple.com/ru/app/%D0%B3%D0%BE%D1%81%D0%BA%D0%BB%D1%8E%D1%87/id1566096745?uo=4",
+    "sizeSource": "https://apps.apple.com/ru/app/%D0%B3%D0%BE%D1%81%D0%BA%D0%BB%D1%8E%D1%87/id1566096745?uo=4",
+    "screenshotSource": "https://apps.apple.com/ru/app/%D0%B3%D0%BE%D1%81%D0%BA%D0%BB%D1%8E%D1%87/id1566096745?uo=4",
+    "catalogReference": "https://appsget.ru/apps/gosklyuch"
+  },
+  {
+    "id": "1286819946",
+    "title": "Налоги ФЛ",
+    "category": "finance",
+    "description": "Личный кабинет налогоплательщика с начислениями, вычетами, уведомлениями и оплатой налогов.",
+    "artistName": "ФНС России",
+    "img": "media/catalog/1286819946/icon-0aaec712bd.webp",
+    "version": "1.91",
+    "system": "iOS 15.1",
+    "fileSize": "49,6 МБ",
+    "screenshots": [
+      "media/catalog/1286819946/iphone-01-7c84c2845e.webp",
+      "media/catalog/1286819946/iphone-02-f86cb52ed6.webp",
+      "media/catalog/1286819946/iphone-03-67720e0556.webp",
+      "media/catalog/1286819946/iphone-04-1bd2766e45.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/4f/32/42/4f3242ca-9efd-473b-a5de-d84d0b53c3c8/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x512bb.jpg",
+    "metadataSource": "https://apps.apple.com/ru/app/%D0%BD%D0%B0%D0%BB%D0%BE%D0%B3%D0%B8-%D1%84%D0%BB/id1286819946?uo=4",
+    "sizeSource": "https://apps.apple.com/ru/app/%D0%BD%D0%B0%D0%BB%D0%BE%D0%B3%D0%B8-%D1%84%D0%BB/id1286819946?uo=4",
+    "screenshotSource": "https://apps.apple.com/ru/app/%D0%BD%D0%B0%D0%BB%D0%BE%D0%B3%D0%B8-%D1%84%D0%BB/id1286819946?uo=4",
+    "catalogReference": "https://appsget.ru/apps/nalogi-fl",
+    "searchAliases": [
+      "Налоги физических лиц"
+    ]
+  },
+  {
+    "id": "771700826",
+    "title": "Почта России",
+    "category": "services",
+    "description": "Отслеживание отправлений, оформление посылок и поиск почтовых отделений.",
+    "artistName": "Почта России",
+    "img": "media/catalog/771700826/icon-080f2177e9.webp",
+    "version": "7.8.7",
+    "system": "iOS 15.6",
+    "fileSize": "309,9 МБ",
+    "screenshots": [
+      "media/catalog/771700826/iphone-01-01b14dbcf7.webp",
+      "media/catalog/771700826/iphone-02-048b58f3a6.webp",
+      "media/catalog/771700826/iphone-03-e4ecd63ccb.webp",
+      "media/catalog/771700826/iphone-04-27b5ef0fdb.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/bc/df/e2/bcdfe215-7caf-fdfa-c2ad-29d9961e9fc1/ApplicationIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+    "metadataSource": "https://apps.apple.com/ru/app/%D0%BF%D0%BE%D1%87%D1%82%D0%B0-%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B8/id771700826?uo=4",
+    "sizeSource": "https://apps.apple.com/ru/app/%D0%BF%D0%BE%D1%87%D1%82%D0%B0-%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B8/id771700826?uo=4",
+    "screenshotSource": "https://apps.apple.com/ru/app/%D0%BF%D0%BE%D1%87%D1%82%D0%B0-%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B8/id771700826?uo=4",
+    "catalogReference": "https://appsget.ru/apps/pochta-rossii",
+    "searchAliases": [
+      "Почта РФ"
+    ]
+  },
+  {
+    "id": "477718890",
+    "title": "Кинопоиск",
+    "category": "media",
+    "description": "Онлайн-кинотеатр с фильмами и сериалами, карточками, рейтингами и списком просмотра.",
+    "artistName": "Яндекс",
+    "img": "media/catalog/477718890/icon-912e6a22e1.webp",
+    "version": "8.74.1",
+    "system": "iOS 17.0",
+    "fileSize": "461,5 МБ",
+    "screenshots": [
+      "media/catalog/477718890/iphone-01-739c3f57c6.webp",
+      "media/catalog/477718890/iphone-02-765d1b2b31.webp",
+      "media/catalog/477718890/iphone-03-bc02bf6543.webp",
+      "media/catalog/477718890/iphone-04-c7b41afb58.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/2f/8a/cc/2f8acc1f-9947-9c87-a879-0db6ce4dca97/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
+    "metadataSource": "https://apps.apple.com/ru/app/%D0%BA%D0%B8%D0%BD%D0%BE%D0%BF%D0%BE%D0%B8%D1%81%D0%BA-%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D1%8B-%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB%D1%8B-%D1%81%D0%BF%D0%BE%D1%80%D1%82/id477718890?uo=4",
+    "sizeSource": "https://apps.apple.com/ru/app/%D0%BA%D0%B8%D0%BD%D0%BE%D0%BF%D0%BE%D0%B8%D1%81%D0%BA-%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D1%8B-%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB%D1%8B-%D1%81%D0%BF%D0%BE%D1%80%D1%82/id477718890?uo=4",
+    "screenshotSource": "https://apps.apple.com/ru/app/%D0%BA%D0%B8%D0%BD%D0%BE%D0%BF%D0%BE%D0%B8%D1%81%D0%BA-%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D1%8B-%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB%D1%8B-%D1%81%D0%BF%D0%BE%D1%80%D1%82/id477718890?uo=4",
+    "catalogReference": "https://appsget.ru/apps/kinopoisk"
+  },
+  {
+    "id": "6737597349",
+    "title": "DeepSeek",
+    "category": "ai-vpn",
+    "description": "ИИ-ассистент для вопросов, работы с текстом, анализа информации и программирования.",
+    "artistName": "DeepSeek",
+    "img": "media/catalog/6737597349/icon-00ae8f04da.webp",
+    "version": "2.10.0",
+    "system": "iOS 15.0",
+    "fileSize": "79,1 МБ",
+    "screenshots": [
+      "media/catalog/6737597349/iphone-01-6d78c03787.webp",
+      "media/catalog/6737597349/iphone-02-966fe56c2c.webp",
+      "media/catalog/6737597349/iphone-03-467beed077.webp",
+      "media/catalog/6737597349/iphone-04-a1628ca79c.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/e9/96/c6/e996c645-b729-ad27-a258-908a14337455/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
+    "metadataSource": "https://apps.apple.com/ru/app/deepseek-ai-%D0%B0%D1%81%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BD%D1%82/id6737597349?uo=4",
+    "sizeSource": "https://apps.apple.com/ru/app/deepseek-ai-%D0%B0%D1%81%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BD%D1%82/id6737597349?uo=4",
+    "screenshotSource": "https://apps.apple.com/ru/app/deepseek-ai-%D0%B0%D1%81%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BD%D1%82/id6737597349?uo=4",
+    "catalogReference": "https://appsget.ru/apps/deepseek"
+  },
+  {
+    "id": "1668000334",
+    "title": "Perplexity",
+    "category": "ai-vpn",
+    "description": "Поиск с ИИ, который отвечает на вопросы и прикладывает ссылки на источники.",
+    "artistName": "Perplexity AI",
+    "img": "media/catalog/1668000334/icon-a93101bff8.webp",
+    "version": "26.47.0",
+    "system": "iOS 18.0",
+    "fileSize": "199,6 МБ",
+    "screenshots": [
+      "media/catalog/1668000334/iphone-01-008011503e.webp",
+      "media/catalog/1668000334/iphone-02-75bfde1686.webp",
+      "media/catalog/1668000334/iphone-03-ac135faa2b.webp",
+      "media/catalog/1668000334/iphone-04-7b93ec0ead.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/da/69/a0/da69a036-7c0b-7116-3085-c81718511320/AppIcon-0-0-1x_U007epad-0-0-0-1-0-85-220.png/512x512bb.jpg",
+    "metadataSource": "https://apps.apple.com/ru/app/perplexity-%D0%B8%D0%B8-%D0%BF%D0%BE%D0%B8%D1%81%D0%BA-%D0%B8-%D1%87%D0%B0%D1%82/id1668000334?uo=4",
+    "sizeSource": "https://apps.apple.com/ru/app/perplexity-%D0%B8%D0%B8-%D0%BF%D0%BE%D0%B8%D1%81%D0%BA-%D0%B8-%D1%87%D0%B0%D1%82/id1668000334?uo=4",
+    "screenshotSource": "https://apps.apple.com/ru/app/perplexity-%D0%B8%D0%B8-%D0%BF%D0%BE%D0%B8%D1%81%D0%BA-%D0%B8-%D1%87%D0%B0%D1%82/id1668000334?uo=4",
+    "catalogReference": "https://appsget.ru/apps/perplexity-ai"
+  },
+  {
+    "id": "1479649251",
+    "title": "DJI Fly",
+    "category": "media",
+    "description": "Управление совместимыми дронами DJI, настройки полёта, просмотр видеопотока и работа со съёмкой.",
+    "artistName": "DJI",
+    "img": "media/catalog/1479649251/icon-2219aebc7e.webp",
+    "version": "1.21.18",
+    "system": "iOS 13.0",
+    "fileSize": "1,5 ГБ",
+    "screenshots": [
+      "media/catalog/1479649251/iphone-01-88650f033d.webp",
+      "media/catalog/1479649251/iphone-02-bfccec1b85.webp",
+      "media/catalog/1479649251/iphone-03-9d6ffc778b.webp",
+      "media/catalog/1479649251/iphone-04-a9850a0bc9.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/80/cf/3a/80cf3a83-3861-63e3-9d8a-82b757eb4bbc/Icon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
+    "metadataSource": "https://apps.apple.com/us/app/dji-fly/id1479649251?uo=4",
+    "sizeSource": "https://apps.apple.com/us/app/dji-fly/id1479649251?uo=4",
+    "screenshotSource": "https://apps.apple.com/us/app/dji-fly/id1479649251?uo=4",
+    "catalogReference": "https://appsget.ru/apps/dji-fly"
+  },
+  {
+    "id": "561350520",
+    "title": "GoPro Quik",
+    "category": "media",
+    "description": "Управление совместимыми камерами GoPro, импорт и монтаж фото и видео на iPhone.",
+    "artistName": "GoPro",
+    "img": "media/catalog/561350520/icon-5e978ca93c.webp",
+    "version": "13.45",
+    "system": "iOS 26.0",
+    "fileSize": "308,3 МБ",
+    "screenshots": [
+      "media/catalog/561350520/iphone-01-fed08e8bf6.webp",
+      "media/catalog/561350520/iphone-02-669789893d.webp",
+      "media/catalog/561350520/iphone-03-0146d3acc6.webp",
+      "media/catalog/561350520/iphone-04-345e48eac3.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/b5/38/7c/b5387c0a-a48d-01d6-52c7-477723a34959/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+    "metadataSource": "https://apps.apple.com/us/app/gopro-quik/id561350520?uo=4",
+    "sizeSource": "https://apps.apple.com/us/app/gopro-quik/id561350520?uo=4",
+    "screenshotSource": "https://apps.apple.com/us/app/gopro-quik/id561350520?uo=4",
+    "catalogReference": "https://appsget.ru/apps/gopro-quik"
+  },
+  {
+    "id": "1525373602",
+    "title": "AdGuard VPN",
+    "category": "ai-vpn",
+    "description": "VPN-клиент с выбором региона и списком исключений для приложений или сайтов.",
+    "artistName": "AdGuard Software",
+    "img": "media/catalog/1525373602/icon-1226ea8bad.webp",
+    "version": "2.18",
+    "system": "iOS 15.4",
+    "fileSize": "98,5 МБ",
+    "screenshots": [
+      "media/catalog/1525373602/iphone-01-dd63487d7b.webp",
+      "media/catalog/1525373602/iphone-02-d2fa157755.webp",
+      "media/catalog/1525373602/iphone-03-6da855755c.webp",
+      "media/catalog/1525373602/iphone-04-01b7cffb75.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/45/41/5a/45415a77-7996-9760-9add-ac3a6c969159/VPN-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
+    "metadataSource": "https://apps.apple.com/us/app/adguard-vpn-free-your-privacy/id1525373602?uo=4",
+    "sizeSource": "https://apps.apple.com/us/app/adguard-vpn-free-your-privacy/id1525373602?uo=4",
+    "screenshotSource": "https://apps.apple.com/us/app/adguard-vpn-free-your-privacy/id1525373602?uo=4"
+  },
+  {
+    "id": "6476628951",
+    "title": "v2RayTun",
+    "category": "ai-vpn",
+    "description": "Клиент для подключения к сетевым профилям, которые пользователь добавляет самостоятельно.",
+    "artistName": "v2RayTun",
+    "img": "media/catalog/6476628951/icon-b7f8f9064d.webp",
+    "version": "2.4.7",
+    "system": "iOS 16.0",
+    "fileSize": "139,22 МБ",
+    "screenshots": [
+      "media/catalog/6476628951/iphone-01-cb7b397d7a.webp",
+      "media/catalog/6476628951/iphone-02-2796ddc2fb.webp",
+      "media/catalog/6476628951/iphone-03-bbb737bf38.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://cdn3.appshunter.io/i/Purple211/cb704f7a92736ea7dda8a4a51bef7234/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x0w.png",
+    "metadataSource": "https://appshunter.io/ios/app/id6476628951",
+    "sizeSource": "https://appshunter.io/ios/app/id6476628951",
+    "screenshotSource": "https://appshunter.io/ios/app/id6476628951",
+    "catalogReference": "https://appsget.ru/apps/v2raytun"
   }
 ]
