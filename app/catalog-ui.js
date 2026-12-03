@@ -42,6 +42,22 @@ const popularIds = [
   '6448311069', '6739530834', '417281773', '564177498', '6769745089', '6755181069',
   '6774584229', '6755773033', '6477489729', '1229016807', '6447614666', '511310430',
 ];
+const overviewCollections = {
+  everyday: {
+    title: 'Город под рукой',
+    apps: () => ['481627348', '1367959794', '1035253732', '771700826', '1497865709', '1195015982']
+      .map(id => apps.find(app => app.id === id)).filter(Boolean),
+  },
+  recent: {
+    title: 'Недавно в каталоге',
+    apps: () => apps.slice(-18).reverse(),
+  },
+  money: {
+    title: 'Банки и платежи',
+    apps: () => apps.filter(app => app.category === 'banks' || app.category === 'finance'),
+  },
+};
+
 const storeLabels = {
   removed: 'Удалено из App Store',
   unavailable: 'Карточка App Store недоступна',
@@ -181,7 +197,7 @@ function route() {
   const key = hash.startsWith('category/') ? hash.slice(9) : '';
   if (Object.hasOwn(categories, key)) return { page: 'category', tab: 'categories', key };
   if (hash === 'favorites') return { page: 'favorites', tab: 'profile' };
-  if (hash === 'popular') return { page: hash, tab: 'overview' };
+  if (hash === 'popular' || Object.hasOwn(overviewCollections, hash)) return { page: hash, tab: 'overview' };
   const tab = Object.hasOwn(tabs, hash) ? hash : 'overview';
   return { page: tab, tab };
 }
@@ -200,7 +216,7 @@ function render() {
     return;
   }
   if (page === 'overview') {
-    if (!view.querySelector('.features')) view.innerHTML = overviewHTML;
+    if (!view.querySelector('.overview')) view.innerHTML = overviewHTML;
     return;
   }
   if (catalogStatus !== 'ready') {
@@ -225,9 +241,10 @@ function render() {
       (archived ? 'Удалённые из App Store' : 'Недоступные в App Store РФ') +
       '</h1><div class="directory-filters"><a href="#archive" aria-pressed="' + archived +
       '">Удалённые</a><a href="#unavailable-ru" aria-pressed="' + !archived + '">Недоступные в РФ</a></div>' + appList(list);
-  } else if (page === 'category' || page === 'popular' || page === 'catalog') {
-    const list = key ? apps.filter(app => app.category === key) : page === 'catalog' ? apps : popularApps();
-    const title = key ? categories[key][0] : page === 'catalog' ? 'Все приложения' : 'Популярное';
+  } else if (page === 'category' || page === 'popular' || page === 'catalog' || Object.hasOwn(overviewCollections, page)) {
+    const collection = overviewCollections[page];
+    const list = collection ? collection.apps() : key ? apps.filter(app => app.category === key) : page === 'catalog' ? apps : popularApps();
+    const title = collection?.title || (key ? categories[key][0] : page === 'catalog' ? 'Все приложения' : 'Популярное');
     view.innerHTML = '<a class="back-link" href="#' + tab + '">← ' + tabs[tab][0] +
       '</a><h1>' + title + '</h1>' + appList(list);
   } else if (page === 'favorites') {
