@@ -13,6 +13,10 @@ const glyphs = {
   chevron: '<path d="m9 18 6-6-6-6"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
   wallet: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18m-6 5h2"/>',
+  chart: '<path d="M4 4v16h16M8 15l4-4 3 2 5-6m-4 0h4v4"/>',
+  car: '<path d="m5 11 1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11M5 17v2m14-2v2M7 14h1m8 0h1"/><rect x="3" y="10" width="18" height="7" rx="2"/>',
+  briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 12l7 2h4l7-2m-9 1v2"/>',
+  gamepad: '<path d="M8 7h8a4 4 0 0 1 4 3l1 5a2.5 2.5 0 0 1-4 2.5L15 16H9l-2 1.5A2.5 2.5 0 0 1 3 15l1-5a4 4 0 0 1 4-3Z"/><path d="M8 10v4m-2-2h4m5-1h.01m2 2h.01"/>',
   chat: '<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.8-3.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 12h8"/>',
   play: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',
   bag: '<path d="M5 8h14l2 13H3l2-13Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>',
@@ -29,14 +33,14 @@ const tabs = {
 
 const categories = {
   banks: ['Банки', 'wallet'],
-  finance: ['Финансы', 'wallet'],
-  transport: ['Транспорт', 'grid'],
+  finance: ['Финансы', 'chart'],
+  transport: ['Транспорт', 'car'],
   services: ['Сервисы', 'bag'],
-  business: ['Для бизнеса', 'grid'],
+  business: ['Для бизнеса', 'briefcase'],
   media: ['Видео и музыка', 'play'],
   social: ['Соцсети', 'chat'],
   'ai-vpn': ['ИИ и VPN', 'spark'],
-  games: ['Игры', 'play'],
+  games: ['Игры', 'gamepad'],
 };
 const popularIds = [
   '6448311069', '6739530834', '417281773', '564177498', '6769745089', '6755181069',
@@ -158,14 +162,14 @@ function empty(title, description, action = '') {
 }
 
 function categoryList() {
-  const rows = Object.entries(categories).map(([key, [title, symbol]]) => {
+  const tiles = Object.entries(categories).map(([key, [title, symbol]]) => {
     const count = apps.filter(app => app.category === key).length;
-    return '<li><a href="#category/' + key + '"><span class="setting-icon">' + svg(symbol) +
-      '</span><strong>' + title + '</strong><small>' + count + '</small>' + svg('chevron') + '</a></li>';
+    return '<li><a class="category-tile" href="#category/' + key + '"><span class="category-icon">' + svg(symbol) +
+      '</span><div><strong>' + title + '</strong><small>' + count + '</small></div></a></li>';
   }).join('');
   return '<h1>Категории</h1><a class="directory-feature" href="#catalog"><div>' +
     '<strong>Все приложения</strong><small>' + apps.length + '</small></div>' +
-    svg('chevron') + '</a><ul class="directory-list">' + rows + '</ul>';
+    svg('chevron') + '</a><ul class="category-grid" role="list">' + tiles + '</ul>';
 }
 
 function profile() {
