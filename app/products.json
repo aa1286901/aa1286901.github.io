@@ -776,11 +776,16 @@
     "version": "1.18.0",
     "system": "iOS 15.0",
     "fileSize": "111,0 МБ",
-    "screenshots": [],
+    "screenshots": [
+      "media/catalog/6578443325/iphone-01-46a1bb9a52.webp",
+      "media/catalog/6578443325/iphone-02-3c17f1fe7c.webp"
+    ],
     "catalogOnly": true,
     "sizeSource": "https://appshunter.io/ios/app/id6578443325",
     "metadataSource": "https://appshunter.io/ios/app/id6578443325",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/6f98df732d6563bb0bf31f8d3f647d8a/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x0w.png"
+    "iconSource": "https://cdn3.appshunter.io/i/Purple221/6f98df732d6563bb0bf31f8d3f647d8a/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x0w.png",
+    "screenshotSource": "https://modulbank.appstor.io/",
+    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
   },
   {
     "id": "1184367593",
