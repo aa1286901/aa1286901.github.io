@@ -275,10 +275,14 @@ function similarApps(app) {
     pages.join('') + '</div></section>';
 }
 
-function productCover(cover) {
-  const banner = safeImage(cover);
-  return banner ? '<div class="product-cover" aria-hidden="true"><img src="' +
-    escapeHtml(banner) + '" alt=""></div>' : '';
+function productCover(app) {
+  const icon = safeImage(app.img);
+  const banner = safeImage(app.cover);
+  return '<div class="product-cover" aria-hidden="true">' +
+    (icon ? '<img class="product-cover-background" src="' + escapeHtml(icon) + '" alt="">' : '') +
+    appIcon(app, 'product-cover-icon') +
+    (banner ? '<img class="product-cover-banner" src="' + escapeHtml(banner) + '" alt="">' : '') +
+    '</div>';
 }
 
 function screenshotPlaceholder() {
@@ -318,21 +322,20 @@ function showAppDetails(app) {
       encodeURIComponent(manifest.href) + '">' + svg('cloud') + '<span>Установить</span></a>';
   }
   sheetFavorite.innerHTML = favoriteButton(app);
-  detailContent.innerHTML = productCover(app.cover) + '<article class="product-body"><header class="product-header">' +
+  detailContent.innerHTML = productCover(app) + '<article class="product-body"><header class="product-header">' +
     appIcon(app, 'product-icon') +
-    '<h2 id="detail-title">' + escapeHtml(title) + '</h2><a class="product-genre" data-related href="#category/' +
+    '<div class="product-heading"><h2 id="detail-title">' + escapeHtml(title) + '</h2><a class="product-genre" data-related href="#category/' +
     app.category + '">' + escapeHtml(category) + '</a>' +
-    '<div class="product-actions">' + action + '</div>' +
+    '<div class="product-actions">' + action + '</div></div></header>' +
     (status ? '<p class="product-status">' + escapeHtml(status) + '</p>' : '') +
     (app.catalogOnly && app.storeStatus !== 'available' ? '<p class="product-status">Установочный файл пока не добавлен.</p>' : '') +
     (app.detailsNote ? '<p class="product-status">' + escapeHtml(app.detailsNote) + '</p>' : '') +
-    '</header>' + screenshotGallery(app) +
-    '<section class="product-description"><h3>Описание</h3><p>' + escapeHtml(app.description) + '</p></section>' +
     '<div class="product-facts-rail" tabindex="0" role="region" aria-label="Характеристики приложения">' +
     '<dl class="product-facts">' + facts.map(([label, value]) =>
       '<div><dt>' + label + '</dt><dd>' +
       (value ? escapeHtml(value) : '<span class="muted">Не указано</span>') + '</dd></div>').join('') +
-    '</dl></div>' +
+    '</dl></div>' + screenshotGallery(app) +
+    '<section class="product-description"><h3>Описание</h3><p>' + escapeHtml(app.description) + '</p></section>' +
     similarApps(app) + '</article>';
 }
 
