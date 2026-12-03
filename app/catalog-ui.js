@@ -9,6 +9,7 @@ const glyphs = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/>',
   cloud: '<path d="M7 17H6a4 4 0 0 1-.7-7.94 6.5 6.5 0 0 1 12.47 1.06A3.5 3.5 0 1 1 18.5 17H17m-5-5v9m-3-3 3 3 3-3"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
+  share: '<path d="M12 15V2m-4 4 4-4 4 4m1 3h2a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1h2"/>',
   arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
   chevron: '<path d="m9 18 6-6-6-6"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
@@ -355,7 +356,10 @@ function showAppDetails(app) {
     appIcon(app, 'product-icon') +
     '<div class="product-heading"><h2 id="detail-title">' + escapeHtml(title) + '</h2><a class="product-genre" data-related href="#category/' +
     app.category + '">' + escapeHtml(category) + '</a>' +
-    '<div class="product-actions">' + action + '</div></div></header>' +
+    '<div class="product-actions">' + action +
+    '<button type="button" class="icon-button product-share" data-share-app aria-label="Поделиться" title="Поделиться">' +
+    svg('share') + '</button></div></div></header>' +
+    '<p class="product-status share-status" role="status"></p>' +
     (status ? '<p class="product-status">' + escapeHtml(status) + '</p>' : '') +
     (app.catalogOnly && app.storeStatus !== 'available' ? '<p class="product-status">Установочный файл пока не добавлен.</p>' : '') +
     (app.detailsNote ? '<p class="product-status">' + escapeHtml(app.detailsNote) + '</p>' : '') +
@@ -435,6 +439,29 @@ function openApp(id) {
   url.searchParams.set('app', id);
   history.pushState({ product: true }, '', url);
   syncProductRoute();
+}
+
+async function shareApp(app, status) {
+  const url = new URL(location.pathname, location.origin);
+  url.searchParams.set('app', app.id);
+  url.hash = 'catalog';
+  status.textContent = '';
+
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: app.title, url: url.href });
+      return;
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(url.href);
+    status.textContent = 'Ссылка скопирована';
+  } catch {
+    window.prompt('Скопируйте ссылку на приложение', url.href);
+  }
 }
 
 function closeProduct() {
@@ -572,6 +599,9 @@ document.addEventListener('click', event => {
     window.scrollTo(0, 0);
   }
   if (control.dataset.app) openApp(control.dataset.app);
+  if (control.hasAttribute('data-share-app') && selectedApp) {
+    shareApp(selectedApp, detailContent.querySelector('.share-status'));
+  }
   if (control.dataset.favorite) {
     const id = control.dataset.favorite;
     if (favorites.has(id)) favorites.delete(id);
