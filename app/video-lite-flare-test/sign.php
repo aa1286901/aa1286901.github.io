@@ -62,19 +62,35 @@ function profileBundleId(string $path): ?string
     }
 }
 
-if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-    header('Allow: POST');
-    respond(405, ['error' => 'Запустите подпись через тестовую страницу.']);
-}
 $backendKey = $_SERVER['HTTP_X_VIDEO_LITE_KEY'] ?? '';
 if (!is_string($backendKey) || strlen($backendKey) > 128
     || !hash_equals('3742442374812293ed33beb8b4f97bd420477949090fd0cae7188ea10d3fcf8f', hash('sha256', $backendKey))) {
     respond(403, ['error' => 'Подпись выполняется на сервере.']);
 }
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['diagnostics'] ?? '') === '1') {
+    $extensions = ['curl' => extension_loaded('curl'), 'openssl' => function_exists('openssl_cms_verify'),
+        'xml' => function_exists('simplexml_load_string')];
+    $probe = null;
+    if ($extensions['curl']) {
+        $handle = curl_init(FLARESTORE_ORIGIN . '/sign');
+        curl_setopt_array($handle, [CURLOPT_POSTFIELDS => 'app_name=Connectivity+check',
+            CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS]);
+        $body = curl_exec($handle);
+        $probe = ['http' => curl_getinfo($handle, CURLINFO_RESPONSE_CODE), 'curl' => curl_errno($handle),
+            'json' => is_string($body) && is_array(json_decode($body, true))];
+        curl_close($handle);
+    }
+    respond(200, ['extensions' => $extensions, 'upstream_probe' => $probe]);
+}
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    header('Allow: POST');
+    respond(405, ['error' => 'Подпись выполняется серверным запросом POST.']);
+}
 if (!$_FILES && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > VIDEO_LITE_BYTES) {
     respond(413, ['error' => 'Сайт не получил файлы. Возможно, превышен лимит загрузки хостинга.']);
 }
 
+$stage = 'upload';
 try {
     $ipa = upload('ipa', 'Video Lite IPA', VIDEO_LITE_BYTES);
     if (filesize($ipa) !== VIDEO_LITE_BYTES || hash_file('sha256', $ipa) !== VIDEO_LITE_SHA256) {
@@ -86,11 +102,13 @@ try {
     if (!is_string($password) || strlen($password) > 1024) {
         respond(400, ['error' => 'Проверьте пароль сертификата.']);
     }
+    $stage = 'profile';
     $bundleId = profileBundleId($profile);
     if ($bundleId === null) {
         respond(422, ['error' => 'Профиль подписи повреждён, истёк или не содержит подходящий App ID.']);
     }
 
+    $stage = 'upstream';
     $curl = curl_init(FLARESTORE_ORIGIN . '/sign');
     $response = '';
     curl_setopt_array($curl, [
@@ -115,13 +133,18 @@ try {
     ]);
     $ok = curl_exec($curl);
     $status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+    $curlError = curl_errno($curl);
     curl_close($curl);
 
     if ($status === 429) respond(503, ['error' => 'FlareStore ограничил число запросов. Попробуйте позже.']);
     if ($status === 400 || $status === 422) {
         respond(422, ['error' => 'FlareStore отклонил подпись. Проверьте пароль и соответствие .p12 и профиля.']);
     }
-    if ($ok === false || $status !== 200) throw new RuntimeException('FlareStore request failed');
+    if ($ok === false || $status !== 200) {
+        respond(502, ['error' => 'FlareStore не подтвердил подпись.', 'stage' => $stage,
+            'upstream_status' => $status, 'curl_errno' => $curlError]);
+    }
+    $stage = 'response';
     $result = json_decode($response, true, 16, JSON_THROW_ON_ERROR);
     $link = $result['install_url'] ?? '';
     if (is_string($link) && str_starts_with($link, FLARESTORE_ORIGIN)) {
@@ -137,5 +160,5 @@ try {
         'manifest_url' => FLARESTORE_ORIGIN . $link . '/manifest.plist',
     ]);
 } catch (Throwable) {
-    respond(502, ['error' => 'Тестовый сервер не получил ссылку установки. Попробуйте ещё раз.']);
+    respond(502, ['error' => 'Тестовый сервер не получил ссылку установки. Попробуйте ещё раз.', 'stage' => $stage]);
 }
