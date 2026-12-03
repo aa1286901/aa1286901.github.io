@@ -94,7 +94,7 @@ function escapeHtml(value) {
   })[char]);
 }
 
-function safeIcon(value) {
+function safeExternalUrl(value) {
   try {
     const url = new URL(value);
     return url.protocol === 'https:' ? url.href : '';
@@ -103,8 +103,15 @@ function safeIcon(value) {
   }
 }
 
+function safeImage(value) {
+  if (typeof value === 'string' && /^media\/catalog\/\d+\/[a-z\d-]+\.webp$/.test(value)) {
+    return value;
+  }
+  return safeExternalUrl(value);
+}
+
 function appIcon(app, className = '') {
-  const src = safeIcon(app.img);
+  const src = safeImage(app.img);
   return '<span class="app-icon ' + className + '"><span aria-hidden="true">' +
     escapeHtml(app.title?.charAt(0) || 'A') + '</span>' +
     (src ? '<img src="' + escapeHtml(src) + '" alt="" loading="lazy" decoding="async">' : '') + '</span>';
@@ -251,7 +258,7 @@ function similarApps(app) {
 }
 
 function productCover(cover) {
-  const banner = safeIcon(cover);
+  const banner = safeImage(cover);
   return banner ? '<div class="product-cover" aria-hidden="true"><img src="' +
     escapeHtml(banner) + '" alt=""></div>' : '';
 }
@@ -261,7 +268,7 @@ function screenshotPlaceholder() {
 }
 
 function screenshotGallery(app) {
-  const images = (app.screenshots || []).map(safeIcon).filter(Boolean);
+  const images = (app.screenshots || []).map(safeImage).filter(Boolean);
   return '<section class="product-previews"><h3>Скриншоты</h3>' +
     (app.screenshotNote ? '<p class="product-status">' + escapeHtml(app.screenshotNote) + '</p>' : '') +
     (images.length ?
@@ -280,7 +287,7 @@ function showAppDetails(app) {
     ['Совместимость', app.system],
     ['Разработчик', app.artistName],
   ];
-  const storeUrl = safeIcon(app.storeUrl);
+  const storeUrl = safeExternalUrl(app.storeUrl);
   const status = storeLabels[app.storeStatus];
   let action = '<button class="download-cloud" disabled aria-label="Установка недоступна">' + svg('cloud') + '<span>Установить</span></button>';
   if (app.storeStatus === 'available' && storeUrl) {
