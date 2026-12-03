@@ -46,6 +46,27 @@ jobs:
           fi
           echo "Staged $count files"
 
+      - name: Upload catalog images
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          media="$RUNNER_TEMP/ahmedov-app-frontend/media/catalog"
+          if [[ -d "$media" ]]; then
+            if ! command -v lftp >/dev/null; then
+              sudo apt-get update -qq
+              sudo apt-get install -y --no-install-recommends lftp
+            fi
+            lftp --env-password -u "$FTP_USERNAME" "ftp://$FTP_SERVER:21" -e "
+              set cmd:fail-exit yes
+              set ftp:ssl-allow no
+              set net:timeout 45
+              set net:max-retries 3
+              mirror --reverse --parallel=5 --ignore-time --no-perms \"$media\" /ahmedov.online/app/media/catalog
+              bye"
+          fi
+
       - name: Upload ahmedov.apps project
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
         with:
@@ -57,6 +78,12 @@ jobs:
           local-dir: ${{ runner.temp }}/ahmedov-app-frontend/
           server-dir: /ahmedov.online/app/
           state-name: .github-ftp-ahmedov-app.json
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            media/
+            media/**
 
       - name: Verify known public assets
         run: |
