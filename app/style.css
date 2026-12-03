@@ -257,33 +257,29 @@ body:has(#detail[open]) { overflow: hidden; }
 .sheet-scroll:focus { outline: none; }
 #detail-content > :is(h2, p, button) { margin: 12px clamp(18px, 4vw, 32px); }
 .product-cover {
+  --cover-base: var(--cover-color-1, #33284f);
+  --cover-middle: var(--cover-color-2, color-mix(in srgb, var(--cover-base) 76%, #1d192e));
+  --cover-edge: var(--cover-color-3, color-mix(in srgb, var(--cover-middle) 72%, #1d192e));
   position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
   height: clamp(148px, 43vw, 224px);
-  padding-top: 32px;
   overflow: hidden;
-  background: linear-gradient(145deg, #33284f, #1d192e);
+  background-color: var(--cover-base);
+  background-image: linear-gradient(122deg, var(--cover-base) 0 40%, var(--cover-middle) 40% 71%, var(--cover-edge) 71%);
 }
 .product-cover > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.product-cover-background { z-index: -1; filter: blur(32px) saturate(1.15) brightness(.72); transform: scale(1.35); }
-.app-icon.product-cover-icon {
-  width: clamp(82px, 25vw, 126px);
-  height: auto;
-  aspect-ratio: 1;
-  border-radius: 23%;
-  font-size: 36px;
-  box-shadow: 0 12px 32px #1009195e;
-}
 .product-body { padding: 4px clamp(18px, 4vw, 32px) max(28px, calc(12px + env(safe-area-inset-bottom))); }
 .product-cover + .product-body { padding-top: 18px; }
-.product-header { display: flex; align-items: flex-start; gap: clamp(12px, 4vw, 20px); }
-.product-heading { min-width: 0; }
+.product-header {
+  --product-icon-size: clamp(100px, 26vw, 118px);
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 4vw, 20px);
+}
+.product-heading { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: var(--product-icon-size); }
 .product-header h2 { font-size: clamp(19px, 4.8vw, 23px); line-height: 1.15; letter-spacing: -.025em; overflow-wrap: anywhere; }
-.app-icon.product-icon { width: clamp(68px, 19vw, 94px); height: auto; aspect-ratio: 1; border-radius: 23%; font-size: 30px; }
-.product-genre { color: var(--muted); display: inline-block; padding-block: 4px; font-size: 14px; }
-.product-actions { margin-top: 7px; }
+.app-icon.product-icon { width: var(--product-icon-size); height: auto; aspect-ratio: 1; border-radius: 23%; font-size: 34px; }
+.product-genre { color: var(--muted); padding-block: 4px; font-size: 14px; }
+.product-actions { margin-top: auto; padding-top: 5px; max-width: 100%; }
 .product-facts-rail {
   margin-block: 11px 16px;
   overflow-x: auto;
