@@ -6,3 +6,9 @@
     Header always set X-Robots-Tag "noindex, nofollow"
     Header always set Referrer-Policy "no-referrer"
 </IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^source/([a-f0-9]{64})\.ipa$ sign.php?source=$1 [L]
+    RewriteRule ^build/([A-Za-z0-9_-]{1,128})/install\.plist$ build-manifest.php?id=$1 [L]
+</IfModule>
