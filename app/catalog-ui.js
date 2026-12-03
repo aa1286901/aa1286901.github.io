@@ -72,6 +72,7 @@ if (navigator.standalone === true) document.documentElement.classList.add('ios-s
 const detail = document.getElementById('detail');
 const detailContent = document.getElementById('detail-content');
 const detailScroll = detail.querySelector('.sheet-scroll');
+const sheetFavorite = detail.querySelector('.sheet-favorite');
 const sheetGrab = detail.querySelector('.sheet-grab');
 const closeDetail = document.getElementById('close-detail');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -316,20 +317,22 @@ function showAppDetails(app) {
     action = '<a class="download-cloud" aria-label="Установить приложение" href="itms-services://?action=download-manifest&amp;url=' +
       encodeURIComponent(manifest.href) + '">' + svg('cloud') + '<span>Установить</span></a>';
   }
+  sheetFavorite.innerHTML = favoriteButton(app);
   detailContent.innerHTML = productCover(app.cover) + '<article class="product-body"><header class="product-header">' +
     appIcon(app, 'product-icon') +
-    '<div><h2 id="detail-title">' + escapeHtml(title) + '</h2><a class="product-genre" data-related href="#category/' +
-    app.category + '">' + escapeHtml(category) + '</a></div></header>' +
-    '<div class="product-actions">' + action + favoriteButton(app) + '</div>' +
+    '<h2 id="detail-title">' + escapeHtml(title) + '</h2><a class="product-genre" data-related href="#category/' +
+    app.category + '">' + escapeHtml(category) + '</a>' +
+    '<div class="product-actions">' + action + '</div>' +
     (status ? '<p class="product-status">' + escapeHtml(status) + '</p>' : '') +
     (app.catalogOnly && app.storeStatus !== 'available' ? '<p class="product-status">Установочный файл пока не добавлен.</p>' : '') +
     (app.detailsNote ? '<p class="product-status">' + escapeHtml(app.detailsNote) + '</p>' : '') +
+    '</header>' + screenshotGallery(app) +
     '<section class="product-description"><h3>Описание</h3><p>' + escapeHtml(app.description) + '</p></section>' +
     '<div class="product-facts-rail" tabindex="0" role="region" aria-label="Характеристики приложения">' +
     '<dl class="product-facts">' + facts.map(([label, value]) =>
       '<div><dt>' + label + '</dt><dd>' +
       (value ? escapeHtml(value) : '<span class="muted">Не указано</span>') + '</dd></div>').join('') +
-    '</dl></div>' + screenshotGallery(app) +
+    '</dl></div>' +
     similarApps(app) + '</article>';
 }
 
@@ -372,17 +375,21 @@ function syncProductRoute() {
     return;
   }
   if (catalogStatus === 'error') {
+    sheetFavorite.replaceChildren();
     detailContent.innerHTML = '<h2 id="detail-title">Каталог не загрузился</h2>' +
       '<button type="button" class="primary" data-retry>Повторить</button>';
   } else {
     const app = apps.find(item => item.id === id || item.formerIds?.includes(id));
     selectedApp = app || null;
     if (app) showAppDetails(app);
-    else detailContent.innerHTML = '<h2 id="detail-title">Приложение не найдено</h2>';
+    else {
+      sheetFavorite.replaceChildren();
+      detailContent.innerHTML = '<h2 id="detail-title">Приложение не найдено</h2>';
+    }
   }
   detailScroll.scrollTop = 0;
   if (!detail.open || detail.classList.contains('closing')) showSheet();
-  else closeDetail.focus({ preventScroll: true });
+  else detailScroll.focus({ preventScroll: true });
 }
 
 function openApp(id) {
@@ -449,6 +456,7 @@ detail.addEventListener('close', () => {
   selectedApp = undefined;
   detail.style.transform = '';
   detail.classList.remove('closing');
+  sheetFavorite.replaceChildren();
   detailContent.replaceChildren();
   if (refreshSavedView && ['profile', 'favorites'].includes(route().page)) render();
   refreshSavedView = false;
