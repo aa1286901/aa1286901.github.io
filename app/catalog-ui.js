@@ -28,41 +28,19 @@ const tabs = {
 };
 
 const categories = {
-  russian: ['Российские приложения', 'grid'],
-  vk: ['Приложения VK', 'chat'],
-  mail: ['Сервисы Mail', 'chat'],
-  yandex: ['Яндекс', 'grid'],
-  design: ['Графика и дизайн', 'grid'],
-  health: ['Здоровье и фитнес', 'grid'],
+  banks: ['Банки', 'wallet'],
+  finance: ['Финансы', 'wallet'],
+  transport: ['Транспорт', 'grid'],
+  services: ['Сервисы', 'bag'],
+  business: ['Для бизнеса', 'grid'],
+  media: ['Видео и музыка', 'play'],
+  social: ['Соцсети', 'chat'],
+  'ai-vpn': ['ИИ и VPN', 'spark'],
   games: ['Игры', 'play'],
-  music: ['Музыка', 'play'],
-  lifestyle: ['Образ жизни', 'grid'],
-  education: ['Образование', 'grid'],
-  photo: ['Фото и видео', 'grid'],
-  weather: ['Погода', 'grid'],
-  development: ['Разработка', 'grid'],
-  travel: ['Путешествия', 'grid'],
-  reference: ['Справочники', 'grid'],
-  business: ['Бизнес', 'grid'],
-  books: ['Книги', 'grid'],
-  navigation: ['Навигация', 'grid'],
-  medicine: ['Медицина', 'grid'],
-  sports: ['Спорт', 'play'],
-  food: ['Еда и напитки', 'grid'],
-  news: ['Новости', 'grid'],
-  finance: ['Финансы', 'wallet', 'Finance'],
-  ai: ['Нейросети', 'spark'],
-  network: ['VPN и сеть', 'shield'],
-  social: ['Общение', 'chat', 'Social Networking'],
-  media: ['Видео и развлечения', 'play', 'Entertainment'],
-  shopping: ['Покупки', 'bag', 'Shopping'],
-  work: ['Продуктивность', 'grid', 'Productivity'],
-  tools: ['Утилиты и сервисы', 'grid'],
 };
 const popularIds = [
-  '481627348', '1367959794', '6742757464', '743974925', '364901807', '333710667',
-  '293622097', '6477489729', '469337564', '1199564834', '962194608',
-  '570060128', '572688855', '904237743', '300704847',
+  '6448311069', '6739530834', '417281773', '564177498', '6769745089', '6755181069',
+  '6774584229', '6755773033', '6477489729', '1229016807', '6447614666', '511310430',
 ];
 const storeLabels = {
   removed: 'Удалено из App Store',
@@ -155,28 +133,15 @@ function empty(title, description, action = '') {
   return '<div class="empty"><h2>' + title + '</h2><p>' + description + '</p>' + action + '</div>';
 }
 
-function inCategory(app, key) {
-  return key === 'russian' ? Boolean(app.russian) : app.category === key || app.publisherGroup === key;
-}
-
 function categoryList() {
-  const directory = Object.entries(categories).sort((a, b) =>
-    a[1][0].localeCompare(b[1][0], 'ru'));
-  const rows = directory.map(([key, [title]]) => {
-    if (key === 'russian') return '';
-    const list = apps.filter(app => inCategory(app, key));
-    if (!list.length) return '';
-    return '<li><a href="#category/' + key + '">' + appIcon(list[0]) +
-      '<strong>' + title + '</strong><small>' + list.length + '</small>' + svg('chevron') + '</a></li>';
+  const rows = Object.entries(categories).map(([key, [title, symbol]]) => {
+    const count = apps.filter(app => app.category === key).length;
+    return '<li><a href="#category/' + key + '"><span class="setting-icon">' + svg(symbol) +
+      '</span><strong>' + title + '</strong><small>' + count + '</small>' + svg('chevron') + '</a></li>';
   }).join('');
-  const archived = apps.filter(isArchived);
-  const local = apps.filter(app => app.russian);
-  const russianRow = '<li><a href="#category/russian">' + (local.length ? appIcon(local[0]) : '') +
-    '<strong>Российские приложения</strong><small>' + local.length + '</small>' + svg('chevron') + '</a></li>';
-  return '<h1>Категории</h1><a class="directory-feature recovery-directory" href="#archive"><div>' +
-    '<strong>Удалённые из App Store</strong><small>Архив каталога · ' + archived.length + '</small></div>' +
-    '<span class="directory-stack" aria-hidden="true">' + archived.slice(0, 3).map(app => appIcon(app)).join('') +
-    '</span>' + svg('chevron') + '</a><ul class="directory-list">' + russianRow + rows + '</ul>';
+  return '<h1>Категории</h1><a class="directory-feature" href="#catalog"><div>' +
+    '<strong>Все приложения</strong><small>' + apps.length + '</small></div>' +
+    svg('chevron') + '</a><ul class="directory-list">' + rows + '</ul>';
 }
 
 function profile() {
@@ -205,7 +170,7 @@ function isArchived(app) {
 function route() {
   const hash = location.hash.slice(1);
   if (hash === 'archive' || hash === 'unavailable-ru') return { page: hash, tab: 'categories' };
-  if (hash === 'category/russian/archive') return { page: 'category', tab: 'categories', key: 'russian', archive: true };
+  if (hash === 'catalog') return { page: 'catalog', tab: 'categories' };
   const key = hash.startsWith('category/') ? hash.slice(9) : '';
   if (Object.hasOwn(categories, key)) return { page: 'category', tab: 'categories', key };
   if (hash === 'favorites') return { page: 'favorites', tab: 'profile' };
@@ -215,7 +180,7 @@ function route() {
 }
 
 function render() {
-  const { page, tab, key, archive } = route();
+  const { page, tab, key } = route();
   searchPanel.hidden = page !== 'search';
   view.setAttribute('aria-busy', String(page !== 'overview' && catalogStatus === 'loading'));
   const query = page === 'search' ? search.value.trim().toLowerCase() : '';
@@ -239,7 +204,7 @@ function render() {
   }
   if (page === 'search') {
     const list = query ? apps.filter(app =>
-      [app.title, app.artistName, app.id, categories[app.category][0], categories[app.publisherGroup]?.[0], app.russian ? categories.russian[0] : ''].some(value =>
+      [app.title, app.artistName, app.id, categories[app.category][0], ...(app.searchAliases || [])].some(value =>
         String(value ?? '').toLowerCase().includes(query))) : popularApps();
     view.innerHTML = (query ? '' : '<h2 class="search-heading">Популярное</h2>') +
       (list.length ? appList(list) : empty('Ничего не найдено', 'Попробуйте другое название.'));
@@ -253,14 +218,11 @@ function render() {
       (archived ? 'Удалённые из App Store' : 'Недоступные в App Store РФ') +
       '</h1><div class="directory-filters"><a href="#archive" aria-pressed="' + archived +
       '">Удалённые</a><a href="#unavailable-ru" aria-pressed="' + !archived + '">Недоступные в РФ</a></div>' + appList(list);
-  } else if (page === 'category' || page === 'popular') {
-    const list = key ? apps.filter(app => inCategory(app, key) && (!archive || app.russian?.archivedRemoval)) : popularApps();
-    const filters = key === 'russian' ? '<div class="directory-filters">' +
-      '<a href="#category/russian" aria-pressed="' + !archive + '">Все</a>' +
-      '<a href="#category/russian/archive" aria-pressed="' + Boolean(archive) + '">Удалённые по данным архива</a></div>' : '';
-    if (key === 'russian') list.sort((a, b) => a.title.localeCompare(b.title, 'ru'));
+  } else if (page === 'category' || page === 'popular' || page === 'catalog') {
+    const list = key ? apps.filter(app => app.category === key) : page === 'catalog' ? apps : popularApps();
+    const title = key ? categories[key][0] : page === 'catalog' ? 'Все приложения' : 'Популярное';
     view.innerHTML = '<a class="back-link" href="#' + tab + '">← ' + tabs[tab][0] +
-      '</a><h1>' + (archive ? 'Удалённые из App Store' : key ? categories[key][0] : 'Популярное') + '</h1>' + filters + appList(list);
+      '</a><h1>' + title + '</h1>' + appList(list);
   } else if (page === 'favorites') {
     const list = apps.filter(app => favorites.has(app.id));
     view.innerHTML = '<h1>Избранное</h1>' + (list.length ? appList(list, true) :
@@ -295,7 +257,7 @@ function productCover(cover) {
 }
 
 function screenshotPlaceholder() {
-  return '<div class="preview-placeholder">' + svg('grid') + '<span>Архивные скриншоты недоступны</span></div>';
+  return '<div class="preview-placeholder">' + svg('grid') + '<span>Скриншоты для iPhone пока не найдены</span></div>';
 }
 
 function screenshotGallery(app) {
@@ -314,6 +276,7 @@ function showAppDetails(app) {
   const facts = [
     ['Категория', category],
     ['Версия', app.version],
+    ['Размер', app.fileSize ? '≈ ' + app.fileSize : ''],
     ['Совместимость', app.system],
     ['Разработчик', app.artistName],
   ];

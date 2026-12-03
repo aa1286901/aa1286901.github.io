@@ -343,7 +343,8 @@ body:has(#detail[open]) { overflow: hidden; }
 .directory-list .app-icon { width: 36px; height: 36px; border-radius: 9px; }
 .directory-list strong { font-weight: 570; }
 .directory-list small { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
-.directory-feature > svg, .directory-list svg { width: 15px; color: var(--muted); }
+.directory-feature > svg, .directory-list a > svg { width: 15px; color: var(--muted); }
+.directory-feature > svg { margin-left: auto; }
 .directory-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
 .directory-filters a { padding: 8px 13px; border-radius: 18px; color: var(--muted); background: var(--panel); font-size: 14px; }
 .directory-filters [aria-pressed=true] { background: var(--tint); color: var(--accent); }
