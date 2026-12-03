@@ -261,10 +261,10 @@ body:has(#detail[open]) { overflow: hidden; }
   --cover-middle: var(--cover-color-2, color-mix(in srgb, var(--cover-base) 76%, #1d192e));
   --cover-edge: var(--cover-color-3, color-mix(in srgb, var(--cover-middle) 72%, #1d192e));
   position: relative;
-  height: clamp(148px, 43vw, 224px);
+  height: clamp(74px, 21.5vw, 112px);
   overflow: hidden;
   background-color: var(--cover-base);
-  background-image: linear-gradient(122deg, var(--cover-base) 0 40%, var(--cover-middle) 40% 71%, var(--cover-edge) 71%);
+  background-image: linear-gradient(122deg, var(--cover-base) 8%, var(--cover-middle) 50%, var(--cover-edge) 92%);
 }
 .product-cover > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .product-body { padding: 4px clamp(18px, 4vw, 32px) max(28px, calc(12px + env(safe-area-inset-bottom))); }
