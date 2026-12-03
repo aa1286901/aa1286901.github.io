@@ -58,12 +58,13 @@ jobs:
               sudo apt-get update -qq
               sudo apt-get install -y --no-install-recommends lftp
             fi
+            cd "$media"
             lftp --env-password -u "$FTP_USERNAME" "ftp://$FTP_SERVER:21" -e "
               set cmd:fail-exit yes
               set ftp:ssl-allow no
               set net:timeout 45
               set net:max-retries 3
-              mirror --reverse --parallel=5 --ignore-time --no-perms \"$media\" /ahmedov.online/app/media/catalog
+              mirror --reverse --parallel=5 --ignore-time --no-perms . /ahmedov.online/app/media/catalog
               bye"
           fi
 
