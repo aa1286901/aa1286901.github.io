@@ -62,6 +62,30 @@ function profileBundleId(string $path): ?string
     }
 }
 
+function sourcePath(string $id): string
+{
+    return sys_get_temp_dir() . '/ahmedov-flare-' . $id . '.ipa';
+}
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && isset($_GET['source'])) {
+    $id = $_GET['source'];
+    if (!is_string($id) || !preg_match('/\A[a-f0-9]{64}\z/', $id)) {
+        http_response_code(404);
+        exit;
+    }
+    $path = sourcePath($id);
+    $modified = @filemtime($path);
+    if ($modified === false || $modified + 180 < time() || filesize($path) !== VIDEO_LITE_BYTES) {
+        http_response_code(404);
+        exit;
+    }
+    header('Content-Type: application/octet-stream');
+    header('Content-Disposition: attachment; filename="VideoLite.ipa"');
+    header('Content-Length: ' . VIDEO_LITE_BYTES);
+    readfile($path);
+    exit;
+}
+
 $backendKey = $_SERVER['HTTP_X_VIDEO_LITE_KEY'] ?? '';
 if (!is_string($backendKey) || strlen($backendKey) > 128
     || !hash_equals('3742442374812293ed33beb8b4f97bd420477949090fd0cae7188ea10d3fcf8f', hash('sha256', $backendKey))) {
@@ -108,6 +132,14 @@ try {
         respond(422, ['error' => 'Профиль подписи повреждён, истёк или не содержит подходящий App ID.']);
     }
 
+    $stage = 'source';
+    $sourceId = bin2hex(random_bytes(32));
+    $sourceFile = sourcePath($sourceId);
+    if (!move_uploaded_file($ipa, $sourceFile)) throw new RuntimeException('Cannot stage source IPA');
+    register_shutdown_function(static fn() => @unlink($sourceFile));
+    if (!chmod($sourceFile, 0600)) throw new RuntimeException('Cannot protect source IPA');
+    $sourceUrl = 'https://ahmedov.online/app/video-lite-flare-test/source/' . $sourceId . '.ipa';
+
     $stage = 'upstream';
     $curl = curl_init(FLARESTORE_ORIGIN . '/sign');
     $response = '';
@@ -118,7 +150,7 @@ try {
         CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_HTTPHEADER => ['Accept: application/json', 'Expect:'],
         CURLOPT_POSTFIELDS => [
-            'ipa' => new CURLFile($ipa, 'application/octet-stream', 'VideoLite.ipa'),
+            'ipa_url' => $sourceUrl,
             'p12' => new CURLFile($p12, 'application/x-pkcs12', 'certificate.p12'),
             'provision' => new CURLFile($profile, 'application/octet-stream', 'profile.mobileprovision'),
             'p12_password' => $password,
@@ -154,10 +186,12 @@ try {
         || !preg_match('~\A/i/[A-Za-z0-9_-]{1,128}\z~', $link)) {
         throw new RuntimeException('Unexpected FlareStore response');
     }
+    $manifest = 'https://ahmedov.online/app/video-lite-flare-test/build/' . substr($link, 3) . '/install.plist';
     respond(200, [
         'install' => FLARESTORE_ORIGIN . $link,
         'ipa_url' => FLARESTORE_ORIGIN . $link . '/app.ipa',
-        'manifest_url' => FLARESTORE_ORIGIN . $link . '/manifest.plist',
+        'manifest_url' => $manifest,
+        'itms_services_url' => 'itms-services://?action=download-manifest&url=' . rawurlencode($manifest),
     ]);
 } catch (Throwable) {
     respond(502, ['error' => 'Тестовый сервер не получил ссылку установки. Попробуйте ещё раз.', 'stage' => $stage]);
