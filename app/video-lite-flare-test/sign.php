@@ -35,7 +35,7 @@ function upload(string $field, string $label, int $maxBytes): string
     return $file['tmp_name'];
 }
 
-function profileBundleId(string $path): ?string
+function profileBundleId(string $path, string $requestedId): ?string
 {
     $decoded = tmpfile();
     if ($decoded === false) throw new RuntimeException('Temporary file unavailable');
@@ -52,14 +52,27 @@ function profileBundleId(string $path): ?string
         $bundle = explode('.', (string) ($ids[0] ?? ''), 2)[1] ?? '';
         if (strtotime((string) ($expiry[0] ?? '')) <= time()) return null;
 
-        if ($bundle === '*' || (str_ends_with($bundle, '.*') && str_starts_with(ORIGINAL_BUNDLE_ID, substr($bundle, 0, -1)))) {
-            return ORIGINAL_BUNDLE_ID;
+        if ($bundle === '*' || str_ends_with($bundle, '.*')) {
+            if ($requestedId === '' || !isBundleId($requestedId)) return null;
+            return $bundle === '*' || str_starts_with($requestedId, substr($bundle, 0, -1)) ? $requestedId : null;
         }
-        if (str_ends_with($bundle, '.*')) $bundle = substr($bundle, 0, -1) . 'videolite';
-        return strlen($bundle) <= 255 && preg_match('/\A[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\z/', $bundle) ? $bundle : null;
+        return isBundleId($bundle) && ($requestedId === '' || $requestedId === $bundle) ? $bundle : null;
     } finally {
         fclose($decoded);
     }
+}
+
+function isBundleId(string $value): bool
+{
+    return strlen($value) <= 255 && preg_match('/\A[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\z/', $value) === 1;
+}
+
+function isHttpsSource(string $url): bool
+{
+    if (strlen($url) > 2048 || filter_var($url, FILTER_VALIDATE_URL) === false) return false;
+    $parts = parse_url($url);
+    return ($parts['scheme'] ?? '') === 'https' && ($parts['port'] ?? 443) === 443
+        && !isset($parts['user']) && !isset($parts['pass']) && !isset($parts['fragment']);
 }
 
 function sourcePath(string $id): string
@@ -87,6 +100,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && isset($_GET['source'])) {
 }
 
 $backendKey = $_SERVER['HTTP_X_VIDEO_LITE_KEY'] ?? '';
+$backendKeyHash = getenv('AHMEDOV_FLARE_API_KEY_HASH') ?: '3742442374812293ed33beb8b4f97bd420477949090fd0cae7188ea10d3fcf8f';
 if (!is_string($backendKey) || strlen($backendKey) > 128
     || !hash_equals('3742442374812293ed33beb8b4f97bd420477949090fd0cae7188ea10d3fcf8f', hash('sha256', $backendKey))) {
     respond(403, ['error' => 'Подпись выполняется на сервере.']);
@@ -116,9 +130,19 @@ if (!$_FILES && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > VIDEO_LITE_BYTES) {
 
 $stage = 'upload';
 try {
-    $ipa = upload('ipa', 'Video Lite IPA', VIDEO_LITE_BYTES);
-    if (filesize($ipa) !== VIDEO_LITE_BYTES || hash_file('sha256', $ipa) !== VIDEO_LITE_SHA256) {
-        respond(422, ['error' => 'Для этого теста нужен исходный IPA Video Lite из папки Apps в Google Drive.']);
+    $sourceUrl = $_POST['ipa_url'] ?? '';
+    $requestedId = $_POST['bundle_id'] ?? '';
+    if (!is_string($sourceUrl) || !is_string($requestedId) || ($requestedId !== '' && !isBundleId($requestedId))) {
+        respond(400, ['error' => 'Проверьте параметры ipa_url и bundle_id.']);
+    }
+    $ipa = null;
+    if ($sourceUrl === '') {
+        $ipa = upload('ipa', 'Video Lite IPA', VIDEO_LITE_BYTES);
+        if (filesize($ipa) !== VIDEO_LITE_BYTES || hash_file('sha256', $ipa) !== VIDEO_LITE_SHA256) {
+            respond(422, ['error' => 'Для этого теста нужен исходный IPA Video Lite или прямой URL в поле ipa_url.']);
+        }
+    } elseif (isset($_FILES['ipa']) || !isHttpsSource($sourceUrl)) {
+        respond(400, ['error' => 'Передайте только один источник IPA. Для ipa_url нужна прямая HTTPS-ссылка.']);
     }
     $profile = upload('provision', 'mobileprovision', 1024 * 1024);
     $p12 = upload('p12', 'p12', 1024 * 1024);
@@ -127,18 +151,23 @@ try {
         respond(400, ['error' => 'Проверьте пароль сертификата.']);
     }
     $stage = 'profile';
-    $bundleId = profileBundleId($profile);
+    $bundleId = profileBundleId($profile, $requestedId);
+    if ($bundleId === null && $requestedId === '' && $ipa !== null) {
+        $bundleId = profileBundleId($profile, ORIGINAL_BUNDLE_ID);
+    }
     if ($bundleId === null) {
-        respond(422, ['error' => 'Профиль подписи повреждён, истёк или не содержит подходящий App ID.']);
+        respond(422, ['error' => 'Проверьте срок действия профиля и Bundle ID. Для профиля с маской укажите bundle_id.']);
     }
 
-    $stage = 'source';
-    $sourceId = bin2hex(random_bytes(32));
-    $sourceFile = sourcePath($sourceId);
-    if (!move_uploaded_file($ipa, $sourceFile)) throw new RuntimeException('Cannot stage source IPA');
-    register_shutdown_function(static fn() => @unlink($sourceFile));
-    if (!chmod($sourceFile, 0600)) throw new RuntimeException('Cannot protect source IPA');
-    $sourceUrl = 'https://ahmedov.online/app/video-lite-flare-test/source/' . $sourceId . '.ipa';
+    if ($ipa !== null) {
+        $stage = 'source';
+        $sourceId = bin2hex(random_bytes(32));
+        $sourceFile = sourcePath($sourceId);
+        if (!move_uploaded_file($ipa, $sourceFile)) throw new RuntimeException('Cannot stage source IPA');
+        register_shutdown_function(static fn() => @unlink($sourceFile));
+        if (!chmod($sourceFile, 0600)) throw new RuntimeException('Cannot protect source IPA');
+        $sourceUrl = 'https://ahmedov.online/app/video-lite-flare-test/source/' . $sourceId . '.ipa';
+    }
 
     $stage = 'upstream';
     $curl = curl_init(FLARESTORE_ORIGIN . '/sign');
@@ -155,7 +184,7 @@ try {
             'provision' => new CURLFile($profile, 'application/octet-stream', 'profile.mobileprovision'),
             'p12_password' => $password,
             'bundle_id' => $bundleId,
-            'remove_all_extensions' => 'true',
+            'remove_all_extensions' => $ipa !== null || ($_POST['remove_all_extensions'] ?? '') === 'true' ? 'true' : 'false',
         ],
         CURLOPT_WRITEFUNCTION => static function ($handle, string $chunk) use (&$response): int {
             if (strlen($response) + strlen($chunk) > 65536) return 0;

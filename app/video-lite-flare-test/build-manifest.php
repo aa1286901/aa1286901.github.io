@@ -46,6 +46,8 @@ if (!preg_match('/\A[A-Za-z0-9.-]{1,255}\z/', $bundle) || !preg_match('/\A[0-9][
     exit;
 }
 
+$name = (string) ($values?->xpath("key[text()='title']/following-sibling::string[1]")[0] ?? '');
+$title = htmlspecialchars($name !== '' ? $name : 'Приложение', ENT_XML1 | ENT_QUOTES, 'UTF-8');
 header('Content-Type: text/xml; charset=utf-8');
 echo <<<XML
 <?xml version="1.0" encoding="UTF-8"?>
@@ -57,6 +59,6 @@ echo <<<XML
 <key>metadata</key><dict>
 <key>bundle-identifier</key><string>{$bundle}</string>
 <key>bundle-version</key><string>{$version}</string>
-<key>kind</key><string>software</string><key>title</key><string>Video Lite</string>
+<key>kind</key><string>software</string><key>title</key><string>{$title}</string>
 </dict></dict></array></dict></plist>
 XML;
