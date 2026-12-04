@@ -43,6 +43,7 @@ const categories = {
   'ai-vpn': ['ИИ и VPN', 'spark'],
   games: ['Игры', 'gamepad'],
 };
+const titleCollator = new Intl.Collator('ru', { sensitivity: 'accent', numeric: true });
 const popularIds = [
   '6448311069', '6739530834', '417281773', '564177498', '6769745089', '6755181069',
   '6774584229', '6755773033', '6477489729', '1229016807', '6447614666', '511310430',
@@ -158,6 +159,17 @@ function appList(list, saved = false) {
   return '<ul class="app-list">' + list.map(app => appRow(app, saved)).join('') + '</ul>';
 }
 
+function titleAlphabet(title) {
+  const firstLetter = title.match(/\p{L}/u)?.[0] || '';
+  if (/\p{Script=Latin}/u.test(firstLetter)) return 0;
+  if (/\p{Script=Cyrillic}/u.test(firstLetter)) return 1;
+  return 2;
+}
+
+function compareAppTitles(a, b) {
+  return titleAlphabet(a.title) - titleAlphabet(b.title) || titleCollator.compare(a.title, b.title);
+}
+
 function empty(title, description, action = '') {
   return '<div class="empty"><h2>' + title + '</h2><p>' + description + '</p>' + action + '</div>';
 }
@@ -250,9 +262,10 @@ function render() {
   } else if (page === 'category' || page === 'popular' || page === 'catalog' || Object.hasOwn(overviewCollections, page)) {
     const collection = overviewCollections[page];
     const list = collection ? collection.apps() : key ? apps.filter(app => app.category === key) : page === 'catalog' ? apps : popularApps();
+    const displayed = key || page === 'catalog' ? [...list].sort(compareAppTitles) : list;
     const title = collection?.title || (key ? categories[key][0] : page === 'catalog' ? 'Все приложения' : 'Популярное');
     view.innerHTML = '<a class="back-link" href="#' + tab + '">← ' + tabs[tab][0] +
-      '</a><h1>' + title + '</h1>' + appList(list);
+      '</a><h1>' + title + '</h1>' + appList(displayed);
   } else if (page === 'favorites') {
     const list = apps.filter(app => favorites.has(app.id));
     view.innerHTML = '<h1>Избранное</h1>' + (list.length ? appList(list, true) :
