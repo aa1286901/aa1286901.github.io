@@ -1951,7 +1951,7 @@
     "category": "finance",
     "description": "Управление брокерским счётом, сделки с ценными бумагами и контроль портфеля.",
     "artistName": "Альфа-Банк",
-    "img": "media/catalog/6806143347/icon-66f6926109.webp",
+    "img": "media/catalog/6806143347/icon-0858831ef6.webp",
     "version": "1.2",
     "system": "iOS 16.0",
     "fileSize": "323,4 МБ",
@@ -1968,9 +1968,10 @@
     "metadataSource": "https://appshunter.io/ios/app/id6806143347",
     "storeStatus": "removed",
     "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "iconSource": "https://static.rustore.ru/afb07f02-5399-4f45-a366-e49a7b3420ad",
+    "iconSource": "https://static.rustore.ru/1cc2598a-48a0-4764-bbd4-75ff201f0549",
     "screenshotSource": "https://benchmarkee.ru/mobile/finance/alfa-investments/",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "screenshotNote": "Скриншоты другой версии приложения для iPhone.",
+    "catalogReference": "https://www.rustore.ru/catalog/app/ru.alfadirect.app"
   },
   {
     "id": "1146857772",
@@ -2894,7 +2895,7 @@
     "category": "finance",
     "description": "Брокерское приложение для управления портфелем и работы с ценными бумагами.",
     "artistName": "Совкомбанк",
-    "img": "media/catalog/6756668099/icon-a6f16503fc.webp",
+    "img": "media/catalog/6756668099/icon-2a481e2752.webp",
     "version": "1.5.0",
     "system": "iOS 16.0",
     "fileSize": "59,5 МБ",
@@ -2907,9 +2908,10 @@
     "catalogOnly": true,
     "sizeSource": "https://appshunter.io/ios/app/id6756668099",
     "metadataSource": "https://appshunter.io/ios/app/id6756668099",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/e654b3536fe109a6435278274e6effd9/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/512x0w.png",
+    "iconSource": "https://static.rustore.ru/apk/2855359/content/ICON/0a8d93a4-2def-42ce-af14-db96f000e0a7.png",
     "screenshotSource": "https://screenbook.ru/app/sovkombank-investitsii-ios/?os=iOS",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "screenshotNote": "Скриншоты другой версии приложения для iPhone.",
+    "catalogReference": "https://www.rustore.ru/catalog/app/ru.sovcombank.investor"
   },
   {
     "id": "579961527",
@@ -3560,5 +3562,223 @@
     "sizeSource": "https://appshunter.io/ios/app/id6476628951",
     "screenshotSource": "https://appshunter.io/ios/app/id6476628951",
     "catalogReference": "https://appsget.ru/apps/v2raytun"
+  },
+  {
+    "id": "6801144026",
+    "title": "Студия RUTUBE (RStudio)",
+    "category": "media",
+    "description": "Управление каналом RUTUBE, загрузка видео, прямые эфиры, комментарии и аналитика.",
+    "artistName": "ООО «РУФОРМ»",
+    "img": "media/catalog/6801144026/icon-0a7f4ac045.webp",
+    "version": "1.2.0",
+    "system": "iOS 17.0",
+    "fileSize": "54,5 МБ",
+    "screenshots": [
+      "media/catalog/6801144026/iphone-01-0a6fa5c488.webp",
+      "media/catalog/6801144026/iphone-02-ab950e0bb0.webp",
+      "media/catalog/6801144026/iphone-03-0195a4f6e0.webp",
+      "media/catalog/6801144026/iphone-04-5204e6eb7a.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://cdn3.appshunter.io/i/Purple211/5ee6a6ed0543baed289f401659451426/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x0w.png",
+    "metadataSource": "https://appshunter.io/ios/app/id6801144026",
+    "sizeSource": "https://appshunter.io/ios/app/id6801144026",
+    "screenshotSource": "https://appshunter.io/ios/app/id6801144026",
+    "searchAliases": [
+      "RStudio",
+      "Рутуб Студия"
+    ],
+    "storeStatus": "unavailable-ru",
+    "evidence": "https://rutube.ru/rutube.studio/",
+    "catalogReference": "https://apyo.store/catalog/rutube-studio"
+  },
+  {
+    "id": "1563419339",
+    "title": "VK Почта",
+    "category": "services",
+    "description": "Почтовый клиент VK для нескольких ящиков, работы с вложениями и оформления писем.",
+    "artistName": "VK LLC",
+    "img": "media/catalog/1563419339/icon-dff9c4b6ac.webp",
+    "version": "3.92.0",
+    "system": "iOS 16.0",
+    "fileSize": "588,7 МБ",
+    "screenshots": [
+      "media/catalog/1563419339/iphone-01-b1dcf0c8b8.webp",
+      "media/catalog/1563419339/iphone-02-73ae305663.webp",
+      "media/catalog/1563419339/iphone-03-65ebaae59f.webp",
+      "media/catalog/1563419339/iphone-04-1e045f7a17.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6f/24/10/6f2410ce-5670-adac-28ab-10652ea21480/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.webp",
+    "metadataSource": "https://appshunter.io/ios/app/id1563419339",
+    "sizeSource": "https://appshunter.io/ios/app/id1563419339",
+    "screenshotSource": "https://appsrankings.com/ru/app/1563419339/vk-pochta-pochtovyj-klient",
+    "searchAliases": [
+      "VK Mail",
+      "ВК Почта"
+    ],
+    "storeStatus": "unavailable-ru",
+    "evidence": "https://help.mail.ru/vkmail/app_ios/",
+    "catalogReference": "https://apyo.store/catalog/vk-mail"
+  },
+  {
+    "id": "6789069556",
+    "title": "СберKids (SpeakaBoo)",
+    "category": "banks",
+    "description": "Управление детской картой Сбера, просмотр расходов и накопления в копилках.",
+    "artistName": "Сбербанк",
+    "img": "media/catalog/6789069556/icon-1005938986.webp",
+    "version": "2.1",
+    "system": "iOS 15.0",
+    "fileSize": "186,1 МБ",
+    "screenshots": [
+      "media/catalog/6789069556/iphone-01-6be206c664.webp",
+      "media/catalog/6789069556/iphone-02-9d06db9ec7.webp",
+      "media/catalog/6789069556/iphone-03-70aa2ad867.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://apyo.store/api/icons/48a49027f8b0955c979afe4f5e8bc1e0e09fc84e9a915ab3d8f6563e2c13b899",
+    "metadataSource": "https://appshunter.io/ios/app/id6789069556",
+    "sizeSource": "https://appshunter.io/ios/app/id6789069556",
+    "screenshotSource": "https://appleinsider.ru/obzory-prilozhenij/kak-skachat-sberkids-na-iphone-novoe-prilozhenie-speakaboo-poyavilos-v-app-store.html",
+    "searchAliases": [
+      "Сбер Кидс",
+      "СберКидс",
+      "SpeakaBoo",
+      "SberKids"
+    ],
+    "storeStatus": "removed",
+    "evidence": "https://appleinsider.ru/obzory-prilozhenij/kak-skachat-sberkids-na-iphone-novoe-prilozhenie-speakaboo-poyavilos-v-app-store.html",
+    "screenshotNote": "Кадры банковского интерфейса СберKids на iPhone из обзора SpeakaBoo."
+  },
+  {
+    "id": "520797969",
+    "title": "Яндекс Музыка, книги, подкасты",
+    "category": "media",
+    "description": "Музыка и подкасты с персональными рекомендациями, подборками и офлайн-прослушиванием.",
+    "artistName": "Direct Cursus Computer Systems Trading",
+    "img": "media/catalog/520797969/icon-6df3f55d38.webp",
+    "version": "8.23",
+    "system": "iOS 17.0",
+    "fileSize": "313,5 МБ",
+    "screenshots": [
+      "media/catalog/520797969/iphone-01-7be5b17d65.webp",
+      "media/catalog/520797969/iphone-02-1e85181092.webp",
+      "media/catalog/520797969/iphone-03-1da3589ca3.webp",
+      "media/catalog/520797969/iphone-04-69d313691f.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/18/f0/24/18f02417-4873-3c47-0289-26d43dd65103/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-85-220.png/512x512bb.jpg",
+    "metadataSource": "https://apps.apple.com/ru/app/id520797969",
+    "sizeSource": "https://apps.apple.com/ru/app/id520797969",
+    "screenshotSource": "https://apps.apple.com/ru/app/id520797969",
+    "searchAliases": [
+      "Яндекс Музыка"
+    ]
+  },
+  {
+    "id": "6443391664",
+    "title": "Яндекс Книги: читать и слушать",
+    "category": "media",
+    "description": "Электронные книги и аудиокниги с настройкой чтения и синхронизацией прогресса.",
+    "artistName": "Direct Cursus Computer Systems Trading",
+    "img": "media/catalog/6443391664/icon-5213810fc4.webp",
+    "version": "2.96.0",
+    "system": "iOS 16.0",
+    "fileSize": "242,1 МБ",
+    "screenshots": [
+      "media/catalog/6443391664/iphone-01-701e45846e.webp",
+      "media/catalog/6443391664/iphone-02-c4742ff7cb.webp",
+      "media/catalog/6443391664/iphone-03-5996ede131.webp",
+      "media/catalog/6443391664/iphone-04-1fc5e9560e.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2d/6e/58/2d6e58e3-f79f-6779-c053-20deb57d0759/ProductionAppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
+    "metadataSource": "https://apps.apple.com/ru/app/id6443391664",
+    "sizeSource": "https://apps.apple.com/ru/app/id6443391664",
+    "screenshotSource": "https://apps.apple.com/ru/app/id6443391664",
+    "searchAliases": [
+      "Яндекс Книги"
+    ]
+  },
+  {
+    "id": "455705533",
+    "title": "Иви: фильмы и сериалы",
+    "category": "media",
+    "description": "Онлайн-кинотеатр с фильмами, сериалами и мультфильмами.",
+    "artistName": "Ivi.ru LLC",
+    "img": "media/catalog/455705533/icon-3646136d29.webp",
+    "version": "26.12.2",
+    "system": "iOS 16.0",
+    "fileSize": "279,3 МБ",
+    "screenshots": [
+      "media/catalog/455705533/iphone-01-420b4cb47e.webp",
+      "media/catalog/455705533/iphone-02-bb49e9c292.webp",
+      "media/catalog/455705533/iphone-03-77124a32f5.webp",
+      "media/catalog/455705533/iphone-04-b5ff1dd96a.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/55/ed/c7/55edc7a3-4877-ef7c-9868-900091c98660/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
+    "metadataSource": "https://apps.apple.com/ru/app/id455705533",
+    "sizeSource": "https://apps.apple.com/ru/app/id455705533",
+    "screenshotSource": "https://apps.apple.com/ru/app/id455705533",
+    "searchAliases": [
+      "Иви"
+    ]
+  },
+  {
+    "id": "1010648429",
+    "title": "t2. Новый уровень",
+    "category": "services",
+    "description": "Личный кабинет t2 для управления тарифом, балансом, остатками пакетов и услугами.",
+    "artistName": "T2 MOBILE, LLC",
+    "img": "media/catalog/1010648429/icon-356bb99cff.webp",
+    "version": "6.55.0",
+    "system": "iOS 15.0",
+    "fileSize": "193,8 МБ",
+    "screenshots": [
+      "media/catalog/1010648429/iphone-01-91de062e46.webp",
+      "media/catalog/1010648429/iphone-02-e9b5664b89.webp",
+      "media/catalog/1010648429/iphone-03-d1cc078ec8.webp",
+      "media/catalog/1010648429/iphone-04-7bc01f554f.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/02/79/be/0279be5f-867b-25a9-5847-c137093b82ea/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x512bb.jpg",
+    "metadataSource": "https://apps.apple.com/ru/app/id1010648429",
+    "sizeSource": "https://apps.apple.com/ru/app/id1010648429",
+    "screenshotSource": "https://apps.apple.com/ru/app/id1010648429",
+    "searchAliases": [
+      "Tele2"
+    ]
+  },
+  {
+    "id": "580243869",
+    "title": "Аэрофлот",
+    "category": "transport",
+    "description": "Поиск и покупка авиабилетов, регистрация на рейс и управление бронированиями.",
+    "artistName": "ПАО «Аэрофлот»",
+    "img": "media/catalog/580243869/icon-156ce179a7.webp",
+    "version": "4.10.2",
+    "system": "iOS 10.0",
+    "fileSize": "99 МБ",
+    "screenshots": [
+      "media/catalog/580243869/iphone-01-612539e57f.webp",
+      "media/catalog/580243869/iphone-02-2aaa486696.webp",
+      "media/catalog/580243869/iphone-03-29b9bb6af2.webp",
+      "media/catalog/580243869/iphone-04-d9c1f064c2.webp"
+    ],
+    "catalogOnly": true,
+    "iconSource": "https://ruappstore.com/storage/catalog/01m3v7nvrr46q9mkc77ga4tqdr/icon-iupk2gco.webp",
+    "metadataSource": "https://ruappstore.com/apps/aeroflot",
+    "sizeSource": "https://ruappstore.com/apps/aeroflot",
+    "screenshotSource": "https://ruappstore.com/apps/aeroflot",
+    "searchAliases": [
+      "Aeroflot",
+      "Аэрофлот Бонус"
+    ],
+    "storeStatus": "removed",
+    "evidence": "https://www.aeroflot.ru/mobile/",
+    "detailsNote": "Архивная версия. Для iPhone авиакомпания предлагает веб-приложение.",
+    "catalogReference": "https://aeroflot.appstor.io/ru/"
   }
 ]
