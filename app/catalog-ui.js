@@ -64,12 +64,6 @@ const overviewCollections = {
   },
 };
 
-const storeLabels = {
-  removed: 'Удалено из App Store',
-  unavailable: 'Карточка App Store недоступна',
-  'unavailable-ru': 'Недоступно в App Store РФ',
-};
-
 const view = document.getElementById('view');
 const overviewHTML = view.innerHTML;
 const search = document.getElementById('search');
@@ -89,6 +83,9 @@ let catalogStatus = 'loading';
 let selectedApp;
 let refreshSavedView = false;
 const favorites = new Set(readPreference('ahmedov-favorites', []));
+const screenshotIndex = fetch('screenshots.json', { cache: 'no-store' })
+  .then(response => response.ok ? response.json() : {})
+  .catch(() => ({}));
 document.documentElement.dataset.theme = readPreference('theme', 'dark') === 'light' ? 'light' : 'dark';
 
 function readPreference(key, fallback) {
@@ -148,7 +145,7 @@ function appRow(app, saved = false) {
   const title = escapeHtml(app.title);
   const action = saved
     ? '<button class="icon-button saved-button" type="button" data-favorite="' + app.id + '" aria-label="Удалить из избранного: ' + title + '">' + svg('bookmark') + '</button>'
-    : '<span class="row-cloud" aria-hidden="true">' + svg(app.catalogOnly ? 'chevron' : 'cloud') + '</span>';
+    : '<span class="row-cloud" aria-hidden="true">' + svg('chevron') + '</span>';
   return '<li class="app-row"><button class="app-link" type="button" data-app="' + app.id + '">' +
     appIcon(app) + '<span class="app-caption"><strong>' + title + '</strong><small>' +
     escapeHtml(app.artistName || categories[app.category][0]) + '</small></span>' +
@@ -204,13 +201,9 @@ function profile() {
     '</section>';
 }
 
-function isArchived(app) {
-  return app.storeStatus === 'removed' || Boolean(app.russian?.archivedRemoval);
-}
-
 function route() {
   const hash = location.hash.slice(1);
-  if (hash === 'archive' || hash === 'unavailable-ru') return { page: hash, tab: 'categories' };
+  if (hash === 'archive' || hash === 'unavailable-ru') return { page: 'catalog', tab: 'categories' };
   if (hash === 'catalog') return { page: 'catalog', tab: 'categories' };
   const key = hash.startsWith('category/') ? hash.slice(9) : '';
   if (Object.hasOwn(categories, key)) return { page: 'category', tab: 'categories', key };
@@ -245,20 +238,13 @@ function render() {
   }
   if (page === 'search') {
     const list = query ? apps.filter(app =>
-      [app.title, app.artistName, app.id, categories[app.category][0], ...(app.searchAliases || [])].some(value =>
+      [app.title, app.artistName, app.id, categories[app.category][0]].some(value =>
         String(value ?? '').toLowerCase().includes(query))) : popularApps();
     view.innerHTML = (query ? '' : '<h2 class="search-heading">Популярное</h2>') +
       (list.length ? appList(list) : empty('Ничего не найдено', 'Попробуйте другое название.'));
 
   } else if (page === 'categories') {
     view.innerHTML = categoryList();
-  } else if (page === 'archive' || page === 'unavailable-ru') {
-    const archived = page === 'archive';
-    const list = apps.filter(app => archived ? isArchived(app) : app.storeStatus === 'unavailable-ru');
-    view.innerHTML = '<a class="back-link" href="#categories">← Категории</a><h1>' +
-      (archived ? 'Удалённые из App Store' : 'Недоступные в App Store РФ') +
-      '</h1><div class="directory-filters"><a href="#archive" aria-pressed="' + archived +
-      '">Удалённые</a><a href="#unavailable-ru" aria-pressed="' + !archived + '">Недоступные в РФ</a></div>' + appList(list);
   } else if (page === 'category' || page === 'popular' || page === 'catalog' || Object.hasOwn(overviewCollections, page)) {
     const collection = overviewCollections[page];
     const list = collection ? collection.apps() : key ? apps.filter(app => app.category === key) : page === 'catalog' ? apps : popularApps();
@@ -332,14 +318,15 @@ function screenshotPlaceholder() {
   return '<div class="preview-placeholder">' + svg('grid') + '<span>Скриншоты для iPhone пока не найдены</span></div>';
 }
 
-function screenshotGallery(app) {
-  const images = (app.screenshots || []).map(safeImage).filter(Boolean);
-  return '<section class="product-previews"><h3>Скриншоты</h3>' +
-    (app.screenshotNote ? '<p class="product-status">' + escapeHtml(app.screenshotNote) + '</p>' : '') +
-    (images.length ?
+async function showScreenshots(section, id) {
+  const index = await screenshotIndex;
+  if (!section.isConnected) return;
+  const paths = index?.[id];
+  const images = Array.isArray(paths) ? paths.map(safeImage).filter(Boolean) : [];
+  section.insertAdjacentHTML('beforeend', images.length ?
     '<div class="preview-rail" tabindex="0" role="region" aria-label="Скриншоты приложения">' +
     images.map((url, index) => '<img src="' + escapeHtml(url) + '" loading="lazy" decoding="async" alt="Скриншот ' +
-      (index + 1) + '">').join('') + '</div>' : screenshotPlaceholder()) + '</section>';
+      (index + 1) + '">').join('') + '</div>' : screenshotPlaceholder());
 }
 
 function showAppDetails(app) {
@@ -352,37 +339,25 @@ function showAppDetails(app) {
     ['Совместимость', app.system],
     ['Разработчик', app.artistName],
   ];
-  const storeUrl = safeExternalUrl(app.storeUrl);
-  const status = storeLabels[app.storeStatus];
-  let action = '<button class="download-cloud" disabled aria-label="Установка недоступна">' + svg('cloud') + '<span>Установить</span></button>';
-  if (app.storeStatus === 'available' && storeUrl) {
-    action = '<a class="download-cloud" href="' + escapeHtml(storeUrl) + '" target="_blank" rel="noopener">' +
-      svg('arrow') + '<span>Открыть в App Store</span></a>';
-  }
-  if (!app.catalogOnly && /^\d+$/.test(app.id)) {
-    const manifest = new URL(app.id + '/install.plist', 'https://ahmedov.online/app/');
-    action = '<a class="download-cloud" aria-label="Установить приложение" href="itms-services://?action=download-manifest&amp;url=' +
-      encodeURIComponent(manifest.href) + '">' + svg('cloud') + '<span>Установить</span></a>';
-  }
   sheetFavorite.innerHTML = favoriteButton(app);
   detailContent.innerHTML = productCover(app) + '<article class="product-body"><header class="product-header">' +
     appIcon(app, 'product-icon') +
     '<div class="product-heading"><h2 id="detail-title">' + escapeHtml(title) + '</h2><a class="product-genre" data-related href="#category/' +
     app.category + '">' + escapeHtml(category) + '</a>' +
-    '<div class="product-actions">' + action +
+    '<div class="product-actions"><button class="download-cloud" disabled aria-label="Установка недоступна">' +
+    svg('cloud') + '<span>Установить</span></button>' +
     '<button type="button" class="icon-button product-share" data-share-app aria-label="Поделиться" title="Поделиться">' +
     svg('share') + '</button></div></div></header>' +
     '<p class="product-status share-status" role="status"></p>' +
-    (status ? '<p class="product-status">' + escapeHtml(status) + '</p>' : '') +
-    (app.catalogOnly && app.storeStatus !== 'available' ? '<p class="product-status">Установочный файл пока не добавлен.</p>' : '') +
-    (app.detailsNote ? '<p class="product-status">' + escapeHtml(app.detailsNote) + '</p>' : '') +
+    '<p class="product-status">Установочный файл пока не добавлен.</p>' +
     '<div class="product-facts-rail" tabindex="0" role="region" aria-label="Характеристики приложения">' +
     '<dl class="product-facts">' + facts.map(([label, value]) =>
       '<div><dt>' + label + '</dt><dd>' +
       (value ? escapeHtml(value) : '<span class="muted">Не указано</span>') + '</dd></div>').join('') +
-    '</dl></div>' + screenshotGallery(app) +
+    '</dl></div><section class="product-previews"><h3>Скриншоты</h3></section>' +
     '<section class="product-description"><h3>Описание</h3><p>' + escapeHtml(app.description) + '</p></section>' +
     similarApps(app) + '</article>';
+  showScreenshots(detailContent.querySelector('.product-previews'), app.id);
   const cover = detailContent.querySelector('.product-cover');
   const icon = detailContent.querySelector('.product-icon img');
   if (icon) icon.decode().then(() => applyCoverColors(cover, icon)).catch(() => {
@@ -433,7 +408,7 @@ function syncProductRoute() {
     detailContent.innerHTML = '<h2 id="detail-title">Каталог не загрузился</h2>' +
       '<button type="button" class="primary" data-retry>Повторить</button>';
   } else {
-    const app = apps.find(item => item.id === id || item.formerIds?.includes(id));
+    const app = apps.find(item => item.id === id);
     selectedApp = app || null;
     if (app) showAppDetails(app);
     else {
@@ -503,16 +478,6 @@ async function loadCatalog() {
     const products = await response.json();
     if (!Array.isArray(products)) throw new Error('Invalid product catalog');
     apps = products;
-    let favoritesChanged = false;
-    for (const app of apps) {
-      for (const formerId of app.formerIds || []) {
-        if (favorites.delete(formerId)) {
-          favorites.add(app.id);
-          favoritesChanged = true;
-        }
-      }
-    }
-    if (favoritesChanged) writePreference('ahmedov-favorites', JSON.stringify([...favorites]));
     catalogStatus = 'ready';
   } catch {
     catalogStatus = 'error';

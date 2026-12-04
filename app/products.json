@@ -8,34 +8,7 @@
     "img": "media/catalog/6769745089/icon-cc397f492d.webp",
     "version": "17.6.1",
     "system": "iOS 15.0",
-    "fileSize": "539,4 МБ",
-    "screenshots": [
-      "media/catalog/6769745089/iphone-01-a9837483c9.webp",
-      "media/catalog/6769745089/iphone-02-f14584d38c.webp",
-      "media/catalog/6769745089/iphone-03-64a70c6889.webp",
-      "media/catalog/6769745089/iphone-04-64004fe16b.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Сбербанк Онлайн"
-    ],
-    "sizeSource": "https://mwm.ai/apps/fmily-online/6769745089",
-    "metadataSource": "https://mwm.ai/apps/fmily-online/6769745089",
-    "storeStatus": "removed",
-    "evidence": "https://www.sberbank.com/ru/news-and-media/press-releases/article?blockID=7&lang=ru&newsID=4385c23a-9bf0-4738-bea7-2ae08ad07e05&regionID=77&type=NEWS",
-    "formerIds": [
-      "492224193",
-      "6473541769",
-      "6478108541",
-      "6636482626",
-      "6499320220",
-      "6742457200",
-      "6749261529",
-      "ru-e8a3de100afb2fc2"
-    ],
-    "iconSource": "https://static.rustore.ru/apk/462271/content/ICON/f1b3c68a-b734-48ce-b62f-490208d3fa0e.png",
-    "screenshotSource": "https://screenbook.ru/app/sberbank-online-ios/?os=iOS",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "fileSize": "539,4 МБ"
   },
   {
     "id": "6755181069",
@@ -46,32 +19,7 @@
     "img": "media/catalog/6755181069/icon-13e38cb4dd.webp",
     "version": "2.8.2",
     "system": "iOS 16.0+",
-    "fileSize": "517 МБ",
-    "screenshots": [
-      "media/catalog/6755181069/iphone-01-22afbc888b.webp",
-      "media/catalog/6755181069/iphone-02-e27331b629.webp",
-      "media/catalog/6755181069/iphone-03-0f50ab56a2.webp",
-      "media/catalog/6755181069/iphone-04-c65d96f333.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Т-Банк"
-    ],
-    "sizeSource": "https://iappscert.com/Repo.json?v=29936003",
-    "metadataSource": "https://github.com/pdx15/ipatool-webGUI/blob/main/resources/Apps_ID_List.txt",
-    "storeStatus": "removed",
-    "evidence": "https://www.tbank.ru/invest/social/profile/T-Investments/prilozhenie-t-banka-vernulos-v-appstore/",
-    "formerIds": [
-      "455652438",
-      "6748913132",
-      "6751548294",
-      "6751416092",
-      "ru-4d9f28672dbb8b4c",
-      "6774629936"
-    ],
-    "iconSource": "https://static.rustore.ru/apk/220863/content/ICON/2238e3ca-e3e7-41d0-b037-777ddc637a5b.png",
-    "screenshotSource": "https://screenbook.ru/app/t-bank-ios/?os=iOS",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "fileSize": "517 МБ"
   },
   {
     "id": "6774584229",
@@ -82,29 +30,7 @@
     "img": "media/catalog/6774584229/icon-66f6926109.webp",
     "version": "1.2",
     "system": "iOS 16.0",
-    "fileSize": "281,6 МБ",
-    "screenshots": [
-      "media/catalog/6774584229/iphone-01-6ee7cbf7ef.webp",
-      "media/catalog/6774584229/iphone-02-95722281ef.webp",
-      "media/catalog/6774584229/iphone-03-66c1ea3e8f.webp",
-      "media/catalog/6774584229/iphone-04-478043de10.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Альфа-Банк"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id6774584229",
-    "metadataSource": "https://appshunter.io/ios/app/id6774584229",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "formerIds": [
-      "6739035108",
-      "6755534634",
-      "ru-d1fcf9eeec9fd8b8"
-    ],
-    "iconSource": "https://static.rustore.ru/afb07f02-5399-4f45-a366-e49a7b3420ad",
-    "screenshotSource": "https://screenbook.ru/app/alfa-bank-ios/?os=iOS",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "fileSize": "281,6 МБ"
   },
   {
     "id": "6755773033",
@@ -115,27 +41,7 @@
     "img": "media/catalog/6755773033/icon-ff42f40274.webp",
     "version": "3.2.1",
     "system": "iOS 16.0",
-    "fileSize": "515,0 МБ",
-    "screenshots": [
-      "media/catalog/6755773033/iphone-01-828a04be8e.webp",
-      "media/catalog/6755773033/iphone-02-86f2c78396.webp",
-      "media/catalog/6755773033/iphone-03-10f5e196a2.webp",
-      "media/catalog/6755773033/iphone-04-95cbe0afe4.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "ВТБ Онлайн"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id6755773033",
-    "metadataSource": "https://appshunter.io/ios/app/id6755773033",
-    "storeStatus": "removed",
-    "evidence": "https://rebound.so/guides/vtb",
-    "formerIds": [
-      "6749962031"
-    ],
-    "iconSource": "https://static.rustore.ru/2026/3/28/37/apk/404415/content/ICON/577a3521-f7ef-4322-ab3c-c96b9262c562.png",
-    "screenshotSource": "https://benchmarkee.ru/mobile/finance/vtb/",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "fileSize": "515,0 МБ"
   },
   {
     "id": "417281773",
@@ -146,20 +52,7 @@
     "img": "media/catalog/417281773/icon-4bb394fec1.webp",
     "version": "200.5",
     "system": "iOS 15.2",
-    "fileSize": "1,0 ГБ",
-    "screenshots": [
-      "media/catalog/417281773/iphone-01-fcbe63b8cc.webp",
-      "media/catalog/417281773/iphone-02-62cfbf344b.webp",
-      "media/catalog/417281773/iphone-03-4626176f17.webp",
-      "media/catalog/417281773/iphone-04-69295b95d0.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id417281773",
-    "screenshotSource": "https://appshunter.io/ios/app/id417281773",
-    "metadataSource": "https://appshunter.io/ios/app/id417281773",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/f3ac141bfb8354d136c44db235025cc8/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x0w.png"
+    "fileSize": "1,0 ГБ"
   },
   {
     "id": "6504287215",
@@ -170,22 +63,7 @@
     "img": "media/catalog/6504287215/icon-554f06720d.webp",
     "version": "6.4.0",
     "system": "iOS 15.0",
-    "fileSize": "375,2 МБ",
-    "screenshots": [
-      "media/catalog/6504287215/iphone-01-483f2961b6.webp",
-      "media/catalog/6504287215/iphone-02-075b5738ae.webp",
-      "media/catalog/6504287215/iphone-03-f0a221cf36.webp",
-      "media/catalog/6504287215/iphone-04-e29d7d0c9d.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Happ Proxy Utility"
-    ],
-    "sizeSource": "https://apps.apple.com/us/app/id6504287215",
-    "screenshotSource": "https://apps.apple.com/us/app/id6504287215",
-    "metadataSource": "https://apps.apple.com/us/app/id6504287215",
-    "storeStatus": "unavailable-ru",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/2a6ed6c50264e8faee1bae5c797e01c1/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/512x0w.png"
+    "fileSize": "375,2 МБ"
   },
   {
     "id": "6739530834",
@@ -196,20 +74,7 @@
     "img": "media/catalog/6739530834/icon-c157560457.webp",
     "version": "26.17.3",
     "system": "iOS 15.5",
-    "fileSize": "103,9 МБ",
-    "screenshots": [
-      "media/catalog/6739530834/iphone-01-54d7b0ea90.webp",
-      "media/catalog/6739530834/iphone-02-486c3b54e2.webp",
-      "media/catalog/6739530834/iphone-03-6ad5434e1c.webp",
-      "media/catalog/6739530834/iphone-04-25e7387a8f.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id6739530834",
-    "screenshotSource": "https://appshunter.io/ios/app/id6739530834",
-    "metadataSource": "https://appshunter.io/ios/app/id6739530834",
-    "storeStatus": "removed",
-    "evidence": "https://rebound.so/guides/max",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/3c784c952fc7270b2d64f224e96decb4/AppIcon-0-0-1x_U007ephone-0-1-sRGB-85-220.png/512x0w.png"
+    "fileSize": "103,9 МБ"
   },
   {
     "id": "6448311069",
@@ -220,18 +85,7 @@
     "img": "media/catalog/6448311069/icon-36d3ea87a6.webp",
     "version": "1.2026.328",
     "system": "iOS 18.0",
-    "fileSize": "345,4 МБ",
-    "screenshots": [
-      "media/catalog/6448311069/iphone-01-98cc2ca7ed.webp",
-      "media/catalog/6448311069/iphone-02-b46f473e2c.webp",
-      "media/catalog/6448311069/iphone-03-554410fdad.webp",
-      "media/catalog/6448311069/iphone-04-f15654fbc1.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://apps.apple.com/us/app/id6448311069",
-    "screenshotSource": "https://apps.apple.com/us/app/id6448311069",
-    "metadataSource": "https://apps.apple.com/us/app/id6448311069",
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a6/8c/a1/a68ca110-de41-87b1-6257-82370719a85f/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/512x512bb.jpg"
+    "fileSize": "345,4 МБ"
   },
   {
     "id": "959900548",
@@ -242,18 +96,7 @@
     "img": "media/catalog/959900548/icon-05faa216c6.webp",
     "version": "4.10.3",
     "system": "iOS 14.0",
-    "fileSize": "196,5 МБ",
-    "screenshots": [
-      "media/catalog/959900548/iphone-01-0d404bd612.webp",
-      "media/catalog/959900548/iphone-02-9e4554d374.webp",
-      "media/catalog/959900548/iphone-03-57c2247bd9.webp",
-      "media/catalog/959900548/iphone-04-c735d933a2.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id959900548",
-    "screenshotSource": "https://appshunter.io/ios/app/id959900548",
-    "metadataSource": "https://appshunter.io/ios/app/id959900548",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/565facc50b5ac6ae577f5f9911286c93/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x0w.png"
+    "fileSize": "196,5 МБ"
   },
   {
     "id": "1441659687",
@@ -264,20 +107,7 @@
     "img": "media/catalog/1441659687/icon-5ea02d9b7e.webp",
     "version": "1.307",
     "system": "iOS 17.6",
-    "fileSize": "491,4 МБ",
-    "screenshots": [
-      "media/catalog/1441659687/iphone-01-f88742ae3f.webp",
-      "media/catalog/1441659687/iphone-02-1568b11186.webp",
-      "media/catalog/1441659687/iphone-03-d7257f7c90.webp",
-      "media/catalog/1441659687/iphone-04-640b96a251.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1441659687",
-    "screenshotSource": "https://appshunter.io/ios/app/id1441659687",
-    "metadataSource": "https://appshunter.io/ios/app/id1441659687",
-    "storeStatus": "removed",
-    "evidence": "https://tvrain.tv/news/voobsche-vse-prilozhenija-holdinga-vk-udaleny-iz-app-store-573127/",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/1cee16d238e23ae87e9c1b1eae3158eb/VKMeAppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.png/512x0w.png"
+    "fileSize": "491,4 МБ"
   },
   {
     "id": "511310430",
@@ -288,20 +118,7 @@
     "img": "media/catalog/511310430/icon-2a9296aa4c.webp",
     "version": "15.92.0",
     "system": "iOS 16.0",
-    "fileSize": "713,4 МБ",
-    "screenshots": [
-      "media/catalog/511310430/iphone-01-a7fb9b26c8.webp",
-      "media/catalog/511310430/iphone-02-651e7e9290.webp",
-      "media/catalog/511310430/iphone-03-64fd41f546.webp",
-      "media/catalog/511310430/iphone-04-71b6c6e36b.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id511310430",
-    "screenshotSource": "https://appshunter.io/ios/app/id511310430",
-    "metadataSource": "https://appshunter.io/ios/app/id511310430",
-    "storeStatus": "removed",
-    "evidence": "https://tvrain.tv/news/voobsche-vse-prilozhenija-holdinga-vk-udaleny-iz-app-store-573127/",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/49cf4a255f236b42210fb3736ed3143e/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x0w.png"
+    "fileSize": "713,4 МБ"
   },
   {
     "id": "1535767566",
@@ -312,18 +129,7 @@
     "img": "media/catalog/1535767566/icon-e2b2c508be.webp",
     "version": "10.9.1",
     "system": null,
-    "fileSize": "358,27 МБ",
-    "screenshots": [
-      "media/catalog/1535767566/iphone-01-4cc92e59b0.webp",
-      "media/catalog/1535767566/iphone-02-d57a869577.webp",
-      "media/catalog/1535767566/iphone-03-b86a6c396a.webp",
-      "media/catalog/1535767566/iphone-04-c0294bab16.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appsrankings.com/ru/app/1535767566/yumoney-koshelek-karty-keshbek",
-    "screenshotSource": "https://appsrankings.com/ru/app/1535767566/yumoney-koshelek-karty-keshbek",
-    "metadataSource": "https://appsrankings.com/ru/app/1535767566/yumoney-koshelek-karty-keshbek",
-    "iconSource": "https://irecovery.pro/icons/1535767566.webp"
+    "fileSize": "358,27 МБ"
   },
   {
     "id": "1477603193",
@@ -334,17 +140,7 @@
     "img": "media/catalog/1477603193/icon-2d5c9f47e9.webp",
     "version": "4.8.24",
     "system": null,
-    "fileSize": "213,34 МБ",
-    "screenshots": [
-      "media/catalog/1477603193/iphone-01-de21bf8c24.webp",
-      "media/catalog/1477603193/iphone-02-e686a76604.webp",
-      "media/catalog/1477603193/iphone-04-1d0c519492.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appsrankings.com/ru/app/1477603193/haraba-proverka-i-pokupka-avto",
-    "screenshotSource": "https://appsrankings.com/ru/app/1477603193/haraba-proverka-i-pokupka-avto",
-    "metadataSource": "https://appsrankings.com/ru/app/1477603193/haraba-proverka-i-pokupka-avto",
-    "iconSource": "https://irecovery.pro/icons/1477603193.webp"
+    "fileSize": "213,34 МБ"
   },
   {
     "id": "1516785397",
@@ -355,21 +151,7 @@
     "img": "media/catalog/1516785397/icon-d73ff85675.webp",
     "version": "3.54.0",
     "system": "iOS 12.0",
-    "fileSize": "198,5 МБ",
-    "screenshots": [
-      "media/catalog/1516785397/iphone-01-7eea187e1c.webp",
-      "media/catalog/1516785397/iphone-02-0957b41107.webp",
-      "media/catalog/1516785397/iphone-03-ef74dbbf12.webp",
-      "media/catalog/1516785397/iphone-04-16131e2b6e.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "IDpay"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id1516785397",
-    "screenshotSource": "https://appshunter.io/ios/app/id1516785397",
-    "metadataSource": "https://appshunter.io/ios/app/id1516785397",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/5d73bc19f176339f923136aaed21a68f/AppIcon-0-0-1x_U007ephone-0-1-0-0-85-220.png/512x0w.png"
+    "fileSize": "198,5 МБ"
   },
   {
     "id": "1269267649",
@@ -380,18 +162,7 @@
     "img": "media/catalog/1269267649/icon-d62dbade68.webp",
     "version": null,
     "system": null,
-    "fileSize": null,
-    "screenshots": [
-      "media/catalog/1269267649/iphone-01-08b56f882b.webp",
-      "media/catalog/1269267649/iphone-02-644ffec245.webp",
-      "media/catalog/1269267649/iphone-03-65fabba036.webp",
-      "media/catalog/1269267649/iphone-04-6ff95014e7.webp"
-    ],
-    "catalogOnly": true,
-    "metadataSource": "https://okseven.ru/catalog/avto-finans-bank",
-    "iconSource": "https://okseven.ru/static/img/apps/1269267649.jpg",
-    "screenshotSource": "https://appvisor.ru/app/ios/rn-bank-87383/",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "fileSize": null
   },
   {
     "id": "6795951330",
@@ -402,27 +173,7 @@
     "img": "media/catalog/6795951330/icon-812a9e22df.webp",
     "version": "1.2.7",
     "system": "iOS 15.0",
-    "fileSize": "51,5 МБ",
-    "screenshots": [
-      "media/catalog/6795951330/iphone-01-3b596f02d5.webp",
-      "media/catalog/6795951330/iphone-02-f414f26290.webp",
-      "media/catalog/6795951330/iphone-03-c70e051d94.webp",
-      "media/catalog/6795951330/iphone-04-520f94f111.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Ак Барс Онлайн"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id6795951330",
-    "screenshotSource": "https://appshunter.io/ios/app/id1264479292",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone.",
-    "metadataSource": "https://appshunter.io/ios/app/id6795951330",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "formerIds": [
-      "ru-b331db58c0e51514"
-    ],
-    "iconSource": "https://static.rustore.ru/2026/1/22/93/apk/1759974847/content/ICON/efc59cca-de1c-4295-a598-44584edd769d.png"
+    "fileSize": "51,5 МБ"
   },
   {
     "id": "6745810545",
@@ -433,18 +184,7 @@
     "img": "media/catalog/6745810545/icon-0781f49a98.webp",
     "version": "4.29.0",
     "system": "iOS 15.0",
-    "fileSize": "118,5 МБ",
-    "screenshots": [
-      "media/catalog/6745810545/iphone-01-f1ea15fa0d.webp",
-      "media/catalog/6745810545/iphone-02-bcd9cc9c52.webp",
-      "media/catalog/6745810545/iphone-03-0c15a32550.webp",
-      "media/catalog/6745810545/iphone-04-77009b9db5.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id6745810545",
-    "screenshotSource": "https://appshunter.io/ios/app/id6745810545",
-    "metadataSource": "https://appshunter.io/ios/app/id6745810545",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/c2b24d4d9ac9973e3b4f3bf13a994adf/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/512x0w.png"
+    "fileSize": "118,5 МБ"
   },
   {
     "id": "685836335",
@@ -455,18 +195,7 @@
     "img": "media/catalog/685836335/icon-37639f6acf.webp",
     "version": "3.10.15",
     "system": "iOS 13.0",
-    "fileSize": "151,0 МБ",
-    "screenshots": [
-      "media/catalog/685836335/iphone-01-e7bf94bd0e.webp",
-      "media/catalog/685836335/iphone-02-e8362a194f.webp",
-      "media/catalog/685836335/iphone-03-b12e9e38c9.webp",
-      "media/catalog/685836335/iphone-04-43715ad9bb.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id685836335",
-    "screenshotSource": "https://appshunter.io/ios/app/id685836335",
-    "metadataSource": "https://appshunter.io/ios/app/id685836335",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple126/9996686d59079ba0f2400389da947e3f/AppIcon-1x_U007emarketing-0-10-0-85-220-0.png/512x0w.png"
+    "fileSize": "151,0 МБ"
   },
   {
     "id": "6747419726",
@@ -477,24 +206,7 @@
     "img": "media/catalog/6747419726/icon-fdfbbeae9f.webp",
     "version": null,
     "system": null,
-    "fileSize": "89,9 МБ",
-    "screenshots": [
-      "media/catalog/6747419726/iphone-01-38dbb5eaa1.webp",
-      "media/catalog/6747419726/iphone-02-8e54ceb434.webp",
-      "media/catalog/6747419726/iphone-03-53c70064f3.webp",
-      "media/catalog/6747419726/iphone-04-7d773cdc9f.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Банк ДОМ РФ"
-    ],
-    "sizeSource": "https://iappscert.com/Repo.json?v=29936003",
-    "metadataSource": "https://github.com/pdx15/ipatool-webGUI/blob/main/resources/Apps_ID_List.txt",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "iconSource": "https://static.rustore.ru/e76f176a-df54-4d98-afe7-44d793346486",
-    "screenshotSource": "https://screenbook.ru/app/dom-rf-ios/?os=iOS",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "fileSize": "89,9 МБ"
   },
   {
     "id": "1454511432",
@@ -505,21 +217,7 @@
     "img": "media/catalog/1454511432/icon-32a2db55da.webp",
     "version": "2.4.1",
     "system": "iOS 15.8",
-    "fileSize": "55,7 МБ",
-    "screenshots": [
-      "media/catalog/1454511432/iphone-01-6e1bd4561c.webp",
-      "media/catalog/1454511432/iphone-02-0bd1b2a2e3.webp",
-      "media/catalog/1454511432/iphone-03-651d33f144.webp",
-      "media/catalog/1454511432/iphone-04-45b347ab2a.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Хлынов Онлайн"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id1454511432",
-    "screenshotSource": "https://appshunter.io/ios/app/id1454511432",
-    "metadataSource": "https://appshunter.io/ios/app/id1454511432",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/889ac7e284cfe6e1f2d95dd39bd442d5/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/512x0w.png"
+    "fileSize": "55,7 МБ"
   },
   {
     "id": "1573601724",
@@ -530,18 +228,7 @@
     "img": "media/catalog/1573601724/icon-a592844153.webp",
     "version": "56.2.09",
     "system": "iOS 14.0",
-    "fileSize": "105,3 МБ",
-    "screenshots": [
-      "media/catalog/1573601724/iphone-01-572d55e58e.webp",
-      "media/catalog/1573601724/iphone-02-b486895133.webp",
-      "media/catalog/1573601724/iphone-03-476dfa8daf.webp",
-      "media/catalog/1573601724/iphone-04-fc6a8e8d2a.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1573601724",
-    "screenshotSource": "https://appshunter.io/ios/app/id1573601724",
-    "metadataSource": "https://appshunter.io/ios/app/id1573601724",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/e5dda5c922bb3cfe5c197b33ca61ec2e/AppIcon-0-1x_U007emarketing-0-6-0-85-220-0.png/512x0w.png"
+    "fileSize": "105,3 МБ"
   },
   {
     "id": "1433896011",
@@ -552,18 +239,7 @@
     "img": "media/catalog/1433896011/icon-982eb1450d.webp",
     "version": "2.94.0",
     "system": "iOS 15.0",
-    "fileSize": "392,3 МБ",
-    "screenshots": [
-      "media/catalog/1433896011/iphone-01-7fbed960c4.webp",
-      "media/catalog/1433896011/iphone-02-b394c6ca75.webp",
-      "media/catalog/1433896011/iphone-03-6667ea3bac.webp",
-      "media/catalog/1433896011/iphone-04-1806d55982.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1433896011",
-    "screenshotSource": "https://appshunter.io/ios/app/id1433896011",
-    "metadataSource": "https://appshunter.io/ios/app/id1433896011",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/ebe1b2d653b9ea6a800deb4d9b8582a1/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/512x0w.png"
+    "fileSize": "392,3 МБ"
   },
   {
     "id": "6755891115",
@@ -574,27 +250,7 @@
     "img": "media/catalog/6755891115/icon-aabad594df.webp",
     "version": "1.1.3",
     "system": "iOS 16.0",
-    "fileSize": "604,4 МБ",
-    "screenshots": [
-      "media/catalog/6755891115/iphone-01-7d000654a5.webp",
-      "media/catalog/6755891115/iphone-02-5af79b5f35.webp",
-      "media/catalog/6755891115/iphone-03-661f056919.webp",
-      "media/catalog/6755891115/iphone-04-39dee13e4f.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Газпромбанк"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id6755891115",
-    "metadataSource": "https://appshunter.io/ios/app/id6755891115",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "formerIds": [
-      "ru-127a240f55ea5955"
-    ],
-    "iconSource": "https://static.rustore.ru/2026/3/31/bd/apk/811199/content/ICON/0660e89e-0417-44fb-bb9b-ba42357a0a2b.png",
-    "screenshotSource": "https://benchmarkee.ru/mobile/finance/gazprombank/",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "fileSize": "604,4 МБ"
   },
   {
     "id": "6483302566",
@@ -605,15 +261,7 @@
     "img": "media/catalog/6483302566/icon-9b5115f25f.webp",
     "version": null,
     "system": null,
-    "fileSize": "14,4 МБ",
-    "screenshots": [],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Датабанк МШ"
-    ],
-    "sizeSource": "https://iappscert.com/Repo.json?v=29936003",
-    "metadataSource": "https://irecovery.pro/apps/databank/",
-    "iconSource": "https://irecovery.pro/icons/6483302566.webp"
+    "fileSize": "14,4 МБ"
   },
   {
     "id": "1237660125",
@@ -624,21 +272,7 @@
     "img": "media/catalog/1237660125/icon-cb4f5f7f7a.webp",
     "version": "5.8.1",
     "system": "iOS 15.0",
-    "fileSize": "79,9 МБ",
-    "screenshots": [
-      "media/catalog/1237660125/iphone-01-41c39cf848.webp",
-      "media/catalog/1237660125/iphone-02-6d45f2f2a6.webp",
-      "media/catalog/1237660125/iphone-03-fe4700465f.webp",
-      "media/catalog/1237660125/iphone-04-ece9ee7a04.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "ДОМ РФ Аренда"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id1237660125",
-    "screenshotSource": "https://appshunter.io/ios/app/id1237660125",
-    "metadataSource": "https://appshunter.io/ios/app/id1237660125",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/d96a41afac9ddd7a165d22cdd3a16372/AppIcon-1x_U007emarketing-0-8-0-sRGB-85-220-0.png/512x0w.png"
+    "fileSize": "79,9 МБ"
   },
   {
     "id": "1143031400",
@@ -649,24 +283,7 @@
     "img": "media/catalog/1143031400/icon-c87bf17361.webp",
     "version": null,
     "system": null,
-    "fileSize": "275,3 МБ",
-    "screenshots": [
-      "media/catalog/1143031400/iphone-01-be052123f4.webp",
-      "media/catalog/1143031400/iphone-02-841a19ec1b.webp",
-      "media/catalog/1143031400/iphone-03-e1f56dcff3.webp",
-      "media/catalog/1143031400/iphone-04-abfc6e649b.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://iappscert.com/Repo.json?v=29936003",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "formerIds": [
-      "ru-801010ac7808288e"
-    ],
-    "metadataSource": "https://sirius-bridge.ru/apps/domklik/",
-    "iconSource": "https://play-lh.googleusercontent.com/uL1EoAAXyQT0q1ldrRN3M5MjaCZJREM9polkQhw_wuVJeT2o_m3MoxbI6GJFIPnN5qsZ=s188",
-    "screenshotSource": "https://appvisor.ru/app/ios/domklik-41126/",
-    "screenshotNote": "Архивные скриншоты для iPhone."
+    "fileSize": "275,3 МБ"
   },
   {
     "id": "1187159866",
@@ -677,18 +294,7 @@
     "img": "media/catalog/1187159866/icon-e397edecb2.webp",
     "version": "1.32.1",
     "system": null,
-    "fileSize": "147,8 МБ",
-    "screenshots": [
-      "media/catalog/1187159866/iphone-01-b35e7d5e83.webp",
-      "media/catalog/1187159866/iphone-02-972339d0a0.webp",
-      "media/catalog/1187159866/iphone-03-8ba57c89d6.webp",
-      "media/catalog/1187159866/iphone-04-ea8f459917.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appvisor.ru/app/ios/zenit-onlayn-20-86820/",
-    "screenshotSource": "https://appvisor.ru/app/ios/zenit-onlayn-20-86820/",
-    "metadataSource": "https://appvisor.ru/app/ios/zenit-onlayn-20-86820/",
-    "iconSource": "https://is2-ssl.mzstatic.com/image/thumb/Purple116/v4/0b/f8/c5/0bf8c528-d2b6-0686-63d8-b0ec1392813f/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.jpeg/512x512bb.jpg"
+    "fileSize": "147,8 МБ"
   },
   {
     "id": "6472707378",
@@ -699,20 +305,7 @@
     "img": "media/catalog/6472707378/icon-f20115bead.webp",
     "version": "1.26.7",
     "system": "iOS 14.0",
-    "fileSize": "208,2 МБ",
-    "screenshots": [
-      "media/catalog/6472707378/iphone-01-3035e3690a.webp",
-      "media/catalog/6472707378/iphone-02-eb2fbf41c4.webp",
-      "media/catalog/6472707378/iphone-03-eea5f6ca10.webp",
-      "media/catalog/6472707378/iphone-04-0bd9ad0c7b.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id6472707378",
-    "screenshotSource": "https://appshunter.io/ios/app/id6472707378",
-    "metadataSource": "https://appshunter.io/ios/app/id6472707378",
-    "storeStatus": "removed",
-    "evidence": "https://brobank.ru/app-store-letom-2026-goda/",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/6b2ad8a77706b6bd16564b2bc7596e96/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x0w.png"
+    "fileSize": "208,2 МБ"
   },
   {
     "id": "1554070820",
@@ -723,21 +316,7 @@
     "img": "media/catalog/1554070820/icon-6be4b3acd0.webp",
     "version": "2.0.2",
     "system": "iOS 15.0",
-    "fileSize": "28,2 МБ",
-    "screenshots": [
-      "media/catalog/1554070820/iphone-01-28cc1a09bc.webp",
-      "media/catalog/1554070820/iphone-02-4572480ff5.webp",
-      "media/catalog/1554070820/iphone-03-e526f84bb8.webp",
-      "media/catalog/1554070820/iphone-04-15f4708433.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Кубань Кредит QR"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id1554070820",
-    "screenshotSource": "https://appshunter.io/ios/app/id1554070820",
-    "metadataSource": "https://appshunter.io/ios/app/id1554070820",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/0dc0e907643d23ab507f513d01b7e821/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x0w.png"
+    "fileSize": "28,2 МБ"
   },
   {
     "id": "6740999029",
@@ -748,23 +327,7 @@
     "img": "media/catalog/6740999029/icon-665bd27bf2.webp",
     "version": null,
     "system": null,
-    "fileSize": null,
-    "screenshots": [
-      "media/catalog/6740999029/iphone-01-a760ee1b1e.webp",
-      "media/catalog/6740999029/iphone-02-1fc2445b89.webp",
-      "media/catalog/6740999029/iphone-03-acb42acf74.webp",
-      "media/catalog/6740999029/iphone-04-08a94c302e.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "МКБ Онлайн"
-    ],
-    "screenshotSource": "https://appshunter.io/ios/app/id979116495",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone.",
-    "metadataSource": "https://github.com/pdx15/ipatool-webGUI/blob/main/resources/Apps_ID_List.txt",
-    "storeStatus": "removed",
-    "evidence": "https://vernuli.app/apps/mkb",
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple126/v4/f4/e0/b8/f4e0b8f6-4d81-d011-751c-abf771b9c703/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/512x512bb.webp"
+    "fileSize": null
   },
   {
     "id": "6578443325",
@@ -775,17 +338,7 @@
     "img": "media/catalog/6578443325/icon-f8075409f2.webp",
     "version": "1.18.0",
     "system": "iOS 15.0",
-    "fileSize": "111,0 МБ",
-    "screenshots": [
-      "media/catalog/6578443325/iphone-01-46a1bb9a52.webp",
-      "media/catalog/6578443325/iphone-02-3c17f1fe7c.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id6578443325",
-    "metadataSource": "https://appshunter.io/ios/app/id6578443325",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/6f98df732d6563bb0bf31f8d3f647d8a/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x0w.png",
-    "screenshotSource": "https://modulbank.appstor.io/",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "fileSize": "111,0 МБ"
   },
   {
     "id": "1184367593",
@@ -796,16 +349,7 @@
     "img": "media/catalog/1184367593/icon-4d43d4022f.webp",
     "version": "1.60",
     "system": null,
-    "fileSize": "546,14 МБ",
-    "screenshots": [
-      "media/catalog/1184367593/iphone-01-30cebcace7.webp",
-      "media/catalog/1184367593/iphone-02-1f2eebbb39.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appsrankings.com/ru/app/1184367593/mts-bank",
-    "screenshotSource": "https://appsrankings.com/ru/app/1184367593/mts-bank",
-    "metadataSource": "https://appsrankings.com/ru/app/1184367593/mts-bank",
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple126/v4/df/8b/3b/df8b3b11-a424-2bd1-f481-b78f517b3440/AppIcon-0-1x_U007emarketing-0-7-0-sRGB-85-220.png/114x114bb.png"
+    "fileSize": "546,14 МБ"
   },
   {
     "id": "1672206897",
@@ -816,21 +360,7 @@
     "img": "media/catalog/1672206897/icon-2f0c0af5c4.webp",
     "version": "1.0.4.99",
     "system": "iOS 12.0",
-    "fileSize": "55,1 МБ",
-    "screenshots": [
-      "media/catalog/1672206897/iphone-01-c583f1e414.webp",
-      "media/catalog/1672206897/iphone-02-ebdd89e076.webp",
-      "media/catalog/1672206897/iphone-03-1abfdb3270.webp",
-      "media/catalog/1672206897/iphone-04-25ffee3925.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Новикомбанк"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id1672206897",
-    "screenshotSource": "https://appshunter.io/ios/app/id1672206897",
-    "metadataSource": "https://appshunter.io/ios/app/id1672206897",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple126/5d95d22d9791b3dd797fc27a032da5a0/AppIcon-0-0-1x_U007emarketing-0-0-0-10-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/512x0w.png"
+    "fileSize": "55,1 МБ"
   },
   {
     "id": "6749086754",
@@ -841,27 +371,7 @@
     "img": "media/catalog/6749086754/icon-a540d5fd3d.webp",
     "version": null,
     "system": null,
-    "fileSize": "50,3 МБ",
-    "screenshots": [
-      "media/catalog/6749086754/iphone-01-a760ee1b1e.webp",
-      "media/catalog/6749086754/iphone-02-1fc2445b89.webp",
-      "media/catalog/6749086754/iphone-03-acb42acf74.webp",
-      "media/catalog/6749086754/iphone-04-08a94c302e.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Почта Банк"
-    ],
-    "sizeSource": "https://iappscert.com/Repo.json?v=29936003",
-    "screenshotSource": "https://appshunter.io/ios/app/id979116495",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone.",
-    "metadataSource": "https://github.com/pdx15/ipatool-webGUI/blob/main/resources/Apps_ID_List.txt",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "formerIds": [
-      "ru-e7571747dff1a106"
-    ],
-    "iconSource": "https://static.rustore.ru/ad0fa054-9e88-470c-879e-f935431085bf"
+    "fileSize": "50,3 МБ"
   },
   {
     "id": "593427256",
@@ -872,18 +382,7 @@
     "img": "media/catalog/593427256/icon-9e57587b14.webp",
     "version": "4.23.11",
     "system": "iOS 15.0",
-    "fileSize": "133,3 МБ",
-    "screenshots": [
-      "media/catalog/593427256/iphone-01-1eb1a36eba.webp",
-      "media/catalog/593427256/iphone-02-fb873a3ce7.webp",
-      "media/catalog/593427256/iphone-03-47f27b946b.webp",
-      "media/catalog/593427256/iphone-04-c8483abe88.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id593427256",
-    "screenshotSource": "https://appshunter.io/ios/app/id593427256",
-    "metadataSource": "https://appshunter.io/ios/app/id593427256",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/29ff1122921ac3df6b921ef1d529475e/AppIcon-1x_U007ephone-0-0-85-220-0.png/512x0w.png"
+    "fileSize": "133,3 МБ"
   },
   {
     "id": "6754700095",
@@ -894,27 +393,7 @@
     "img": "media/catalog/6754700095/icon-e9e8dd8d77.webp",
     "version": "1.6.3",
     "system": "iOS 15.0",
-    "fileSize": "258,5 МБ",
-    "screenshots": [
-      "media/catalog/6754700095/iphone-01-6ab91dff77.webp",
-      "media/catalog/6754700095/iphone-02-b98fa213e4.webp",
-      "media/catalog/6754700095/iphone-03-bb3cbb0a46.webp",
-      "media/catalog/6754700095/iphone-04-69af353388.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "ПСБ"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id6754700095",
-    "metadataSource": "https://appshunter.io/ios/app/id6754700095",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "formerIds": [
-      "6754325353"
-    ],
-    "iconSource": "https://static.rustore.ru/c4197aa4-c4ef-4097-8732-a81ac74071d6",
-    "screenshotSource": "https://appvisor.ru/app/ios/psbmobile-5993/",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "fileSize": "258,5 МБ"
   },
   {
     "id": "6759281643",
@@ -925,27 +404,7 @@
     "img": "media/catalog/6759281643/icon-4f4dfe1b51.webp",
     "version": "1.0.1",
     "system": "iOS 16.4",
-    "fileSize": "130,2 МБ",
-    "screenshots": [
-      "media/catalog/6759281643/iphone-01-0c8d0482e4.webp",
-      "media/catalog/6759281643/iphone-02-67d91c307a.webp",
-      "media/catalog/6759281643/iphone-03-6042f1effe.webp",
-      "media/catalog/6759281643/iphone-04-0ffd4556eb.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Русский Стандарт"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id6759281643",
-    "metadataSource": "https://appshunter.io/ios/app/id6759281643",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "formerIds": [
-      "ru-16d76dda852b323d"
-    ],
-    "iconSource": "https://static.rustore.ru/2026/6/22/8b/apk/1678481599/content/ICON/729d06f2-3956-47f9-bc18-44e58da90eb0.png",
-    "screenshotSource": "https://appsrankings.com/ru/app/523105309/app",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "fileSize": "130,2 МБ"
   },
   {
     "id": "1440976872",
@@ -956,21 +415,7 @@
     "img": "media/catalog/1440976872/icon-7e22c035df.webp",
     "version": "6.17",
     "system": "iOS 15.0",
-    "fileSize": "156,5 МБ",
-    "screenshots": [
-      "media/catalog/1440976872/iphone-01-92cfd7c49e.webp",
-      "media/catalog/1440976872/iphone-02-2440e9ad1d.webp",
-      "media/catalog/1440976872/iphone-03-a423e67f72.webp",
-      "media/catalog/1440976872/iphone-04-cc2488bbf7.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Банк Синара"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id1440976872",
-    "screenshotSource": "https://appshunter.io/ios/app/id1440976872",
-    "metadataSource": "https://appshunter.io/ios/app/id1440976872",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/fc7e456f8eae0f5b5d5d43badff3a256/AppIcon-0-0-1x_U007emarketing-0-10-0-sRGB-85-220.png/512x0w.png"
+    "fileSize": "156,5 МБ"
   },
   {
     "id": "6803087901",
@@ -981,17 +426,7 @@
     "img": "media/catalog/6803087901/icon-95a216bd08.webp",
     "version": null,
     "system": null,
-    "fileSize": "129,3 МБ",
-    "screenshots": [],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Халва Совкомбанк"
-    ],
-    "sizeSource": "https://mwm.ai/apps/scb-notes/6803087901",
-    "metadataSource": "https://mwm.ai/apps/scb-notes/6803087901",
-    "storeStatus": "removed",
-    "evidence": "https://rebound.so/guides/sovkombank",
-    "iconSource": "https://static.rustore.ru/4df72148-31cf-46f4-b3ad-1281ab1419c4"
+    "fileSize": "129,3 МБ"
   },
   {
     "id": "1524746044",
@@ -1002,21 +437,7 @@
     "img": "media/catalog/1524746044/icon-68e4046bc4.webp",
     "version": "5.1.22",
     "system": "iOS 15.0",
-    "fileSize": "38,1 МБ",
-    "screenshots": [
-      "media/catalog/1524746044/iphone-01-eaa988f245.webp",
-      "media/catalog/1524746044/iphone-02-1c3b4f1362.webp",
-      "media/catalog/1524746044/iphone-03-934b94d2c0.webp",
-      "media/catalog/1524746044/iphone-04-82fe285ee6.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Солид Банк"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id1524746044",
-    "screenshotSource": "https://appshunter.io/ios/app/id1524746044",
-    "metadataSource": "https://appshunter.io/ios/app/id1524746044",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/bbdf282d510e13fc10f828b39adf9f2c/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/512x0w.png"
+    "fileSize": "38,1 МБ"
   },
   {
     "id": "6759092552",
@@ -1027,18 +448,7 @@
     "img": "media/catalog/6759092552/icon-a3af5c2183.webp",
     "version": null,
     "system": null,
-    "fileSize": "117,1 МБ",
-    "screenshots": [
-      "media/catalog/6759092552/iphone-01-f733ab38de.webp",
-      "media/catalog/6759092552/iphone-02-d038b50f0f.webp",
-      "media/catalog/6759092552/iphone-03-dae46b234d.webp",
-      "media/catalog/6759092552/iphone-04-d525839310.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://mwm.ai/apps/app/6759092552",
-    "screenshotSource": "https://mwm.ai/apps/app/6759092552",
-    "metadataSource": "https://okseven.ru/catalog/teleport-bank",
-    "iconSource": "https://okseven.ru/static/img/apps/6759092552330.png"
+    "fileSize": "117,1 МБ"
   },
   {
     "id": "6754563452",
@@ -1049,21 +459,7 @@
     "img": "media/catalog/6754563452/icon-073f1014f6.webp",
     "version": "5.18.0",
     "system": "iOS 15.0",
-    "fileSize": "219,6 МБ",
-    "screenshots": [
-      "media/catalog/6754563452/iphone-01-8d0e8d9574.webp",
-      "media/catalog/6754563452/iphone-02-4039630d71.webp",
-      "media/catalog/6754563452/iphone-03-c34643400c.webp",
-      "media/catalog/6754563452/iphone-04-20aad7209f.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "РУбли УБРиР"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id6754563452",
-    "screenshotSource": "https://appshunter.io/ios/app/id6754563452",
-    "metadataSource": "https://appshunter.io/ios/app/id6754563452",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/fdb0fa25f2cc0e0af72a12c8a248b214/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/512x0w.png"
+    "fileSize": "219,6 МБ"
   },
   {
     "id": "6480298953",
@@ -1074,24 +470,7 @@
     "img": "media/catalog/6480298953/icon-b53f947ec3.webp",
     "version": "1.8",
     "system": "iOS 14.0",
-    "fileSize": "338,9 МБ",
-    "screenshots": [
-      "media/catalog/6480298953/iphone-01-867a73c8d6.webp",
-      "media/catalog/6480298953/iphone-02-db3fd18e62.webp",
-      "media/catalog/6480298953/iphone-03-5ef284226c.webp",
-      "media/catalog/6480298953/iphone-04-c1ca11bb74.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Уралсиб Онлайн"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id6480298953",
-    "metadataSource": "https://appshunter.io/ios/app/id6480298953",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/1e9c0da1529bb1c098ed4f8f4b08df5e/AppIcon-0-0-1x_U007ephone-0-0-85-220.png/200x200bb-75.png",
-    "screenshotSource": "https://appvisor.ru/app/ios/mobilnyy-bank-uralsib-17111/",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "fileSize": "338,9 МБ"
   },
   {
     "id": "1585796093",
@@ -1102,18 +481,7 @@
     "img": "media/catalog/1585796093/icon-10efdb3354.webp",
     "version": "3.77.0",
     "system": "iOS 15.0",
-    "fileSize": "173,3 МБ",
-    "screenshots": [
-      "media/catalog/1585796093/iphone-01-6fbe8b02c4.webp",
-      "media/catalog/1585796093/iphone-02-02333fc65d.webp",
-      "media/catalog/1585796093/iphone-03-02fb64f70b.webp",
-      "media/catalog/1585796093/iphone-04-92ac625f1b.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1585796093",
-    "screenshotSource": "https://appshunter.io/ios/app/id1585796093",
-    "metadataSource": "https://appshunter.io/ios/app/id1585796093",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/69730eb2c1824b6c22763a7f5c0ac966/AppIcon-0-1x_U007emarketing-0-11-0-85-220-0.png/512x0w.png"
+    "fileSize": "173,3 МБ"
   },
   {
     "id": "1226994609",
@@ -1124,18 +492,7 @@
     "img": "media/catalog/1226994609/icon-c8e1ce7920.webp",
     "version": "9.2",
     "system": "iOS 13.0",
-    "fileSize": "184,0 МБ",
-    "screenshots": [
-      "media/catalog/1226994609/iphone-01-8248371517.webp",
-      "media/catalog/1226994609/iphone-02-32eb6b3faa.webp",
-      "media/catalog/1226994609/iphone-03-49b9cadb90.webp",
-      "media/catalog/1226994609/iphone-04-c4b7fda3a9.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1226994609",
-    "screenshotSource": "https://appshunter.io/ios/app/id1226994609",
-    "metadataSource": "https://appshunter.io/ios/app/id1226994609",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/bde388d75223a2c2bb68bb56c282559d/AppIcon-iPad-0-0-1x_U007emarketing-0-8-0-85-220.png/512x0w.png"
+    "fileSize": "184,0 МБ"
   },
   {
     "id": "1550835860",
@@ -1146,20 +503,7 @@
     "img": "media/catalog/1550835860/icon-0d27df5346.webp",
     "version": "67.2.30",
     "system": "iOS 13.0",
-    "fileSize": "10,4 МБ",
-    "screenshots": [
-      "media/catalog/1550835860/iphone-01-5f33db334f.webp",
-      "media/catalog/1550835860/iphone-02-531281abb2.webp",
-      "media/catalog/1550835860/iphone-03-61649f3f0b.webp",
-      "media/catalog/1550835860/iphone-04-258f3dd16a.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1550835860",
-    "screenshotSource": "https://appshunter.io/ios/app/id1550835860",
-    "metadataSource": "https://appshunter.io/ios/app/id1550835860",
-    "storeStatus": "removed",
-    "evidence": "https://brobank.ru/app-store-letom-2026-goda/",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/844c4e3873a2e821f031f9817844dcbc/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x0w.png"
+    "fileSize": "10,4 МБ"
   },
   {
     "id": "568903335",
@@ -1170,18 +514,7 @@
     "img": "media/catalog/568903335/icon-27f01f55ab.webp",
     "version": "7.10.4",
     "system": "iOS 15.0",
-    "fileSize": "173,8 МБ",
-    "screenshots": [
-      "media/catalog/568903335/iphone-01-fb448f6e20.webp",
-      "media/catalog/568903335/iphone-02-53bdfc97a1.webp",
-      "media/catalog/568903335/iphone-03-255af6ef62.webp",
-      "media/catalog/568903335/iphone-04-781d6b5b2d.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://apps.apple.com/us/app/id568903335",
-    "screenshotSource": "https://apps.apple.com/us/app/id568903335",
-    "metadataSource": "https://apps.apple.com/us/app/id568903335",
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/5f/94/24/5f9424df-5acb-b9fd-d483-835b2a3cbd28/AppIcon-0-0-1x_U007emarketing-0-7-0-sRGB-0-0-85-220.png/512x512bb.jpg"
+    "fileSize": "173,8 МБ"
   },
   {
     "id": "1600529900",
@@ -1192,19 +525,7 @@
     "img": "media/catalog/1600529900/icon-4ae66bf2c2.webp",
     "version": "5.1.1",
     "system": "iOS 16.0",
-    "fileSize": "91,6 МБ",
-    "screenshots": [
-      "media/catalog/1600529900/iphone-01-1098e9252b.webp",
-      "media/catalog/1600529900/iphone-02-ac7174b7f9.webp",
-      "media/catalog/1600529900/iphone-03-a2eba866e0.webp",
-      "media/catalog/1600529900/iphone-04-ab37723416.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://apps.apple.com/us/app/id1600529900",
-    "screenshotSource": "https://apps.apple.com/us/app/id1600529900",
-    "metadataSource": "https://apps.apple.com/us/app/id1600529900",
-    "storeStatus": "unavailable-ru",
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/8f/97/b9/8f97b992-f0e0-0d6a-e920-80d861d55e2a/AppIcon-0-0-1x_U007epad-0-1-sRGB-85-220.png/512x512bb.jpg"
+    "fileSize": "91,6 МБ"
   },
   {
     "id": "672150402",
@@ -1215,18 +536,7 @@
     "img": "media/catalog/672150402/icon-f41de83950.webp",
     "version": "64.94",
     "system": "iOS 15.0",
-    "fileSize": "750,2 МБ",
-    "screenshots": [
-      "media/catalog/672150402/iphone-01-24ed47b7b7.webp",
-      "media/catalog/672150402/iphone-02-e3edcf5bb2.webp",
-      "media/catalog/672150402/iphone-03-c9ff3c8e29.webp",
-      "media/catalog/672150402/iphone-04-7f089e9346.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://apps.apple.com/us/app/id672150402",
-    "screenshotSource": "https://apps.apple.com/us/app/id672150402",
-    "metadataSource": "https://apps.apple.com/us/app/id672150402",
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/2f/5b/06/2f5b0656-73ec-6e67-9419-03349c5b7010/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg"
+    "fileSize": "750,2 МБ"
   },
   {
     "id": "1229016807",
@@ -1237,18 +547,7 @@
     "img": "media/catalog/1229016807/icon-191847ef89.webp",
     "version": "70.888",
     "system": "iOS 15.5",
-    "fileSize": "2,2 ГБ",
-    "screenshots": [
-      "media/catalog/1229016807/iphone-01-5e684f115a.webp",
-      "media/catalog/1229016807/iphone-02-6b8315510a.webp",
-      "media/catalog/1229016807/iphone-03-acbed09ce7.webp",
-      "media/catalog/1229016807/iphone-04-7c7da9321b.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://apps.apple.com/us/app/id1229016807",
-    "screenshotSource": "https://apps.apple.com/us/app/id1229016807",
-    "metadataSource": "https://apps.apple.com/us/app/id1229016807",
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a9/d5/b9/a9d5b9d4-4f5f-a5c1-b501-8e33022ceae5/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg"
+    "fileSize": "2,2 ГБ"
   },
   {
     "id": "529479190",
@@ -1259,18 +558,7 @@
     "img": "media/catalog/529479190/icon-89a164dabf.webp",
     "version": "19.32.10",
     "system": "iOS 15.5",
-    "fileSize": "923,2 МБ",
-    "screenshots": [
-      "media/catalog/529479190/iphone-01-4f31083f6b.webp",
-      "media/catalog/529479190/iphone-02-229dc52e9e.webp",
-      "media/catalog/529479190/iphone-03-4a9370c746.webp",
-      "media/catalog/529479190/iphone-04-65a6241024.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://apps.apple.com/us/app/id529479190",
-    "screenshotSource": "https://apps.apple.com/us/app/id529479190",
-    "metadataSource": "https://apps.apple.com/us/app/id529479190",
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/01/a1/b9/01a1b9e9-7dd8-8978-8379-0f08843ae829/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg"
+    "fileSize": "923,2 МБ"
   },
   {
     "id": "1053012308",
@@ -1281,18 +569,7 @@
     "img": "media/catalog/1053012308/icon-65ccb29dca.webp",
     "version": "17.456.261206",
     "system": "iOS 15.0",
-    "fileSize": "1,1 ГБ",
-    "screenshots": [
-      "media/catalog/1053012308/iphone-01-5057e65238.webp",
-      "media/catalog/1053012308/iphone-02-0aec0899dc.webp",
-      "media/catalog/1053012308/iphone-03-5ddd42c3fb.webp",
-      "media/catalog/1053012308/iphone-04-bdb408c6b9.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://apps.apple.com/us/app/id1053012308",
-    "screenshotSource": "https://apps.apple.com/us/app/id1053012308",
-    "metadataSource": "https://apps.apple.com/us/app/id1053012308",
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/e2/b1/4f/e2b14f55-785e-df86-e3c1-82ddb37e846c/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg"
+    "fileSize": "1,1 ГБ"
   },
   {
     "id": "6473753684",
@@ -1303,18 +580,7 @@
     "img": "media/catalog/6473753684/icon-1faf07d56e.webp",
     "version": "1.261130.19",
     "system": "iOS 18.0",
-    "fileSize": "197,7 МБ",
-    "screenshots": [
-      "media/catalog/6473753684/iphone-01-761dd93b2c.webp",
-      "media/catalog/6473753684/iphone-02-47219dc3bc.webp",
-      "media/catalog/6473753684/iphone-03-b32e216f02.webp",
-      "media/catalog/6473753684/iphone-04-09cb126da8.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://apps.apple.com/us/app/id6473753684",
-    "screenshotSource": "https://apps.apple.com/us/app/id6473753684",
-    "metadataSource": "https://apps.apple.com/us/app/id6473753684",
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/cb/d0/01/cbd00164-5972-2947-c939-02422d04e47c/AppIcon-0-0-1x_U007epad-0-0-0-1-0-85-220.png/512x512bb.jpg"
+    "fileSize": "197,7 МБ"
   },
   {
     "id": "6477489729",
@@ -1325,19 +591,7 @@
     "img": "media/catalog/6477489729/icon-fa1e433aa9.webp",
     "version": "1.2026.4570305",
     "system": "iOS 18.2",
-    "fileSize": "405,7 МБ",
-    "screenshots": [
-      "media/catalog/6477489729/iphone-01-867372bf87.webp",
-      "media/catalog/6477489729/iphone-02-9e9b685227.webp",
-      "media/catalog/6477489729/iphone-03-b902501dcb.webp",
-      "media/catalog/6477489729/iphone-04-a8d47b0c87.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://apps.apple.com/us/app/id6477489729",
-    "screenshotSource": "https://apps.apple.com/us/app/id6477489729",
-    "metadataSource": "https://apps.apple.com/us/app/id6477489729",
-    "storeStatus": "unavailable-ru",
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/00/42/70/0042705c-df7a-cff7-d36e-bc19b959ee3e/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-0-0-85-220.png/512x512bb.jpg"
+    "fileSize": "405,7 МБ"
   },
   {
     "id": "6670324846",
@@ -1348,18 +602,7 @@
     "img": "media/catalog/6670324846/icon-391878e102.webp",
     "version": "1.4.71",
     "system": "iOS 17.4",
-    "fileSize": "214,0 МБ",
-    "screenshots": [
-      "media/catalog/6670324846/iphone-01-6f43b48ee8.webp",
-      "media/catalog/6670324846/iphone-02-39fb2e2bcc.webp",
-      "media/catalog/6670324846/iphone-03-5e659c9652.webp",
-      "media/catalog/6670324846/iphone-04-dae17f4381.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://apps.apple.com/us/app/id6670324846",
-    "screenshotSource": "https://apps.apple.com/us/app/id6670324846",
-    "metadataSource": "https://apps.apple.com/us/app/id6670324846",
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/fd/0f/e3/fd0fe3df-59d4-2be2-471f-aa0b8636639b/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-0-85-220.png/512x512bb.jpg"
+    "fileSize": "214,0 МБ"
   },
   {
     "id": "506627515",
@@ -1370,18 +613,7 @@
     "img": "media/catalog/506627515/icon-6c02086e75.webp",
     "version": "1.73.89",
     "system": "iOS 14.0",
-    "fileSize": "861,5 МБ",
-    "screenshots": [
-      "media/catalog/506627515/iphone-01-57ee0a7b7c.webp",
-      "media/catalog/506627515/iphone-02-74485a3df4.webp",
-      "media/catalog/506627515/iphone-03-7b44d55ca0.webp",
-      "media/catalog/506627515/iphone-04-fcfbf60870.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://apps.apple.com/us/app/id506627515",
-    "screenshotSource": "https://apps.apple.com/us/app/id506627515",
-    "metadataSource": "https://apps.apple.com/us/app/id506627515",
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/0e/50/bc/0e50bce7-2b3a-3964-832d-9951131a2746/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg"
+    "fileSize": "861,5 МБ"
   },
   {
     "id": "6756943388",
@@ -1392,19 +624,7 @@
     "img": "media/catalog/6756943388/icon-b93c5286ba.webp",
     "version": "2.7.5",
     "system": "iOS 15.0",
-    "fileSize": "183,8 МБ",
-    "screenshots": [
-      "media/catalog/6756943388/iphone-01-0cc47f21e1.webp",
-      "media/catalog/6756943388/iphone-02-016b4fc8c5.webp",
-      "media/catalog/6756943388/iphone-03-40a4c75b30.webp",
-      "media/catalog/6756943388/iphone-04-102d2f12f3.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://apps.apple.com/us/app/id6756943388",
-    "screenshotSource": "https://apps.apple.com/us/app/id6756943388",
-    "metadataSource": "https://apps.apple.com/us/app/id6756943388",
-    "storeStatus": "unavailable-ru",
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/4b/f5/d1/4bf5d189-3078-225a-ea95-ee8c517fb945/AppIcon-0-0-1x_U007epad-0-11-0-85-220.png/512x512bb.jpg"
+    "fileSize": "183,8 МБ"
   },
   {
     "id": "1413650865",
@@ -1415,18 +635,7 @@
     "img": "media/catalog/1413650865/icon-448745da1a.webp",
     "version": "76",
     "system": "iOS 16.0",
-    "fileSize": "60,3 МБ",
-    "screenshots": [
-      "media/catalog/1413650865/iphone-01-3fddcc8849.webp",
-      "media/catalog/1413650865/iphone-02-6fa49027c5.webp",
-      "media/catalog/1413650865/iphone-03-c6cad4bdbd.webp",
-      "media/catalog/1413650865/iphone-04-61653ba5a4.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://apps.apple.com/us/app/id1413650865",
-    "screenshotSource": "https://apps.apple.com/us/app/id1413650865",
-    "metadataSource": "https://apps.apple.com/us/app/id1413650865",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/b622acda6663c3c427db9dd792c252a0/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x0w.png"
+    "fileSize": "60,3 МБ"
   },
   {
     "id": "1349402658",
@@ -1437,18 +646,7 @@
     "img": "media/catalog/1349402658/icon-5a20fe44dc.webp",
     "version": "4.1.1",
     "system": "iOS 13.0",
-    "fileSize": "37,3 МБ",
-    "screenshots": [
-      "media/catalog/1349402658/iphone-01-fd53eff6c1.webp",
-      "media/catalog/1349402658/iphone-02-b16135c377.webp",
-      "media/catalog/1349402658/iphone-03-26faa983f5.webp",
-      "media/catalog/1349402658/iphone-04-83685674e6.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1349402658",
-    "screenshotSource": "https://appshunter.io/ios/app/id1349402658",
-    "metadataSource": "https://appshunter.io/ios/app/id1349402658",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/0ecd1dd82a8b4069ad6daffcc5ee5981/AppIcon-0-0-1x_U007epad-0-11-0-85-220.png/512x0w.png"
+    "fileSize": "37,3 МБ"
   },
   {
     "id": "6474323148",
@@ -1459,21 +657,7 @@
     "img": "media/catalog/6474323148/icon-6c2809ea7c.webp",
     "version": "14.4.0",
     "system": "iOS 17.0",
-    "fileSize": "4,2 ГБ",
-    "screenshots": [
-      "media/catalog/6474323148/iphone-01-c748e40479.webp",
-      "media/catalog/6474323148/iphone-02-ab5b6df7fa.webp",
-      "media/catalog/6474323148/iphone-03-415fc235c4.webp",
-      "media/catalog/6474323148/iphone-04-27f5e1e69d.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "mo.co Supercell"
-    ],
-    "sizeSource": "https://apps.apple.com/us/app/id6474323148",
-    "screenshotSource": "https://apps.apple.com/us/app/id6474323148",
-    "metadataSource": "https://apps.apple.com/us/app/id6474323148",
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/13/7b/7d/137b7d70-6161-7e48-b3a8-d56e21c5954b/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg"
+    "fileSize": "4,2 ГБ"
   },
   {
     "id": "448868000",
@@ -1484,20 +668,7 @@
     "img": "media/catalog/448868000/icon-a5afbbea28.webp",
     "version": "14.4.0",
     "system": "iOS 16.0",
-    "fileSize": "364,4 МБ",
-    "screenshots": [
-      "media/catalog/448868000/iphone-01-8b84a91f7a.webp",
-      "media/catalog/448868000/iphone-02-0324707660.webp",
-      "media/catalog/448868000/iphone-03-c507a0c013.webp",
-      "media/catalog/448868000/iphone-04-354b6400b6.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id448868000",
-    "screenshotSource": "https://appshunter.io/ios/app/id448868000",
-    "metadataSource": "https://appshunter.io/ios/app/id448868000",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/d0003a92e611fd39d454e9c1f2598e27/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-0-85-220.png/512x0w.png"
+    "fileSize": "364,4 МБ"
   },
   {
     "id": "1334187043",
@@ -1508,23 +679,7 @@
     "img": "media/catalog/1334187043/icon-203ac6af86.webp",
     "version": null,
     "system": null,
-    "fileSize": "68,3 МБ",
-    "screenshots": [
-      "media/catalog/1334187043/iphone-01-70419db3a3.webp",
-      "media/catalog/1334187043/iphone-02-11a0a6ad8f.webp",
-      "media/catalog/1334187043/iphone-03-67321ec87b.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "PREMIER сериалы"
-    ],
-    "metadataSource": "https://github.com/pdx15/ipatool-webGUI/blob/main/resources/Apps_ID_List.txt",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "sizeSource": "https://prilozhi.ru/premier/",
-    "iconSource": "https://static.rustore.ru/2026/2/4/60/apk/246463/content/ICON/fbce74be-251a-4341-b7c7-01f5e44ff631.png",
-    "screenshotSource": "https://premier.one/info/mobile-devices",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "fileSize": "68,3 МБ"
   },
   {
     "id": "929775122",
@@ -1535,18 +690,7 @@
     "img": "media/catalog/929775122/icon-f804261443.webp",
     "version": "8.1.2",
     "system": "iOS 15.0",
-    "fileSize": "403,7 МБ",
-    "screenshots": [
-      "media/catalog/929775122/iphone-01-dd10636c65.webp",
-      "media/catalog/929775122/iphone-02-5894e0cc28.webp",
-      "media/catalog/929775122/iphone-03-342c663fee.webp",
-      "media/catalog/929775122/iphone-04-323e081db8.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id929775122",
-    "screenshotSource": "https://appshunter.io/ios/app/id929775122",
-    "metadataSource": "https://appshunter.io/ios/app/id929775122",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/9e9e148646e1e1edba475f619aca8318/AppIcon-0-0-1x_U007emarketing-0-0-0-8-0-0-85-220.png/512x0w.png"
+    "fileSize": "403,7 МБ"
   },
   {
     "id": "966511294",
@@ -1557,20 +701,7 @@
     "img": "media/catalog/966511294/icon-5f90edc25b.webp",
     "version": "46.4.1",
     "system": null,
-    "fileSize": "61,97 МБ",
-    "screenshots": [
-      "media/catalog/966511294/iphone-01-46f64d5770.webp",
-      "media/catalog/966511294/iphone-02-63585c08b7.webp",
-      "media/catalog/966511294/iphone-03-6924006370.webp",
-      "media/catalog/966511294/iphone-04-12465628ad.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appsrankings.com/ru/app/966511294/rutube-video-shou-translyacii",
-    "screenshotSource": "https://appsrankings.com/ru/app/966511294/rutube-video-shou-translyacii",
-    "metadataSource": "https://appsrankings.com/ru/app/966511294/rutube-video-shou-translyacii",
-    "storeStatus": "removed",
-    "evidence": "https://sirius-bridge.ru/apps/rutube/",
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/49/53/4d/49534df1-d686-6486-4bbf-1220692c3f02/AppIcon-0-0-1x_U007epad-0-0-85-220.png/114x114bb.png"
+    "fileSize": "61,97 МБ"
   },
   {
     "id": "552920434",
@@ -1581,20 +712,7 @@
     "img": "media/catalog/552920434/icon-02d559fcd7.webp",
     "version": "5.3.4",
     "system": "iOS 15.0",
-    "fileSize": "393,6 МБ",
-    "screenshots": [
-      "media/catalog/552920434/iphone-01-e7083d57e4.webp",
-      "media/catalog/552920434/iphone-02-5df244fd9c.webp",
-      "media/catalog/552920434/iphone-03-81b283569a.webp",
-      "media/catalog/552920434/iphone-04-1eb9ce314f.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id552920434",
-    "screenshotSource": "https://appshunter.io/ios/app/id552920434",
-    "metadataSource": "https://appshunter.io/ios/app/id552920434",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple126/d7647052e127305561b42f1d7618d4d5/AppIconStandard-0-0-1x_U007ephone-0-0-sRGB-85-220.png/512x0w.png"
+    "fileSize": "393,6 МБ"
   },
   {
     "id": "997102246",
@@ -1605,18 +723,7 @@
     "img": "media/catalog/997102246/icon-b924ec1762.webp",
     "version": "3.20.10",
     "system": "iOS 16.4",
-    "fileSize": "416,3 МБ",
-    "screenshots": [
-      "media/catalog/997102246/iphone-01-a20bfb5ef4.webp",
-      "media/catalog/997102246/iphone-02-6523527598.webp",
-      "media/catalog/997102246/iphone-03-2bcfa2a319.webp",
-      "media/catalog/997102246/iphone-04-3a7db00379.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://apps.apple.com/us/app/id997102246",
-    "screenshotSource": "https://apps.apple.com/us/app/id997102246",
-    "metadataSource": "https://apps.apple.com/us/app/id997102246",
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6f/07/09/6f07092a-44f8-d58d-8420-00fc3c35999e/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-0-85-220.png/512x512bb.jpg"
+    "fileSize": "416,3 МБ"
   },
   {
     "id": "1668983788",
@@ -1627,18 +734,7 @@
     "img": "media/catalog/1668983788/icon-204e9cccce.webp",
     "version": "14.415.1",
     "system": "iOS 12.0",
-    "fileSize": "938,8 МБ",
-    "screenshots": [
-      "media/catalog/1668983788/iphone-01-cd8546bf23.webp",
-      "media/catalog/1668983788/iphone-02-1ddbbf33e9.webp",
-      "media/catalog/1668983788/iphone-03-c5e47299e3.webp",
-      "media/catalog/1668983788/iphone-04-21b7c8bde3.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://apps.apple.com/us/app/id1668983788",
-    "screenshotSource": "https://apps.apple.com/us/app/id1668983788",
-    "metadataSource": "https://apps.apple.com/us/app/id1668983788",
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/24/23/ce/2423ceae-25c8-5e9a-6523-9fd303247db1/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg"
+    "fileSize": "938,8 МБ"
   },
   {
     "id": "6450534064",
@@ -1649,18 +745,7 @@
     "img": "media/catalog/6450534064/icon-49d1a5a4b5.webp",
     "version": "1.7.1",
     "system": "iOS 15.0",
-    "fileSize": "92,4 МБ",
-    "screenshots": [
-      "media/catalog/6450534064/iphone-01-e9428c584a.webp",
-      "media/catalog/6450534064/iphone-02-bf49f4a486.webp",
-      "media/catalog/6450534064/iphone-03-1e0cb16240.webp",
-      "media/catalog/6450534064/iphone-04-6976a8e79b.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://apps.apple.com/us/app/id6450534064",
-    "screenshotSource": "https://apps.apple.com/us/app/id6450534064",
-    "metadataSource": "https://apps.apple.com/us/app/id6450534064",
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/53/2c/6a/532c6aa1-eba0-8a9d-1caf-ab5505c12fde/AppIcon-0-0-1x_U007epad-0-0-0-1-0-85-220.png/512x512bb.jpg"
+    "fileSize": "92,4 МБ"
   },
   {
     "id": "6446814690",
@@ -1671,18 +756,7 @@
     "img": "media/catalog/6446814690/icon-278d546d8b.webp",
     "version": "10.2.1",
     "system": "iOS 15.0",
-    "fileSize": "159,8 МБ",
-    "screenshots": [
-      "media/catalog/6446814690/iphone-01-0c2c014e93.webp",
-      "media/catalog/6446814690/iphone-02-41b25b82d2.webp",
-      "media/catalog/6446814690/iphone-03-4cddc3d7dd.webp",
-      "media/catalog/6446814690/iphone-04-e90803ec8c.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://apps.apple.com/us/app/id6446814690",
-    "screenshotSource": "https://apps.apple.com/us/app/id6446814690",
-    "metadataSource": "https://apps.apple.com/us/app/id6446814690",
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9c/15/b3/9c15b35c-4b08-1db7-65b3-d27bfce45f3a/V2BoxIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg"
+    "fileSize": "159,8 МБ"
   },
   {
     "id": "1219369741",
@@ -1693,24 +767,7 @@
     "img": "media/catalog/1219369741/icon-46506ab4b3.webp",
     "version": "1.28.4",
     "system": "iOS 15.6",
-    "fileSize": "245,1 МБ",
-    "screenshots": [
-      "media/catalog/1219369741/iphone-01-61b524a38b.webp",
-      "media/catalog/1219369741/iphone-02-2570a8d18a.webp",
-      "media/catalog/1219369741/iphone-03-2caed28638.webp",
-      "media/catalog/1219369741/iphone-04-6800052457.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "VK Admin"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id1219369741",
-    "screenshotSource": "https://appshunter.io/ios/app/id1219369741",
-    "metadataSource": "https://appshunter.io/ios/app/id1219369741",
-    "formerIds": [
-      "vk-admin"
-    ],
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/61b0b3c53084d843e867b72c8ddb6a6e/AppIcon-0-0-1x_U007emarketing-0-8-0-P3-85-220.png/512x0w.png"
+    "fileSize": "245,1 МБ"
   },
   {
     "id": "6447614666",
@@ -1721,20 +778,7 @@
     "img": "media/catalog/6447614666/icon-57fcff4860.webp",
     "version": "8.183",
     "system": "iOS 17.6",
-    "fileSize": "317,4 МБ",
-    "screenshots": [
-      "media/catalog/6447614666/iphone-01-d52b2078dc.webp",
-      "media/catalog/6447614666/iphone-02-beb86b47da.webp",
-      "media/catalog/6447614666/iphone-03-fa5134b28f.webp",
-      "media/catalog/6447614666/iphone-04-3682c64a8d.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id6447614666",
-    "screenshotSource": "https://mwm.ai/apps/vk-video-shows-films-series/6447614666",
-    "metadataSource": "https://appshunter.io/ios/app/id6447614666",
-    "storeStatus": "removed",
-    "evidence": "https://tvrain.tv/news/voobsche-vse-prilozhenija-holdinga-vk-udaleny-iz-app-store-573127/",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/bfc497b97c7b327d76efd81dcbdcdc7c/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x0w.png"
+    "fileSize": "317,4 МБ"
   },
   {
     "id": "6449036810",
@@ -1745,20 +789,7 @@
     "img": "media/catalog/6449036810/icon-4612946a24.webp",
     "version": "1.33",
     "system": "iOS 16.6",
-    "fileSize": "190,2 МБ",
-    "screenshots": [
-      "media/catalog/6449036810/iphone-01-16de62fba6.webp",
-      "media/catalog/6449036810/iphone-02-51876779ec.webp",
-      "media/catalog/6449036810/iphone-03-baf0461ff5.webp",
-      "media/catalog/6449036810/iphone-04-4422751e16.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id6449036810",
-    "screenshotSource": "https://appshunter.io/ios/app/id6449036810",
-    "metadataSource": "https://appshunter.io/ios/app/id6449036810",
-    "storeStatus": "removed",
-    "evidence": "https://tvrain.tv/news/voobsche-vse-prilozhenija-holdinga-vk-udaleny-iz-app-store-573127/",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/f81dfec3063c8cb112d8a1470b869709/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.jpeg/512x0w.png"
+    "fileSize": "190,2 МБ"
   },
   {
     "id": "1615733452",
@@ -1769,20 +800,7 @@
     "img": "media/catalog/1615733452/icon-46e3f40f7f.webp",
     "version": "1.115",
     "system": "iOS 14.0",
-    "fileSize": "189,3 МБ",
-    "screenshots": [
-      "media/catalog/1615733452/iphone-01-f1f481bcbd.webp",
-      "media/catalog/1615733452/iphone-02-f1db14a764.webp",
-      "media/catalog/1615733452/iphone-03-4a0c67007a.webp",
-      "media/catalog/1615733452/iphone-04-fbb51ba3ba.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1615733452",
-    "screenshotSource": "https://appshunter.io/ios/app/id1615733452",
-    "metadataSource": "https://appshunter.io/ios/app/id1615733452",
-    "storeStatus": "removed",
-    "evidence": "https://tvrain.tv/news/voobsche-vse-prilozhenija-holdinga-vk-udaleny-iz-app-store-573127/",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/620dfeb6c8758b24de71bbfc4ac98423/AppIcon-0-0-1x_U007emarketing-0-7-0-P3-85-220.png/512x0w.png"
+    "fileSize": "189,3 МБ"
   },
   {
     "id": "6744530604",
@@ -1793,18 +811,7 @@
     "img": "media/catalog/6744530604/icon-d8a519e2c0.webp",
     "version": "2.19.0",
     "system": "iOS 17.0",
-    "fileSize": "151,1 МБ",
-    "screenshots": [
-      "media/catalog/6744530604/iphone-01-961995ab6c.webp",
-      "media/catalog/6744530604/iphone-02-3ee1bb8738.webp",
-      "media/catalog/6744530604/iphone-03-371fee39f1.webp",
-      "media/catalog/6744530604/iphone-04-3ffc5023d1.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id6744530604",
-    "screenshotSource": "https://appshunter.io/ios/app/id6744530604",
-    "metadataSource": "https://appshunter.io/ios/app/id6744530604",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/d5466dc757d705e0fc510ab09b705184/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x0w.png"
+    "fileSize": "151,1 МБ"
   },
   {
     "id": "871741640",
@@ -1815,20 +822,7 @@
     "img": "media/catalog/871741640/icon-1abdf90d67.webp",
     "version": "13.90",
     "system": "iOS 15.0",
-    "fileSize": "137,2 МБ",
-    "screenshots": [
-      "media/catalog/871741640/iphone-01-2919cb9f6f.webp",
-      "media/catalog/871741640/iphone-02-07b9779fc9.webp",
-      "media/catalog/871741640/iphone-03-28e454da7b.webp",
-      "media/catalog/871741640/iphone-04-da04e3cf1c.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id871741640",
-    "screenshotSource": "https://appshunter.io/ios/app/id871741640",
-    "metadataSource": "https://appshunter.io/ios/app/id871741640",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/5510045b7a952864ec00127cbb7dbb44/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x0w.png"
+    "fileSize": "137,2 МБ"
   },
   {
     "id": "6448745076",
@@ -1839,18 +833,7 @@
     "img": "media/catalog/6448745076/icon-b0565e2b1b.webp",
     "version": "1.30.1",
     "system": "iOS 15.0",
-    "fileSize": "80,4 МБ",
-    "screenshots": [
-      "media/catalog/6448745076/iphone-01-013c105962.webp",
-      "media/catalog/6448745076/iphone-02-af133b73ea.webp",
-      "media/catalog/6448745076/iphone-03-1b4b65e365.webp",
-      "media/catalog/6448745076/iphone-04-1ced00df8d.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id6448745076",
-    "screenshotSource": "https://appshunter.io/ios/app/id6448745076",
-    "metadataSource": "https://appshunter.io/ios/app/id6448745076",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/1321938bc5aaf20f9f5f56792bdff352/AppIcon-0-0-1x_U007epad-0-11-0-85-220.png/512x0w.png"
+    "fileSize": "80,4 МБ"
   },
   {
     "id": "1497865709",
@@ -1861,23 +844,7 @@
     "img": "media/catalog/1497865709/icon-0ae2331d0f.webp",
     "version": "2.1.3",
     "system": "iOS 14.0",
-    "fileSize": "125,6 МБ",
-    "screenshots": [
-      "media/catalog/1497865709/iphone-01-965478a78d.webp",
-      "media/catalog/1497865709/iphone-02-6551ad6af9.webp",
-      "media/catalog/1497865709/iphone-03-fd5b062e45.webp",
-      "media/catalog/1497865709/iphone-04-3c0fa0e463.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1497865709",
-    "screenshotSource": "https://appshunter.io/ios/app/id1497865709",
-    "metadataSource": "https://appshunter.io/ios/app/id1497865709",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "formerIds": [
-      "ru-bda078c7f02ca33a"
-    ],
-    "iconSource": "https://cdn3.appshunter.io/i/Purple116/7052878be7cf5a72ee91d9891b5de021/AppIcon-0-0-1x_U007emarketing-0-10-0-85-220.png/512x0w.png"
+    "fileSize": "125,6 МБ"
   },
   {
     "id": "1511897367",
@@ -1888,18 +855,7 @@
     "img": "media/catalog/1511897367/icon-e9cf993d85.webp",
     "version": null,
     "system": null,
-    "fileSize": "208,44 МБ",
-    "screenshots": [
-      "media/catalog/1511897367/iphone-01-0f09bd04e4.webp",
-      "media/catalog/1511897367/iphone-02-d11f42ce60.webp",
-      "media/catalog/1511897367/iphone-03-107dd1f66d.webp",
-      "media/catalog/1511897367/iphone-04-917791ce1d.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appsrankings.com/ru/app/1511897367/avtoteka-proverka-avto-po-vin",
-    "screenshotSource": "https://appsrankings.com/ru/app/1511897367/avtoteka-proverka-avto-po-vin",
-    "metadataSource": "https://appsrankings.com/ru/app/1511897367/avtoteka-proverka-avto-po-vin",
-    "iconSource": "https://irecovery.pro/icons/1511897367.webp"
+    "fileSize": "208,44 МБ"
   },
   {
     "id": "502808508",
@@ -1910,18 +866,7 @@
     "img": "media/catalog/502808508/icon-0ba55250b1.webp",
     "version": "7.6.1",
     "system": "iOS 14.0",
-    "fileSize": "177,2 МБ",
-    "screenshots": [
-      "media/catalog/502808508/iphone-01-5d9966f8e7.webp",
-      "media/catalog/502808508/iphone-02-2e97681a57.webp",
-      "media/catalog/502808508/iphone-03-07508d3f17.webp",
-      "media/catalog/502808508/iphone-04-7b43c4fe2f.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id502808508",
-    "screenshotSource": "https://appshunter.io/ios/app/id502808508",
-    "metadataSource": "https://appshunter.io/ios/app/id502808508",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/366867f3ed33346c39df30b219320c48/AppIcon-0-0-1x_U007epad-0-0-sRGB-85-220.png/512x0w.png"
+    "fileSize": "177,2 МБ"
   },
   {
     "id": "1514207975",
@@ -1932,18 +877,7 @@
     "img": "media/catalog/1514207975/icon-4f0603581d.webp",
     "version": "2.4.3",
     "system": "iOS 12.0",
-    "fileSize": "138,7 МБ",
-    "screenshots": [
-      "media/catalog/1514207975/iphone-01-480f70fe97.webp",
-      "media/catalog/1514207975/iphone-02-04dd5d61e5.webp",
-      "media/catalog/1514207975/iphone-03-04d04f52a1.webp",
-      "media/catalog/1514207975/iphone-04-848931d10f.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1514207975",
-    "screenshotSource": "https://appshunter.io/ios/app/id1514207975",
-    "metadataSource": "https://appshunter.io/ios/app/id1514207975",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple112/cf11d4da2166b5b0474dca6fa0d9d879/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/512x0w.png"
+    "fileSize": "138,7 МБ"
   },
   {
     "id": "6806143347",
@@ -1954,24 +888,7 @@
     "img": "media/catalog/6806143347/icon-0858831ef6.webp",
     "version": "1.2",
     "system": "iOS 16.0",
-    "fileSize": "323,4 МБ",
-    "screenshots": [
-      "media/catalog/6806143347/iphone-01-7fb1048f0d.webp",
-      "media/catalog/6806143347/iphone-02-df14aad7c9.webp",
-      "media/catalog/6806143347/iphone-03-67f8bb0cc5.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Альфа Инвестиции"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id6806143347",
-    "metadataSource": "https://appshunter.io/ios/app/id6806143347",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "iconSource": "https://static.rustore.ru/1cc2598a-48a0-4764-bbd4-75ff201f0549",
-    "screenshotSource": "https://benchmarkee.ru/mobile/finance/alfa-investments/",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone.",
-    "catalogReference": "https://www.rustore.ru/catalog/app/ru.alfadirect.app"
+    "fileSize": "323,4 МБ"
   },
   {
     "id": "1146857772",
@@ -1982,18 +899,7 @@
     "img": "media/catalog/1146857772/icon-f997902274.webp",
     "version": "2.134.0",
     "system": "iOS 14.0",
-    "fileSize": "186,1 МБ",
-    "screenshots": [
-      "media/catalog/1146857772/iphone-01-ecee0edfb8.webp",
-      "media/catalog/1146857772/iphone-02-8a06256084.webp",
-      "media/catalog/1146857772/iphone-03-94fb67ecc6.webp",
-      "media/catalog/1146857772/iphone-04-8b552c0ab4.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1146857772",
-    "screenshotSource": "https://appshunter.io/ios/app/id1146857772",
-    "metadataSource": "https://appshunter.io/ios/app/id1146857772",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/ef8911ee3a76c37a0e156efb059f7b3a/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x0w.png"
+    "fileSize": "186,1 МБ"
   },
   {
     "id": "1039418352",
@@ -2004,18 +910,7 @@
     "img": "media/catalog/1039418352/icon-defd058a0f.webp",
     "version": "3.34.2",
     "system": "iOS 12.0",
-    "fileSize": "145,0 МБ",
-    "screenshots": [
-      "media/catalog/1039418352/iphone-01-385e692caf.webp",
-      "media/catalog/1039418352/iphone-02-df36d7a292.webp",
-      "media/catalog/1039418352/iphone-03-1317bd5714.webp",
-      "media/catalog/1039418352/iphone-04-cf69913c43.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1039418352",
-    "screenshotSource": "https://appshunter.io/ios/app/id1039418352",
-    "metadataSource": "https://appshunter.io/ios/app/id1039418352",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple116/5d1e3be66d6926bd2d22e81d46f0be6e/AppIcon-0-0-1x_U007emarketing-0-7-0-0-sRGB-85-220.png/512x0w.png"
+    "fileSize": "145,0 МБ"
   },
   {
     "id": "6744246516",
@@ -2026,11 +921,7 @@
     "img": "media/catalog/6744246516/icon-f5c9441820.webp",
     "version": null,
     "system": null,
-    "fileSize": null,
-    "screenshots": [],
-    "catalogOnly": true,
-    "metadataSource": "https://bbr.ru/about/press-center/mobilnoe-prilozhenie-dlia-biznesa-udaleno-iz-app-store",
-    "iconSource": "https://static.rustore.ru/apk/2063570742/content/ICON/3550ad00-0f3e-44de-b4ee-5f372ec8dec3.png"
+    "fileSize": null
   },
   {
     "id": "6468808114",
@@ -2041,11 +932,7 @@
     "img": "media/catalog/6468808114/icon-f1b642043f.webp",
     "version": null,
     "system": null,
-    "fileSize": null,
-    "screenshots": [],
-    "catalogOnly": true,
-    "metadataSource": "https://bbrbroker.ru/journal/fundamentals/mobilnoe_prilozhenie_bbr_broker/",
-    "iconSource": "https://play-lh.googleusercontent.com/pf00ExXA6SjBrxgBQ3yiJIZS1j1hAnE0UwphuEC1fYGJxuIgEMhGLCdLgUhUWLH2XKUuNpguuaYsiJi06CQEEA=s0-br30"
+    "fileSize": null
   },
   {
     "id": "1033882791",
@@ -2056,17 +943,7 @@
     "img": "media/catalog/1033882791/icon-e7552485e6.webp",
     "version": "5.77.0",
     "system": "iOS 16.0",
-    "fileSize": "505,5 МБ",
-    "screenshots": [
-      "media/catalog/1033882791/iphone-01-88bd473004.webp",
-      "media/catalog/1033882791/iphone-03-0a36c9bbbd.webp",
-      "media/catalog/1033882791/iphone-04-1e49c60467.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1033882791",
-    "screenshotSource": "https://mwm.ai/apps/bks-mir-investitsii-treiding/1033882791",
-    "metadataSource": "https://appshunter.io/ios/app/id1033882791",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/b252b680f2c20623e2d2ebf95907f77b/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x0w.png"
+    "fileSize": "505,5 МБ"
   },
   {
     "id": "1504330345",
@@ -2077,18 +954,7 @@
     "img": "media/catalog/1504330345/icon-b8a5487cb6.webp",
     "version": null,
     "system": null,
-    "fileSize": "13,5 МБ",
-    "screenshots": [
-      "media/catalog/1504330345/iphone-01-e675e9989f.webp",
-      "media/catalog/1504330345/iphone-02-b5148ee2ca.webp",
-      "media/catalog/1504330345/iphone-03-647e17b82d.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://apps.apple.com/ru/app/id1633235549",
-    "screenshotSource": "https://apps.apple.com/ru/app/id1633235549",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone.",
-    "metadataSource": "https://irecovery.pro/apps/vitrina-tv/",
-    "iconSource": "https://irecovery.pro/icons/1504330345.webp"
+    "fileSize": "13,5 МБ"
   },
   {
     "id": "564177498",
@@ -2099,20 +965,7 @@
     "img": "media/catalog/564177498/icon-89215b178c.webp",
     "version": "8.183.1",
     "system": "iOS 17.6",
-    "fileSize": "550,2 МБ",
-    "screenshots": [
-      "media/catalog/564177498/iphone-01-42c27dc85e.webp",
-      "media/catalog/564177498/iphone-02-8fd03f11ba.webp",
-      "media/catalog/564177498/iphone-03-086171e378.webp",
-      "media/catalog/564177498/iphone-04-a12d00f17d.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id564177498",
-    "screenshotSource": "https://mwm.ai/apps/vk-social-network-messenger/564177498",
-    "metadataSource": "https://appshunter.io/ios/app/id564177498",
-    "storeStatus": "removed",
-    "evidence": "https://tvrain.tv/news/voobsche-vse-prilozhenija-holdinga-vk-udaleny-iz-app-store-573127/",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/32cd25a9faaed16933304c855c1e4b52/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.png/512x0w.png"
+    "fileSize": "550,2 МБ"
   },
   {
     "id": "1241282589",
@@ -2123,18 +976,7 @@
     "img": "media/catalog/1241282589/icon-9bcdcba5f5.webp",
     "version": "15.2.1",
     "system": "iOS 13.0",
-    "fileSize": "168,8 МБ",
-    "screenshots": [
-      "media/catalog/1241282589/iphone-01-c08071d55e.webp",
-      "media/catalog/1241282589/iphone-02-7eb40ecd2c.webp",
-      "media/catalog/1241282589/iphone-03-44e90df660.webp",
-      "media/catalog/1241282589/iphone-04-2632b3bba5.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1241282589",
-    "screenshotSource": "https://appshunter.io/ios/app/id1241282589",
-    "metadataSource": "https://appshunter.io/ios/app/id1241282589",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/899b05130f9d78bada3b92a205285878/AppIcon-1x_U007ephone-0-10-0-85-220.png/512x0w.png"
+    "fileSize": "168,8 МБ"
   },
   {
     "id": "6755754616",
@@ -2145,23 +987,7 @@
     "img": "media/catalog/6755754616/icon-ff42f40274.webp",
     "version": "1.2507.1",
     "system": "iOS 15.0",
-    "fileSize": "380,1 МБ",
-    "screenshots": [
-      "media/catalog/6755754616/iphone-01-608eba7c2c.webp",
-      "media/catalog/6755754616/iphone-02-cd5afc65d3.webp",
-      "media/catalog/6755754616/iphone-03-26842e5562.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "ВТБ Бизнес Онлайн"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id6755754616",
-    "metadataSource": "https://appshunter.io/ios/app/id6755754616",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "iconSource": "https://static.rustore.ru/2026/3/28/37/apk/404415/content/ICON/577a3521-f7ef-4322-ab3c-c96b9262c562.png",
-    "screenshotSource": "https://appvisor.ru/app/ios/vtb-biznes-onlayn-41139/",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "fileSize": "380,1 МБ"
   },
   {
     "id": "6803519628",
@@ -2172,24 +998,7 @@
     "img": "media/catalog/6803519628/icon-ff42f40274.webp",
     "version": "2.0",
     "system": "iOS 17.6",
-    "fileSize": "52,6 МБ",
-    "screenshots": [
-      "media/catalog/6803519628/iphone-01-b7920c038c.webp",
-      "media/catalog/6803519628/iphone-02-b7a776bc6f.webp",
-      "media/catalog/6803519628/iphone-03-d0fdd84ad7.webp",
-      "media/catalog/6803519628/iphone-04-143e049e0d.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "ВТБ Мои Инвестиции"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id6803519628",
-    "metadataSource": "https://appshunter.io/ios/app/id6803519628",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "iconSource": "https://static.rustore.ru/2026/3/28/37/apk/404415/content/ICON/577a3521-f7ef-4322-ab3c-c96b9262c562.png",
-    "screenshotSource": "https://screenbook.ru/app/vtb-moi-investitsii-ios/?os=iOS",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "fileSize": "52,6 МБ"
   },
   {
     "id": "6759976509",
@@ -2200,24 +1009,7 @@
     "img": "media/catalog/6759976509/icon-aabad594df.webp",
     "version": "1.159.21",
     "system": "iOS 15.1",
-    "fileSize": "141,8 МБ",
-    "screenshots": [
-      "media/catalog/6759976509/iphone-01-59a1f6332f.webp",
-      "media/catalog/6759976509/iphone-02-4cd2d5f496.webp",
-      "media/catalog/6759976509/iphone-03-a80be63e7e.webp",
-      "media/catalog/6759976509/iphone-04-c33a3800e5.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Газпромбанк Инвестиции"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id6759976509",
-    "metadataSource": "https://appshunter.io/ios/app/id6759976509",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "iconSource": "https://static.rustore.ru/2026/3/31/bd/apk/811199/content/ICON/0660e89e-0417-44fb-bb9b-ba42357a0a2b.png",
-    "screenshotSource": "https://appsrankings.com/ru/app/1522503634/gazprombank-investicii",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "fileSize": "141,8 МБ"
   },
   {
     "id": "1343242452",
@@ -2228,20 +1020,7 @@
     "img": "media/catalog/1343242452/icon-d0204baf15.webp",
     "version": "26.6.3",
     "system": "iOS 15.8.3",
-    "fileSize": "244,7 МБ",
-    "screenshots": [
-      "media/catalog/1343242452/iphone-01-6c8453afcf.webp",
-      "media/catalog/1343242452/iphone-02-179e481998.webp",
-      "media/catalog/1343242452/iphone-03-db424c1dad.webp",
-      "media/catalog/1343242452/iphone-04-a6d23a81df.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1343242452",
-    "screenshotSource": "https://appshunter.io/ios/app/id1343242452",
-    "metadataSource": "https://appshunter.io/ios/app/id1343242452",
-    "storeStatus": "removed",
-    "evidence": "https://tvrain.tv/news/voobsche-vse-prilozhenija-holdinga-vk-udaleny-iz-app-store-573127/",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/0263e71352568968e7ae1a555f807401/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x0w.png"
+    "fileSize": "244,7 МБ"
   },
   {
     "id": "570400364",
@@ -2252,18 +1031,7 @@
     "img": "media/catalog/570400364/icon-ca035d2c63.webp",
     "version": "24.7.20",
     "system": "iOS 14.0",
-    "fileSize": "189,3 МБ",
-    "screenshots": [
-      "media/catalog/570400364/iphone-01-ee45307f4c.webp",
-      "media/catalog/570400364/iphone-02-6c26c8b62d.webp",
-      "media/catalog/570400364/iphone-03-07d39c590c.webp",
-      "media/catalog/570400364/iphone-04-9e40a2191e.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id570400364",
-    "screenshotSource": "https://appshunter.io/ios/app/id570400364",
-    "metadataSource": "https://appshunter.io/ios/app/id570400364",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/1bb822c59bf8b8910043caeac443cea3/AppIcon-0-0-1x_U007emarketing-0-7-0-sRGB-85-220.png/512x0w.png"
+    "fileSize": "189,3 МБ"
   },
   {
     "id": "6744680809",
@@ -2274,22 +1042,7 @@
     "img": "media/catalog/6744680809/icon-81059ac606.webp",
     "version": "1.11",
     "system": "iOS 15.0",
-    "fileSize": "325,5 МБ",
-    "screenshots": [
-      "media/catalog/6744680809/iphone-01-ad13e1aa22.webp",
-      "media/catalog/6744680809/iphone-02-59c34b9f9b.webp",
-      "media/catalog/6744680809/iphone-03-fcb8f668d6.webp",
-      "media/catalog/6744680809/iphone-04-5f30576502.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Ингосстрах IngoMobile"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id6744680809",
-    "metadataSource": "https://appshunter.io/ios/app/id6744680809",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/58280fb4ae64367031276af874dcf9e4/AppIcon-1x_U007ephone-0-1-85-220-0.png/512x0w.png",
-    "screenshotSource": "https://appsrankings.com/ru/app/1319319386/ingosstrah-ingomobile-onlajn",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "fileSize": "325,5 МБ"
   },
   {
     "id": "1149268260",
@@ -2300,21 +1053,7 @@
     "img": "media/catalog/1149268260/icon-259a95b346.webp",
     "version": "1.5.1",
     "system": "iOS 11.0",
-    "fileSize": "54,1 МБ",
-    "screenshots": [
-      "media/catalog/1149268260/iphone-01-1059eb7f7f.webp",
-      "media/catalog/1149268260/iphone-02-eeab9a212f.webp",
-      "media/catalog/1149268260/iphone-03-ce86f3c20d.webp",
-      "media/catalog/1149268260/iphone-04-60de8faace.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "К врачу запись"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id1149268260",
-    "screenshotSource": "https://appshunter.io/ios/app/id1149268260",
-    "metadataSource": "https://appshunter.io/ios/app/id1149268260",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/3ea13d49fd1163041a84c858d8ede80c/AppIcon-1x_U007emarketing-0-11-0-0-85-220-0.png/512x0w.png"
+    "fileSize": "54,1 МБ"
   },
   {
     "id": "6446168288",
@@ -2325,18 +1064,7 @@
     "img": "media/catalog/6446168288/icon-1ec0c64765.webp",
     "version": "2.7.0",
     "system": "iOS 15.0",
-    "fileSize": "110,2 МБ",
-    "screenshots": [
-      "media/catalog/6446168288/iphone-01-9d27238501.webp",
-      "media/catalog/6446168288/iphone-02-2ce779f5bc.webp",
-      "media/catalog/6446168288/iphone-03-fd1a6f48ad.webp",
-      "media/catalog/6446168288/iphone-04-a884459de7.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id6446168288",
-    "screenshotSource": "https://appshunter.io/ios/app/id6446168288",
-    "metadataSource": "https://appshunter.io/ios/app/id6446168288",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/97611a62330b7333bc2e31cff33b4574/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x0w.png"
+    "fileSize": "110,2 МБ"
   },
   {
     "id": "1551309048",
@@ -2347,18 +1075,7 @@
     "img": "media/catalog/1551309048/icon-2a2a8220b1.webp",
     "version": "3.1.5",
     "system": "iOS 14.0",
-    "fileSize": "87,6 МБ",
-    "screenshots": [
-      "media/catalog/1551309048/iphone-01-26f9171933.webp",
-      "media/catalog/1551309048/iphone-02-e8681c762a.webp",
-      "media/catalog/1551309048/iphone-03-76264aed54.webp",
-      "media/catalog/1551309048/iphone-04-5cfb3818bf.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1551309048",
-    "screenshotSource": "https://appshunter.io/ios/app/id1551309048",
-    "metadataSource": "https://appshunter.io/ios/app/id1551309048",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/90a3bb69a7667e441a58babac6c50c96/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x0w.png"
+    "fileSize": "87,6 МБ"
   },
   {
     "id": "6762630283",
@@ -2369,17 +1086,7 @@
     "img": "media/catalog/6762630283/icon-ba9f213b8f.webp",
     "version": "7.16.57",
     "system": "iOS 15.1",
-    "fileSize": "145,0 МБ",
-    "screenshots": [
-      "media/catalog/6762630283/iphone-01-0da921f66e.webp",
-      "media/catalog/6762630283/iphone-02-a43d4f7f8d.webp",
-      "media/catalog/6762630283/iphone-03-f1dac4fbd2.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id6762630283",
-    "screenshotSource": "https://appshunter.io/ios/app/id6762630283",
-    "metadataSource": "https://appshunter.io/ios/app/id6762630283",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/675f8338f75c072f1bbb957bb113d255/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/512x0w.png"
+    "fileSize": "145,0 МБ"
   },
   {
     "id": "1435905858",
@@ -2390,20 +1097,7 @@
     "img": "media/catalog/1435905858/icon-b384b2481d.webp",
     "version": "6.80.0",
     "system": "iOS 14.4",
-    "fileSize": "400,2 МБ",
-    "screenshots": [
-      "media/catalog/1435905858/iphone-01-b472455ba6.webp",
-      "media/catalog/1435905858/iphone-02-a8a6886ef3.webp",
-      "media/catalog/1435905858/iphone-03-4efb58f178.webp",
-      "media/catalog/1435905858/iphone-04-49267988d9.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1435905858",
-    "screenshotSource": "https://appshunter.io/ios/app/id1435905858",
-    "metadataSource": "https://appshunter.io/ios/app/id1435905858",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/52126f7b963011197ac4ba2a367233a8/AppIcon-0-0-1x_U007epad-0-1-P3-85-220.png/512x0w.png"
+    "fileSize": "400,2 МБ"
   },
   {
     "id": "1575375696",
@@ -2414,18 +1108,7 @@
     "img": "media/catalog/1575375696/icon-d475484b73.webp",
     "version": "2.1.6",
     "system": "iOS 14.0",
-    "fileSize": "106,3 МБ",
-    "screenshots": [
-      "media/catalog/1575375696/iphone-01-814c2d028c.webp",
-      "media/catalog/1575375696/iphone-02-9dcac6e3ce.webp",
-      "media/catalog/1575375696/iphone-03-3df2f33e65.webp",
-      "media/catalog/1575375696/iphone-04-77e9617f14.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1575375696",
-    "screenshotSource": "https://appshunter.io/ios/app/id1575375696",
-    "metadataSource": "https://appshunter.io/ios/app/id1575375696",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/ca406054036d14494804b720368aa93d/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x0w.png"
+    "fileSize": "106,3 МБ"
   },
   {
     "id": "1467719381",
@@ -2436,20 +1119,7 @@
     "img": "media/catalog/1467719381/icon-57f8bc2c3e.webp",
     "version": "1.81.0",
     "system": "iOS 14.0",
-    "fileSize": "143,7 МБ",
-    "screenshots": [
-      "media/catalog/1467719381/iphone-01-3c36528709.webp",
-      "media/catalog/1467719381/iphone-02-685f592f3e.webp",
-      "media/catalog/1467719381/iphone-03-d13ce8086e.webp",
-      "media/catalog/1467719381/iphone-04-64941a2ea1.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1467719381",
-    "screenshotSource": "https://appshunter.io/ios/app/id1467719381",
-    "metadataSource": "https://appshunter.io/ios/app/id1467719381",
-    "storeStatus": "removed",
-    "evidence": "https://tvrain.tv/news/voobsche-vse-prilozhenija-holdinga-vk-udaleny-iz-app-store-573127/",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/05811fcf6961ed1f1b60fe728f708303/AppIcon-0-0-1x_U007emarketing-0-10-0-85-220.png/512x0w.png"
+    "fileSize": "143,7 МБ"
   },
   {
     "id": "799358248",
@@ -2460,18 +1130,7 @@
     "img": "media/catalog/799358248/icon-ab603094c4.webp",
     "version": "4.27.1",
     "system": "iOS 14.0",
-    "fileSize": "94,7 МБ",
-    "screenshots": [
-      "media/catalog/799358248/iphone-01-7b9c369eba.webp",
-      "media/catalog/799358248/iphone-02-9deb7db4c9.webp",
-      "media/catalog/799358248/iphone-03-151a943deb.webp",
-      "media/catalog/799358248/iphone-04-8a0f828eea.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id799358248",
-    "screenshotSource": "https://appshunter.io/ios/app/id799358248",
-    "metadataSource": "https://appshunter.io/ios/app/id799358248",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/0e7da1731c082c9d963729dd8ebecaa7/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x0w.png"
+    "fileSize": "94,7 МБ"
   },
   {
     "id": "598556821",
@@ -2482,18 +1141,7 @@
     "img": "media/catalog/598556821/icon-04669dd404.webp",
     "version": "2.9.1",
     "system": "iOS 15.6",
-    "fileSize": "190,3 МБ",
-    "screenshots": [
-      "media/catalog/598556821/iphone-01-af960c91ff.webp",
-      "media/catalog/598556821/iphone-02-c3a957266e.webp",
-      "media/catalog/598556821/iphone-03-767135b636.webp",
-      "media/catalog/598556821/iphone-04-85ae185f45.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id598556821",
-    "screenshotSource": "https://appshunter.io/ios/app/id598556821",
-    "metadataSource": "https://appshunter.io/ios/app/id598556821",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/735792b211ef9642824076919866e2e7/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x0w.png"
+    "fileSize": "190,3 МБ"
   },
   {
     "id": "1053164084",
@@ -2504,20 +1152,7 @@
     "img": "media/catalog/1053164084/icon-df29c8ad6d.webp",
     "version": "3.25",
     "system": null,
-    "fileSize": "244,5 МБ",
-    "screenshots": [
-      "media/catalog/1053164084/iphone-02-9f6ba593ea.webp",
-      "media/catalog/1053164084/iphone-03-6273dafce0.webp",
-      "media/catalog/1053164084/iphone-04-f9ccbd2b96.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "НТВ ПЛЮС ТВ"
-    ],
-    "sizeSource": "https://appvisor.ru/app/ios/ntvplyus-tv-5684/",
-    "screenshotSource": "https://appvisor.ru/app/ios/ntvplyus-tv-5684/",
-    "metadataSource": "https://appvisor.ru/app/ios/ntvplyus-tv-5684/",
-    "iconSource": "https://irecovery.pro/icons/1053164084.webp"
+    "fileSize": "244,5 МБ"
   },
   {
     "id": "696551382",
@@ -2528,20 +1163,7 @@
     "img": "media/catalog/696551382/icon-02fca3e0c4.webp",
     "version": "9.92.0",
     "system": "iOS 15.0",
-    "fileSize": "504,8 МБ",
-    "screenshots": [
-      "media/catalog/696551382/iphone-01-fb54c6e026.webp",
-      "media/catalog/696551382/iphone-02-587b458747.webp",
-      "media/catalog/696551382/iphone-03-5b2fe26ece.webp",
-      "media/catalog/696551382/iphone-04-68b42a15e6.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id696551382",
-    "screenshotSource": "https://appshunter.io/ios/app/id696551382",
-    "metadataSource": "https://appshunter.io/ios/app/id696551382",
-    "storeStatus": "removed",
-    "evidence": "https://tvrain.tv/news/voobsche-vse-prilozhenija-holdinga-vk-udaleny-iz-app-store-573127/",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/8b1c77b26e84551dda587c069cca900c/AppIcon-Store-0-0-1x_U007epad-0-1-0-85-220.png/512x0w.png"
+    "fileSize": "504,8 МБ"
   },
   {
     "id": "398465290",
@@ -2552,20 +1174,7 @@
     "img": "media/catalog/398465290/icon-0c93cc3b37.webp",
     "version": "11.63.1",
     "system": "iOS 15.6",
-    "fileSize": "422,5 МБ",
-    "screenshots": [
-      "media/catalog/398465290/iphone-01-0e98325445.webp",
-      "media/catalog/398465290/iphone-02-42292fbd28.webp",
-      "media/catalog/398465290/iphone-03-f8e90f7072.webp",
-      "media/catalog/398465290/iphone-04-9bdb02ed9e.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id398465290",
-    "screenshotSource": "https://appshunter.io/ios/app/id398465290",
-    "metadataSource": "https://appshunter.io/ios/app/id398465290",
-    "storeStatus": "removed",
-    "evidence": "https://tvrain.tv/news/voobsche-vse-prilozhenija-holdinga-vk-udaleny-iz-app-store-573127/",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/a49156c9c5fa5dcaf0e023590da80826/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x0w.png"
+    "fileSize": "422,5 МБ"
   },
   {
     "id": "1323971242",
@@ -2576,17 +1185,7 @@
     "img": "media/catalog/1323971242/icon-93a9017b6c.webp",
     "version": null,
     "system": null,
-    "fileSize": null,
-    "screenshots": [
-      "media/catalog/1323971242/iphone-01-82cce1d29f.webp",
-      "media/catalog/1323971242/iphone-02-a07373eb92.webp",
-      "media/catalog/1323971242/iphone-03-ecbb6f60a1.webp"
-    ],
-    "catalogOnly": true,
-    "metadataSource": "https://id-east.ru/portfolio/otkrytieinvest/",
-    "iconSource": "https://cdn.ruplay.market/data/images/be186ab3-a279-479b-aed8-9388ffce33f3",
-    "screenshotSource": "https://id-east.ru/portfolio/otkrytieinvest/",
-    "screenshotNote": "Изображения интерфейса iPhone из портфолио разработчика."
+    "fileSize": null
   },
   {
     "id": "1470393181",
@@ -2597,18 +1196,7 @@
     "img": "media/catalog/1470393181/icon-29f5e0535b.webp",
     "version": "1.4.26",
     "system": "iOS 13.0",
-    "fileSize": "85,1 МБ",
-    "screenshots": [
-      "media/catalog/1470393181/iphone-01-c2d9388930.webp",
-      "media/catalog/1470393181/iphone-02-1da1afbe74.webp",
-      "media/catalog/1470393181/iphone-03-c4c94f5756.webp",
-      "media/catalog/1470393181/iphone-04-c7f667daf2.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1470393181",
-    "screenshotSource": "https://appshunter.io/ios/app/id1470393181",
-    "metadataSource": "https://appshunter.io/ios/app/id1470393181",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/d0fd16145515def4413abad1718fc0ef/AppIcon-0-0-1x_U007ephone-0-0-0-GLES2_U002c0-85-220.png/512x0w.png"
+    "fileSize": "85,1 МБ"
   },
   {
     "id": "783128921",
@@ -2619,18 +1207,7 @@
     "img": "media/catalog/783128921/icon-249df9562c.webp",
     "version": "2.3.9",
     "system": "iOS 13.0",
-    "fileSize": "81,6 МБ",
-    "screenshots": [
-      "media/catalog/783128921/iphone-01-8eca7d12cb.webp",
-      "media/catalog/783128921/iphone-02-99ebc7cdf0.webp",
-      "media/catalog/783128921/iphone-03-68e19d0781.webp",
-      "media/catalog/783128921/iphone-04-b024df8ce5.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id783128921",
-    "screenshotSource": "https://appshunter.io/ios/app/id783128921",
-    "metadataSource": "https://appshunter.io/ios/app/id783128921",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple122/15011e52bee21741bc5d7bd553b620c2/AppIcon-0-0-1x_U007ephone-0-0-85-220.png/512x0w.png"
+    "fileSize": "81,6 МБ"
   },
   {
     "id": "1195015982",
@@ -2641,23 +1218,7 @@
     "img": "media/catalog/1195015982/icon-861b0ffd5c.webp",
     "version": "1.47.2",
     "system": "iOS 12.0",
-    "fileSize": "62,3 МБ",
-    "screenshots": [
-      "media/catalog/1195015982/iphone-01-f9ec4a743a.webp",
-      "media/catalog/1195015982/iphone-02-bf1347b771.webp",
-      "media/catalog/1195015982/iphone-03-6459f8285a.webp",
-      "media/catalog/1195015982/iphone-04-fbc0b9ba82.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1195015982",
-    "screenshotSource": "https://appshunter.io/ios/app/id1195015982",
-    "metadataSource": "https://appshunter.io/ios/app/id1195015982",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "formerIds": [
-      "ru-0b114be3a8f1baaa"
-    ],
-    "iconSource": "https://cdn3.appshunter.io/i/Purple126/c1ac63f65cf628795c0200947bcc0cfc/AppIcon-0-0-1x_U007emarketing-0-0-0-5-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/512x0w.png"
+    "fileSize": "62,3 МБ"
   },
   {
     "id": "1621754282",
@@ -2668,11 +1229,7 @@
     "img": "media/catalog/1621754282/icon-ac8aace0ba.webp",
     "version": "1.0.8",
     "system": null,
-    "fileSize": null,
-    "screenshots": [],
-    "catalogOnly": true,
-    "metadataSource": "https://rzhz-174.appstor.io/",
-    "iconSource": "https://irecovery.pro/icons/1621754282.webp"
+    "fileSize": null
   },
   {
     "id": "1438092935",
@@ -2683,21 +1240,7 @@
     "img": "media/catalog/1438092935/icon-7d532e965f.webp",
     "version": "2.1.73",
     "system": "iOS 15.6",
-    "fileSize": "87,2 МБ",
-    "screenshots": [
-      "media/catalog/1438092935/iphone-01-186ef601a8.webp",
-      "media/catalog/1438092935/iphone-02-e07c6a835b.webp",
-      "media/catalog/1438092935/iphone-03-1f674e82af.webp",
-      "media/catalog/1438092935/iphone-04-ab9097e4d8.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "РН Карт"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id1438092935",
-    "screenshotSource": "https://appshunter.io/ios/app/id1438092935",
-    "metadataSource": "https://appshunter.io/ios/app/id1438092935",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/eaaeb2c22bd16fa239b28a693d5d977f/AppIcon-1x_U007emarketing-0-5-0-85-220-0.png/512x0w.png"
+    "fileSize": "87,2 МБ"
   },
   {
     "id": "6738042774",
@@ -2708,15 +1251,7 @@
     "img": "media/catalog/6738042774/icon-6e6cd44149.webp",
     "version": "1.0.129",
     "system": null,
-    "fileSize": "45,2 МБ",
-    "screenshots": [],
-    "catalogOnly": true,
-    "searchAliases": [
-      "РН Карт для бизнеса"
-    ],
-    "sizeSource": "https://www.appbrain.com/appstore/рн-карт-для-бизнеса/ios-6738042774",
-    "metadataSource": "https://www.appbrain.com/appstore/%D1%80%D0%BD-%D0%BA%D0%B0%D1%80%D1%82-%D0%B4%D0%BB%D1%8F-%D0%B1%D0%B8%D0%B7%D0%BD%D0%B5%D1%81%D0%B0/ios-6738042774",
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/38/40/28/38402810-5336-f354-7d80-6249c88e4e22/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg"
+    "fileSize": "45,2 МБ"
   },
   {
     "id": "1520007827",
@@ -2727,18 +1262,7 @@
     "img": "media/catalog/1520007827/icon-e70bbbc8c3.webp",
     "version": "21.6.11",
     "system": null,
-    "fileSize": "219,6 МБ",
-    "screenshots": [
-      "media/catalog/1520007827/iphone-01-23dbf271eb.webp",
-      "media/catalog/1520007827/iphone-02-89f4fce644.webp",
-      "media/catalog/1520007827/iphone-03-33c15229cc.webp",
-      "media/catalog/1520007827/iphone-04-3cb6d74079.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appvisor.ru/app/ios/sber-salyut-128633/",
-    "screenshotSource": "https://appvisor.ru/app/ios/sber-salyut-128633/",
-    "metadataSource": "https://appvisor.ru/app/ios/sber-salyut-128633/",
-    "iconSource": "https://is3-ssl.mzstatic.com/image/thumb/Purple115/v4/67/f6/84/67f6847a-3778-0fe0-c8c6-20d74208246e/source/512x512bb.jpg"
+    "fileSize": "219,6 МБ"
   },
   {
     "id": "1500004834",
@@ -2749,18 +1273,7 @@
     "img": "media/catalog/1500004834/icon-9b1eabd836.webp",
     "version": null,
     "system": null,
-    "fileSize": null,
-    "screenshots": [
-      "media/catalog/1500004834/iphone-01-6fc424237e.webp",
-      "media/catalog/1500004834/iphone-02-6a5a6f916b.webp",
-      "media/catalog/1500004834/iphone-03-8c26b26664.webp",
-      "media/catalog/1500004834/iphone-04-0914a09873.webp"
-    ],
-    "catalogOnly": true,
-    "metadataSource": "https://irecovery.pro/apps/sberavto/",
-    "iconSource": "https://irecovery.pro/icons/1500004834.webp",
-    "screenshotSource": "https://appvisor.ru/app/ios/sberavto-89662/",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "fileSize": null
   },
   {
     "id": "6762198617",
@@ -2771,24 +1284,7 @@
     "img": "media/catalog/6762198617/icon-cc397f492d.webp",
     "version": "4.00.0",
     "system": "iOS 15.0",
-    "fileSize": "273,1 МБ",
-    "screenshots": [
-      "media/catalog/6762198617/iphone-01-3a226f9557.webp",
-      "media/catalog/6762198617/iphone-02-47ab6c750b.webp",
-      "media/catalog/6762198617/iphone-03-a4b6a944a9.webp",
-      "media/catalog/6762198617/iphone-04-74840a2609.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "СберБизнес"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id6762198617",
-    "metadataSource": "https://appshunter.io/ios/app/id6762198617",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "iconSource": "https://static.rustore.ru/apk/462271/content/ICON/f1b3c68a-b734-48ce-b62f-490208d3fa0e.png",
-    "screenshotSource": "https://appvisor.ru/app/ios/biznestreker-317256/",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "fileSize": "273,1 МБ"
   },
   {
     "id": "6771044537",
@@ -2799,24 +1295,7 @@
     "img": "media/catalog/6771044537/icon-cc397f492d.webp",
     "version": "4.3.0",
     "system": "iOS 16.0",
-    "fileSize": "191,8 МБ",
-    "screenshots": [
-      "media/catalog/6771044537/iphone-01-0200d70b12.webp",
-      "media/catalog/6771044537/iphone-02-2e6954ba71.webp",
-      "media/catalog/6771044537/iphone-03-46db66e8f9.webp",
-      "media/catalog/6771044537/iphone-04-0956d53354.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "СберИнвестиции"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id6771044537",
-    "metadataSource": "https://appshunter.io/ios/app/id6771044537",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "iconSource": "https://static.rustore.ru/apk/462271/content/ICON/f1b3c68a-b734-48ce-b62f-490208d3fa0e.png",
-    "screenshotSource": "https://benchmarkee.ru/mobile/finance/sber-invest/",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "fileSize": "191,8 МБ"
   },
   {
     "id": "1166642457",
@@ -2827,20 +1306,7 @@
     "img": "media/catalog/1166642457/icon-17c962438b.webp",
     "version": "7.16.57",
     "system": "iOS 14.0",
-    "fileSize": "131,3 МБ",
-    "screenshots": [
-      "media/catalog/1166642457/iphone-01-0904b4fb8a.webp",
-      "media/catalog/1166642457/iphone-02-93fd6ae20f.webp",
-      "media/catalog/1166642457/iphone-03-0b8ac120b9.webp",
-      "media/catalog/1166642457/iphone-04-9569f82460.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1166642457",
-    "screenshotSource": "https://appshunter.io/ios/app/id1166642457",
-    "metadataSource": "https://appshunter.io/ios/app/id1166642457",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple126/0c85ffe90a8a9c94c9b8e780c3e1b77e/AppIcon-1x_U007emarketing-0-6-0-85-220.png/512x0w.png"
+    "fileSize": "131,3 МБ"
   },
   {
     "id": "1451473917",
@@ -2851,21 +1317,7 @@
     "img": "media/catalog/1451473917/icon-308e2b3510.webp",
     "version": "3.9.46",
     "system": "iOS 11.0",
-    "fileSize": "15,2 МБ",
-    "screenshots": [
-      "media/catalog/1451473917/iphone-01-ef7c7ee5c5.webp",
-      "media/catalog/1451473917/iphone-02-d955721f9d.webp",
-      "media/catalog/1451473917/iphone-03-7ef5971b81.webp",
-      "media/catalog/1451473917/iphone-04-cfe41045a6.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "СГК личный кабинет"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id1451473917",
-    "screenshotSource": "https://appshunter.io/ios/app/id1451473917",
-    "metadataSource": "https://appshunter.io/ios/app/id1451473917",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/af9466a15992987461cff3c1f2896a7a/AppIcon-1x_U007emarketing-0-6-0-0-85-220-0.png/512x0w.png"
+    "fileSize": "15,2 МБ"
   },
   {
     "id": "6476965022",
@@ -2876,18 +1328,7 @@
     "img": "media/catalog/6476965022/icon-4cd4495ca1.webp",
     "version": "3.18.4",
     "system": "iOS 15.0",
-    "fileSize": "265,1 МБ",
-    "screenshots": [
-      "media/catalog/6476965022/iphone-01-bb0239be19.webp",
-      "media/catalog/6476965022/iphone-02-4161afe0b2.webp",
-      "media/catalog/6476965022/iphone-03-a90548bf9a.webp",
-      "media/catalog/6476965022/iphone-04-16128b6b48.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id6476965022",
-    "screenshotSource": "https://appshunter.io/ios/app/id6476965022",
-    "metadataSource": "https://appshunter.io/ios/app/id6476965022",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/4a93267cf5038a223dd2f13cb25ecc2e/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/512x0w.png"
+    "fileSize": "265,1 МБ"
   },
   {
     "id": "6756668099",
@@ -2898,20 +1339,7 @@
     "img": "media/catalog/6756668099/icon-2a481e2752.webp",
     "version": "1.5.0",
     "system": "iOS 16.0",
-    "fileSize": "59,5 МБ",
-    "screenshots": [
-      "media/catalog/6756668099/iphone-01-f57465c717.webp",
-      "media/catalog/6756668099/iphone-02-17a33a7d1d.webp",
-      "media/catalog/6756668099/iphone-03-714a17834f.webp",
-      "media/catalog/6756668099/iphone-04-b41d9e6685.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id6756668099",
-    "metadataSource": "https://appshunter.io/ios/app/id6756668099",
-    "iconSource": "https://static.rustore.ru/apk/2855359/content/ICON/0a8d93a4-2def-42ce-af14-db96f000e0a7.png",
-    "screenshotSource": "https://screenbook.ru/app/sovkombank-investitsii-ios/?os=iOS",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone.",
-    "catalogReference": "https://www.rustore.ru/catalog/app/ru.sovcombank.investor"
+    "fileSize": "59,5 МБ"
   },
   {
     "id": "579961527",
@@ -2922,18 +1350,7 @@
     "img": "media/catalog/579961527/icon-d895518816.webp",
     "version": "17.2.1",
     "system": "iOS 12.0",
-    "fileSize": "327,8 МБ",
-    "screenshots": [
-      "media/catalog/579961527/iphone-01-a5944b38f9.webp",
-      "media/catalog/579961527/iphone-02-2f85db11ab.webp",
-      "media/catalog/579961527/iphone-03-943251d2de.webp",
-      "media/catalog/579961527/iphone-04-17d91e3a06.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id579961527",
-    "screenshotSource": "https://appshunter.io/ios/app/id579961527",
-    "metadataSource": "https://appshunter.io/ios/app/id579961527",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple126/474e39e376fbdaa21f8ee106d2ac01df/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/512x0w.png"
+    "fileSize": "327,8 МБ"
   },
   {
     "id": "6752256965",
@@ -2944,24 +1361,7 @@
     "img": "media/catalog/6752256965/icon-13e38cb4dd.webp",
     "version": "1.4",
     "system": "iOS 16.0",
-    "fileSize": "276,3 МБ",
-    "screenshots": [
-      "media/catalog/6752256965/iphone-01-47a5e28e29.webp",
-      "media/catalog/6752256965/iphone-02-e7aa83cd4e.webp",
-      "media/catalog/6752256965/iphone-03-5c36158434.webp",
-      "media/catalog/6752256965/iphone-04-7d496b997e.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Т-Бизнес"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id6752256965",
-    "metadataSource": "https://appshunter.io/ios/app/id6752256965",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "iconSource": "https://static.rustore.ru/apk/220863/content/ICON/2238e3ca-e3e7-41d0-b037-777ddc637a5b.png",
-    "screenshotSource": "https://appvisor.ru/app/ios/tinkoff-biznes-4375/",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "fileSize": "276,3 МБ"
   },
   {
     "id": "6799090729",
@@ -2972,27 +1372,7 @@
     "img": "media/catalog/6799090729/icon-b033e3ae6c.webp",
     "version": "1.3",
     "system": "iOS 16.0",
-    "fileSize": "242,5 МБ",
-    "screenshots": [
-      "media/catalog/6799090729/iphone-01-ca4dfd648a.webp",
-      "media/catalog/6799090729/iphone-02-b48a284187.webp",
-      "media/catalog/6799090729/iphone-03-8754cb3a5b.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Т-Инвестиции"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id6799090729",
-    "metadataSource": "https://appshunter.io/ios/app/id6799090729",
-    "storeStatus": "removed",
-    "evidence": "https://lampwork.dev/ru/journal/apps-removed-from-app-store/",
-    "formerIds": [
-      "6473534105",
-      "6763549416"
-    ],
-    "iconSource": "https://static.rustore.ru/2026/11/23/69/apk/231103/content/ICON/127ba2ff-9df1-4f56-86bb-e96a78557e1f.png",
-    "screenshotSource": "https://benchmarkee.ru/mobile/finance/t-invest/",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone."
+    "fileSize": "242,5 МБ"
   },
   {
     "id": "1255182214",
@@ -3003,19 +1383,7 @@
     "img": "media/catalog/1255182214/icon-b5f0d88f63.webp",
     "version": null,
     "system": null,
-    "fileSize": "366,46 МБ",
-    "screenshots": [
-      "media/catalog/1255182214/iphone-01-73f87e419b.webp",
-      "media/catalog/1255182214/iphone-02-2697aea11d.webp",
-      "media/catalog/1255182214/iphone-03-db3c1b30a2.webp",
-      "media/catalog/1255182214/iphone-04-db7cb0539c.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appsrankings.com/ru/app/1255182214/tinkoff-mobajl-zapis-zvonkov",
-    "screenshotSource": "https://appsrankings.com/ru/app/1255182214/tinkoff-mobajl-zapis-zvonkov",
-    "screenshotNote": "Скриншоты другой версии приложения для iPhone.",
-    "metadataSource": "https://appsrankings.com/ru/app/1255182214/tinkoff-mobajl-zapis-zvonkov",
-    "iconSource": "https://irecovery.pro/icons/1255182214.webp"
+    "fileSize": "366,46 МБ"
   },
   {
     "id": "1624747850",
@@ -3026,18 +1394,7 @@
     "img": "media/catalog/1624747850/icon-323861ede3.webp",
     "version": "1.1.21",
     "system": "iOS 13.0",
-    "fileSize": "66,3 МБ",
-    "screenshots": [
-      "media/catalog/1624747850/iphone-01-2ac8d4e4ed.webp",
-      "media/catalog/1624747850/iphone-02-e93fe3b5ee.webp",
-      "media/catalog/1624747850/iphone-03-66c905683f.webp",
-      "media/catalog/1624747850/iphone-04-5288f600cd.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1624747850",
-    "screenshotSource": "https://appshunter.io/ios/app/id1624747850",
-    "metadataSource": "https://appshunter.io/ios/app/id1624747850",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/53c51839b46689dbe44e8cc226d74174/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x0w.png"
+    "fileSize": "66,3 МБ"
   },
   {
     "id": "1479195238",
@@ -3048,23 +1405,7 @@
     "img": "media/catalog/1479195238/icon-f03f839d79.webp",
     "version": "1.72.1",
     "system": "iOS 15.0",
-    "fileSize": "122,3 МБ",
-    "screenshots": [
-      "media/catalog/1479195238/iphone-01-80e064e01b.webp",
-      "media/catalog/1479195238/iphone-02-922d73810e.webp",
-      "media/catalog/1479195238/iphone-03-8ef8b76ab5.webp",
-      "media/catalog/1479195238/iphone-04-94f8e62acb.webp"
-    ],
-    "catalogOnly": true,
-    "searchAliases": [
-      "Центр-инвест"
-    ],
-    "sizeSource": "https://appshunter.io/ios/app/id1479195238",
-    "screenshotSource": "https://appshunter.io/ios/app/id1479195238",
-    "metadataSource": "https://appshunter.io/ios/app/id1479195238",
-    "storeStatus": "removed",
-    "evidence": "https://brobank.ru/app-store-letom-2026-goda/",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/d829bcde3147e99673c4efaf0112e683/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x0w.png"
+    "fileSize": "122,3 МБ"
   },
   {
     "id": "1550919685",
@@ -3075,11 +1416,7 @@
     "img": "media/catalog/1550919685/icon-27f7c7c5db.webp",
     "version": null,
     "system": "iOS 15.0",
-    "fileSize": null,
-    "screenshots": [],
-    "catalogOnly": true,
-    "metadataSource": "https://invb.ru/business/distancionnoe-bankovskoe-obsluzhivanie/",
-    "iconSource": "https://play-lh.googleusercontent.com/ef9cErxTNS_lq6E6kz7RfoaPNS8v3myVe5Tisgpi7rhTTKT93tMW8VPdq2-TIxNOSRArRqnWEpKx6DVpuK3SkQ=s0-br30"
+    "fileSize": null
   },
   {
     "id": "1016489154",
@@ -3090,20 +1427,7 @@
     "img": "media/catalog/1016489154/icon-194ff0b17c.webp",
     "version": "6.0",
     "system": "iOS 15.6",
-    "fileSize": "167,5 МБ",
-    "screenshots": [
-      "media/catalog/1016489154/iphone-01-a4696410ba.webp",
-      "media/catalog/1016489154/iphone-02-73370edcf7.webp",
-      "media/catalog/1016489154/iphone-03-f4879ee6a0.webp",
-      "media/catalog/1016489154/iphone-04-c21cdd8bb9.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1016489154",
-    "screenshotSource": "https://appshunter.io/ios/app/id1016489154",
-    "metadataSource": "https://appshunter.io/ios/app/id1016489154",
-    "storeStatus": "removed",
-    "evidence": "https://tvrain.tv/news/voobsche-vse-prilozhenija-holdinga-vk-udaleny-iz-app-store-573127/",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple221/28e6f0106e6269f738ab400afe1ed7cc/AppIcon-0-1x_U007epad-0-1-0-85-220-0.png/512x0w.png"
+    "fileSize": "167,5 МБ"
   },
   {
     "id": "1634422317",
@@ -3114,20 +1438,7 @@
     "img": "media/catalog/1634422317/icon-d98f4150bc.webp",
     "version": "0.234.4",
     "system": "iOS 15.0",
-    "fileSize": "118,3 МБ",
-    "screenshots": [
-      "media/catalog/1634422317/iphone-01-25ad00af44.webp",
-      "media/catalog/1634422317/iphone-02-e900d77c68.webp",
-      "media/catalog/1634422317/iphone-03-818c09dace.webp",
-      "media/catalog/1634422317/iphone-04-89242b62a9.webp"
-    ],
-    "catalogOnly": true,
-    "sizeSource": "https://appshunter.io/ios/app/id1634422317",
-    "screenshotSource": "https://appshunter.io/ios/app/id1634422317",
-    "metadataSource": "https://appshunter.io/ios/app/id1634422317",
-    "storeStatus": "removed",
-    "evidence": "https://www.interfax.ru/digital/1108821",
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/3d8c1fc05d5cac331e89e1deb472e868/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/512x0w.png"
+    "fileSize": "118,3 МБ"
   },
   {
     "id": "1054372220",
@@ -3138,23 +1449,7 @@
     "img": "media/catalog/1054372220/icon-22113f0c85.webp",
     "version": "8.30",
     "system": "iOS 16.6",
-    "fileSize": "285,55 МБ",
-    "screenshots": [
-      "media/catalog/1054372220/iphone-01-49c0a6c756.webp",
-      "media/catalog/1054372220/iphone-02-eca6e8f35a.webp",
-      "media/catalog/1054372220/iphone-03-41f4250282.webp",
-      "media/catalog/1054372220/iphone-04-9f9b94207b.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/34f1bc35aaee2b1856d8b338e797d775/AppIcon-0-0-1x_U007emarketing-0-6-0-P3-85-220.png/512x0w.png",
-    "metadataSource": "https://appshunter.io/ios/app/id1054372220",
-    "sizeSource": "https://appshunter.io/ios/app/id1054372220",
-    "screenshotSource": "https://appshunter.io/ios/app/id1054372220",
-    "catalogReference": "https://appsget.ru/apps/vk-muzyka",
-    "evidence": "https://rebound.so/guides/vk-muzyka",
-    "searchAliases": [
-      "ВК Музыка"
-    ]
+    "fileSize": "285,55 МБ"
   },
   {
     "id": "6817277802",
@@ -3165,17 +1460,7 @@
     "img": "media/catalog/6817277802/icon-50a355be1a.webp",
     "version": "1.1",
     "system": "iOS 15.5",
-    "fileSize": "212,53 МБ",
-    "screenshots": [],
-    "catalogOnly": true,
-    "iconSource": "https://static.rustore.ru/da1b0b21-58b3-4cc1-9966-ad4b276a4d8e",
-    "metadataSource": "https://appshunter.io/ios/app/id6817277802",
-    "sizeSource": "https://appshunter.io/ios/app/id6817277802",
-    "catalogReference": "https://appsget.ru/apps/rosselhozbank",
-    "evidence": "https://rebound.so/guides/rosselhozbank",
-    "searchAliases": [
-      "РСХБ"
-    ]
+    "fileSize": "212,53 МБ"
   },
   {
     "id": "1574648369",
@@ -3186,24 +1471,7 @@
     "img": "media/catalog/1574648369/icon-26270b7344.webp",
     "version": "1.11.8",
     "system": "iOS 13.0",
-    "fileSize": "25,99 МБ",
-    "screenshots": [
-      "media/catalog/1574648369/iphone-01-8e10842c96.webp",
-      "media/catalog/1574648369/iphone-02-a3eda6d45d.webp",
-      "media/catalog/1574648369/iphone-03-617be61b57.webp",
-      "media/catalog/1574648369/iphone-04-e0c3acf335.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://cdn3.appshunter.io/i/Purple116/3d5496c6d8e2145d8f061e884638c676/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/512x0w.png",
-    "metadataSource": "https://appshunter.io/ios/app/id1574648369",
-    "sizeSource": "https://appshunter.io/ios/app/id1574648369",
-    "screenshotSource": "https://appshunter.io/ios/app/id1574648369",
-    "catalogReference": "https://appsget.ru/apps/sbpey",
-    "evidence": "https://sirius-bridge.ru/apps/sbpey/",
-    "searchAliases": [
-      "СБП",
-      "СБПэй"
-    ]
+    "fileSize": "25,99 МБ"
   },
   {
     "id": "6759642222",
@@ -3214,24 +1482,7 @@
     "img": "media/catalog/6759642222/icon-66f6926109.webp",
     "version": "1.1.0",
     "system": "iOS 16.4",
-    "fileSize": "436,18 МБ",
-    "screenshots": [
-      "media/catalog/6759642222/iphone-01-591f5acd36.webp",
-      "media/catalog/6759642222/iphone-02-287e78cbe6.webp",
-      "media/catalog/6759642222/iphone-03-feaa67a3aa.webp",
-      "media/catalog/6759642222/iphone-04-e0b77ac8eb.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://static.rustore.ru/afb07f02-5399-4f45-a366-e49a7b3420ad",
-    "metadataSource": "https://appshunter.io/ios/app/id6759642222",
-    "sizeSource": "https://appshunter.io/ios/app/id6759642222",
-    "screenshotSource": "https://appvisor.ru/app/ios/alfabiznes-18039/",
-    "screenshotNote": "Скриншоты предыдущего выпуска «Альфа-Бизнес» для iPhone.",
-    "catalogReference": "https://appsget.ru/apps/alfa-biznes",
-    "evidence": "https://okseven.ru/catalog/alefa-biznes-biznes-treki",
-    "searchAliases": [
-      "Альфа Бизнес"
-    ]
+    "fileSize": "436,18 МБ"
   },
   {
     "id": "1035253732",
@@ -3242,19 +1493,7 @@
     "img": "media/catalog/1035253732/icon-9fd9625dc4.webp",
     "version": "5.5.23",
     "system": "iOS 13.0",
-    "fileSize": "298,1 МБ",
-    "screenshots": [
-      "media/catalog/1035253732/iphone-01-b2e05a7115.webp",
-      "media/catalog/1035253732/iphone-02-7f375b3b80.webp",
-      "media/catalog/1035253732/iphone-03-0f44893673.webp",
-      "media/catalog/1035253732/iphone-04-fc860a4658.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/95/ea/12/95ea124f-9e8a-3d35-2998-48cb76129478/AppIcon-0-1x_U007emarketing-0-8-0-85-220-0.png/512x512bb.jpg",
-    "metadataSource": "https://apps.apple.com/ru/app/%D0%B0%D0%B7%D1%81-%D1%80%D0%BE%D1%81%D0%BD%D0%B5%D1%84%D1%82%D1%8C/id1035253732?uo=4",
-    "sizeSource": "https://apps.apple.com/ru/app/%D0%B0%D0%B7%D1%81-%D1%80%D0%BE%D1%81%D0%BD%D0%B5%D1%84%D1%82%D1%8C/id1035253732?uo=4",
-    "screenshotSource": "https://apps.apple.com/ru/app/%D0%B0%D0%B7%D1%81-%D1%80%D0%BE%D1%81%D0%BD%D0%B5%D1%84%D1%82%D1%8C/id1035253732?uo=4",
-    "catalogReference": "https://appsget.ru/apps/azs-rosneft"
+    "fileSize": "298,1 МБ"
   },
   {
     "id": "833449999",
@@ -3265,23 +1504,7 @@
     "img": "media/catalog/833449999/icon-13f8e8675d.webp",
     "version": "4.18.0",
     "system": null,
-    "fileSize": null,
-    "screenshots": [
-      "media/catalog/833449999/iphone-01-c53072d50e.webp",
-      "media/catalog/833449999/iphone-02-dc53171cd0.webp",
-      "media/catalog/833449999/iphone-03-e38497e9b9.webp",
-      "media/catalog/833449999/iphone-04-aeb97b5b59.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://sirius-bridge.ru/apps/catalogue/apple-833449999.jpg",
-    "metadataSource": "https://sirius-bridge.ru/apps/zvuk-muzyka-i-podkasty/",
-    "screenshotSource": "https://appvisor.ru/app/ios/muzyka-dlya-iphone-i-pleylisty-ot-zvooq-1816/",
-    "screenshotNote": "Архивные скриншоты приложения под названием «СберЗвук» для iPhone.",
-    "catalogReference": "https://appsget.ru/apps/sberzvuk",
-    "evidence": "https://sirius-bridge.ru/apps/zvuk-muzyka-i-podkasty/",
-    "searchAliases": [
-      "СберЗвук"
-    ]
+    "fileSize": null
   },
   {
     "id": "481627348",
@@ -3292,19 +1515,7 @@
     "img": "media/catalog/481627348/icon-e5803f3692.webp",
     "version": "7.32",
     "system": "iOS 16.0",
-    "fileSize": "478,9 МБ",
-    "screenshots": [
-      "media/catalog/481627348/iphone-01-b3bf749409.webp",
-      "media/catalog/481627348/iphone-02-a8e0d0226a.webp",
-      "media/catalog/481627348/iphone-03-e327c672dc.webp",
-      "media/catalog/481627348/iphone-04-6dea14519e.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d7/b6/ef/d7b6efb0-23d9-3273-46df-55b5e06e65d9/MainAppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
-    "metadataSource": "https://apps.apple.com/ru/app/2%D0%B3%D0%B8%D1%81-%D0%BA%D0%B0%D1%80%D1%82%D1%8B-%D0%BD%D0%B0%D0%B2%D0%B8%D0%B3%D0%B0%D1%82%D0%BE%D1%80-%D0%B4%D1%80%D1%83%D0%B7%D1%8C%D1%8F/id481627348?uo=4",
-    "sizeSource": "https://apps.apple.com/ru/app/2%D0%B3%D0%B8%D1%81-%D0%BA%D0%B0%D1%80%D1%82%D1%8B-%D0%BD%D0%B0%D0%B2%D0%B8%D0%B3%D0%B0%D1%82%D0%BE%D1%80-%D0%B4%D1%80%D1%83%D0%B7%D1%8C%D1%8F/id481627348?uo=4",
-    "screenshotSource": "https://apps.apple.com/ru/app/2%D0%B3%D0%B8%D1%81-%D0%BA%D0%B0%D1%80%D1%82%D1%8B-%D0%BD%D0%B0%D0%B2%D0%B8%D0%B3%D0%B0%D1%82%D0%BE%D1%80-%D0%B4%D1%80%D1%83%D0%B7%D1%8C%D1%8F/id481627348?uo=4",
-    "catalogReference": "https://appsget.ru/apps/2gis"
+    "fileSize": "478,9 МБ"
   },
   {
     "id": "1367959794",
@@ -3315,19 +1526,7 @@
     "img": "media/catalog/1367959794/icon-5746f86234.webp",
     "version": "28.0.1",
     "system": "iOS 14.0",
-    "fileSize": "631,8 МБ",
-    "screenshots": [
-      "media/catalog/1367959794/iphone-01-3a4f051702.webp",
-      "media/catalog/1367959794/iphone-02-7a77e815a8.webp",
-      "media/catalog/1367959794/iphone-03-2f9f823ba0.webp",
-      "media/catalog/1367959794/iphone-04-66cf8c6445.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d3/5b/49/d35b496d-6398-4c74-12fd-e6694dd70c1e/AppIcon-0-1x_U007epad-0-1-85-220-0.png/512x512bb.jpg",
-    "metadataSource": "https://apps.apple.com/ru/app/%D0%B3%D0%BE%D1%81%D1%83%D1%81%D0%BB%D1%83%D0%B3%D0%B8/id1367959794?uo=4",
-    "sizeSource": "https://apps.apple.com/ru/app/%D0%B3%D0%BE%D1%81%D1%83%D1%81%D0%BB%D1%83%D0%B3%D0%B8/id1367959794?uo=4",
-    "screenshotSource": "https://apps.apple.com/ru/app/%D0%B3%D0%BE%D1%81%D1%83%D1%81%D0%BB%D1%83%D0%B3%D0%B8/id1367959794?uo=4",
-    "catalogReference": "https://appsget.ru/apps/gosuslugi"
+    "fileSize": "631,8 МБ"
   },
   {
     "id": "1566096745",
@@ -3338,19 +1537,7 @@
     "img": "media/catalog/1566096745/icon-0d9dc960fd.webp",
     "version": "2.24.0",
     "system": "iOS 14.0",
-    "fileSize": "85,6 МБ",
-    "screenshots": [
-      "media/catalog/1566096745/iphone-01-45ef20405f.webp",
-      "media/catalog/1566096745/iphone-02-824bc7c49d.webp",
-      "media/catalog/1566096745/iphone-03-ad22fc712a.webp",
-      "media/catalog/1566096745/iphone-04-53e41d4001.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a5/2d/69/a52d692c-7b26-4b1a-2402-db3ae4f18d3a/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
-    "metadataSource": "https://apps.apple.com/ru/app/%D0%B3%D0%BE%D1%81%D0%BA%D0%BB%D1%8E%D1%87/id1566096745?uo=4",
-    "sizeSource": "https://apps.apple.com/ru/app/%D0%B3%D0%BE%D1%81%D0%BA%D0%BB%D1%8E%D1%87/id1566096745?uo=4",
-    "screenshotSource": "https://apps.apple.com/ru/app/%D0%B3%D0%BE%D1%81%D0%BA%D0%BB%D1%8E%D1%87/id1566096745?uo=4",
-    "catalogReference": "https://appsget.ru/apps/gosklyuch"
+    "fileSize": "85,6 МБ"
   },
   {
     "id": "1286819946",
@@ -3361,22 +1548,7 @@
     "img": "media/catalog/1286819946/icon-0aaec712bd.webp",
     "version": "1.91",
     "system": "iOS 15.1",
-    "fileSize": "49,6 МБ",
-    "screenshots": [
-      "media/catalog/1286819946/iphone-01-7c84c2845e.webp",
-      "media/catalog/1286819946/iphone-02-f86cb52ed6.webp",
-      "media/catalog/1286819946/iphone-03-67720e0556.webp",
-      "media/catalog/1286819946/iphone-04-1bd2766e45.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/4f/32/42/4f3242ca-9efd-473b-a5de-d84d0b53c3c8/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x512bb.jpg",
-    "metadataSource": "https://apps.apple.com/ru/app/%D0%BD%D0%B0%D0%BB%D0%BE%D0%B3%D0%B8-%D1%84%D0%BB/id1286819946?uo=4",
-    "sizeSource": "https://apps.apple.com/ru/app/%D0%BD%D0%B0%D0%BB%D0%BE%D0%B3%D0%B8-%D1%84%D0%BB/id1286819946?uo=4",
-    "screenshotSource": "https://apps.apple.com/ru/app/%D0%BD%D0%B0%D0%BB%D0%BE%D0%B3%D0%B8-%D1%84%D0%BB/id1286819946?uo=4",
-    "catalogReference": "https://appsget.ru/apps/nalogi-fl",
-    "searchAliases": [
-      "Налоги физических лиц"
-    ]
+    "fileSize": "49,6 МБ"
   },
   {
     "id": "771700826",
@@ -3387,22 +1559,7 @@
     "img": "media/catalog/771700826/icon-080f2177e9.webp",
     "version": "7.8.7",
     "system": "iOS 15.6",
-    "fileSize": "309,9 МБ",
-    "screenshots": [
-      "media/catalog/771700826/iphone-01-01b14dbcf7.webp",
-      "media/catalog/771700826/iphone-02-048b58f3a6.webp",
-      "media/catalog/771700826/iphone-03-e4ecd63ccb.webp",
-      "media/catalog/771700826/iphone-04-27b5ef0fdb.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/bc/df/e2/bcdfe215-7caf-fdfa-c2ad-29d9961e9fc1/ApplicationIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
-    "metadataSource": "https://apps.apple.com/ru/app/%D0%BF%D0%BE%D1%87%D1%82%D0%B0-%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B8/id771700826?uo=4",
-    "sizeSource": "https://apps.apple.com/ru/app/%D0%BF%D0%BE%D1%87%D1%82%D0%B0-%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B8/id771700826?uo=4",
-    "screenshotSource": "https://apps.apple.com/ru/app/%D0%BF%D0%BE%D1%87%D1%82%D0%B0-%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B8/id771700826?uo=4",
-    "catalogReference": "https://appsget.ru/apps/pochta-rossii",
-    "searchAliases": [
-      "Почта РФ"
-    ]
+    "fileSize": "309,9 МБ"
   },
   {
     "id": "477718890",
@@ -3413,19 +1570,7 @@
     "img": "media/catalog/477718890/icon-912e6a22e1.webp",
     "version": "8.74.1",
     "system": "iOS 17.0",
-    "fileSize": "461,5 МБ",
-    "screenshots": [
-      "media/catalog/477718890/iphone-01-739c3f57c6.webp",
-      "media/catalog/477718890/iphone-02-765d1b2b31.webp",
-      "media/catalog/477718890/iphone-03-bc02bf6543.webp",
-      "media/catalog/477718890/iphone-04-c7b41afb58.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/2f/8a/cc/2f8acc1f-9947-9c87-a879-0db6ce4dca97/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
-    "metadataSource": "https://apps.apple.com/ru/app/%D0%BA%D0%B8%D0%BD%D0%BE%D0%BF%D0%BE%D0%B8%D1%81%D0%BA-%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D1%8B-%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB%D1%8B-%D1%81%D0%BF%D0%BE%D1%80%D1%82/id477718890?uo=4",
-    "sizeSource": "https://apps.apple.com/ru/app/%D0%BA%D0%B8%D0%BD%D0%BE%D0%BF%D0%BE%D0%B8%D1%81%D0%BA-%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D1%8B-%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB%D1%8B-%D1%81%D0%BF%D0%BE%D1%80%D1%82/id477718890?uo=4",
-    "screenshotSource": "https://apps.apple.com/ru/app/%D0%BA%D0%B8%D0%BD%D0%BE%D0%BF%D0%BE%D0%B8%D1%81%D0%BA-%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D1%8B-%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB%D1%8B-%D1%81%D0%BF%D0%BE%D1%80%D1%82/id477718890?uo=4",
-    "catalogReference": "https://appsget.ru/apps/kinopoisk"
+    "fileSize": "461,5 МБ"
   },
   {
     "id": "6737597349",
@@ -3436,19 +1581,7 @@
     "img": "media/catalog/6737597349/icon-00ae8f04da.webp",
     "version": "2.10.0",
     "system": "iOS 15.0",
-    "fileSize": "79,1 МБ",
-    "screenshots": [
-      "media/catalog/6737597349/iphone-01-6d78c03787.webp",
-      "media/catalog/6737597349/iphone-02-966fe56c2c.webp",
-      "media/catalog/6737597349/iphone-03-467beed077.webp",
-      "media/catalog/6737597349/iphone-04-a1628ca79c.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/e9/96/c6/e996c645-b729-ad27-a258-908a14337455/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
-    "metadataSource": "https://apps.apple.com/ru/app/deepseek-ai-%D0%B0%D1%81%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BD%D1%82/id6737597349?uo=4",
-    "sizeSource": "https://apps.apple.com/ru/app/deepseek-ai-%D0%B0%D1%81%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BD%D1%82/id6737597349?uo=4",
-    "screenshotSource": "https://apps.apple.com/ru/app/deepseek-ai-%D0%B0%D1%81%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BD%D1%82/id6737597349?uo=4",
-    "catalogReference": "https://appsget.ru/apps/deepseek"
+    "fileSize": "79,1 МБ"
   },
   {
     "id": "1668000334",
@@ -3459,19 +1592,7 @@
     "img": "media/catalog/1668000334/icon-a93101bff8.webp",
     "version": "26.47.0",
     "system": "iOS 18.0",
-    "fileSize": "199,6 МБ",
-    "screenshots": [
-      "media/catalog/1668000334/iphone-01-008011503e.webp",
-      "media/catalog/1668000334/iphone-02-75bfde1686.webp",
-      "media/catalog/1668000334/iphone-03-ac135faa2b.webp",
-      "media/catalog/1668000334/iphone-04-7b93ec0ead.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/da/69/a0/da69a036-7c0b-7116-3085-c81718511320/AppIcon-0-0-1x_U007epad-0-0-0-1-0-85-220.png/512x512bb.jpg",
-    "metadataSource": "https://apps.apple.com/ru/app/perplexity-%D0%B8%D0%B8-%D0%BF%D0%BE%D0%B8%D1%81%D0%BA-%D0%B8-%D1%87%D0%B0%D1%82/id1668000334?uo=4",
-    "sizeSource": "https://apps.apple.com/ru/app/perplexity-%D0%B8%D0%B8-%D0%BF%D0%BE%D0%B8%D1%81%D0%BA-%D0%B8-%D1%87%D0%B0%D1%82/id1668000334?uo=4",
-    "screenshotSource": "https://apps.apple.com/ru/app/perplexity-%D0%B8%D0%B8-%D0%BF%D0%BE%D0%B8%D1%81%D0%BA-%D0%B8-%D1%87%D0%B0%D1%82/id1668000334?uo=4",
-    "catalogReference": "https://appsget.ru/apps/perplexity-ai"
+    "fileSize": "199,6 МБ"
   },
   {
     "id": "1479649251",
@@ -3482,19 +1603,7 @@
     "img": "media/catalog/1479649251/icon-2219aebc7e.webp",
     "version": "1.21.18",
     "system": "iOS 13.0",
-    "fileSize": "1,5 ГБ",
-    "screenshots": [
-      "media/catalog/1479649251/iphone-01-88650f033d.webp",
-      "media/catalog/1479649251/iphone-02-bfccec1b85.webp",
-      "media/catalog/1479649251/iphone-03-9d6ffc778b.webp",
-      "media/catalog/1479649251/iphone-04-a9850a0bc9.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/80/cf/3a/80cf3a83-3861-63e3-9d8a-82b757eb4bbc/Icon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
-    "metadataSource": "https://apps.apple.com/us/app/dji-fly/id1479649251?uo=4",
-    "sizeSource": "https://apps.apple.com/us/app/dji-fly/id1479649251?uo=4",
-    "screenshotSource": "https://apps.apple.com/us/app/dji-fly/id1479649251?uo=4",
-    "catalogReference": "https://appsget.ru/apps/dji-fly"
+    "fileSize": "1,5 ГБ"
   },
   {
     "id": "561350520",
@@ -3505,19 +1614,7 @@
     "img": "media/catalog/561350520/icon-5e978ca93c.webp",
     "version": "13.45",
     "system": "iOS 26.0",
-    "fileSize": "308,3 МБ",
-    "screenshots": [
-      "media/catalog/561350520/iphone-01-fed08e8bf6.webp",
-      "media/catalog/561350520/iphone-02-669789893d.webp",
-      "media/catalog/561350520/iphone-03-0146d3acc6.webp",
-      "media/catalog/561350520/iphone-04-345e48eac3.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/b5/38/7c/b5387c0a-a48d-01d6-52c7-477723a34959/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
-    "metadataSource": "https://apps.apple.com/us/app/gopro-quik/id561350520?uo=4",
-    "sizeSource": "https://apps.apple.com/us/app/gopro-quik/id561350520?uo=4",
-    "screenshotSource": "https://apps.apple.com/us/app/gopro-quik/id561350520?uo=4",
-    "catalogReference": "https://appsget.ru/apps/gopro-quik"
+    "fileSize": "308,3 МБ"
   },
   {
     "id": "1525373602",
@@ -3528,18 +1625,7 @@
     "img": "media/catalog/1525373602/icon-1226ea8bad.webp",
     "version": "2.18",
     "system": "iOS 15.4",
-    "fileSize": "98,5 МБ",
-    "screenshots": [
-      "media/catalog/1525373602/iphone-01-dd63487d7b.webp",
-      "media/catalog/1525373602/iphone-02-d2fa157755.webp",
-      "media/catalog/1525373602/iphone-03-6da855755c.webp",
-      "media/catalog/1525373602/iphone-04-01b7cffb75.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/45/41/5a/45415a77-7996-9760-9add-ac3a6c969159/VPN-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
-    "metadataSource": "https://apps.apple.com/us/app/adguard-vpn-free-your-privacy/id1525373602?uo=4",
-    "sizeSource": "https://apps.apple.com/us/app/adguard-vpn-free-your-privacy/id1525373602?uo=4",
-    "screenshotSource": "https://apps.apple.com/us/app/adguard-vpn-free-your-privacy/id1525373602?uo=4"
+    "fileSize": "98,5 МБ"
   },
   {
     "id": "6476628951",
@@ -3550,18 +1636,7 @@
     "img": "media/catalog/6476628951/icon-b7f8f9064d.webp",
     "version": "2.4.7",
     "system": "iOS 16.0",
-    "fileSize": "139,22 МБ",
-    "screenshots": [
-      "media/catalog/6476628951/iphone-01-cb7b397d7a.webp",
-      "media/catalog/6476628951/iphone-02-2796ddc2fb.webp",
-      "media/catalog/6476628951/iphone-03-bbb737bf38.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/cb704f7a92736ea7dda8a4a51bef7234/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x0w.png",
-    "metadataSource": "https://appshunter.io/ios/app/id6476628951",
-    "sizeSource": "https://appshunter.io/ios/app/id6476628951",
-    "screenshotSource": "https://appshunter.io/ios/app/id6476628951",
-    "catalogReference": "https://appsget.ru/apps/v2raytun"
+    "fileSize": "139,22 МБ"
   },
   {
     "id": "6801144026",
@@ -3572,25 +1647,7 @@
     "img": "media/catalog/6801144026/icon-0a7f4ac045.webp",
     "version": "1.2.0",
     "system": "iOS 17.0",
-    "fileSize": "54,5 МБ",
-    "screenshots": [
-      "media/catalog/6801144026/iphone-01-0a6fa5c488.webp",
-      "media/catalog/6801144026/iphone-02-ab950e0bb0.webp",
-      "media/catalog/6801144026/iphone-03-0195a4f6e0.webp",
-      "media/catalog/6801144026/iphone-04-5204e6eb7a.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://cdn3.appshunter.io/i/Purple211/5ee6a6ed0543baed289f401659451426/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x0w.png",
-    "metadataSource": "https://appshunter.io/ios/app/id6801144026",
-    "sizeSource": "https://appshunter.io/ios/app/id6801144026",
-    "screenshotSource": "https://appshunter.io/ios/app/id6801144026",
-    "searchAliases": [
-      "RStudio",
-      "Рутуб Студия"
-    ],
-    "storeStatus": "unavailable-ru",
-    "evidence": "https://rutube.ru/rutube.studio/",
-    "catalogReference": "https://apyo.store/catalog/rutube-studio"
+    "fileSize": "54,5 МБ"
   },
   {
     "id": "1563419339",
@@ -3601,25 +1658,7 @@
     "img": "media/catalog/1563419339/icon-dff9c4b6ac.webp",
     "version": "3.92.0",
     "system": "iOS 16.0",
-    "fileSize": "588,7 МБ",
-    "screenshots": [
-      "media/catalog/1563419339/iphone-01-b1dcf0c8b8.webp",
-      "media/catalog/1563419339/iphone-02-73ae305663.webp",
-      "media/catalog/1563419339/iphone-03-65ebaae59f.webp",
-      "media/catalog/1563419339/iphone-04-1e045f7a17.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6f/24/10/6f2410ce-5670-adac-28ab-10652ea21480/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.webp",
-    "metadataSource": "https://appshunter.io/ios/app/id1563419339",
-    "sizeSource": "https://appshunter.io/ios/app/id1563419339",
-    "screenshotSource": "https://appsrankings.com/ru/app/1563419339/vk-pochta-pochtovyj-klient",
-    "searchAliases": [
-      "VK Mail",
-      "ВК Почта"
-    ],
-    "storeStatus": "unavailable-ru",
-    "evidence": "https://help.mail.ru/vkmail/app_ios/",
-    "catalogReference": "https://apyo.store/catalog/vk-mail"
+    "fileSize": "588,7 МБ"
   },
   {
     "id": "6789069556",
@@ -3630,26 +1669,7 @@
     "img": "media/catalog/6789069556/icon-1005938986.webp",
     "version": "2.1",
     "system": "iOS 15.0",
-    "fileSize": "186,1 МБ",
-    "screenshots": [
-      "media/catalog/6789069556/iphone-01-6be206c664.webp",
-      "media/catalog/6789069556/iphone-02-9d06db9ec7.webp",
-      "media/catalog/6789069556/iphone-03-70aa2ad867.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://apyo.store/api/icons/48a49027f8b0955c979afe4f5e8bc1e0e09fc84e9a915ab3d8f6563e2c13b899",
-    "metadataSource": "https://appshunter.io/ios/app/id6789069556",
-    "sizeSource": "https://appshunter.io/ios/app/id6789069556",
-    "screenshotSource": "https://appleinsider.ru/obzory-prilozhenij/kak-skachat-sberkids-na-iphone-novoe-prilozhenie-speakaboo-poyavilos-v-app-store.html",
-    "searchAliases": [
-      "Сбер Кидс",
-      "СберКидс",
-      "SpeakaBoo",
-      "SberKids"
-    ],
-    "storeStatus": "removed",
-    "evidence": "https://appleinsider.ru/obzory-prilozhenij/kak-skachat-sberkids-na-iphone-novoe-prilozhenie-speakaboo-poyavilos-v-app-store.html",
-    "screenshotNote": "Кадры банковского интерфейса СберKids на iPhone из обзора SpeakaBoo."
+    "fileSize": "186,1 МБ"
   },
   {
     "id": "520797969",
@@ -3660,21 +1680,7 @@
     "img": "media/catalog/520797969/icon-6df3f55d38.webp",
     "version": "8.23",
     "system": "iOS 17.0",
-    "fileSize": "313,5 МБ",
-    "screenshots": [
-      "media/catalog/520797969/iphone-01-7be5b17d65.webp",
-      "media/catalog/520797969/iphone-02-1e85181092.webp",
-      "media/catalog/520797969/iphone-03-1da3589ca3.webp",
-      "media/catalog/520797969/iphone-04-69d313691f.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/18/f0/24/18f02417-4873-3c47-0289-26d43dd65103/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-85-220.png/512x512bb.jpg",
-    "metadataSource": "https://apps.apple.com/ru/app/id520797969",
-    "sizeSource": "https://apps.apple.com/ru/app/id520797969",
-    "screenshotSource": "https://apps.apple.com/ru/app/id520797969",
-    "searchAliases": [
-      "Яндекс Музыка"
-    ]
+    "fileSize": "313,5 МБ"
   },
   {
     "id": "6443391664",
@@ -3685,21 +1691,7 @@
     "img": "media/catalog/6443391664/icon-5213810fc4.webp",
     "version": "2.96.0",
     "system": "iOS 16.0",
-    "fileSize": "242,1 МБ",
-    "screenshots": [
-      "media/catalog/6443391664/iphone-01-701e45846e.webp",
-      "media/catalog/6443391664/iphone-02-c4742ff7cb.webp",
-      "media/catalog/6443391664/iphone-03-5996ede131.webp",
-      "media/catalog/6443391664/iphone-04-1fc5e9560e.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2d/6e/58/2d6e58e3-f79f-6779-c053-20deb57d0759/ProductionAppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
-    "metadataSource": "https://apps.apple.com/ru/app/id6443391664",
-    "sizeSource": "https://apps.apple.com/ru/app/id6443391664",
-    "screenshotSource": "https://apps.apple.com/ru/app/id6443391664",
-    "searchAliases": [
-      "Яндекс Книги"
-    ]
+    "fileSize": "242,1 МБ"
   },
   {
     "id": "455705533",
@@ -3710,21 +1702,7 @@
     "img": "media/catalog/455705533/icon-3646136d29.webp",
     "version": "26.12.2",
     "system": "iOS 16.0",
-    "fileSize": "279,3 МБ",
-    "screenshots": [
-      "media/catalog/455705533/iphone-01-420b4cb47e.webp",
-      "media/catalog/455705533/iphone-02-bb49e9c292.webp",
-      "media/catalog/455705533/iphone-03-77124a32f5.webp",
-      "media/catalog/455705533/iphone-04-b5ff1dd96a.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/55/ed/c7/55edc7a3-4877-ef7c-9868-900091c98660/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
-    "metadataSource": "https://apps.apple.com/ru/app/id455705533",
-    "sizeSource": "https://apps.apple.com/ru/app/id455705533",
-    "screenshotSource": "https://apps.apple.com/ru/app/id455705533",
-    "searchAliases": [
-      "Иви"
-    ]
+    "fileSize": "279,3 МБ"
   },
   {
     "id": "1010648429",
@@ -3735,21 +1713,7 @@
     "img": "media/catalog/1010648429/icon-356bb99cff.webp",
     "version": "6.55.0",
     "system": "iOS 15.0",
-    "fileSize": "193,8 МБ",
-    "screenshots": [
-      "media/catalog/1010648429/iphone-01-91de062e46.webp",
-      "media/catalog/1010648429/iphone-02-e9b5664b89.webp",
-      "media/catalog/1010648429/iphone-03-d1cc078ec8.webp",
-      "media/catalog/1010648429/iphone-04-7bc01f554f.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/02/79/be/0279be5f-867b-25a9-5847-c137093b82ea/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x512bb.jpg",
-    "metadataSource": "https://apps.apple.com/ru/app/id1010648429",
-    "sizeSource": "https://apps.apple.com/ru/app/id1010648429",
-    "screenshotSource": "https://apps.apple.com/ru/app/id1010648429",
-    "searchAliases": [
-      "Tele2"
-    ]
+    "fileSize": "193,8 МБ"
   },
   {
     "id": "580243869",
@@ -3760,25 +1724,6 @@
     "img": "media/catalog/580243869/icon-156ce179a7.webp",
     "version": "4.10.2",
     "system": "iOS 10.0",
-    "fileSize": "99 МБ",
-    "screenshots": [
-      "media/catalog/580243869/iphone-01-612539e57f.webp",
-      "media/catalog/580243869/iphone-02-2aaa486696.webp",
-      "media/catalog/580243869/iphone-03-29b9bb6af2.webp",
-      "media/catalog/580243869/iphone-04-d9c1f064c2.webp"
-    ],
-    "catalogOnly": true,
-    "iconSource": "https://ruappstore.com/storage/catalog/01m3v7nvrr46q9mkc77ga4tqdr/icon-iupk2gco.webp",
-    "metadataSource": "https://ruappstore.com/apps/aeroflot",
-    "sizeSource": "https://ruappstore.com/apps/aeroflot",
-    "screenshotSource": "https://ruappstore.com/apps/aeroflot",
-    "searchAliases": [
-      "Aeroflot",
-      "Аэрофлот Бонус"
-    ],
-    "storeStatus": "removed",
-    "evidence": "https://www.aeroflot.ru/mobile/",
-    "detailsNote": "Архивная версия. Для iPhone авиакомпания предлагает веб-приложение.",
-    "catalogReference": "https://aeroflot.appstor.io/ru/"
+    "fileSize": "99 МБ"
   }
 ]
