@@ -56,19 +56,23 @@ jobs:
         run: |
           stage="$RUNNER_TEMP/ahmedov-app-frontend"
           published="$RUNNER_TEMP/published-products.json"
+          published_screenshots="$RUNNER_TEMP/published-screenshots.json"
           media="$RUNNER_TEMP/catalog-media-upload"
           previous=$(gh run list --workflow deploy-app.yml --branch master --status success --limit 1 --json headSha --jq '.[0].headSha // empty')
           if [[ -n "$previous" ]]; then
             git fetch --quiet --depth=1 origin "$previous"
             git show "$previous:app/products.json" > "$published"
+            if git cat-file -e "$previous:app/screenshots.json"; then
+              git show "$previous:app/screenshots.json" > "$published_screenshots"
+            fi
           fi
-          python3 - "$stage" "$published" "$media" <<'PYTHON'
+          python3 - "$stage" "$published" "$published_screenshots" "$media" <<'PYTHON'
           import json
           import shutil
           import sys
           from pathlib import Path
 
-          stage, published, media = map(Path, sys.argv[1:])
+          stage, published, published_screenshots, media = map(Path, sys.argv[1:])
           references = set()
           if published.is_file():
               try:
@@ -80,6 +84,9 @@ jobs:
                       for url in [app.get("img"), app.get("cover"), *app.get("screenshots", [])]:
                           if isinstance(url, str) and url.startswith("media/catalog/"):
                               references.add(url)
+          if published_screenshots.is_file():
+              for images in json.loads(published_screenshots.read_text()).values():
+                  references.update(url for url in images if url.startswith("media/catalog/"))
 
           # Existing catalog image names are content-addressed.
           for path in (stage / "media/catalog").rglob("*.webp"):
@@ -162,7 +169,7 @@ jobs:
       - name: Verify known public assets
         run: |
           stage="$RUNNER_TEMP/ahmedov-app-frontend"
-          for path in "$stage"/{index.html,style.css,catalog-ui.js,manifest.webmanifest,icons/*.png,products.json}; do
+          for path in "$stage"/{index.html,style.css,catalog-ui.js,manifest.webmanifest,icons/*.png,products.json,screenshots.json}; do
             file="${path#"$stage"/}"
             [[ -f "$path" ]] || exit 1
             curl --fail --silent --show-error --retry 3 --max-time 40 \
