@@ -439,17 +439,28 @@ function openApp(id) {
   syncProductRoute();
 }
 
-function renderInstallProgress(title, message, { pending = false, url = '' } = {}) {
+let installRetryTimer;
+
+function renderInstallProgress(title, message, { pending = false } = {}) {
   const panel = document.getElementById('install-progress');
   const link = document.getElementById('install-progress-link');
+  clearTimeout(installRetryTimer);
   panel.hidden = false;
   panel.classList.toggle('is-pending', pending);
   document.getElementById('install-progress-title').textContent = title;
   document.getElementById('install-progress-message').textContent = message;
   document.getElementById('install-progress-close').hidden = pending;
-  link.hidden = !url;
-  if (url) link.href = url;
-  else link.removeAttribute('href');
+  link.hidden = true;
+  link.removeAttribute('href');
+}
+
+function launchInstallation(url) {
+  renderInstallProgress('Запускаем установку', 'Подтвердите установку VK Мессенджера в окне iOS.');
+  const link = document.getElementById('install-progress-link');
+  link.href = url;
+  link.click();
+  // Safari may block opening the system prompt after an asynchronous request.
+  installRetryTimer = setTimeout(() => { link.hidden = false; }, 3000);
 }
 
 async function prepareVkInstallation() {
@@ -490,7 +501,7 @@ async function prepareVkInstallation() {
         !/^https:\/\/ahmedov\.online\/app\/vk-install\.php\?action=manifest&job=[a-f0-9]{32}$/.test(decodeURIComponent(url.slice(prefix.length)))) {
       throw new Error(result?.error || 'Хостинг не закончил подготовку. Повторите попытку.');
     }
-    renderInstallProgress('VK Мессенджер готов', 'Нажмите «Установить», чтобы продолжить на iPhone.', { url });
+    launchInstallation(url);
   } catch (error) {
     renderInstallProgress('Установка не готова', error.message);
   } finally {

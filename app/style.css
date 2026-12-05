@@ -324,7 +324,15 @@ body:has(#detail[open]) { overflow: hidden; }
 .install-progress-copy { flex: 1; min-width: 0; }
 .install-progress-copy strong { display: block; font-size: 15px; line-height: 1.2; }
 .install-progress-copy p { color: var(--muted); margin-top: 3px; font-size: 13px; }
-.install-progress > .primary { font-size: 13px; }
+.install-progress-retry {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--accent);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .install-progress > .icon-button { flex: none; border: 0; background: transparent; }
 @media (max-width: 780px) {
   .install-progress { position: absolute; bottom: calc(100% + 8px); left: 0; right: 0; width: auto; }
