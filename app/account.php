@@ -135,7 +135,7 @@ $action = $_GET['action'] ?? '';
 $reads = ['session', 'admin-state'];
 $publicOwnerActions = ['admin-setup', 'admin-reset', 'admin-login'];
 $ownerActions = ['admin-logout', 'admin-issue', 'admin-revoke', 'admin-update', 'admin-code', 'admin-rotate-code',
-    'admin-set-owner-code', 'admin-certificate', 'admin-remove-certificate', 'admin-vk-source'];
+    'admin-set-owner-code', 'admin-certificate', 'admin-remove-certificate', 'admin-vk-source', 'admin-ipa-source'];
 $writes = array_merge(['login', 'logout'], $publicOwnerActions, $ownerActions);
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
 if ($method === 'GET' && in_array($action, $reads, true)) {
@@ -214,14 +214,16 @@ try {
     }
 
     if ($action === 'admin-state') {
-        $data = store($root, static function (array $state): array {
+        $data = store($root, static function (array $state) use ($docroot): array {
             $owner = ownerSignedIn($state);
+            $sources = $owner ? accountIpaSources($state, $docroot) : (object) [];
             return [
                 'signed_in' => $owner,
                 'initialized' => is_string($state['owner']),
                 'code_enabled' => !empty($state['owner_code']),
                 'owner_token' => $owner ? $_SESSION['owner_token'] ?? null : null,
-                'vk_drive_id' => $owner ? $state['vk_drive_id'] ?? null : null,
+                'ipa_sources' => $sources,
+                'vk_drive_id' => $sources->{ACCOUNT_VK_APP_ID} ?? null,
                 'accounts' => $owner ? array_map('ownerAccount', array_reverse(array_values($state['accounts']))) : [],
             ];
         });
@@ -271,15 +273,25 @@ try {
         establishOwnerSession($version);
         reply(200, ['code' => codeLabel($code), 'owner_token' => $_SESSION['owner_token']]);
     }
-    if ($action === 'admin-vk-source') {
-        $source = $input['source'] ?? '';
-        $id = is_string($source) && strlen($source) <= 2048 ? driveIdFromLink(trim($source)) : null;
-        if ($id === null) reply(422, ['error' => 'Укажите ссылку Google Drive или ID файла IPA.']);
-        store($root, static function (array &$state) use ($id): void {
-            if (!ownerSignedIn($state)) reply(401, ['error' => 'Войдите в панель владельца.']);
-            $state['vk_drive_id'] = $id;
+    if ($action === 'admin-ipa-source' || $action === 'admin-vk-source') {
+        $legacy = $action === 'admin-vk-source';
+        $appId = $legacy ? ACCOUNT_VK_APP_ID : ($input['app_id'] ?? null);
+        if (!is_string($appId) || !preg_match('/\A[A-Za-z0-9_-]{1,128}\z/', $appId)) {
+            reply(422, ['error' => 'Выбери приложение из каталога.']);
+        }
+        $catalog = json_decode((string) file_get_contents(__DIR__ . '/products.json'), true, 32, JSON_THROW_ON_ERROR);
+        if (!is_array($catalog) || !in_array($appId, array_column($catalog, 'id'), true)) {
+            reply(422, ['error' => 'Приложение не найдено в каталоге.']);
+        }
+        $source = $input['source'] ?? null;
+        $remove = !$legacy && array_key_exists('source', $input) && $source === null;
+        $driveId = is_string($source) && strlen($source) <= 2048 ? driveIdFromLink(trim($source)) : null;
+        if (!$remove && $driveId === null) reply(422, ['error' => 'Укажи ссылку Google Drive или ID файла IPA.']);
+        store($root, static function (array &$state) use ($appId, $driveId): void {
+            if (!ownerSignedIn($state)) reply(401, ['error' => 'Войди в панель владельца.']);
+            setAccountIpaSource($state, $appId, $driveId);
         }, true);
-        reply(200, ['vk_drive_id' => $id]);
+        reply(200, $legacy ? ['vk_drive_id' => $driveId] : ['app_id' => $appId, 'drive_id' => $driveId]);
     }
     if ($action === 'admin-certificate' || $action === 'admin-remove-certificate') {
         $id = $input['id'] ?? '';
