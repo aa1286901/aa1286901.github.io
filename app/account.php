@@ -80,6 +80,11 @@ function publicAccount(array $account): array
     return array_intersect_key($account, array_flip(['id', 'email', 'plan', 'expires', 'revoked']));
 }
 
+function ownerAccount(array $account): array
+{
+    return publicAccount($account) + ['plan_id' => $account['plan_id'] ?? null];
+}
+
 function activeAccount(?array $account): bool
 {
     return $account !== null && !$account['revoked'] && $account['expires'] > time();
@@ -127,7 +132,7 @@ function requireFreshSession(): void
 
 $action = $_GET['action'] ?? '';
 $reads = ['session', 'admin-state'];
-$writes = ['login', 'logout', 'admin-setup', 'admin-reset', 'admin-login', 'admin-logout', 'admin-issue', 'admin-revoke'];
+$writes = ['login', 'logout', 'admin-setup', 'admin-reset', 'admin-login', 'admin-logout', 'admin-issue', 'admin-revoke', 'admin-update'];
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
 if ($method === 'GET' && in_array($action, $reads, true)) {
     $input = [];
@@ -189,7 +194,7 @@ try {
             return [
                 'signed_in' => $owner,
                 'initialized' => is_string($state['owner']),
-                'accounts' => $owner ? array_map('publicAccount', array_reverse(array_values($state['accounts']))) : [],
+                'accounts' => $owner ? array_map('ownerAccount', array_reverse(array_values($state['accounts']))) : [],
             ];
         });
         reply(200, $data);
@@ -229,10 +234,10 @@ try {
     }
     if (!store($root, 'ownerSignedIn')) reply(401, ['error' => 'Войдите в панель владельца.']);
     if ($action === 'admin-issue') {
-        $email = $input['email'] ?? '';
+        $email = is_string($input['email'] ?? null) ? trim($input['email']) : '';
         $planId = $input['plan'] ?? '';
         $plans = availablePlans();
-        if (!is_string($email) || strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)
+        if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)
             || !is_string($planId) || !isset($plans[$planId])) {
             reply(422, ['error' => 'Укажите почту клиента и тариф.']);
         }
@@ -242,6 +247,7 @@ try {
             'id' => bin2hex(random_bytes(16)),
             'email' => $email,
             'plan' => (string) $plan['title'],
+            'plan_id' => $planId,
             'expires' => time() + (int) $plan['days'] * 86400,
             'revoked' => false,
             'code_hash' => hash('sha256', $code),
@@ -250,7 +256,7 @@ try {
             if (!ownerSignedIn($state)) reply(401, ['error' => 'Войдите в панель владельца.']);
             $state['accounts'][$record['id']] = $record;
         }, true);
-        reply(201, ['code' => implode('-', str_split($code, 4)), 'account' => publicAccount($record)]);
+        reply(201, ['code' => implode('-', str_split($code, 4)), 'account' => ownerAccount($record)]);
     }
     if ($action === 'admin-revoke') {
         $id = $input['id'] ?? '';
@@ -262,6 +268,42 @@ try {
             return true;
         }, true);
         reply($found ? 200 : 404, ['ok' => $found]);
+    }
+    if ($action === 'admin-update') {
+        $id = $input['id'] ?? '';
+        $enabled = $input['enabled'] ?? null;
+        $extend = $input['extend'] ?? null;
+        $planId = $input['plan'] ?? '';
+        $expectedExpiry = $input['expires'] ?? null;
+        $plans = availablePlans();
+        if (!is_string($id) || !preg_match('/\A[a-f0-9]{32}\z/', $id)
+            || !is_bool($enabled) || !is_bool($extend) || !is_int($expectedExpiry)
+            || !is_string($planId) || ($planId !== '' && !isset($plans[$planId]))
+            || ($extend && $planId === '')) {
+            reply(422, ['error' => 'Проверьте параметры доступа.']);
+        }
+        $plan = $plans[$planId] ?? null;
+        $result = store($root, static function (array &$state) use ($id, $enabled, $extend, $plan, $expectedExpiry): array {
+            if (!ownerSignedIn($state)) return [401, ['error' => 'Войдите в панель владельца.']];
+            if (!isset($state['accounts'][$id])) return [404, ['error' => 'Пользователь не найден.']];
+            $account = $state['accounts'][$id];
+            if ($account['expires'] !== $expectedExpiry) {
+                return [409, ['error' => 'Срок уже изменился. Откройте настройки доступа снова.']];
+            }
+            $now = time();
+            if ($enabled && !$extend && $account['expires'] <= $now) {
+                return [422, ['error' => 'Чтобы открыть доступ, продлите срок тарифа.']];
+            }
+            if ($plan !== null) {
+                $account['plan'] = (string) $plan['title'];
+                $account['plan_id'] = (string) $plan['id'];
+                if ($extend) $account['expires'] = max($now, $account['expires']) + (int) $plan['days'] * 86400;
+            }
+            $account['revoked'] = !$enabled;
+            $state['accounts'][$id] = $account;
+            return [200, ['account' => ownerAccount($account)]];
+        }, true);
+        reply(...$result);
     }
 } catch (Throwable $error) {
     error_log('ahmedov account: ' . get_class($error));
