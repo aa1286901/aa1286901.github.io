@@ -19,19 +19,6 @@ header('Cache-Control: private, no-store');
 header('Referrer-Policy: no-referrer');
 header('X-Content-Type-Options: nosniff');
 
-function vkConfig(string $root): ?array
-{
-    $keys = ['client_id', 'client_secret', 'refresh_token', 'ipa_id'];
-    $file = $root . '/drive-config.json';
-    if (!is_file($file) || is_link($file) || ((int) fileperms($file) & 077) !== 0) return null;
-    $config = json_decode((string) file_get_contents($file), true);
-    foreach ($keys as $key) {
-        if (!is_string($config[$key] ?? null) || $config[$key] === '') return null;
-    }
-    if (!validDriveId($config['ipa_id'])) return null;
-    return $config;
-}
-
 function driveAccessToken(array $config): string
 {
     $curl = curl_init('https://oauth2.googleapis.com/token');
@@ -120,12 +107,6 @@ function vkJobHasAccess(string $root, array $binding): bool
     });
 }
 
-function vkSourceId(array $state, ?array $config): ?string
-{
-    $id = $state['vk_drive_id'] ?? $config['ipa_id'] ?? null;
-    return validDriveId($id) ? $id : null;
-}
-
 $docroot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
 if ($docroot === false) respond(503, ['error' => 'Хранилище подготовки недоступно.']);
 $root = dirname($docroot) . '/.ahmedov-vk-install';
@@ -139,8 +120,8 @@ if ($method === 'GET' && $action === 'availability') {
         $configured = extension_loaded('curl') && function_exists('openssl_cms_verify')
             && function_exists('simplexml_load_string');
         $config = vkConfig($root);
-        $source = is_dir($accounts) ? store($accounts, static fn(array $state) => vkSourceId($state, $config)) :
-            vkSourceId([], $config);
+        $source = is_dir($accounts) ? store($accounts, static fn(array $state) => catalogDriveSources($state, $config)[VK_CATALOG_ID] ?? null) :
+            catalogDriveSources([], $config)[VK_CATALOG_ID] ?? null;
         respond(200, ['available' => $configured && $source !== null]);
     } catch (Throwable) {
         respond(200, ['available' => false]);
@@ -210,11 +191,12 @@ try {
         if (certificateFolder($accounts, $certificate) === null) {
             respond(403, ['error' => 'Владелец ещё не назначил комплект подписи.']);
         }
-        $sourceId = vkSourceId($state, $config);
-        if ($sourceId === null) respond(503, ['error' => 'Для VK Мессенджера ещё не указан IPA в Google Drive.']);
-        return [$certificate, $sourceId, $account['active_session']];
+        $driveSource = catalogDriveSources($state, $config)[VK_CATALOG_ID] ?? null;
+        if ($driveSource === null) respond(503, ['error' => 'Для VK Мессенджера ещё не указан IPA в Google Drive.']);
+        return [$certificate, $driveSource, $account['active_session']];
     });
-    [$certificate, $sourceId, $session] = $entitlement;
+    [$certificate, $driveSource, $session] = $entitlement;
+    $sourceId = $driveSource['id'];
 
     privateFolder($root);
     $lock = fopen($root . '/lock', 'c');
@@ -275,6 +257,7 @@ try {
     } else {
         $url = 'https://drive.usercontent.google.com/download?' . http_build_query([
             'id' => $sourceId, 'export' => 'download', 'confirm' => 't',
+            'resourcekey' => $driveSource['resource_key'] ?? null,
         ]);
         vkDownload($url, $source, VK_IPA_BYTES, 115);
     }

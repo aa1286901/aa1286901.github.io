@@ -11,7 +11,10 @@ const securityMessage = get('owner-security-message');
 const clientCodeMessage = get('client-code-message');
 const certificateForm = get('client-certificate-form');
 const certificateMessage = get('client-certificate-message');
-const vkSourceForm = get('owner-vk-source');
+const sourceList = get('catalog-source-list');
+const sourceSearch = get('catalog-source-search');
+const sourceCategory = get('catalog-source-category');
+const sourceFeedback = get('catalog-source-message');
 const ownerCredential = get('owner-password');
 const link = new URLSearchParams(location.hash.slice(1));
 const setupToken = link.get('setup');
@@ -20,6 +23,8 @@ let settingUp = false;
 let accounts = [];
 let plans;
 let editing;
+let catalogProducts;
+let catalogSources = {};
 let ownerToken;
 let ownerCodeMode = false;
 let codeRequest = 0;
@@ -129,11 +134,14 @@ async function refresh() {
 
   if (signedIn) {
     await loadPlans();
-    vkSourceForm.elements.source.value = state.vk_drive_id ?? '';
+    catalogSources = state.catalog_sources ?? {};
+    loadSourceCatalog().catch(error => { sourceFeedback.textContent = error.message; });
     accounts = state.accounts;
     renderAccounts();
   } else {
     accounts = [];
+    catalogSources = {};
+    sourceList.replaceChildren();
     get('owner-accounts').replaceChildren();
     clearIssuedCode();
     get('owner-generated-code').value = '';
@@ -319,15 +327,115 @@ get('client-remove-certificate').addEventListener('click', event => {
   });
 });
 
-vkSourceForm.addEventListener('submit', event => {
-  event.preventDefault();
-  const feedback = get('vk-source-message');
-  perform(vkSourceForm.querySelector('button'), feedback, async () => {
-    const { vk_drive_id } = await request('admin-vk-source', { source: vkSourceForm.elements.source.value });
-    vkSourceForm.elements.source.value = vk_drive_id;
-    feedback.textContent = 'Источник IPA сохранён.';
+function sourceLink(source) {
+  if (!source) return '';
+  const url = new URL('https://drive.google.com/file/d/' + encodeURIComponent(source.id) + '/view');
+  if (source.resource_key) url.searchParams.set('resourcekey', source.resource_key);
+  return url.href;
+}
+
+function sourceRow(product) {
+  const row = document.createElement('details');
+  const summary = document.createElement('summary');
+  const title = document.createElement('span');
+  const status = document.createElement('small');
+  row.className = 'owner-source-app';
+  title.textContent = product.title;
+  summary.append(title, status);
+  row.append(summary);
+  const template = get('catalog-source-row').content.cloneNode(true);
+  const form = template.querySelector('form');
+  const input = form.elements.source;
+  const feedback = form.querySelector('[role="status"]');
+  const save = form.querySelector('[type="submit"]');
+  const remove = form.querySelector('[type="button"]');
+  input.id = 'catalog-source-' + product.id;
+  form.querySelector('label').htmlFor = input.id;
+  row.append(template);
+
+  function syncSource(source) {
+    input.value = sourceLink(source);
+    status.textContent = source ? 'Ссылка добавлена' : 'Без ссылки';
+    status.classList.toggle('accent', Boolean(source));
+    remove.hidden = !source;
+  }
+  async function submit(value, button) {
+    if (save.disabled || remove.disabled) return;
+    const other = button === save ? remove : save;
+    other.disabled = true;
+    input.readOnly = true;
+    try {
+      await perform(button, feedback, async () => {
+        const { source } = await request('admin-catalog-source', { id: product.id, source: value });
+        if (!ownerToken) return;
+        catalogSources[product.id] = source;
+        syncSource(source);
+        if (!row.isConnected) renderSourceCatalog();
+        feedback.textContent = source ? 'Ссылка сохранена.' : 'Ссылка удалена.';
+      });
+    } finally {
+      other.disabled = false;
+      input.readOnly = false;
+    }
+  }
+  syncSource(catalogSources[product.id]);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    submit(input.value.trim(), save);
   });
-});
+  remove.addEventListener('click', () => {
+    if (window.confirm('Удалить ссылку для «' + product.title + '»?')) submit(null, remove);
+  });
+  return row;
+}
+
+const sourceCollator = new Intl.Collator(['en', 'ru'], { sensitivity: 'base', numeric: true });
+
+function renderSourceCatalog() {
+  if (!catalogProducts || !ownerToken) return;
+  const query = sourceSearch.value.trim().toLowerCase();
+  const chosen = sourceCategory.value;
+  const groups = new Map();
+  for (const product of catalogProducts) {
+    if ((chosen && chosen !== product.category) || !product.title.toLowerCase().includes(query)) continue;
+    if (!groups.has(product.category)) groups.set(product.category, []);
+    groups.get(product.category).push(product);
+  }
+  const categories = [...new Set([...Object.keys(catalogCategories), ...groups.keys()])];
+  const sections = [];
+  for (const id of categories) {
+    if (!groups.has(id)) continue;
+    const products = groups.get(id).sort((a, b) => sourceCollator.compare(a.title, b.title));
+    const section = document.createElement('details');
+    const heading = document.createElement('summary');
+    section.className = 'owner-source-category';
+    heading.textContent = (catalogCategories[id]?.[0] ?? id) + ' · ' + products.length;
+    section.append(heading, ...products.map(sourceRow));
+    section.open = Boolean(query || chosen);
+    sections.push(section);
+  }
+  sourceList.replaceChildren(...sections);
+  sourceFeedback.textContent = sections.length ? '' : 'Приложения не найдены.';
+}
+
+async function loadSourceCatalog() {
+  if (!catalogProducts) {
+    sourceFeedback.textContent = 'Загрузка приложений…';
+    const response = await fetch('products.json', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Не удалось загрузить приложения каталога.');
+    const data = await response.json();
+    if (!Array.isArray(data)) throw new Error('Не удалось загрузить приложения каталога.');
+    catalogProducts = data;
+    const ids = new Set(data.map(product => product.category));
+    const keys = [...new Set([...Object.keys(catalogCategories), ...ids])];
+    sourceCategory.replaceChildren(new Option('Все категории', ''), ...keys.filter(id => ids.has(id))
+      .map(id => new Option(catalogCategories[id]?.[0] ?? id, id)));
+  }
+  renderSourceCatalog();
+}
+
+sourceSearch.addEventListener('input', renderSourceCatalog);
+sourceCategory.addEventListener('change', renderSourceCatalog);
 
 function loadClientCode(account) {
   const version = ++codeRequest;

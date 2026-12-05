@@ -33,17 +33,7 @@ const tabs = {
   profile: ['Профиль', 'user'],
 };
 
-const categories = {
-  banks: ['Банки', 'wallet'],
-  finance: ['Финансы', 'chart'],
-  transport: ['Транспорт', 'car'],
-  services: ['Сервисы', 'bag'],
-  business: ['Для бизнеса', 'briefcase'],
-  media: ['Видео и музыка', 'play'],
-  social: ['Соцсети', 'chat'],
-  'ai-vpn': ['ИИ и VPN', 'spark'],
-  games: ['Игры', 'gamepad'],
-};
+const categories = catalogCategories;
 const titleCollator = new Intl.Collator('ru', { sensitivity: 'accent', numeric: true });
 const vkMessengerId = '1441659687';
 const vkInstallEndpoint = 'vk-install.php';
