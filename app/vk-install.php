@@ -302,7 +302,7 @@ try {
 } catch (Throwable $error) {
     error_log('VK installation: ' . get_class($error) . ': ' . $error->getMessage());
     $message = match (true) {
-        $error instanceof FlareFailure => 'FlareStore не подтвердил подпись.',
+        $error instanceof FlareFailure => 'Не удалось подписать приложение.',
         $error->getMessage() === 'Drive input download failed' => 'Google Drive не отдал IPA. Проверьте ссылку и доступ к файлу.',
         $error->getMessage() === 'Unexpected VK IPA' => 'В Google Drive указан другой IPA. Нужен VK Мессенджер 1.307 без ipaDuck.',
         default => 'Сервер не смог подготовить установку.',
