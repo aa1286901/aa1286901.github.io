@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Панель владельца · ahmedov.apps</title>
+  <link rel="stylesheet" href="asset.php?file=style.css">
+  <script src="account-admin.js" defer></script>
+</head>
+<body>
+  <main class="account admin-account">
+    <h1>Коды доступа</h1>
+    <p id="owner-message" class="account-form-error" role="status"></p>
+    <section class="account-access" id="owner-auth" hidden>
+      <h2 id="owner-auth-title">Вход владельца</h2>
+      <form id="owner-login" class="account-code-form">
+        <label for="owner-password">Пароль</label>
+        <input id="owner-password" name="password" type="password" minlength="12" maxlength="72" autocomplete="current-password" required>
+        <button class="primary" type="submit" id="owner-submit">Войти</button>
+      </form>
+    </section>
+    <section class="account-access" id="owner-issue" hidden>
+      <h2>Выдать код</h2>
+      <p class="muted">Выдавай код после подтверждения оплаты. Срок доступа отсчитывается с момента выдачи.</p>
+      <form id="issue-form" class="account-code-form">
+        <label for="buyer-email">Почта клиента</label>
+        <input id="buyer-email" name="email" type="email" maxlength="254" required>
+        <label for="buyer-plan">Тариф</label>
+        <select id="buyer-plan" name="plan" required></select>
+        <button class="primary" type="submit">Выдать код</button>
+      </form>
+      <div id="issued-code" class="account-code-form" hidden>
+        <label for="owner-code">Код клиента</label>
+        <input id="owner-code" type="text" readonly>
+        <button id="copy-code" type="button" class="primary">Скопировать код</button>
+      </div>
+      <div class="account-access-links"><button type="button" id="owner-logout">Выйти</button></div>
+    </section>
+    <section class="account-access" id="owner-list" hidden>
+      <h2>Выданные коды</h2>
+      <ul id="owner-accounts" class="owner-accounts"></ul>
+    </section>
+  </main>
+</body>
+</html>

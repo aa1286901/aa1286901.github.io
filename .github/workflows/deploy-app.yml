@@ -169,7 +169,7 @@ jobs:
       - name: Verify known public assets
         run: |
           stage="$RUNNER_TEMP/ahmedov-app-frontend"
-          for path in "$stage"/{index.html,style.css,catalog-ui.js,manifest.webmanifest,icons/*.png,products.json,screenshots.json}; do
+          for path in "$stage"/{index.html,style.css,catalog-ui.js,manifest.webmanifest,icons/*.png,products.json,screenshots.json,plans.json,account-admin.html,account-admin.js}; do
             file="${path#"$stage"/}"
             [[ -f "$path" ]] || exit 1
             curl --fail --silent --show-error --retry 3 --max-time 40 \

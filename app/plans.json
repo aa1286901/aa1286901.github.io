@@ -1,0 +1,9 @@
+{
+  "currency": "RUB",
+  "plans": [
+    { "id": "month", "title": "1 месяц", "months": 1, "days": 30, "price": 399 },
+    { "id": "quarter", "title": "3 месяца", "months": 3, "days": 90, "price": 599 },
+    { "id": "half-year", "title": "6 месяцев", "months": 6, "days": 180, "price": 899 },
+    { "id": "year", "title": "12 месяцев", "months": 12, "days": 365, "price": 1199 }
+  ]
+}

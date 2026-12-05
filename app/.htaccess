@@ -4,7 +4,7 @@ RewriteRule ^([0-9]+)/app\.ipa$ app.php?id=$1 [L,QSA]
 RewriteRule ^([0-9]+)/install\.plist$ install.php?id=$1 [L,QSA]
 
 <IfModule mod_headers.c>
-    <FilesMatch "^(index\.html|catalog-ui\.js|style\.css|products\.json|screenshots\.json)$">
+    <FilesMatch "^(index\.html|catalog-ui\.js|style\.css|products\.json|screenshots\.json|plans\.json|account-admin\.(html|js))$">
         Header always set Cache-Control "no-store"
     </FilesMatch>
 </IfModule>

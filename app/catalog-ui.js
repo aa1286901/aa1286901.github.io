@@ -6,6 +6,7 @@ const glyphs = {
   home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
   bookmark: '<path d="M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4-6 4z"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9m-4 4 3 3m-6 0 2 2"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/>',
   cloud: '<path d="M7 17H6a4 4 0 0 1-.7-7.94 6.5 6.5 0 0 1 12.47 1.06A3.5 3.5 0 1 1 18.5 17H17m-5-5v9m-3-3 3 3 3-3"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
@@ -90,6 +91,12 @@ let catalogStatus = 'loading';
 let selectedApp;
 let refreshSavedView = false;
 const favorites = new Set(readPreference('ahmedov-favorites', []));
+let profileAccount;
+let profileSession;
+let planList;
+let planRequest;
+const rubles = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
+const accountDate = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeZone: 'Europe/Moscow' });
 let vkInstallInProgress = false;
 const screenshotIndex = fetch('screenshots.json', { cache: 'no-store' })
   .then(response => response.ok ? response.json() : {})
@@ -194,9 +201,23 @@ function profile() {
   const dark = document.documentElement.dataset.theme !== 'light';
   const saved = apps.filter(app => favorites.has(app.id));
   const preview = saved.slice(0, 3).map(app => appIcon(app)).join('');
-  return '<section class="account"><h1>Профиль</h1><header class="account-header">' +
-    '<span class="account-avatar">' + svg('user') + '</span><div><h2>Гостевой профиль</h2>' +
-    '<p>Избранное хранится в этом браузере.</p></div></header>' +
+  const access = profileAccount
+    ? '<section class="account-access"><span class="account-access-icon">' + svg('user') +
+      '</span><h2>Личный кабинет</h2><p class="muted">' + escapeHtml(profileAccount.email) +
+      '</p><dl class="account-entitlement"><div><dt>Тариф</dt><dd>' + escapeHtml(profileAccount.plan) +
+      '</dd></div><div><dt>Доступ до</dt><dd>' + escapeHtml(accountDate.format(profileAccount.expires * 1000)) +
+      '</dd></div></dl><div class="account-access-links"><a href="#plans">Все тарифы</a>' +
+      '<button type="button" data-account-logout>Выйти</button></div><p class="account-form-error" role="status"></p></section>'
+    : '<section class="account-access"><span class="account-access-icon">' + svg('key') +
+      '</span><h2>Вход по коду</h2><p class="muted">Введи код, который получил после оплаты.</p>' +
+      '<form class="account-code-form" id="account-code-form"><label for="account-code">Код доступа</label>' +
+      '<input id="account-code" name="code" type="password" autocomplete="current-password" autocapitalize="characters" ' +
+      'spellcheck="false" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" required>' +
+      '<button class="primary" type="submit">Войти в профиль' + svg('arrow') +
+      '</button><p class="account-form-error" role="status"></p></form>' +
+      '<div class="account-access-links"><a href="mailto:support@ahmedov.online?subject=Восстановление%20кода">Не помню код</a>' +
+      '<a href="#plans">Выбрать тариф</a></div></section>';
+  return '<section class="account"><h1>Профиль</h1>' + access +
     '<a class="library-link" href="#favorites"><span class="setting-icon">' + svg('bookmark') +
     '</span><strong>Избранное</strong><span class="library-preview" aria-hidden="true">' + preview +
     '</span><span>' + saved.length + '</span>' + svg('chevron') + '</a>' +
@@ -209,6 +230,57 @@ function profile() {
     '</section>';
 }
 
+async function accountRequest(action, input) {
+  const options = input === undefined ? { cache: 'no-store' } : {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Account-Request': '1' },
+    body: JSON.stringify(input),
+  };
+  const response = await fetch('account.php?action=' + action, options);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Личный кабинет временно недоступен.');
+  return data;
+}
+
+function loadProfileSession() {
+  if (profileSession) return;
+  profileSession = accountRequest('session').then(data => {
+    if (profileAccount !== undefined) return;
+    profileAccount = data.account;
+    if (profileAccount && route().page === 'profile') render();
+  }).catch(() => { profileSession = undefined; });
+}
+
+function planMailLink(plan) {
+  const subject = encodeURIComponent('Доступ к ahmedov.apps');
+  const body = encodeURIComponent('Здравствуйте! Хочу оформить доступ на «' + plan.title + '» за ' + rubles.format(plan.price) + '.');
+  return 'mailto:support@ahmedov.online?subject=' + subject + '&body=' + body;
+}
+
+function renderPlans() {
+  const list = planList;
+  view.innerHTML = '<section class="account"><a class="back-link" href="#profile">← Профиль</a><h1>Тарифы</h1>' +
+    '<p class="plan-intro muted">Выбери срок доступа. После подтверждения оплаты выдадим код для входа.</p>' +
+    (!list ? '<p class="muted" role="status">Загружаем тарифы…</p>' : '<fieldset class="plan-grid"><legend>Срок доступа</legend>' +
+      list.map((plan, index) => '<label class="plan-tile"><input type="radio" name="access-plan" value="' + escapeHtml(plan.id) + '"' +
+        (index === 0 ? ' checked' : '') + '><span>' + escapeHtml(plan.title) + '</span><strong>' +
+        escapeHtml(rubles.format(plan.price)) + '</strong><small>≈ ' +
+        escapeHtml(rubles.format(Math.round(plan.price / plan.months))) + ' в месяц</small></label>').join('') +
+      '</fieldset><p class="plan-note">Оплата вручную, без автосписаний.</p><a id="plan-contact" class="primary" href="' +
+      escapeHtml(planMailLink(list[0])) + '">Написать для оплаты' + svg('arrow') + '</a>') +
+    '</section>';
+  if (planRequest) return;
+  planRequest = fetch('plans.json', { cache: 'no-store' }).then(async response => {
+    if (!response.ok) throw new Error('Plans unavailable');
+    const { plans } = await response.json();
+    if (!Array.isArray(plans) || !plans.length) throw new Error('Invalid plans');
+    planList = plans;
+    if (route().page === 'plans') renderPlans();
+  }).catch(() => {
+    planRequest = undefined;
+    if (route().page === 'plans') view.querySelector('[role="status"]').textContent = 'Не удалось загрузить тарифы.';
+  });
+}
+
 function route() {
   const hash = location.hash.slice(1);
   if (hash === 'archive' || hash === 'unavailable-ru') return { page: 'catalog', tab: 'categories' };
@@ -216,6 +288,7 @@ function route() {
   const key = hash.startsWith('category/') ? hash.slice(9) : '';
   if (Object.hasOwn(categories, key)) return { page: 'category', tab: 'categories', key };
   if (hash === 'favorites') return { page: 'favorites', tab: 'profile' };
+  if (hash === 'plans') return { page: 'plans', tab: 'profile' };
   if (hash === 'popular' || Object.hasOwn(overviewCollections, hash)) return { page: hash, tab: 'overview' };
   const tab = Object.hasOwn(tabs, hash) ? hash : 'overview';
   return { page: tab, tab };
@@ -224,7 +297,7 @@ function route() {
 function render() {
   const { page, tab, key } = route();
   searchPanel.hidden = page !== 'search';
-  view.setAttribute('aria-busy', String(page !== 'overview' && catalogStatus === 'loading'));
+  view.setAttribute('aria-busy', String(!['overview', 'profile', 'plans'].includes(page) && catalogStatus === 'loading'));
   const query = page === 'search' ? search.value.trim().toLowerCase() : '';
   nav.querySelectorAll('a').forEach(link => {
     if (link.hash === '#' + tab) link.setAttribute('aria-current', 'page');
@@ -232,6 +305,11 @@ function render() {
   });
   if (page === 'profile') {
     view.innerHTML = profile();
+    loadProfileSession();
+    return;
+  }
+  if (page === 'plans') {
+    renderPlans();
     return;
   }
   if (page === 'overview') {
@@ -682,12 +760,47 @@ document.addEventListener('click', event => {
     writePreference('theme', theme);
     control.setAttribute('aria-checked', theme === 'dark');
   }
+  if (control.hasAttribute('data-account-logout')) {
+    const errorLabel = view.querySelector('.account-form-error');
+    control.disabled = true;
+    accountRequest('logout', {}).then(() => {
+      profileAccount = null;
+      if (route().page === 'profile') render();
+    }).catch(error => {
+      errorLabel.textContent = error.message;
+      control.disabled = false;
+    });
+  }
   if (control.hasAttribute('data-about')) {
     detailContent.innerHTML = '<h2 id="detail-title">О приложении</h2><p class="muted">ahmedov.apps — каталог приложений для iPhone. Выбирайте приложения по категориям и сохраняйте их в избранное.</p>';
     detailScroll.scrollTop = 0;
     showSheet();
   }
   if (control.hasAttribute('data-retry')) loadCatalog();
+});
+
+view.addEventListener('submit', async event => {
+  const form = event.target;
+  if (form.id !== 'account-code-form') return;
+  event.preventDefault();
+  const button = form.querySelector('button');
+  const errorLabel = form.querySelector('.account-form-error');
+  if (button.disabled) return;
+  button.disabled = true;
+  errorLabel.textContent = '';
+  try {
+    const { account } = await accountRequest('login', { code: form.elements.code.value });
+    profileAccount = account;
+    if (route().page === 'profile') render();
+  } catch (error) {
+    errorLabel.textContent = error.message;
+    button.disabled = false;
+  }
+});
+view.addEventListener('change', event => {
+  if (event.target.name !== 'access-plan') return;
+  const plan = planList.find(item => item.id === event.target.value);
+  if (plan) document.getElementById('plan-contact').href = planMailLink(plan);
 });
 
 search.addEventListener('input', render);
