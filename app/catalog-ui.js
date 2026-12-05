@@ -47,7 +47,7 @@ const titleCollator = new Intl.Collator('ru', { sensitivity: 'accent', numeric: 
 const vkMessengerId = '1441659687';
 const vkInstallEndpoint = 'vk-install.php';
 const installStages = {
-  preparing: 'Сервер получает IPA и файлы подписи из Google Drive…',
+  preparing: 'Сервер получает IPA и файлы подписи…',
   signing: 'FlareStore подписывает IPA…',
   packaging: 'Сервер проверяет IPA и создаёт манифест…',
 };
@@ -90,7 +90,6 @@ let catalogStatus = 'loading';
 let selectedApp;
 let refreshSavedView = false;
 const favorites = new Set(readPreference('ahmedov-favorites', []));
-let vkInstallAvailability;
 let vkInstallInProgress = false;
 const screenshotIndex = fetch('screenshots.json', { cache: 'no-store' })
   .then(response => response.ok ? response.json() : {})
@@ -353,14 +352,14 @@ function showAppDetails(app) {
     appIcon(app, 'product-icon') +
     '<div class="product-heading"><h2 id="detail-title">' + escapeHtml(title) + '</h2><a class="product-genre" data-related href="#category/' +
     app.category + '">' + escapeHtml(category) + '</a>' +
-    '<div class="product-actions"><button class="download-cloud" type="button" disabled aria-label="Установка недоступна"' +
-    (app.id === vkMessengerId ? ' data-install-vk' : '') + '>' +
+    '<div class="product-actions"><button class="download-cloud" type="button"' +
+    (app.id === vkMessengerId ? ' data-install-vk aria-label="Установить VK Мессенджер"' :
+      ' disabled aria-label="Установка недоступна"') + '>' +
     svg('cloud') + '<span>Установить</span></button>' +
     '<button type="button" class="icon-button product-share" data-share-app aria-label="Поделиться" title="Поделиться">' +
     svg('share') + '</button></div></div></header>' +
     '<p class="product-status share-status" role="status"></p>' +
-    '<p class="product-status install-availability">' +
-    (app.id === vkMessengerId ? 'Проверяем доступность установки…' : 'Установочный файл пока не добавлен.') + '</p>' +
+    (app.id === vkMessengerId ? '' : '<p class="product-status">Установочный файл пока не добавлен.</p>') +
     '<div class="product-facts-rail" tabindex="0" role="region" aria-label="Характеристики приложения">' +
     '<dl class="product-facts">' + facts.map(([label, value]) =>
       '<div><dt>' + label + '</dt><dd>' +
@@ -369,7 +368,6 @@ function showAppDetails(app) {
     '<section class="product-description"><h3>Описание</h3><p>' + escapeHtml(app.description) + '</p></section>' +
     similarApps(app) + '</article>';
   showScreenshots(detailContent.querySelector('.product-previews'), app.id);
-  if (app.id === vkMessengerId) updateVkInstallButton(detailContent.querySelector('[data-install-vk]'));
   const cover = detailContent.querySelector('.product-cover');
   const icon = detailContent.querySelector('.product-icon img');
   if (icon) icon.decode().then(() => applyCoverColors(cover, icon)).catch(() => {
@@ -439,21 +437,6 @@ function openApp(id) {
   url.searchParams.set('app', id);
   history.pushState({ product: true }, '', url);
   syncProductRoute();
-}
-
-function updateVkInstallButton(button) {
-  const message = detailContent.querySelector('.install-availability');
-  vkInstallAvailability ??= fetch(vkInstallEndpoint + '?action=availability', { cache: 'no-store' })
-    .then(async response => response.ok && (await response.json()).available === true)
-    .catch(() => false);
-  vkInstallAvailability.then(available => {
-    if (!button.isConnected) return;
-    button.disabled = !available;
-    button.setAttribute('aria-label', available ? 'Установить VK Мессенджер' : 'Установка недоступна');
-    message.hidden = available;
-    message.textContent = available ? '' : 'Серверный доступ к файлам установки пока недоступен.';
-    if (!available) vkInstallAvailability = undefined;
-  });
 }
 
 function renderInstallProgress(title, message, { pending = false, url = '' } = {}) {
