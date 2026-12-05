@@ -39,7 +39,7 @@ const vkMessengerId = '1441659687';
 const vkInstallEndpoint = 'vk-install.php';
 const installStages = {
   preparing: 'Сервер получает IPA и файлы подписи…',
-  signing: 'FlareStore подписывает IPA…',
+  signing: 'Подписываем приложение…',
   packaging: 'Сервер проверяет IPA и создаёт манифест…',
 };
 const popularIds = [
