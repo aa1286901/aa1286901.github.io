@@ -92,6 +92,7 @@ let selectedApp;
 let refreshSavedView = false;
 const favorites = new Set(readPreference('ahmedov-favorites', []));
 let profileAccount;
+let profileEnded = false;
 let profileSession;
 let planList;
 let planRequest;
@@ -216,7 +217,8 @@ function profile() {
       'aria-describedby="account-code-hint" placeholder="XXXX-XXXX-XXXX-XXXX" required>' +
       '<p id="account-code-hint" class="account-code-hint">16 символов · латинские буквы и цифры</p>' +
       '<button class="primary" type="submit" disabled>Войти в профиль' + svg('arrow') +
-      '</button><p class="account-form-error" role="status"></p></form>' +
+      '</button><p class="account-form-error" role="status">' +
+      (profileEnded ? 'Сеанс завершён. Введи код доступа снова.' : '') + '</p></form>' +
       '<div class="account-access-links"><a href="mailto:support@ahmedov.online?subject=Восстановление%20кода">Не помню код</a>' +
       '<a href="#plans">Выбрать тариф</a></div></section>';
   return '<section class="account"><h1>Профиль</h1>' + access +
@@ -245,12 +247,23 @@ async function accountRequest(action, input) {
 
 function loadProfileSession() {
   if (profileSession) return;
+  const previous = profileAccount;
   profileSession = accountRequest('session').then(data => {
-    if (profileAccount !== undefined) return;
+    if (profileAccount !== previous) return;
+    const ended = Boolean(data.ended);
+    const changed = profileEnded !== ended || JSON.stringify(previous ?? null) !== JSON.stringify(data.account);
+    profileEnded = ended;
     profileAccount = data.account;
-    if (profileAccount && route().page === 'profile') render();
-  }).catch(() => { profileSession = undefined; });
+    if (changed && route().page === 'profile' && !document.getElementById('account-code')?.value) render();
+  }).catch(() => {}).finally(() => { profileSession = undefined; });
 }
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && (profileAccount || route().page === 'profile')) loadProfileSession();
+});
+window.setInterval(() => {
+  if (!document.hidden && profileAccount) loadProfileSession();
+}, 8000);
 
 function planMailLink(plan) {
   const subject = encodeURIComponent('Доступ к ahmedov.apps');
@@ -767,6 +780,7 @@ document.addEventListener('click', event => {
     control.disabled = true;
     accountRequest('logout', {}).then(() => {
       profileAccount = null;
+      profileEnded = false;
       if (route().page === 'profile') render();
     }).catch(error => {
       errorLabel.textContent = error.message;
@@ -795,6 +809,7 @@ view.addEventListener('submit', async event => {
   try {
     const { account } = await accountRequest('login', { code: input.value });
     profileAccount = account;
+    profileEnded = false;
     if (route().page === 'profile') render();
   } catch (error) {
     errorLabel.textContent = error.message;

@@ -502,6 +502,10 @@ body:has(#detail[open]) { overflow: hidden; }
 .owner-issue > .muted { font-size: 14px; }
 .owner-issued { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 0; }
 .owner-issued input { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--accent); }
+.owner-security { margin-top: 16px; }
+.owner-security summary { color: var(--accent); font-weight: 650; cursor: pointer; }
+.owner-security :is(p, button, .owner-issued) { margin-top: 9px; }
+#owner-password[type="text"] { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: .035em; }
 .owner-filters { grid-template-columns: minmax(0, 1fr) minmax(140px, .45fr); }
 .owner-accounts { width: 100%; list-style: none; padding: 0; margin: 0; }
 .owner-accounts li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 9px; padding: 12px 0; border-top: 1px solid var(--line); }
