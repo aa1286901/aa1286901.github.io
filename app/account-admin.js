@@ -2,8 +2,10 @@
 
 const get = id => document.getElementById(id);
 const message = get('owner-message');
-const setupToken = new URLSearchParams(location.hash.slice(1)).get('setup');
-if (setupToken) history.replaceState(null, '', location.pathname + location.search);
+const link = new URLSearchParams(location.hash.slice(1));
+const setupToken = link.get('setup');
+let resetToken = link.get('reset');
+if (setupToken || resetToken) history.replaceState(null, '', location.pathname + location.search);
 let settingUp = false;
 let plansLoaded = false;
 const date = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium', timeZone: 'Europe/Moscow' });
@@ -50,10 +52,11 @@ function showAccounts(accounts) {
 async function refresh() {
   const state = await request('admin-state');
   settingUp = !state.initialized && Boolean(setupToken);
-  get('owner-auth').hidden = state.signed_in || (!state.initialized && !settingUp);
-  get('owner-issue').hidden = !state.signed_in;
-  get('owner-list').hidden = !state.signed_in;
-  if (state.signed_in) {
+  const signedIn = state.signed_in && !resetToken;
+  get('owner-auth').hidden = signedIn || (!state.initialized && !settingUp && !resetToken);
+  get('owner-issue').hidden = !signedIn;
+  get('owner-list').hidden = !signedIn;
+  if (signedIn) {
     if (!plansLoaded) {
       const response = await fetch('plans.json', { cache: 'no-store' });
       if (!response.ok) throw new Error('Не удалось загрузить тарифы.');
@@ -63,10 +66,14 @@ async function refresh() {
     }
     showAccounts(state.accounts);
   } else {
-    get('owner-auth-title').textContent = settingUp ? 'Настроить доступ владельца' : 'Вход владельца';
-    get('owner-submit').textContent = settingUp ? 'Задать пароль' : 'Войти';
-    get('owner-password').autocomplete = settingUp ? 'new-password' : 'current-password';
-    if (!state.initialized && !settingUp) message.textContent = 'Открой одноразовую ссылку для настройки владельца.';
+    get('owner-auth-title').textContent = resetToken ? 'Сброс пароля владельца' :
+      (settingUp ? 'Настроить доступ владельца' : 'Вход владельца');
+    get('owner-password-label').textContent = resetToken ? 'Новый пароль' : 'Пароль';
+    get('owner-submit').textContent = resetToken ? 'Сохранить новый пароль' : (settingUp ? 'Задать пароль' : 'Войти');
+    get('owner-password').autocomplete = resetToken || settingUp ? 'new-password' : 'current-password';
+    if (!state.initialized && !settingUp && !resetToken) {
+      message.textContent = 'Открой одноразовую ссылку для настройки владельца.';
+    }
   }
 }
 
@@ -88,7 +95,11 @@ get('owner-login').addEventListener('submit', event => {
   const form = event.currentTarget;
   perform(get('owner-submit'), async () => {
     const password = form.elements.password.value;
-    await request(settingUp ? 'admin-setup' : 'admin-login', { password, ...(settingUp ? { token: setupToken } : {}) });
+    const action = resetToken ? 'admin-reset' : (settingUp ? 'admin-setup' : 'admin-login');
+    const token = resetToken || (settingUp ? setupToken : null);
+    await request(action, { password, ...(token ? { token } : {}) });
+    if (resetToken) message.textContent = 'Пароль владельца обновлён.';
+    resetToken = null;
     form.reset();
     await refresh();
   });

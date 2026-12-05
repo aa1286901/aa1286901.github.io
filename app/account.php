@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 const SETUP_HASH = '4815e2107e05f1902ef064180ea8730330690a07b79c14a0cf0372ae4380c72a';
 const SETUP_EXPIRES = 1796541294;
+const RESET_HASH = 'fee7f71d8c7f55765216eebc043d1c14e78beb8cd39269a4a906008997df770a';
+const RESET_EXPIRES = 1796465462;
 const SITE_ORIGIN = 'https://ahmedov.online';
 
 ini_set('display_errors', '0');
@@ -91,9 +93,13 @@ function newCode(): string
     return $code;
 }
 
-function ownerSignedIn(): bool
+function ownerSignedIn(array $state): bool
 {
-    return (int) ($_SESSION['owner_until'] ?? 0) > time();
+    if ((int) ($_SESSION['owner_until'] ?? 0) <= time() || !is_string($state['owner'])) return false;
+    $version = $_SESSION['owner_version'] ?? null;
+    return $version === null
+        ? empty($state['used_owner_resets'])
+        : hash_equals(hash('sha256', $state['owner']), $version);
 }
 
 function startAccountSession(string $root, bool $owner): void
@@ -121,7 +127,7 @@ function requireFreshSession(): void
 
 $action = $_GET['action'] ?? '';
 $reads = ['session', 'admin-state'];
-$writes = ['login', 'logout', 'admin-setup', 'admin-login', 'admin-logout', 'admin-issue', 'admin-revoke'];
+$writes = ['login', 'logout', 'admin-setup', 'admin-reset', 'admin-login', 'admin-logout', 'admin-issue', 'admin-revoke'];
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
 if ($method === 'GET' && in_array($action, $reads, true)) {
     $input = [];
@@ -178,40 +184,50 @@ try {
     }
 
     if ($action === 'admin-state') {
-        $owner = ownerSignedIn();
-        $data = store($root, static fn(array $state) => [
-            'initialized' => is_string($state['owner']),
-            'accounts' => $owner ? array_map('publicAccount', array_reverse(array_values($state['accounts']))) : [],
-        ]);
-        reply(200, ['signed_in' => $owner] + $data);
+        $data = store($root, static function (array $state): array {
+            $owner = ownerSignedIn($state);
+            return [
+                'signed_in' => $owner,
+                'initialized' => is_string($state['owner']),
+                'accounts' => $owner ? array_map('publicAccount', array_reverse(array_values($state['accounts']))) : [],
+            ];
+        });
+        reply(200, $data);
     }
-    if ($action === 'admin-setup' || $action === 'admin-login') {
+    if (in_array($action, ['admin-setup', 'admin-reset', 'admin-login'], true)) {
         $password = $input['password'] ?? '';
         if (!is_string($password) || strlen($password) < 12 || strlen($password) > 72) {
             reply(422, ['error' => 'Пароль должен содержать от 12 до 72 байт.']);
         }
         $token = $input['token'] ?? '';
-        $setup = $action === 'admin-setup';
-        $result = store($root, static function (array &$state) use ($password, $token, $setup): int {
+        $result = store($root, static function (array &$state) use ($password, $token, $action): int|string {
             if (!rateCheck($state, 'owner', 6)) return 429;
-            if ($setup) {
+            if ($action === 'admin-setup') {
                 if ($state['owner'] !== null || time() >= SETUP_EXPIRES || !is_string($token)
                     || strlen($token) !== 64 || !hash_equals(SETUP_HASH, hash('sha256', $token))) return 403;
                 $state['owner'] = password_hash($password, PASSWORD_DEFAULT);
-                return 200;
+            } elseif ($action === 'admin-reset') {
+                if (!is_string($state['owner']) || time() >= RESET_EXPIRES || !is_string($token)
+                    || strlen($token) !== 64 || !hash_equals(RESET_HASH, hash('sha256', $token))
+                    || isset($state['used_owner_resets'][RESET_HASH])) return 403;
+                $state['owner'] = password_hash($password, PASSWORD_DEFAULT);
+                $state['used_owner_resets'][RESET_HASH] = true;
+            } elseif (!is_string($state['owner']) || !password_verify($password, $state['owner'])) {
+                return 401;
             }
-            return is_string($state['owner']) && password_verify($password, $state['owner']) ? 200 : 401;
+            return hash('sha256', $state['owner']);
         }, true);
-        if ($result !== 200) reply($result, ['error' => match ($result) {
+        if (is_int($result)) reply($result, ['error' => match ($result) {
             429 => 'Слишком много попыток. Повторите через несколько минут.',
-            403 => 'Ссылка настройки недействительна или уже использована.',
+            403 => 'Ссылка недействительна, просрочена или уже использована.',
             default => 'Проверьте пароль администратора.',
         }]);
         requireFreshSession();
         $_SESSION['owner_until'] = time() + 28800;
+        $_SESSION['owner_version'] = $result;
         reply(200, ['ok' => true]);
     }
-    if (!ownerSignedIn()) reply(401, ['error' => 'Войдите в панель владельца.']);
+    if (!store($root, 'ownerSignedIn')) reply(401, ['error' => 'Войдите в панель владельца.']);
     if ($action === 'admin-issue') {
         $email = $input['email'] ?? '';
         $planId = $input['plan'] ?? '';
@@ -231,6 +247,7 @@ try {
             'code_hash' => hash('sha256', $code),
         ];
         store($root, static function (array &$state) use ($record): void {
+            if (!ownerSignedIn($state)) reply(401, ['error' => 'Войдите в панель владельца.']);
             $state['accounts'][$record['id']] = $record;
         }, true);
         reply(201, ['code' => implode('-', str_split($code, 4)), 'account' => publicAccount($record)]);
@@ -239,6 +256,7 @@ try {
         $id = $input['id'] ?? '';
         if (!is_string($id) || !preg_match('/\A[a-f0-9]{32}\z/', $id)) reply(422, []);
         $found = store($root, static function (array &$state) use ($id): bool {
+            if (!ownerSignedIn($state)) reply(401, ['error' => 'Войдите в панель владельца.']);
             if (!isset($state['accounts'][$id])) return false;
             $state['accounts'][$id]['revoked'] = true;
             return true;
