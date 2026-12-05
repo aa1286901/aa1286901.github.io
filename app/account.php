@@ -6,6 +6,7 @@ const SETUP_EXPIRES = 1796541294;
 const RESET_HASH = 'fee7f71d8c7f55765216eebc043d1c14e78beb8cd39269a4a906008997df770a';
 const RESET_EXPIRES = 1796465462;
 const SITE_ORIGIN = 'https://ahmedov.online';
+const OWNER_SESSION_SECONDS = 31536000;
 
 ini_set('display_errors', '0');
 umask(0077);
@@ -98,6 +99,48 @@ function newCode(): string
     return $code;
 }
 
+function normalizedCode(mixed $value): string
+{
+    return is_string($value) ? strtoupper(preg_replace('/[\s-]+/', '', $value)) : '';
+}
+
+function codeLabel(string $code): string
+{
+    return implode('-', str_split($code, 4));
+}
+
+function codeKey(string $root, bool $create): string
+{
+    $path = $root . '/customer-code-key';
+    if ($create && !is_file($path)) {
+        $temporary = $path . '.next';
+        if (file_put_contents($temporary, random_bytes(32)) !== 32 || !rename($temporary, $path)) {
+            throw new RuntimeException('Could not save the code key');
+        }
+    }
+    $key = file_get_contents($path);
+    if ($key === false || strlen($key) !== 32) throw new RuntimeException('Invalid code key');
+    return $key;
+}
+
+function sealCode(string $root, string $id, string $code): string
+{
+    $nonce = random_bytes(12);
+    $payload = openssl_encrypt($code, 'aes-256-gcm', codeKey($root, true), OPENSSL_RAW_DATA, $nonce, $tag, $id);
+    if ($payload === false) throw new RuntimeException('Could not encrypt the code');
+    return base64_encode($nonce . $tag . $payload);
+}
+
+function unsealCode(string $root, string $id, string $value): string
+{
+    $data = base64_decode($value, true);
+    if ($data === false || strlen($data) !== 44) throw new RuntimeException('Invalid encrypted code');
+    $code = openssl_decrypt(substr($data, 28), 'aes-256-gcm', codeKey($root, false), OPENSSL_RAW_DATA,
+        substr($data, 0, 12), substr($data, 12, 16), $id);
+    if ($code === false) throw new RuntimeException('Could not decrypt the code');
+    return codeLabel($code);
+}
+
 function ownerSignedIn(array $state): bool
 {
     if ((int) ($_SESSION['owner_until'] ?? 0) <= time() || !is_string($state['owner'])) return false;
@@ -109,14 +152,15 @@ function ownerSignedIn(array $state): bool
 
 function startAccountSession(string $root, bool $owner): void
 {
-    privateDirectory($root . '/sessions');
-    session_save_path($root . '/sessions');
+    $directory = $root . ($owner ? '/owner-sessions' : '/sessions');
+    privateDirectory($directory);
+    session_save_path($directory);
     session_name($owner ? '__Secure-ahmedov_owner' : '__Secure-ahmedov_account');
     ini_set('session.use_strict_mode', '1');
     ini_set('session.use_only_cookies', '1');
-    ini_set('session.gc_maxlifetime', '2592000');
+    ini_set('session.gc_maxlifetime', (string) ($owner ? OWNER_SESSION_SECONDS : 2592000));
     session_set_cookie_params([
-        'lifetime' => $owner ? 0 : 2592000,
+        'lifetime' => $owner ? OWNER_SESSION_SECONDS : 2592000,
         'path' => '/app/',
         'secure' => true,
         'httponly' => true,
@@ -130,9 +174,21 @@ function requireFreshSession(): void
     if (!session_regenerate_id(true)) throw new RuntimeException('Session rotation failed');
 }
 
+function establishOwnerSession(string $version): void
+{
+    requireFreshSession();
+    $_SESSION = [
+        'owner_until' => time() + OWNER_SESSION_SECONDS,
+        'owner_version' => $version,
+        'owner_token' => bin2hex(random_bytes(32)),
+    ];
+}
+
 $action = $_GET['action'] ?? '';
 $reads = ['session', 'admin-state'];
-$writes = ['login', 'logout', 'admin-setup', 'admin-reset', 'admin-login', 'admin-logout', 'admin-issue', 'admin-revoke', 'admin-update'];
+$publicOwnerActions = ['admin-setup', 'admin-reset', 'admin-login'];
+$ownerActions = ['admin-logout', 'admin-issue', 'admin-revoke', 'admin-update', 'admin-code', 'admin-rotate-code', 'admin-set-owner-code'];
+$writes = array_merge(['login', 'logout'], $publicOwnerActions, $ownerActions);
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
 if ($method === 'GET' && in_array($action, $reads, true)) {
     $input = [];
@@ -152,23 +208,35 @@ try {
     $root = dirname($docroot) . '/.ahmedov-accounts';
     privateDirectory($root);
     startAccountSession($root, str_starts_with($action, 'admin-'));
+    if (in_array($action, $ownerActions, true)) {
+        if (!store($root, 'ownerSignedIn')) reply(401, ['error' => 'Войдите в панель владельца.']);
+        $token = $_SERVER['HTTP_X_OWNER_TOKEN'] ?? '';
+        if (!isset($_SESSION['owner_token']) || !hash_equals($_SESSION['owner_token'], $token)) {
+            reply(403, ['error' => 'Обновите страницу панели владельца.']);
+        }
+    }
 
     if ($action === 'session') {
         $id = $_SESSION['account_id'] ?? '';
         $account = store($root, static fn(array $state) => $state['accounts'][$id] ?? null);
-        reply(200, ['account' => activeAccount($account) ? publicAccount($account) : null]);
+        $active = activeAccount($account) && isset($account['active_session'], $_SESSION['client_session'])
+            && hash_equals($account['active_session'], $_SESSION['client_session']);
+        reply(200, ['account' => $active ? publicAccount($account) : null, 'ended' => $id !== '' && !$active]);
     }
     if ($action === 'login') {
-        $raw = $input['code'] ?? '';
-        $code = is_string($raw) ? strtoupper(preg_replace('/[\s-]+/', '', $raw)) : '';
+        $code = normalizedCode($input['code'] ?? '');
         if (!preg_match('/\A[A-Z0-9]{16}\z/', $code)) {
             reply(422, ['error' => 'Введите 16 латинских букв или цифр.']);
         }
         $hash = hash('sha256', $code);
-        $result = store($root, static function (array &$state) use ($hash): array {
+        $session = bin2hex(random_bytes(32));
+        $result = store($root, static function (array &$state) use ($hash, $session): array {
             if (!rateCheck($state, 'code', 10)) return ['limited' => true];
             foreach ($state['accounts'] as $account) {
-                if (hash_equals($account['code_hash'], $hash) && activeAccount($account)) return $account;
+                if (hash_equals($account['code_hash'], $hash) && activeAccount($account)) {
+                    $state['accounts'][$account['id']]['active_session'] = $session;
+                    return $account;
+                }
             }
             return [];
         }, true);
@@ -176,9 +244,18 @@ try {
         if (!$result) reply(401, ['error' => 'Код не найден или срок доступа истёк.']);
         requireFreshSession();
         $_SESSION['account_id'] = $result['id'];
+        $_SESSION['client_session'] = $session;
         reply(200, ['account' => publicAccount($result)]);
     }
     if ($action === 'logout' || $action === 'admin-logout') {
+        if ($action === 'logout' && isset($_SESSION['account_id'], $_SESSION['client_session'])) {
+            store($root, static function (array &$state): void {
+                $id = $_SESSION['account_id'];
+                if (($state['accounts'][$id]['active_session'] ?? null) === $_SESSION['client_session']) {
+                    unset($state['accounts'][$id]['active_session']);
+                }
+            }, true);
+        }
         $_SESSION = [];
         session_destroy();
         setcookie(session_name(), '', [
@@ -194,12 +271,14 @@ try {
             return [
                 'signed_in' => $owner,
                 'initialized' => is_string($state['owner']),
+                'code_enabled' => !empty($state['owner_code']),
+                'owner_token' => $owner ? $_SESSION['owner_token'] ?? null : null,
                 'accounts' => $owner ? array_map('ownerAccount', array_reverse(array_values($state['accounts']))) : [],
             ];
         });
         reply(200, $data);
     }
-    if (in_array($action, ['admin-setup', 'admin-reset', 'admin-login'], true)) {
+    if (in_array($action, $publicOwnerActions, true)) {
         $password = $input['password'] ?? '';
         if (!is_string($password) || strlen($password) < 12 || strlen($password) > 72) {
             reply(422, ['error' => 'Пароль должен содержать от 12 до 72 байт.']);
@@ -217,8 +296,10 @@ try {
                     || isset($state['used_owner_resets'][RESET_HASH])) return 403;
                 $state['owner'] = password_hash($password, PASSWORD_DEFAULT);
                 $state['used_owner_resets'][RESET_HASH] = true;
-            } elseif (!is_string($state['owner']) || !password_verify($password, $state['owner'])) {
-                return 401;
+                unset($state['owner_code']);
+            } else {
+                $credential = !empty($state['owner_code']) ? normalizedCode($password) : $password;
+                if (!is_string($state['owner']) || !password_verify($credential, $state['owner'])) return 401;
             }
             return hash('sha256', $state['owner']);
         }, true);
@@ -227,12 +308,20 @@ try {
             403 => 'Ссылка недействительна, просрочена или уже использована.',
             default => 'Проверьте пароль администратора.',
         }]);
-        requireFreshSession();
-        $_SESSION['owner_until'] = time() + 28800;
-        $_SESSION['owner_version'] = $result;
+        establishOwnerSession($result);
         reply(200, ['ok' => true]);
     }
-    if (!store($root, 'ownerSignedIn')) reply(401, ['error' => 'Войдите в панель владельца.']);
+    if ($action === 'admin-set-owner-code') {
+        $code = newCode();
+        $version = store($root, static function (array &$state) use ($code): string {
+            if (!ownerSignedIn($state)) reply(401, ['error' => 'Войдите в панель владельца.']);
+            $state['owner'] = password_hash($code, PASSWORD_DEFAULT);
+            $state['owner_code'] = true;
+            return hash('sha256', $state['owner']);
+        }, true);
+        establishOwnerSession($version);
+        reply(200, ['code' => codeLabel($code), 'owner_token' => $_SESSION['owner_token']]);
+    }
     if ($action === 'admin-issue') {
         $email = is_string($input['email'] ?? null) ? trim($input['email']) : '';
         $planId = $input['plan'] ?? '';
@@ -252,11 +341,30 @@ try {
             'revoked' => false,
             'code_hash' => hash('sha256', $code),
         ];
-        store($root, static function (array &$state) use ($record): void {
+        store($root, static function (array &$state) use ($root, $record, $code): void {
             if (!ownerSignedIn($state)) reply(401, ['error' => 'Войдите в панель владельца.']);
-            $state['accounts'][$record['id']] = $record;
+            $state['accounts'][$record['id']] = $record + ['encrypted_code' => sealCode($root, $record['id'], $code)];
         }, true);
-        reply(201, ['code' => implode('-', str_split($code, 4)), 'account' => ownerAccount($record)]);
+        reply(201, ['code' => codeLabel($code), 'account' => ownerAccount($record)]);
+    }
+    if ($action === 'admin-code' || $action === 'admin-rotate-code') {
+        $id = $input['id'] ?? '';
+        if (!is_string($id) || !preg_match('/\A[a-f0-9]{32}\z/', $id)) reply(422, []);
+        $rotate = $action === 'admin-rotate-code';
+        $code = store($root, static function (array &$state) use ($root, $id, $rotate): ?string {
+            if (!ownerSignedIn($state)) reply(401, ['error' => 'Войдите в панель владельца.']);
+            if (!isset($state['accounts'][$id])) reply(404, ['error' => 'Пользователь не найден.']);
+            $account = &$state['accounts'][$id];
+            if (!$rotate) {
+                return isset($account['encrypted_code']) ? unsealCode($root, $id, $account['encrypted_code']) : null;
+            }
+            $code = newCode();
+            $account['code_hash'] = hash('sha256', $code);
+            $account['encrypted_code'] = sealCode($root, $id, $code);
+            unset($account['active_session']);
+            return codeLabel($code);
+        }, $rotate);
+        reply(200, ['code' => $code]);
     }
     if ($action === 'admin-revoke') {
         $id = $input['id'] ?? '';
@@ -265,6 +373,7 @@ try {
             if (!ownerSignedIn($state)) reply(401, ['error' => 'Войдите в панель владельца.']);
             if (!isset($state['accounts'][$id])) return false;
             $state['accounts'][$id]['revoked'] = true;
+            unset($state['accounts'][$id]['active_session']);
             return true;
         }, true);
         reply($found ? 200 : 404, ['ok' => $found]);
@@ -300,6 +409,7 @@ try {
                 if ($extend) $account['expires'] = max($now, $account['expires']) + (int) $plan['days'] * 86400;
             }
             $account['revoked'] = !$enabled;
+            if (!$enabled) unset($account['active_session']);
             $state['accounts'][$id] = $account;
             return [200, ['account' => ownerAccount($account)]];
         }, true);

@@ -7,6 +7,9 @@ const editForm = get('owner-edit-form');
 const editMessage = get('owner-edit-message');
 const issueMessage = get('issue-message');
 const listMessage = get('owner-list-message');
+const securityMessage = get('owner-security-message');
+const clientCodeMessage = get('client-code-message');
+const ownerCredential = get('owner-password');
 const link = new URLSearchParams(location.hash.slice(1));
 const setupToken = link.get('setup');
 let resetToken = link.get('reset');
@@ -14,6 +17,9 @@ let settingUp = false;
 let accounts = [];
 let plans;
 let editing;
+let ownerToken;
+let ownerCodeMode = false;
+let codeRequest = 0;
 
 if (setupToken || resetToken) history.replaceState(null, '', location.pathname + location.search);
 try {
@@ -27,7 +33,11 @@ const statusLabels = { active: 'Активен', closed: 'Закрыт', expired
 async function request(action, data) {
   const response = await fetch('account.php?action=' + action, data === undefined ? { cache: 'no-store' } : {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Account-Request': '1' },
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Account-Request': '1',
+      ...(ownerToken ? { 'X-Owner-Token': ownerToken } : {}),
+    },
     body: JSON.stringify(data),
   });
   const result = await response.json();
@@ -108,6 +118,7 @@ async function refresh() {
   const state = await request('admin-state');
   settingUp = !state.initialized && Boolean(setupToken);
   const signedIn = state.signed_in && !resetToken;
+  ownerToken = signedIn ? state.owner_token : null;
   get('owner-auth').hidden = signedIn || (!state.initialized && !settingUp && !resetToken);
   get('owner-logout').hidden = !signedIn;
 
@@ -119,17 +130,63 @@ async function refresh() {
     accounts = [];
     get('owner-accounts').replaceChildren();
     clearIssuedCode();
+    get('owner-generated-code').value = '';
+    get('owner-generated').hidden = true;
+    ownerCodeMode = state.code_enabled && !resetToken && !settingUp;
     get('owner-auth-title').textContent = resetToken ? 'Сброс пароля владельца' :
       (settingUp ? 'Настроить доступ владельца' : 'Вход владельца');
-    get('owner-password-label').textContent = resetToken ? 'Новый пароль' : 'Пароль';
+    get('owner-password-label').textContent = ownerCodeMode ? 'Код владельца' : (resetToken ? 'Новый пароль' : 'Пароль');
     get('owner-submit').textContent = resetToken ? 'Сохранить новый пароль' : (settingUp ? 'Задать пароль' : 'Войти');
-    get('owner-password').autocomplete = resetToken || settingUp ? 'new-password' : 'current-password';
+    ownerCredential.type = ownerCodeMode ? 'text' : 'password';
+    ownerCredential.autocomplete = ownerCodeMode ? 'off' : (resetToken || settingUp ? 'new-password' : 'current-password');
+    ownerCredential.placeholder = ownerCodeMode ? 'XXXX-XXXX-XXXX-XXXX' : '';
+    ownerCredential.minLength = ownerCodeMode ? 0 : 12;
+    if (ownerCodeMode) ownerCredential.removeAttribute('maxlength');
+    else ownerCredential.maxLength = 72;
+    get('owner-submit').disabled = ownerCodeMode;
     if (!state.initialized && !settingUp && !resetToken) {
       message.textContent = 'Открой одноразовую ссылку для настройки владельца.';
     }
   }
   get('owner-dashboard').hidden = !signedIn;
 }
+
+function formatOwnerCode() {
+  const value = ownerCredential.value;
+  const caret = ownerCredential.selectionStart ?? value.length;
+  const raw = value.replace(/[^A-Za-z0-9]/g, '').slice(0, 16).toUpperCase();
+  const formatted = (raw.match(/.{1,4}/g) || []).join('-');
+  if (formatted !== value) {
+    const count = Math.min(value.slice(0, caret).replace(/[^A-Za-z0-9]/g, '').length, raw.length);
+    const position = count + Math.floor(Math.max(0, count - 1) / 4);
+    ownerCredential.value = formatted;
+    ownerCredential.setSelectionRange(position, position);
+  }
+  get('owner-submit').disabled = raw.length !== 16;
+  message.textContent = '';
+}
+
+ownerCredential.spellcheck = false;
+ownerCredential.setAttribute('autocorrect', 'off');
+ownerCredential.setAttribute('autocapitalize', 'characters');
+ownerCredential.addEventListener('input', event => {
+  if (ownerCodeMode && !event.isComposing && !ownerCredential.readOnly) formatOwnerCode();
+});
+ownerCredential.addEventListener('compositionend', () => {
+  if (ownerCodeMode && !ownerCredential.readOnly) formatOwnerCode();
+});
+ownerCredential.addEventListener('beforeinput', event => {
+  if (!ownerCodeMode || ownerCredential.readOnly || !event.cancelable ||
+      ownerCredential.selectionStart !== ownerCredential.selectionEnd) return;
+  const caret = ownerCredential.selectionStart;
+  const backward = event.inputType === 'deleteContentBackward' && ownerCredential.value[caret - 1] === '-';
+  const forward = event.inputType === 'deleteContentForward' && ownerCredential.value[caret] === '-';
+  if (!backward && !forward) return;
+  event.preventDefault();
+  const position = backward ? caret - 2 : caret + 1;
+  ownerCredential.setRangeText('', position, position + 1, 'end');
+  formatOwnerCode();
+});
 
 async function perform(button, feedback, operation) {
   if (button.disabled) return;
@@ -153,15 +210,21 @@ async function perform(button, feedback, operation) {
 get('owner-login').addEventListener('submit', event => {
   event.preventDefault();
   const form = event.currentTarget;
+  if (ownerCodeMode && !/^[A-Z0-9]{4}(?:-[A-Z0-9]{4}){3}$/.test(ownerCredential.value)) return;
   perform(get('owner-submit'), message, async () => {
     const password = form.elements.password.value;
     const action = resetToken ? 'admin-reset' : (settingUp ? 'admin-setup' : 'admin-login');
     const token = resetToken || (settingUp ? setupToken : null);
-    await request(action, { password, ...(token ? { token } : {}) });
-    if (resetToken) message.textContent = 'Пароль владельца обновлён.';
-    resetToken = null;
-    form.reset();
-    await refresh();
+    ownerCredential.readOnly = true;
+    try {
+      await request(action, { password, ...(token ? { token } : {}) });
+      if (resetToken) message.textContent = 'Пароль владельца обновлён.';
+      resetToken = null;
+      form.reset();
+      await refresh();
+    } finally {
+      ownerCredential.readOnly = false;
+    }
   });
 });
 
@@ -181,15 +244,66 @@ get('issue-form').addEventListener('submit', event => {
   });
 });
 
-get('copy-code').addEventListener('click', async () => {
-  const input = get('owner-code');
+async function copyCode(input, feedback) {
   try {
     await navigator.clipboard.writeText(input.value);
-    issueMessage.textContent = 'Код скопирован.';
+    feedback.textContent = 'Код скопирован.';
   } catch {
     input.select();
-    issueMessage.textContent = 'Скопируй выделенный код.';
+    feedback.textContent = 'Скопируй выделенный код.';
   }
+}
+
+get('copy-code').addEventListener('click', () => copyCode(get('owner-code'), issueMessage));
+get('owner-copy-generated').addEventListener('click', () => copyCode(get('owner-generated-code'), securityMessage));
+get('client-copy-code').addEventListener('click', () => copyCode(get('client-code'), clientCodeMessage));
+get('owner-generate').addEventListener('click', event => {
+  if (!window.confirm('Выпустить новый код и заменить текущие данные входа владельца?')) return;
+  perform(event.currentTarget, securityMessage, async () => {
+    const { code, owner_token } = await request('admin-set-owner-code', {});
+    ownerToken = owner_token;
+    get('owner-generated-code').value = code;
+    get('owner-generated').hidden = false;
+    securityMessage.textContent = 'Сохрани код. Он показывается только при выпуске.';
+  });
+});
+
+function showClientCode(code) {
+  get('client-code').value = code ?? '';
+  get('client-code-result').hidden = !code;
+}
+
+function loadClientCode(account) {
+  const version = ++codeRequest;
+  showClientCode(null);
+  clientCodeMessage.textContent = 'Загрузка кода…';
+  request('admin-code', { id: account.id }).then(({ code }) => {
+    if (version !== codeRequest || !editor.open) return;
+    showClientCode(code);
+    clientCodeMessage.textContent = code ? '' : 'Для этого клиента можно выпустить новый код.';
+  }).catch(error => {
+    if (version === codeRequest && editor.open) clientCodeMessage.textContent = error.message;
+  });
+}
+
+get('client-rotate-code').addEventListener('click', event => {
+  if (!editing || !window.confirm('Заменить код клиента и завершить его текущий сеанс?')) return;
+  const account = editing;
+  const version = ++codeRequest;
+  const oldCode = get('client-code').value;
+  perform(event.currentTarget, clientCodeMessage, async () => {
+    showClientCode(null);
+    try {
+      const { code } = await request('admin-rotate-code', { id: account.id });
+      if (version !== codeRequest || !editor.open) return;
+      showClientCode(code);
+      clientCodeMessage.textContent = 'Новый код готов. Скопируй и передай его клиенту.';
+    } catch (error) {
+      if (version !== codeRequest || !editor.open) return;
+      showClientCode(oldCode);
+      throw error;
+    }
+  });
 });
 
 get('owner-search').addEventListener('input', renderAccounts);
@@ -207,8 +321,14 @@ get('owner-accounts').addEventListener('click', event => {
   editMessage.textContent = '';
   listMessage.textContent = '';
   editor.showModal();
+  loadClientCode(editing);
 });
 get('owner-editor-close').addEventListener('click', () => editor.close());
+editor.addEventListener('close', () => {
+  if (editor.open) return;
+  codeRequest++;
+  showClientCode(null);
+});
 editForm.addEventListener('submit', event => {
   event.preventDefault();
   const account = editing;

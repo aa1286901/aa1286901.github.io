@@ -5,9 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#101014">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Владелец">
   <title>Панель владельца · ahmedov.apps</title>
+  <link rel="manifest" href="account-admin.webmanifest">
+  <link rel="apple-touch-icon" href="icons/owner-192.png">
   <link rel="stylesheet" href="asset.php?file=style.css">
-  <script src="account-admin.js?v=3" defer></script>
+  <script src="account-admin.js?v=4" defer></script>
 </head>
 <body>
   <main class="admin-account">
@@ -24,7 +29,7 @@
       <h2 id="owner-auth-title">Вход владельца</h2>
       <form id="owner-login" class="account-code-form">
         <label for="owner-password" id="owner-password-label">Пароль</label>
-        <input id="owner-password" name="password" type="password" minlength="12" maxlength="72" autocomplete="current-password" required>
+        <input id="owner-password" name="password" type="password" autocomplete="current-password" required>
         <button class="primary" type="submit" id="owner-submit">Войти</button>
       </form>
     </section>
@@ -67,6 +72,17 @@
           <p id="owner-list-message" class="account-form-error" role="status"></p>
         </section>
       </div>
+      <details class="account-access owner-security">
+        <summary>Вход владельца</summary>
+        <p class="muted">Сохрани новый код в менеджере паролей. При его выпуске прежний способ входа и другие сеансы владельца перестанут действовать.</p>
+        <button class="owner-secondary" id="owner-generate" type="button">Выпустить код владельца</button>
+        <div class="account-code-form owner-issued" id="owner-generated" hidden>
+          <label for="owner-generated-code">Новый код владельца</label>
+          <input id="owner-generated-code" type="text" readonly>
+          <button id="owner-copy-generated" type="button" class="owner-secondary">Скопировать код владельца</button>
+        </div>
+        <p id="owner-security-message" class="account-form-error" role="status"></p>
+      </details>
     </div>
     <dialog class="owner-dialog" id="owner-editor" aria-labelledby="owner-editor-title">
       <div class="owner-dialog-header">
@@ -87,6 +103,16 @@
         <button type="submit" class="primary">Сохранить</button>
         <p id="owner-edit-message" class="account-form-error" role="status"></p>
       </form>
+      <section class="account-code-form owner-issued" aria-labelledby="client-code-heading">
+        <h3 id="client-code-heading">Код клиента</h3>
+        <div class="account-code-form" id="client-code-result" hidden>
+          <label for="client-code">Текущий код</label>
+          <input id="client-code" type="text" readonly>
+          <button id="client-copy-code" type="button" class="owner-secondary">Скопировать код клиента</button>
+        </div>
+        <button id="client-rotate-code" type="button" class="owner-secondary">Выпустить новый код</button>
+        <p id="client-code-message" class="account-form-error" role="status"></p>
+      </section>
     </dialog>
   </main>
 </body>

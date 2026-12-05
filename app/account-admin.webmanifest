@@ -1,0 +1,15 @@
+{
+  "id": "/app/account-admin.html",
+  "name": "Панель владельца · ahmedov.apps",
+  "short_name": "Владелец",
+  "lang": "ru",
+  "start_url": "/app/account-admin.html",
+  "scope": "/app/account-admin.html",
+  "display": "standalone",
+  "background_color": "#101014",
+  "theme_color": "#101014",
+  "icons": [
+    { "src": "icons/owner-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/owner-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
