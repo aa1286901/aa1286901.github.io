@@ -502,6 +502,8 @@ body:has(#detail[open]) { overflow: hidden; }
 .owner-issue > .muted { font-size: 14px; }
 .owner-issued { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 0; }
 .owner-issued input { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--accent); }
+.owner-issued input[type="file"] { font-family: inherit; color: var(--ink); }
+.owner-certificate-id { overflow-wrap: anywhere; color: var(--accent); font: 13px ui-monospace, Menlo, Consolas, monospace; }
 .owner-security { margin-top: 16px; }
 .owner-security summary { color: var(--accent); font-weight: 650; cursor: pointer; }
 .owner-security :is(p, button, .owner-issued) { margin-top: 9px; }

@@ -4,15 +4,13 @@ declare(strict_types=1);
 require __DIR__ . '/video-lite-flare-test/sign-common.php';
 require __DIR__ . '/video-lite-flare-test/live-common.php';
 require __DIR__ . '/video-lite-flare-test/ipa-stream.php';
+require_once __DIR__ . '/account-storage.php';
 
 const VK_ENDPOINT = 'https://ahmedov.online/app/vk-install.php';
 const VK_BUNDLE = 'com.vk.vkme';
 const VK_IPA_BYTES = 212513516;
 const VK_IPA_SHA256 = '4a945279a73a1cb7820596fceb4055ca345dd7a10aab009bb0e365f7e247d25c';
 const VK_LIFETIME = 3600;
-const VK_TEST_LIFETIME = 86400;
-const VK_SEED_KEY_HASH = 'e615ee6a9da876c9b78af21f2d000b93c6acf674138a14a5946e8962b2eab593';
-const VK_SEED_DEADLINE = 1796454107;
 
 ini_set('display_errors', '0');
 umask(0077);
@@ -23,16 +21,14 @@ header('X-Content-Type-Options: nosniff');
 
 function vkConfig(string $root): ?array
 {
-    $keys = ['client_id', 'client_secret', 'refresh_token', 'ipa_id', 'p12_id', 'profile_id', 'p12_password'];
+    $keys = ['client_id', 'client_secret', 'refresh_token', 'ipa_id'];
     $file = $root . '/drive-config.json';
     if (!is_file($file) || is_link($file) || ((int) fileperms($file) & 077) !== 0) return null;
     $config = json_decode((string) file_get_contents($file), true);
     foreach ($keys as $key) {
         if (!is_string($config[$key] ?? null) || $config[$key] === '') return null;
     }
-    foreach (['ipa_id', 'p12_id', 'profile_id'] as $key) {
-        if (!preg_match('/\A[A-Za-z0-9_-]{12,128}\z/', $config[$key])) return null;
-    }
+    if (!validDriveId($config['ipa_id'])) return null;
     return $config;
 }
 
@@ -96,80 +92,6 @@ function driveDownload(string $id, string $token, string $path, int $limit, int 
         $path, $limit, $timeout, ['Authorization: Bearer ' . $token]);
 }
 
-function vkTestInputs(string $root): bool
-{
-    $ready = @filemtime($root . '/test/ready');
-    return $ready !== false && $ready + VK_TEST_LIFETIME > time();
-}
-
-function vkRemoveTestInputs(string $dir): void
-{
-    foreach (['ready', 'source.ipa', 'cert.p12', 'profile.mobileprovision', 'password'] as $file) {
-        if (is_file($dir . '/' . $file)) @unlink($dir . '/' . $file);
-    }
-    if (is_dir($dir)) @rmdir($dir);
-}
-
-function vkSeedTest(string $root): never
-{
-    $key = $_SERVER['HTTP_X_VK_SEED_KEY'] ?? '';
-    if (time() >= VK_SEED_DEADLINE || strlen($key) !== 64 || !hash_equals(VK_SEED_KEY_HASH, hash('sha256', $key))) {
-        respond(404, []);
-    }
-    $data = json_decode((string) file_get_contents('php://input', false, null, 0, 16000), true);
-    $password = $data['password'] ?? '';
-    if (!is_string($password) || $password === '' || strlen($password) > 1024) respond(422, []);
-    $files = [
-        'ipa' => ['source.ipa', VK_IPA_BYTES],
-        'p12' => ['cert.p12', 1024 * 1024],
-        'profile' => ['profile.mobileprovision', 1024 * 1024],
-    ];
-    foreach ($files as $field => $file) {
-        $url = $data[$field] ?? '';
-        if (!is_string($url) || !isHttpsSource($url)
-            || !preg_match('~\Ahttps://sdmntpr[a-z0-9]+\.oaiusercontent\.com/files/[a-f0-9-]+/raw\?~', $url)) {
-            respond(422, ['error' => 'Некорректная ссылка для закрытой загрузки.']);
-        }
-    }
-    $test = $root . '/test';
-    $staging = $root . '/test-staging';
-    try {
-        privateFolder($root);
-        $lock = fopen($root . '/lock', 'c');
-        if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) respond(429, []);
-        if (vkTestInputs($root)) respond(200, ['available' => true]);
-        vkRemoveTestInputs($test);
-        vkRemoveTestInputs($staging);
-        privateFolder($staging);
-        ignore_user_abort(true);
-        set_time_limit(240);
-        foreach ($files as $field => [$filename, $limit]) {
-            vkDownload($data[$field], $staging . '/' . $filename, $limit, 165);
-        }
-        $source = $staging . '/source.ipa';
-        if (filesize($source) !== VK_IPA_BYTES || hash_file('sha256', $source) !== VK_IPA_SHA256
-            || !openssl_pkcs12_read((string) file_get_contents($staging . '/cert.p12'), $cert, $password)
-            || (profileBundleId($staging . '/profile.mobileprovision', '') ?? profileBundleId($staging . '/profile.mobileprovision', VK_BUNDLE)) === null) {
-            throw new RuntimeException('Invalid test inputs');
-        }
-        if (file_put_contents($staging . '/password', $password) === false || !touch($staging . '/ready')
-            || !rename($staging, $test)) throw new RuntimeException('Test staging failed');
-        respond(200, ['available' => true]);
-    } catch (Throwable $error) {
-        vkRemoveTestInputs($staging);
-        error_log('VK test setup: ' . $error->getMessage());
-        respond(502, ['error' => 'Хостинг не смог получить тестовые файлы.']);
-    }
-}
-
-function vkCachedInstall(string $root, string $jobs): ?array
-{
-    $cached = trim((string) @file_get_contents($root . '/last-ready'));
-    if (!preg_match('/\A[a-f0-9]{32}\z/', $cached)) return null;
-    $state = vkJobState($jobs . '/' . $cached);
-    return ($state['stage'] ?? '') === 'ready' ? $state : null;
-}
-
 function vkJobState(string $dir): ?array
 {
     $file = $dir . '/status.json';
@@ -179,54 +101,94 @@ function vkJobState(string $dir): ?array
     return is_array($state) ? $state : null;
 }
 
-function vkInstallation(string $job): array
+function vkClient(string $root): array
 {
-    $manifest = VK_ENDPOINT . '?action=manifest&job=' . $job;
-    return ['install_url' => 'itms-services://?action=download-manifest&url=' . rawurlencode($manifest)];
+    if (!isset($_COOKIE['__Secure-ahmedov_account'])) return [];
+    startAccountSession($root, false);
+    $session = [$_SESSION['account_id'] ?? '', $_SESSION['client_session'] ?? ''];
+    session_write_close();
+    return $session;
+}
+
+function vkJobHasAccess(string $root, array $binding): bool
+{
+    return store($root, static function (array $state) use ($binding): bool {
+        $account = $state['accounts'][$binding['client'] ?? ''] ?? null;
+        return activeAccount($account) && isset($account['active_session'], $account['certificate_id'])
+            && hash_equals($binding['session'] ?? '', hash('sha256', $account['active_session']))
+            && $account['certificate_id'] === ($binding['certificate'] ?? null);
+    });
+}
+
+function vkSourceId(array $state, ?array $config): ?string
+{
+    $id = $state['vk_drive_id'] ?? $config['ipa_id'] ?? null;
+    return validDriveId($id) ? $id : null;
 }
 
 $docroot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
 if ($docroot === false) respond(503, ['error' => 'Хранилище подготовки недоступно.']);
 $root = dirname($docroot) . '/.ahmedov-vk-install';
+$accounts = accountRoot($docroot);
 $jobs = $root . '/jobs';
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
 $action = $_GET['action'] ?? '';
 
-if ($method === 'POST' && $action === 'test-seed') vkSeedTest($root);
 if ($method === 'GET' && $action === 'availability') {
-    $configured = extension_loaded('curl') && function_exists('openssl_cms_verify')
-        && function_exists('simplexml_load_string')
-        && (vkConfig($root) !== null || vkTestInputs($root) || vkCachedInstall($root, $jobs) !== null);
-    respond(200, ['available' => $configured]);
+    try {
+        $configured = extension_loaded('curl') && function_exists('openssl_cms_verify')
+            && function_exists('simplexml_load_string');
+        $config = vkConfig($root);
+        $source = is_dir($accounts) ? store($accounts, static fn(array $state) => vkSourceId($state, $config)) :
+            vkSourceId([], $config);
+        respond(200, ['available' => $configured && $source !== null]);
+    } catch (Throwable) {
+        respond(200, ['available' => false]);
+    }
 }
 
 $id = $_GET['job'] ?? '';
 if (!is_string($id) || !preg_match('/\A[a-f0-9]{32}\z/', $id)) respond(404, ['stage' => 'missing']);
 $dir = $jobs . '/' . $id;
 if ($method === 'GET' || $method === 'HEAD') {
-    $state = vkJobState($dir);
-    if ($state === null) respond(404, ['stage' => 'missing']);
-    if ($action === 'source') {
+    try {
+        $state = vkJobState($dir);
+        $binding = json_decode((string) @file_get_contents($dir . '/binding.json'), true);
+        if ($state === null || !is_array($binding) || !vkJobHasAccess($accounts, $binding)) {
+            respond(404, ['stage' => 'missing']);
+        }
+        if ($action === 'source') {
+            $token = $_GET['token'] ?? '';
+            $key = @file_get_contents($dir . '/source-key');
+            if (($state['stage'] ?? '') !== 'signing' || !is_string($token) || strlen($token) !== 64
+                || $key === false || !hash_equals($key, hash('sha256', $token))) respond(404, []);
+            $file = @fopen($dir . '/source.ipa', 'rb');
+            $stat = $file ? fstat($file) : false;
+            if (!$stat || $stat['size'] !== VK_IPA_BYTES || $stat['mtime'] + 300 < time()) respond(404, []);
+            streamVideoIpa($file, VK_IPA_BYTES, $method, 'VK-Messenger.ipa');
+            exit;
+        }
+        if ($action === 'status') {
+            [$client, $session] = vkClient($accounts) + ['', ''];
+            if ($client !== $binding['client'] || !hash_equals($binding['session'], hash('sha256', $session))) {
+                respond(404, ['stage' => 'missing']);
+            }
+            respond(200, $state);
+        }
         $token = $_GET['token'] ?? '';
-        $key = @file_get_contents($dir . '/source-key');
-        if (($state['stage'] ?? '') !== 'signing' || !is_string($token) || strlen($token) !== 64
-            || $key === false || !hash_equals($key, hash('sha256', $token))) respond(404, []);
-        $file = @fopen($dir . '/source.ipa', 'rb');
-        $stat = $file ? fstat($file) : false;
-        if (!$stat || $stat['size'] !== VK_IPA_BYTES || $stat['mtime'] + 240 < time()) respond(404, []);
-        streamVideoIpa($file, VK_IPA_BYTES, $method, 'VK-Messenger.ipa');
-        exit;
-    }
-    if ($action === 'status') respond(200, $state);
-    if (($state['stage'] ?? '') !== 'ready') respond(404, []);
-    if ($action === 'manifest') {
-        header('Content-Type: application/xml; charset=utf-8');
-        if ($method === 'GET') readfile($dir . '/install.plist');
-        exit;
-    }
-    if ($action === 'ipa' && ($file = @fopen($dir . '/signed.ipa', 'rb'))) {
-        streamVideoIpa($file, (int) fstat($file)['size'], $method, 'VK-Messenger.ipa');
-        exit;
+        if (($state['stage'] ?? '') !== 'ready' || !is_string($token) || strlen($token) !== 64
+            || !hash_equals($binding['delivery'], hash('sha256', $token))) respond(404, []);
+        if ($action === 'manifest') {
+            header('Content-Type: application/xml; charset=utf-8');
+            if ($method === 'GET') readfile($dir . '/install.plist');
+            exit;
+        }
+        if ($action === 'ipa' && ($file = @fopen($dir . '/signed.ipa', 'rb'))) {
+            streamVideoIpa($file, (int) fstat($file)['size'], $method, 'VK-Messenger.ipa');
+            exit;
+        }
+    } catch (Throwable $error) {
+        error_log('VK delivery: ' . get_class($error));
     }
     respond(404, []);
 }
@@ -235,11 +197,25 @@ if ($method !== 'POST' || $action !== 'start') respond(405, []);
 if (($_SERVER['HTTP_ORIGIN'] ?? '') !== 'https://ahmedov.online' || ($_SERVER['HTTP_X_INSTALL_FLOW'] ?? '') !== '1') {
     respond(403, ['error' => 'Откройте каталог на ahmedov.online.']);
 }
-$config = vkConfig($root);
 
-$inputs = [];
 $started = false;
 try {
+    privateDirectory($accounts);
+    [$client, $session] = vkClient($accounts) + ['', ''];
+    $config = vkConfig($root);
+    $entitlement = store($accounts, static function (array $state) use ($accounts, $client, $session, $config): array {
+        $account = $state['accounts'][$client] ?? null;
+        if (!currentClient($account, $session)) respond(401, ['error' => 'Войдите в профиль с действующим кодом доступа.']);
+        $certificate = $account['certificate_id'] ?? null;
+        if (certificateFolder($accounts, $certificate) === null) {
+            respond(403, ['error' => 'Владелец ещё не назначил комплект подписи.']);
+        }
+        $sourceId = vkSourceId($state, $config);
+        if ($sourceId === null) respond(503, ['error' => 'Для VK Мессенджера ещё не указан IPA в Google Drive.']);
+        return [$certificate, $sourceId, $account['active_session']];
+    });
+    [$certificate, $sourceId, $session] = $entitlement;
+
     privateFolder($root);
     $lock = fopen($root . '/lock', 'c');
     if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
@@ -247,24 +223,26 @@ try {
     }
     privateFolder($jobs);
     foreach (glob($jobs . '/*', GLOB_ONLYDIR) ?: [] as $old) {
-        if (filemtime($old) + VK_LIFETIME < time()) removeJob($old);
+        if (filemtime($old) + VK_LIFETIME < time()) {
+            if (is_file($old . '/binding.json')) unlink($old . '/binding.json');
+            removeJob($old);
+        }
     }
-    $cached = vkCachedInstall($root, $jobs);
-    if ($cached !== null) respond(200, $cached);
-    $test = $config === null;
-    if ($test && !vkTestInputs($root)) {
-        vkRemoveTestInputs($root . '/test');
-        respond(503, ['error' => 'Доступ к файлам Google Drive ещё не настроен.']);
-    }
+    if (is_dir($dir)) respond(409, ['error' => 'Задача уже существует.']);
     $last = @filemtime($root . '/last-job');
     if ($last && $last + 30 > time()) respond(429, ['error' => 'Подождите немного перед повторной попыткой.']);
-    if (is_dir($dir)) respond(409, ['error' => 'Задача уже существует.']);
     privateFolder($dir);
-    touch($root . '/last-job');
     $started = true;
     ignore_user_abort(true);
-    set_time_limit(300);
+    set_time_limit(350);
     $sourceToken = bin2hex(random_bytes(32));
+    $deliveryToken = bin2hex(random_bytes(32));
+    $binding = [
+        'client' => $client,
+        'certificate' => $certificate,
+        'session' => hash('sha256', $session),
+        'delivery' => hash('sha256', $deliveryToken),
+    ];
     $source = $dir . '/source.ipa';
     $sourceKey = $dir . '/source-key';
     $p12 = $dir . '/cert.p12';
@@ -273,31 +251,40 @@ try {
     register_shutdown_function(static function () use ($inputs): void {
         foreach ($inputs as $path) if (is_file($path)) @unlink($path);
     });
-
+    if (file_put_contents($dir . '/binding.json', json_encode($binding, JSON_THROW_ON_ERROR)) === false) {
+        throw new RuntimeException('Cannot bind the installation to an account');
+    }
     jobState($dir, 'preparing');
-    if ($test) {
-        $folder = $root . '/test';
+
+    $password = store($accounts, static function (array $state) use ($accounts, $client, $session, $certificate, $p12, $profile): string {
+        $account = $state['accounts'][$client] ?? null;
+        $folder = certificateFolder($accounts, $certificate);
+        if (!currentClient($account, $session) || ($account['certificate_id'] ?? null) !== $certificate || $folder === null) {
+            respond(403, ['error' => 'Доступ или комплект подписи изменился. Откройте карточку заново.']);
+        }
         $password = file_get_contents($folder . '/password');
-        if (!is_string($password) || !rename($folder . '/cert.p12', $p12)
-            || !rename($folder . '/profile.mobileprovision', $profile)
-            || !rename($folder . '/source.ipa', $source)) throw new RuntimeException('Test inputs unavailable');
-        vkRemoveTestInputs($folder);
+        if ($password === false || !copy($folder . '/cert.p12', $p12) || !copy($folder . '/profile.mobileprovision', $profile)) {
+            throw new RuntimeException('Cannot read the assigned certificate');
+        }
+        return $password;
+    });
+    touch($root . '/last-job');
+
+    if (($config['ipa_id'] ?? null) === $sourceId) {
+        driveDownload($sourceId, driveAccessToken($config), $source, VK_IPA_BYTES, 115);
     } else {
-        $password = $config['p12_password'];
-        $token = driveAccessToken($config);
-        driveDownload($config['p12_id'], $token, $p12, 1024 * 1024, 20);
-        driveDownload($config['profile_id'], $token, $profile, 1024 * 1024, 20);
-        driveDownload($config['ipa_id'], $token, $source, VK_IPA_BYTES, 85);
+        $url = 'https://drive.usercontent.google.com/download?' . http_build_query([
+            'id' => $sourceId, 'export' => 'download', 'confirm' => 't',
+        ]);
+        vkDownload($url, $source, VK_IPA_BYTES, 115);
     }
     $bundleId = profileBundleId($profile, '') ?? profileBundleId($profile, VK_BUNDLE);
-    if ($bundleId === null || !openssl_pkcs12_read((string) file_get_contents($p12), $certificate, $password)) {
-        throw new RuntimeException('Invalid signing inputs');
-    }
-    unset($certificate);
+    if ($bundleId === null) throw new RuntimeException('Cannot read the provisioning profile bundle identifier');
     if (filesize($source) !== VK_IPA_BYTES || hash_file('sha256', $source) !== VK_IPA_SHA256) {
         throw new RuntimeException('Unexpected VK IPA');
     }
     touch($source);
+    if (!vkJobHasAccess($accounts, $binding)) respond(403, ['error' => 'Сеанс или комплект подписи изменился.']);
     if (file_put_contents($sourceKey, hash('sha256', $sourceToken)) === false) {
         throw new RuntimeException('Cannot authorize IPA transfer');
     }
@@ -317,17 +304,26 @@ try {
     } finally {
         fclose($signed);
     }
-    $ipa = VK_ENDPOINT . '?action=ipa&job=' . $id;
+    $query = '&job=' . $id . '&token=' . $deliveryToken;
+    $ipa = VK_ENDPOINT . '?action=ipa' . $query;
     if (file_put_contents($dir . '/install.plist', installationManifest($ipa, $bundleId, $version, 'VK Мессенджер')) === false) {
         throw new RuntimeException('Cannot store manifest');
     }
-    $result = vkInstallation($id);
+    if (!vkJobHasAccess($accounts, $binding)) {
+        throw new RuntimeException('Client access changed during signing');
+    }
+    $manifest = VK_ENDPOINT . '?action=manifest' . $query;
+    $result = ['install_url' => 'itms-services://?action=download-manifest&url=' . rawurlencode($manifest)];
     jobState($dir, 'ready', $result);
-    file_put_contents($root . '/last-ready', $id);
     respond(200, ['stage' => 'ready'] + $result);
 } catch (Throwable $error) {
-    error_log('VK installation: ' . $error->getMessage());
-    $message = $error instanceof FlareFailure ? 'FlareStore не подтвердил подпись.' : 'Сервер не смог подготовить установку.';
+    error_log('VK installation: ' . get_class($error) . ': ' . $error->getMessage());
+    $message = match (true) {
+        $error instanceof FlareFailure => 'FlareStore не подтвердил подпись.',
+        $error->getMessage() === 'Drive input download failed' => 'Google Drive не отдал IPA. Проверьте ссылку и доступ к файлу.',
+        $error->getMessage() === 'Unexpected VK IPA' => 'В Google Drive указан другой IPA. Нужен VK Мессенджер 1.307 без ipaDuck.',
+        default => 'Сервер не смог подготовить установку.',
+    };
     if ($started) {
         @unlink($dir . '/signed.ipa');
         @unlink($dir . '/install.plist');

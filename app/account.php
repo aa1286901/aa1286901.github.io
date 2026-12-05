@@ -6,7 +6,7 @@ const SETUP_EXPIRES = 1796541294;
 const RESET_HASH = 'fee7f71d8c7f55765216eebc043d1c14e78beb8cd39269a4a906008997df770a';
 const RESET_EXPIRES = 1796465462;
 const SITE_ORIGIN = 'https://ahmedov.online';
-const OWNER_SESSION_SECONDS = 31536000;
+require_once __DIR__ . '/account-storage.php';
 
 ini_set('display_errors', '0');
 umask(0077);
@@ -20,39 +20,6 @@ function reply(int $status, array $body): never
     http_response_code($status);
     echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
-}
-
-function privateDirectory(string $path): void
-{
-    if ((!is_dir($path) && !@mkdir($path, 0700, true) && !is_dir($path))
-        || is_link($path) || ((int) fileperms($path) & 077) !== 0) {
-        throw new RuntimeException('Private directory unavailable');
-    }
-}
-
-function store(string $root, callable $operation, bool $write = false): mixed
-{
-    $lock = fopen($root . '/lock', 'c');
-    if (!$lock || !flock($lock, $write ? LOCK_EX : LOCK_SH)) throw new RuntimeException('Database unavailable');
-    try {
-        $path = $root . '/accounts.json';
-        if (is_file($path)) {
-            $state = json_decode((string) file_get_contents($path), true, 32, JSON_THROW_ON_ERROR);
-            if (!is_array($state)) throw new RuntimeException('Invalid account database');
-        } else {
-            $state = ['owner' => null, 'accounts' => [], 'attempts' => []];
-        }
-        $result = $operation($state);
-        if ($write) {
-            $temporary = $path . '.next';
-            if (file_put_contents($temporary, json_encode($state, JSON_THROW_ON_ERROR)) === false
-                || !rename($temporary, $path)) throw new RuntimeException('Database write failed');
-        }
-        return $result;
-    } finally {
-        flock($lock, LOCK_UN);
-        fclose($lock);
-    }
 }
 
 function availablePlans(): array
@@ -78,17 +45,16 @@ function rateCheck(array &$state, string $purpose, int $limit): bool
 
 function publicAccount(array $account): array
 {
-    return array_intersect_key($account, array_flip(['id', 'email', 'plan', 'expires', 'revoked']));
+    return array_intersect_key($account, array_flip(['id', 'email', 'plan', 'expires', 'revoked']))
+        + ['has_certificate' => isset($account['certificate_id'])];
 }
 
 function ownerAccount(array $account): array
 {
-    return publicAccount($account) + ['plan_id' => $account['plan_id'] ?? null];
-}
-
-function activeAccount(?array $account): bool
-{
-    return $account !== null && !$account['revoked'] && $account['expires'] > time();
+    return publicAccount($account) + [
+        'plan_id' => $account['plan_id'] ?? null,
+        'certificate_id' => $account['certificate_id'] ?? null,
+    ];
 }
 
 function newCode(): string
@@ -150,25 +116,6 @@ function ownerSignedIn(array $state): bool
         : hash_equals(hash('sha256', $state['owner']), $version);
 }
 
-function startAccountSession(string $root, bool $owner): void
-{
-    $directory = $root . ($owner ? '/owner-sessions' : '/sessions');
-    privateDirectory($directory);
-    session_save_path($directory);
-    session_name($owner ? '__Secure-ahmedov_owner' : '__Secure-ahmedov_account');
-    ini_set('session.use_strict_mode', '1');
-    ini_set('session.use_only_cookies', '1');
-    ini_set('session.gc_maxlifetime', (string) ($owner ? OWNER_SESSION_SECONDS : 2592000));
-    session_set_cookie_params([
-        'lifetime' => $owner ? OWNER_SESSION_SECONDS : 2592000,
-        'path' => '/app/',
-        'secure' => true,
-        'httponly' => true,
-        'samesite' => 'Strict',
-    ]);
-    if (!session_start()) throw new RuntimeException('Session unavailable');
-}
-
 function requireFreshSession(): void
 {
     if (!session_regenerate_id(true)) throw new RuntimeException('Session rotation failed');
@@ -187,7 +134,8 @@ function establishOwnerSession(string $version): void
 $action = $_GET['action'] ?? '';
 $reads = ['session', 'admin-state'];
 $publicOwnerActions = ['admin-setup', 'admin-reset', 'admin-login'];
-$ownerActions = ['admin-logout', 'admin-issue', 'admin-revoke', 'admin-update', 'admin-code', 'admin-rotate-code', 'admin-set-owner-code'];
+$ownerActions = ['admin-logout', 'admin-issue', 'admin-revoke', 'admin-update', 'admin-code', 'admin-rotate-code',
+    'admin-set-owner-code', 'admin-certificate', 'admin-remove-certificate', 'admin-vk-source'];
 $writes = array_merge(['login', 'logout'], $publicOwnerActions, $ownerActions);
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
 if ($method === 'GET' && in_array($action, $reads, true)) {
@@ -196,7 +144,8 @@ if ($method === 'GET' && in_array($action, $reads, true)) {
     if (($_SERVER['HTTP_ORIGIN'] ?? '') !== SITE_ORIGIN || ($_SERVER['HTTP_X_ACCOUNT_REQUEST'] ?? '') !== '1') {
         reply(403, ['error' => 'Откройте страницу на ahmedov.online.']);
     }
-    $input = json_decode((string) file_get_contents('php://input', false, null, 0, 4096), true);
+    $input = $action === 'admin-certificate' ? $_POST :
+        json_decode((string) file_get_contents('php://input', false, null, 0, 4096), true);
     if (!is_array($input)) reply(400, ['error' => 'Некорректный запрос.']);
 } else {
     reply(405, ['error' => 'Запрос не поддерживается.']);
@@ -205,7 +154,7 @@ if ($method === 'GET' && in_array($action, $reads, true)) {
 try {
     $docroot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
     if ($docroot === false) throw new RuntimeException('Document root unavailable');
-    $root = dirname($docroot) . '/.ahmedov-accounts';
+    $root = accountRoot($docroot);
     privateDirectory($root);
     startAccountSession($root, str_starts_with($action, 'admin-'));
     if (in_array($action, $ownerActions, true)) {
@@ -219,8 +168,7 @@ try {
     if ($action === 'session') {
         $id = $_SESSION['account_id'] ?? '';
         $account = store($root, static fn(array $state) => $state['accounts'][$id] ?? null);
-        $active = activeAccount($account) && isset($account['active_session'], $_SESSION['client_session'])
-            && hash_equals($account['active_session'], $_SESSION['client_session']);
+        $active = currentClient($account, $_SESSION['client_session'] ?? '');
         reply(200, ['account' => $active ? publicAccount($account) : null, 'ended' => $id !== '' && !$active]);
     }
     if ($action === 'login') {
@@ -273,6 +221,7 @@ try {
                 'initialized' => is_string($state['owner']),
                 'code_enabled' => !empty($state['owner_code']),
                 'owner_token' => $owner ? $_SESSION['owner_token'] ?? null : null,
+                'vk_drive_id' => $owner ? $state['vk_drive_id'] ?? null : null,
                 'accounts' => $owner ? array_map('ownerAccount', array_reverse(array_values($state['accounts']))) : [],
             ];
         });
@@ -321,6 +270,72 @@ try {
         }, true);
         establishOwnerSession($version);
         reply(200, ['code' => codeLabel($code), 'owner_token' => $_SESSION['owner_token']]);
+    }
+    if ($action === 'admin-vk-source') {
+        $source = $input['source'] ?? '';
+        $id = is_string($source) && strlen($source) <= 2048 ? driveIdFromLink(trim($source)) : null;
+        if ($id === null) reply(422, ['error' => 'Укажите ссылку Google Drive или ID файла IPA.']);
+        store($root, static function (array &$state) use ($id): void {
+            if (!ownerSignedIn($state)) reply(401, ['error' => 'Войдите в панель владельца.']);
+            $state['vk_drive_id'] = $id;
+        }, true);
+        reply(200, ['vk_drive_id' => $id]);
+    }
+    if ($action === 'admin-certificate' || $action === 'admin-remove-certificate') {
+        $id = $input['id'] ?? '';
+        if (!is_string($id) || !preg_match('/\A[a-f0-9]{32}\z/', $id)) {
+            reply(422, ['error' => 'Выберите клиента и файлы сертификата. Максимум 1 МБ на файл.']);
+        }
+        $certificateId = null;
+        $uploads = [];
+        $password = '';
+        if ($action === 'admin-certificate') {
+            $password = $input['password'] ?? null;
+            if (!is_string($password) || strlen($password) > 1024 || str_contains($password, "\0")) {
+                reply(422, ['error' => 'Проверьте пароль P12.']);
+            }
+            foreach (['p12' => 'cert.p12', 'profile' => 'profile.mobileprovision'] as $field => $name) {
+                $file = $_FILES[$field] ?? [];
+                if (($file['error'] ?? null) !== UPLOAD_ERR_OK || !is_string($file['tmp_name'] ?? null)
+                    || !is_uploaded_file($file['tmp_name']) || $file['size'] < 1 || $file['size'] > 1048576) {
+                    reply(422, ['error' => 'Загрузите P12 и Mobile Provision. Максимум 1 МБ на файл.']);
+                }
+                $uploads[$name] = $file['tmp_name'];
+            }
+            if (!@openssl_pkcs12_read((string) file_get_contents($uploads['cert.p12']), $parts, $password)
+                || empty($parts['pkey']) || empty($parts['cert'])) {
+                reply(422, ['error' => 'P12 не открывается с этим паролем или в нём нет закрытого ключа.']);
+            }
+            unset($parts);
+            if (!@openssl_cms_verify($uploads['profile.mobileprovision'], OPENSSL_CMS_NOVERIFY | OPENSSL_CMS_BINARY,
+                null, [], null, null, null, null, OPENSSL_ENCODING_DER)) {
+                reply(422, ['error' => 'Не удалось прочитать файл Mobile Provision.']);
+            }
+            $certificateId = bin2hex(random_bytes(16));
+        }
+        $created = null;
+        try {
+            [$account, $old] = store($root, static function (array &$state) use (
+                $root, $id, $certificateId, $uploads, $password, &$created
+            ): array {
+                if (!ownerSignedIn($state)) reply(401, ['error' => 'Войдите в панель владельца.']);
+                if (!isset($state['accounts'][$id])) reply(404, ['error' => 'Пользователь не найден.']);
+                $account = &$state['accounts'][$id];
+                $old = certificateFolder($root, $account['certificate_id'] ?? null);
+                if ($certificateId === null) {
+                    unset($account['certificate_id']);
+                } else {
+                    $created = saveCertificate($root, $certificateId, $uploads, $password);
+                    $account['certificate_id'] = $certificateId;
+                }
+                return [ownerAccount($account), $old];
+            }, true);
+        } catch (Throwable $error) {
+            if ($created !== null) removeCertificateFolder($created);
+            throw $error;
+        }
+        if ($old !== null) removeCertificateFolder($old);
+        reply(200, ['account' => $account]);
     }
     if ($action === 'admin-issue') {
         $email = is_string($input['email'] ?? null) ? trim($input['email']) : '';

@@ -9,6 +9,9 @@ const issueMessage = get('issue-message');
 const listMessage = get('owner-list-message');
 const securityMessage = get('owner-security-message');
 const clientCodeMessage = get('client-code-message');
+const certificateForm = get('client-certificate-form');
+const certificateMessage = get('client-certificate-message');
+const vkSourceForm = get('owner-vk-source');
 const ownerCredential = get('owner-password');
 const link = new URLSearchParams(location.hash.slice(1));
 const setupToken = link.get('setup');
@@ -31,14 +34,15 @@ const rubles = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RU
 const statusLabels = { active: 'Активен', closed: 'Закрыт', expired: 'Истёк' };
 
 async function request(action, data) {
+  const multipart = data instanceof FormData;
   const response = await fetch('account.php?action=' + action, data === undefined ? { cache: 'no-store' } : {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json',
+      ...(multipart ? {} : { 'Content-Type': 'application/json' }),
       'X-Account-Request': '1',
       ...(ownerToken ? { 'X-Owner-Token': ownerToken } : {}),
     },
-    body: JSON.stringify(data),
+    body: multipart ? data : JSON.stringify(data),
   });
   const result = await response.json();
   if (!response.ok) {
@@ -74,6 +78,7 @@ function renderAccounts() {
     const button = document.createElement('button');
     email.textContent = account.email;
     details.textContent = account.plan + ' · до ' + date.format(account.expires * 1000);
+    if (account.certificate_id) details.textContent += ' · сертификат назначен';
     badge.className = 'owner-status';
     badge.dataset.status = status;
     badge.textContent = statusLabels[status];
@@ -124,6 +129,7 @@ async function refresh() {
 
   if (signedIn) {
     await loadPlans();
+    vkSourceForm.elements.source.value = state.vk_drive_id ?? '';
     accounts = state.accounts;
     renderAccounts();
   } else {
@@ -273,6 +279,56 @@ function showClientCode(code) {
   get('client-code-result').hidden = !code;
 }
 
+function showCertificate(account) {
+  const id = account.certificate_id;
+  get('client-cert-status').textContent = id ? 'Комплект назначен' : 'Комплект не назначен';
+  get('client-cert-id').hidden = !id;
+  get('client-cert-id').textContent = id ? 'ID комплекта ' + id : '';
+  get('client-remove-certificate').hidden = !id;
+  certificateForm.querySelector('button').textContent = id ? 'Заменить комплект' : 'Назначить комплект';
+}
+
+function updateCertificate(account) {
+  accounts = accounts.map(item => item.id === account.id ?
+    { ...item, certificate_id: account.certificate_id, has_certificate: account.has_certificate } : item);
+  renderAccounts();
+  if (editor.open && editing?.id === account.id) {
+    showCertificate(account);
+    certificateForm.reset();
+    certificateMessage.textContent = account.certificate_id ? 'Комплект сохранён и привязан к клиенту.' : 'Комплект отключён.';
+  }
+}
+
+certificateForm.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!editing) return;
+  const data = new FormData(certificateForm);
+  data.set('id', editing.id);
+  perform(certificateForm.querySelector('button'), certificateMessage, async () => {
+    const { account } = await request('admin-certificate', data);
+    updateCertificate(account);
+  });
+});
+
+get('client-remove-certificate').addEventListener('click', event => {
+  if (!editing || !window.confirm('Отключить комплект подписи у этого клиента?')) return;
+  const id = editing.id;
+  perform(event.currentTarget, certificateMessage, async () => {
+    const { account } = await request('admin-remove-certificate', { id });
+    updateCertificate(account);
+  });
+});
+
+vkSourceForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const feedback = get('vk-source-message');
+  perform(vkSourceForm.querySelector('button'), feedback, async () => {
+    const { vk_drive_id } = await request('admin-vk-source', { source: vkSourceForm.elements.source.value });
+    vkSourceForm.elements.source.value = vk_drive_id;
+    feedback.textContent = 'Источник IPA сохранён.';
+  });
+});
+
 function loadClientCode(account) {
   const version = ++codeRequest;
   showClientCode(null);
@@ -321,6 +377,9 @@ get('owner-accounts').addEventListener('click', event => {
   editMessage.textContent = '';
   listMessage.textContent = '';
   editor.showModal();
+  certificateForm.reset();
+  certificateMessage.textContent = '';
+  showCertificate(editing);
   loadClientCode(editing);
 });
 get('owner-editor-close').addEventListener('click', () => editor.close());
@@ -328,6 +387,7 @@ editor.addEventListener('close', () => {
   if (editor.open) return;
   codeRequest++;
   showClientCode(null);
+  certificateForm.reset();
 });
 editForm.addEventListener('submit', event => {
   event.preventDefault();
