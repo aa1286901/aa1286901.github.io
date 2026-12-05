@@ -11,7 +11,19 @@ const securityMessage = get('owner-security-message');
 const clientCodeMessage = get('client-code-message');
 const certificateForm = get('client-certificate-form');
 const certificateMessage = get('client-certificate-message');
-const vkSourceForm = get('owner-vk-source');
+const ipaGroups = get('owner-ipa-groups');
+const ipaSearch = get('owner-ipa-search');
+const ipaMessage = get('owner-ipa-message');
+const ipaRetry = get('owner-ipa-retry');
+const ipaCategories = new Map([
+  ['banks', 'Банки'], ['finance', 'Финансы'], ['transport', 'Транспорт'], ['services', 'Сервисы'],
+  ['business', 'Для бизнеса'], ['media', 'Видео и музыка'], ['social', 'Соцсети'],
+  ['ai-vpn', 'ИИ и VPN'], ['games', 'Игры'],
+]);
+const ipaCollator = new Intl.Collator('ru', { sensitivity: 'accent', numeric: true });
+let ipaCatalog;
+let ipaRequest = 0;
+let ipaSources = new Map();
 const ownerCredential = get('owner-password');
 const link = new URLSearchParams(location.hash.slice(1));
 const setupToken = link.get('setup');
@@ -129,11 +141,18 @@ async function refresh() {
 
   if (signedIn) {
     await loadPlans();
-    vkSourceForm.elements.source.value = state.vk_drive_id ?? '';
+    ipaSources = new Map(Object.entries(state.ipa_sources ?? {}));
+    loadIpaCatalog();
     accounts = state.accounts;
     renderAccounts();
   } else {
     accounts = [];
+    ipaRequest++;
+    ipaSources.clear();
+    ipaGroups.replaceChildren();
+    ipaSearch.value = '';
+    ipaMessage.textContent = '';
+    ipaRetry.hidden = true;
     get('owner-accounts').replaceChildren();
     clearIssuedCode();
     get('owner-generated-code').value = '';
@@ -319,15 +338,160 @@ get('client-remove-certificate').addEventListener('click', event => {
   });
 });
 
-vkSourceForm.addEventListener('submit', event => {
-  event.preventDefault();
-  const feedback = get('vk-source-message');
-  perform(vkSourceForm.querySelector('button'), feedback, async () => {
-    const { vk_drive_id } = await request('admin-vk-source', { source: vkSourceForm.elements.source.value });
-    vkSourceForm.elements.source.value = vk_drive_id;
-    feedback.textContent = 'Источник IPA сохранён.';
+function ipaAlphabet(title) {
+  const letter = title.match(/\p{L}/u)?.[0] ?? '';
+  if (/\p{Script=Latin}/u.test(letter)) return 0;
+  if (/\p{Script=Cyrillic}/u.test(letter)) return 1;
+  return 2;
+}
+
+async function loadIpaCatalog() {
+  if (!ownerToken) return;
+  const version = ++ipaRequest;
+  ipaRetry.hidden = true;
+  ipaMessage.textContent = ipaCatalog ? '' : 'Загружаю каталог…';
+  try {
+    if (!ipaCatalog) {
+      const response = await fetch('products.json', { cache: 'no-store' });
+      if (!response.ok) throw new Error();
+      const items = await response.json();
+      if (!Array.isArray(items)) throw new Error();
+      ipaCatalog = items.filter(app => typeof app?.id === 'string' && typeof app.title === 'string')
+        .sort((a, b) => ipaAlphabet(a.title) - ipaAlphabet(b.title) || ipaCollator.compare(a.title, b.title));
+    }
+    if (version === ipaRequest) renderIpaCatalog();
+  } catch {
+    if (version !== ipaRequest) return;
+    ipaGroups.replaceChildren();
+    ipaMessage.textContent = 'Не удалось загрузить список приложений.';
+    ipaRetry.hidden = false;
+  }
+}
+
+function ipaRow(app) {
+  const row = document.createElement('details');
+  row.className = 'owner-ipa-row';
+  row.dataset.ipaSearch = (app.title + ' ' + app.id).toLocaleLowerCase('ru');
+  const heading = document.createElement('summary');
+  const title = document.createElement('span');
+  const status = document.createElement('small');
+  title.textContent = app.title;
+  heading.append(title, status);
+
+  const form = document.createElement('form');
+  form.className = 'account-code-form';
+  const label = document.createElement('label');
+  label.textContent = 'Ссылка или ID файла Google Drive';
+  const input = document.createElement('input');
+  input.id = 'owner-ipa-file-' + app.id;
+  label.htmlFor = input.id;
+  input.type = 'text';
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  input.maxLength = 2048;
+  input.required = true;
+  input.placeholder = 'https://drive.google.com/file/d/…';
+  const buttons = document.createElement('div');
+  buttons.className = 'owner-ipa-buttons';
+  const save = document.createElement('button');
+  save.className = 'owner-secondary';
+  save.type = 'submit';
+  save.textContent = 'Сохранить';
+  const remove = document.createElement('button');
+  remove.className = 'owner-secondary';
+  remove.type = 'button';
+  remove.textContent = 'Удалить ссылку';
+  buttons.append(save, remove);
+
+  const feedback = document.createElement('p');
+  feedback.className = 'account-form-error';
+  feedback.setAttribute('role', 'status');
+  form.append(label, input, buttons, feedback);
+  row.append(heading, form);
+
+  let busy = false;
+  function showSource() {
+    const id = ipaSources.get(app.id);
+    input.value = id ? 'https://drive.google.com/file/d/' + id + '/view' : '';
+    status.textContent = id ? 'Привязан' : 'Нет ссылки';
+    remove.hidden = !id;
+  }
+  async function changeSource(source) {
+    if (busy) return;
+    busy = true;
+    save.disabled = remove.disabled = input.readOnly = true;
+    feedback.textContent = '';
+    try {
+      const { drive_id } = await request('admin-ipa-source', { app_id: app.id, source });
+      if (!ownerToken) return;
+      if (drive_id) ipaSources.set(app.id, drive_id);
+      else ipaSources.delete(app.id);
+      showSource();
+      feedback.textContent = drive_id ? 'Ссылка сохранена.' : 'Ссылка удалена.';
+    } catch (error) {
+      if (error.status === 401) {
+        message.textContent = 'Сеанс завершён. Войди снова.';
+        await refresh().catch(problem => { message.textContent = problem.message; });
+      } else {
+        feedback.textContent = error.message;
+      }
+    } finally {
+      busy = false;
+      save.disabled = remove.disabled = input.readOnly = false;
+    }
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    changeSource(input.value.trim());
   });
-});
+  remove.addEventListener('click', () => {
+    if (window.confirm('Удалить источник IPA для «' + app.title + '»?')) changeSource(null);
+  });
+  showSource();
+  return row;
+}
+
+function filterIpaCatalog() {
+  const q = ipaSearch.value.trim().toLocaleLowerCase('ru');
+  let visible = 0;
+  for (const group of ipaGroups.children) {
+    let count = 0;
+    for (const row of group.querySelectorAll('.owner-ipa-row')) {
+      row.hidden = !row.dataset.ipaSearch.includes(q);
+      if (!row.hidden) count++;
+    }
+    group.hidden = !count;
+    group.firstElementChild.textContent = group.dataset.label + ' · ' + count;
+    if (q && count) group.open = true;
+    visible += count;
+  }
+  ipaMessage.textContent = visible ? '' : (q ? 'Приложения не найдены.' : 'Каталог пуст.');
+}
+
+function renderIpaCatalog() {
+  if (!ownerToken || !ipaCatalog) return;
+  const grouped = new Map();
+  for (const app of ipaCatalog) {
+    const key = ipaCategories.has(app.category) ? app.category : '';
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key).push(app);
+  }
+  const groups = [];
+  for (const [key, name] of [...ipaCategories, ['', 'Без категории']]) {
+    const apps = grouped.get(key);
+    if (!apps) continue;
+    const group = document.createElement('details');
+    group.className = 'owner-ipa-group';
+    group.dataset.label = name;
+    group.append(document.createElement('summary'), ...apps.map(ipaRow));
+    groups.push(group);
+  }
+  ipaGroups.replaceChildren(...groups);
+  filterIpaCatalog();
+}
+
+ipaSearch.addEventListener('input', () => { if (ipaGroups.childElementCount) filterIpaCatalog(); });
+ipaRetry.addEventListener('click', loadIpaCatalog);
 
 function loadClientCode(account) {
   const version = ++codeRequest;

@@ -126,6 +126,54 @@ function driveIdFromLink(string $value): ?string
         || ($url['port'] ?? 443) !== 443
         || !in_array($url['host'] ?? '', ['drive.google.com', 'drive.usercontent.google.com'], true)) return null;
     if (preg_match('~^/file/d/([A-Za-z0-9_-]{12,128})(?:/|$)~', $url['path'] ?? '', $match)) return $match[1];
+    if (!in_array($url['path'] ?? '', ['/open', '/uc', '/download'], true)) return null;
     parse_str($url['query'] ?? '', $query);
     return validDriveId($query['id'] ?? null) ? $query['id'] : null;
+}
+
+
+function vkConfig(string $root): ?array
+{
+    $keys = ['client_id', 'client_secret', 'refresh_token', 'ipa_id'];
+    $file = $root . '/drive-config.json';
+    if (!is_file($file) || is_link($file) || ((int) fileperms($file) & 077) !== 0) return null;
+    $config = json_decode((string) file_get_contents($file), true);
+    foreach ($keys as $key) {
+        if (!is_string($config[$key] ?? null) || $config[$key] === '') return null;
+    }
+    if (!validDriveId($config['ipa_id'])) return null;
+    return $config;
+}
+
+const ACCOUNT_VK_APP_ID = '1441659687';
+
+function accountVkDriveId(array $state, ?array $config): ?string
+{
+    $sources = $state['ipa_sources'] ?? [];
+    // An explicit removal must not revive the legacy server default.
+    $id = array_key_exists(ACCOUNT_VK_APP_ID, $sources)
+        ? $sources[ACCOUNT_VK_APP_ID]
+        : ($state['vk_drive_id'] ?? $config['ipa_id'] ?? null);
+    return validDriveId($id) ? $id : null;
+}
+
+function accountIpaSources(array $state, string $docroot): object
+{
+    $sources = array_filter($state['ipa_sources'] ?? [], 'validDriveId');
+    $vk = accountVkDriveId($state, vkConfig(dirname($docroot) . '/.ahmedov-vk-install'));
+    if ($vk !== null) $sources[ACCOUNT_VK_APP_ID] = $vk;
+    return (object) $sources;
+}
+
+function setAccountIpaSource(array &$state, string $appId, ?string $driveId): void
+{
+    if ($driveId !== null || $appId === ACCOUNT_VK_APP_ID) {
+        $state['ipa_sources'][$appId] = $driveId;
+    } else {
+        unset($state['ipa_sources'][$appId]);
+    }
+    if ($appId === ACCOUNT_VK_APP_ID) {
+        if ($driveId === null) unset($state['vk_drive_id']);
+        else $state['vk_drive_id'] = $driveId;
+    }
 }
