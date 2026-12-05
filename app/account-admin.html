@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <title>Панель владельца · ahmedov.apps</title>
   <link rel="stylesheet" href="asset.php?file=style.css">
-  <script src="account-admin.js" defer></script>
+  <script src="account-admin.js?v=2" defer></script>
 </head>
 <body>
   <main class="account admin-account">
@@ -16,7 +16,7 @@
     <section class="account-access" id="owner-auth" hidden>
       <h2 id="owner-auth-title">Вход владельца</h2>
       <form id="owner-login" class="account-code-form">
-        <label for="owner-password">Пароль</label>
+        <label for="owner-password" id="owner-password-label">Пароль</label>
         <input id="owner-password" name="password" type="password" minlength="12" maxlength="72" autocomplete="current-password" required>
         <button class="primary" type="submit" id="owner-submit">Войти</button>
       </form>
