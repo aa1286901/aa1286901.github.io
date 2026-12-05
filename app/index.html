@@ -22,11 +22,13 @@
       <a class="sidebar-support" href="mailto:support@ahmedov.online">Поддержка</a>
       <section class="install-progress" id="install-progress" aria-label="Подготовка установки" hidden>
         <span class="install-progress-icon" aria-hidden="true" data-icon="cloud"></span>
-        <div class="install-progress-copy" role="status">
-          <strong id="install-progress-title"></strong>
-          <p id="install-progress-message"></p>
+        <div class="install-progress-copy">
+          <div role="status">
+            <strong id="install-progress-title"></strong>
+            <p id="install-progress-message"></p>
+          </div>
+          <a class="install-progress-retry" id="install-progress-link" hidden>Повторить запуск установки</a>
         </div>
-        <a class="primary" id="install-progress-link" hidden>Установить</a>
         <button class="icon-button" id="install-progress-close" type="button" aria-label="Закрыть уведомление" data-icon="close" hidden></button>
       </section>
     </aside>
