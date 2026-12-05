@@ -135,7 +135,7 @@ $action = $_GET['action'] ?? '';
 $reads = ['session', 'admin-state'];
 $publicOwnerActions = ['admin-setup', 'admin-reset', 'admin-login'];
 $ownerActions = ['admin-logout', 'admin-issue', 'admin-revoke', 'admin-update', 'admin-code', 'admin-rotate-code',
-    'admin-set-owner-code', 'admin-certificate', 'admin-remove-certificate', 'admin-vk-source'];
+    'admin-set-owner-code', 'admin-certificate', 'admin-remove-certificate', 'admin-catalog-source'];
 $writes = array_merge(['login', 'logout'], $publicOwnerActions, $ownerActions);
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
 if ($method === 'GET' && in_array($action, $reads, true)) {
@@ -214,14 +214,14 @@ try {
     }
 
     if ($action === 'admin-state') {
-        $data = store($root, static function (array $state): array {
+        $data = store($root, static function (array $state) use ($docroot): array {
             $owner = ownerSignedIn($state);
             return [
                 'signed_in' => $owner,
                 'initialized' => is_string($state['owner']),
                 'code_enabled' => !empty($state['owner_code']),
                 'owner_token' => $owner ? $_SESSION['owner_token'] ?? null : null,
-                'vk_drive_id' => $owner ? $state['vk_drive_id'] ?? null : null,
+                'catalog_sources' => $owner ? (object) catalogDriveSources($state, vkConfig(dirname($docroot) . '/.ahmedov-vk-install')) : null,
                 'accounts' => $owner ? array_map('ownerAccount', array_reverse(array_values($state['accounts']))) : [],
             ];
         });
@@ -271,15 +271,27 @@ try {
         establishOwnerSession($version);
         reply(200, ['code' => codeLabel($code), 'owner_token' => $_SESSION['owner_token']]);
     }
-    if ($action === 'admin-vk-source') {
-        $source = $input['source'] ?? '';
-        $id = is_string($source) && strlen($source) <= 2048 ? driveIdFromLink(trim($source)) : null;
-        if ($id === null) reply(422, ['error' => 'Укажите ссылку Google Drive или ID файла IPA.']);
-        store($root, static function (array &$state) use ($id): void {
+    if ($action === 'admin-catalog-source') {
+        $id = $input['id'] ?? '';
+        $value = $input['source'] ?? null;
+        if (!array_key_exists('source', $input) || !is_string($id) || !preg_match('/\A[0-9]{1,20}\z/', $id)) {
+            reply(422, ['error' => 'Выберите приложение из каталога.']);
+        }
+        $products = json_decode((string) file_get_contents(__DIR__ . '/products.json'), true, 32, JSON_THROW_ON_ERROR);
+        if (!in_array($id, array_column($products, 'id'), true)) {
+            reply(404, ['error' => 'Приложение не найдено в каталоге.']);
+        }
+        $source = is_string($value) && strlen($value) <= 2048 ? driveSourceFromLink(trim($value)) : null;
+        if ($value !== null && $source === null) reply(422, ['error' => 'Укажите ссылку на файл Google Drive или его ID.']);
+        store($root, static function (array &$state) use ($id, $source): void {
             if (!ownerSignedIn($state)) reply(401, ['error' => 'Войдите в панель владельца.']);
-            $state['vk_drive_id'] = $id;
+            if ($source !== null || $id === VK_CATALOG_ID) {
+                $state['catalog_ipa_sources'][$id] = $source;
+            } else {
+                unset($state['catalog_ipa_sources'][$id]);
+            }
         }, true);
-        reply(200, ['vk_drive_id' => $id]);
+        reply(200, ['source' => $source]);
     }
     if ($action === 'admin-certificate' || $action === 'admin-remove-certificate') {
         $id = $input['id'] ?? '';

@@ -12,7 +12,8 @@
   <link rel="manifest" href="account-admin.webmanifest">
   <link rel="apple-touch-icon" href="icons/owner-192.png">
   <link rel="stylesheet" href="asset.php?file=style.css">
-  <script src="account-admin.js?v=5" defer></script>
+  <script src="asset.php?file=catalog-categories.js" defer></script>
+  <script src="account-admin.js?v=6" defer></script>
 </head>
 <body>
   <main class="admin-account">
@@ -83,16 +84,17 @@
         </div>
         <p id="owner-security-message" class="account-form-error" role="status"></p>
       </details>
-      <details class="account-access owner-security">
-        <summary>IPA VK Мессенджера в Google Drive</summary>
-        <p class="muted">Укажи ссылку с доступом на скачивание для VK Мессенджера 1.307 без ipaDuck.</p>
-        <form class="account-code-form" id="owner-vk-source">
-          <label for="owner-vk-link">Ссылка или ID файла Google Drive</label>
-          <input type="text" name="source" id="owner-vk-link" maxlength="2048" required>
-          <button type="submit" class="owner-secondary">Сохранить источник IPA</button>
-        </form>
-        <p class="account-form-error" id="vk-source-message" role="status"></p>
-      </details>
+      <section class="account-access owner-catalog" aria-labelledby="owner-catalog-title">
+        <h2 id="owner-catalog-title">Приложения каталога</h2>
+        <div class="account-code-form owner-filters">
+          <input id="catalog-source-search" type="search" aria-label="Поиск приложения" placeholder="Поиск по названию">
+          <select id="catalog-source-category" aria-label="Категория приложения">
+            <option value="">Все категории</option>
+          </select>
+        </div>
+        <p id="catalog-source-message" class="account-form-error" role="status"></p>
+        <div id="catalog-source-list"></div>
+      </section>
     </div>
     <dialog class="owner-dialog" id="owner-editor" aria-labelledby="owner-editor-title">
       <div class="owner-dialog-header">
@@ -140,6 +142,17 @@
         <p id="client-certificate-message" class="account-form-error" role="status"></p>
       </section>
     </dialog>
+    <template id="catalog-source-row">
+      <form class="account-code-form owner-source-form">
+        <label>Ссылка или ID файла Google Drive</label>
+        <input type="text" name="source" placeholder="https://drive.google.com/file/d/…" maxlength="2048" autocapitalize="off" spellcheck="false" required>
+        <div class="owner-source-actions">
+          <button type="submit" class="primary">Сохранить ссылку</button>
+          <button type="button" class="owner-secondary" hidden>Удалить ссылку</button>
+        </div>
+        <p class="account-form-error" role="status"></p>
+      </form>
+    </template>
   </main>
 </body>
 </html>

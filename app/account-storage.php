@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+const VK_CATALOG_ID = '1441659687';
 const OWNER_SESSION_SECONDS = 31536000;
 
 function accountRoot(string $documentRoot): string
@@ -118,14 +119,48 @@ function validDriveId(mixed $id): bool
     return is_string($id) && preg_match('/\A[A-Za-z0-9_-]{12,128}\z/', $id) === 1;
 }
 
-function driveIdFromLink(string $value): ?string
+function driveSourceFromLink(string $value): ?array
 {
-    if (validDriveId($value)) return $value;
-    $url = parse_url($value);
+    if (validDriveId($value)) return ['id' => $value];
+    $url = parse_url(html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     if (($url['scheme'] ?? '') !== 'https' || isset($url['user']) || isset($url['pass'])
         || ($url['port'] ?? 443) !== 443
         || !in_array($url['host'] ?? '', ['drive.google.com', 'drive.usercontent.google.com'], true)) return null;
-    if (preg_match('~^/file/d/([A-Za-z0-9_-]{12,128})(?:/|$)~', $url['path'] ?? '', $match)) return $match[1];
     parse_str($url['query'] ?? '', $query);
-    return validDriveId($query['id'] ?? null) ? $query['id'] : null;
+    $path = $url['path'] ?? '';
+    if (preg_match('~^/file/d/([A-Za-z0-9_-]{12,128})(?:/(?:view|preview|edit))?/?$~', $path, $match)) {
+        $id = $match[1];
+    } elseif (in_array($path, ['/uc', '/open', '/download'], true)) {
+        $id = $query['id'] ?? null;
+    } else {
+        return null;
+    }
+    if (!validDriveId($id)) return null;
+    $key = $query['resourcekey'] ?? null;
+    if ($key === null) return ['id' => $id];
+    return is_string($key) && preg_match('/\A[A-Za-z0-9_-]{1,160}\z/', $key)
+        ? ['id' => $id, 'resource_key' => $key] : null;
+}
+
+function vkConfig(string $root): ?array
+{
+    $keys = ['client_id', 'client_secret', 'refresh_token', 'ipa_id'];
+    $file = $root . '/drive-config.json';
+    if (!is_file($file) || is_link($file) || ((int) fileperms($file) & 077) !== 0) return null;
+    $config = json_decode((string) file_get_contents($file), true);
+    foreach ($keys as $key) {
+        if (!is_string($config[$key] ?? null) || $config[$key] === '') return null;
+    }
+    if (!validDriveId($config['ipa_id'])) return null;
+    return $config;
+}
+
+function catalogDriveSources(array $state, ?array $vkConfig): array
+{
+    $sources = $state['catalog_ipa_sources'] ?? [];
+    if (!array_key_exists(VK_CATALOG_ID, $sources)) {
+        $legacy = $state['vk_drive_id'] ?? $vkConfig['ipa_id'] ?? null;
+        if (validDriveId($legacy)) $sources[VK_CATALOG_ID] = ['id' => $legacy];
+    }
+    return $sources;
 }

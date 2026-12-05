@@ -505,6 +505,15 @@ body:has(#detail[open]) { overflow: hidden; }
 .owner-issued input[type="file"] { font-family: inherit; color: var(--ink); }
 .owner-certificate-id { overflow-wrap: anywhere; color: var(--accent); font: 13px ui-monospace, Menlo, Consolas, monospace; }
 .owner-security { margin-top: 16px; }
+.owner-catalog { margin-top: 16px; }
+#catalog-source-list { width: 100%; }
+.owner-source-category, .owner-source-app { border-top: 1px solid var(--line); }
+.owner-source-category > summary, .owner-source-app > summary { cursor: pointer; min-height: 44px; padding: 11px 0; }
+.owner-source-category > summary { font-weight: 700; }
+.owner-source-app { margin-inline-start: 16px; }
+.owner-source-app > summary > small { display: inline-block; margin-inline-start: 8px; }
+.owner-source-form { margin: 0 0 16px; }
+.owner-source-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .owner-security summary { color: var(--accent); font-weight: 650; cursor: pointer; }
 .owner-security :is(p, button, .owner-issued) { margin-top: 9px; }
 #owner-password[type="text"] { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: .035em; }
