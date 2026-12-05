@@ -211,9 +211,11 @@ function profile() {
     : '<section class="account-access"><span class="account-access-icon">' + svg('key') +
       '</span><h2>Вход по коду</h2><p class="muted">Введи код, который получил после оплаты.</p>' +
       '<form class="account-code-form" id="account-code-form"><label for="account-code">Код доступа</label>' +
-      '<input id="account-code" name="code" type="password" autocomplete="current-password" autocapitalize="characters" ' +
-      'spellcheck="false" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" required>' +
-      '<button class="primary" type="submit">Войти в профиль' + svg('arrow') +
+      '<input id="account-code" name="code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" ' +
+      'autocorrect="off" spellcheck="false" pattern="[A-Z0-9]{4}(-[A-Z0-9]{4}){3}" ' +
+      'aria-describedby="account-code-hint" placeholder="XXXX-XXXX-XXXX-XXXX" required>' +
+      '<p id="account-code-hint" class="account-code-hint">16 символов · латинские буквы и цифры</p>' +
+      '<button class="primary" type="submit" disabled>Войти в профиль' + svg('arrow') +
       '</button><p class="account-form-error" role="status"></p></form>' +
       '<div class="account-access-links"><a href="mailto:support@ahmedov.online?subject=Восстановление%20кода">Не помню код</a>' +
       '<a href="#plans">Выбрать тариф</a></div></section>';
@@ -784,18 +786,55 @@ view.addEventListener('submit', async event => {
   if (form.id !== 'account-code-form') return;
   event.preventDefault();
   const button = form.querySelector('button');
+  const input = form.elements.code;
   const errorLabel = form.querySelector('.account-form-error');
-  if (button.disabled) return;
+  if (button.disabled || !input.checkValidity()) return;
   button.disabled = true;
+  input.readOnly = true;
   errorLabel.textContent = '';
   try {
-    const { account } = await accountRequest('login', { code: form.elements.code.value });
+    const { account } = await accountRequest('login', { code: input.value });
     profileAccount = account;
     if (route().page === 'profile') render();
   } catch (error) {
     errorLabel.textContent = error.message;
+    input.readOnly = false;
     button.disabled = false;
   }
+});
+
+function formatAccountCode(input) {
+  const value = input.value;
+  const cursor = input.selectionStart ?? value.length;
+  const characters = value.replace(/[^A-Za-z0-9]/g, '').slice(0, 16).toUpperCase();
+  const formatted = (characters.match(/.{1,4}/g) || []).join('-');
+  if (value !== formatted) {
+    const position = Math.min(value.slice(0, cursor).replace(/[^A-Za-z0-9]/g, '').length, characters.length);
+    const caret = position + Math.floor(Math.max(0, position - 1) / 4);
+    input.value = formatted;
+    input.setSelectionRange(caret, caret);
+  }
+  input.form.querySelector('button').disabled = characters.length !== 16;
+  input.form.querySelector('.account-form-error').textContent = '';
+}
+
+view.addEventListener('input', event => {
+  if (event.target.id === 'account-code' && !event.isComposing) formatAccountCode(event.target);
+});
+view.addEventListener('compositionend', event => {
+  if (event.target.id === 'account-code') formatAccountCode(event.target);
+});
+view.addEventListener('beforeinput', event => {
+  const input = event.target;
+  if (input.id !== 'account-code' || !event.cancelable || input.selectionStart !== input.selectionEnd) return;
+  const caret = input.selectionStart;
+  const backward = event.inputType === 'deleteContentBackward' && input.value[caret - 1] === '-';
+  const forward = event.inputType === 'deleteContentForward' && input.value[caret] === '-';
+  if (!backward && !forward) return;
+  event.preventDefault();
+  const position = backward ? caret - 2 : caret + 1;
+  input.setRangeText('', position, position + 1, 'end');
+  formatAccountCode(input);
 });
 view.addEventListener('change', event => {
   if (event.target.name !== 'access-plan') return;
