@@ -12,7 +12,7 @@
   <link rel="manifest" href="account-admin.webmanifest">
   <link rel="apple-touch-icon" href="icons/owner-192.png">
   <link rel="stylesheet" href="asset.php?file=style.css">
-  <script src="account-admin.js?v=4" defer></script>
+  <script src="account-admin.js?v=5" defer></script>
 </head>
 <body>
   <main class="admin-account">
@@ -83,6 +83,16 @@
         </div>
         <p id="owner-security-message" class="account-form-error" role="status"></p>
       </details>
+      <details class="account-access owner-security">
+        <summary>IPA VK Мессенджера в Google Drive</summary>
+        <p class="muted">Укажи ссылку с доступом на скачивание для VK Мессенджера 1.307 без ipaDuck.</p>
+        <form class="account-code-form" id="owner-vk-source">
+          <label for="owner-vk-link">Ссылка или ID файла Google Drive</label>
+          <input type="text" name="source" id="owner-vk-link" maxlength="2048" required>
+          <button type="submit" class="owner-secondary">Сохранить источник IPA</button>
+        </form>
+        <p class="account-form-error" id="vk-source-message" role="status"></p>
+      </details>
     </div>
     <dialog class="owner-dialog" id="owner-editor" aria-labelledby="owner-editor-title">
       <div class="owner-dialog-header">
@@ -112,6 +122,22 @@
         </div>
         <button id="client-rotate-code" type="button" class="owner-secondary">Выпустить новый код</button>
         <p id="client-code-message" class="account-form-error" role="status"></p>
+      </section>
+      <section class="account-code-form owner-issued" aria-labelledby="client-cert-heading">
+        <h3 id="client-cert-heading">Сертификат для подписи</h3>
+        <p class="muted" id="client-cert-status"></p>
+        <p id="client-cert-id" class="owner-certificate-id" hidden></p>
+        <form class="account-code-form" id="client-certificate-form">
+          <label for="client-cert-p12">Файл P12</label>
+          <input id="client-cert-p12" name="p12" type="file" accept=".p12,.pfx" required>
+          <label for="client-cert-profile">Файл Mobile Provision</label>
+          <input id="client-cert-profile" name="profile" type="file" accept=".mobileprovision,.provisionprofile" required>
+          <label for="client-cert-password">Пароль P12</label>
+          <input id="client-cert-password" name="password" type="password" maxlength="1024" autocomplete="off">
+          <button type="submit" class="primary">Назначить комплект</button>
+        </form>
+        <button id="client-remove-certificate" type="button" class="owner-secondary" hidden>Отключить комплект</button>
+        <p id="client-certificate-message" class="account-form-error" role="status"></p>
       </section>
     </dialog>
   </main>
