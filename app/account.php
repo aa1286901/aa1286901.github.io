@@ -150,8 +150,8 @@ try {
     if ($action === 'login') {
         $raw = $input['code'] ?? '';
         $code = is_string($raw) ? strtoupper(preg_replace('/[\s-]+/', '', $raw)) : '';
-        if (!preg_match('/\A[A-HJ-NP-Z2-9]{16}\z/', $code)) {
-            reply(422, ['error' => 'Введите код из 16 символов.']);
+        if (!preg_match('/\A[A-Z0-9]{16}\z/', $code)) {
+            reply(422, ['error' => 'Введите 16 латинских букв или цифр.']);
         }
         $hash = hash('sha256', $code);
         $result = store($root, static function (array &$state) use ($hash): array {

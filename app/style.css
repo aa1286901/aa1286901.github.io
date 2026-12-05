@@ -449,7 +449,9 @@ body:has(#detail[open]) { overflow: hidden; }
   font-size: 16px;
 }
 .account-code-form .primary { min-height: 44px; }
-.account-code-form .primary:disabled { opacity: .58; cursor: wait; }
+.account-code-form .primary:disabled { opacity: .58; cursor: default; }
+#account-code { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: .035em; }
+.account-code-hint { color: var(--muted); font-size: 13px; }
 .account-form-error { color: var(--accent); font-size: 14px; }
 .account-form-error:empty { display: none; }
 .account-access-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; width: 100%; color: var(--accent); font-size: 14px; }
