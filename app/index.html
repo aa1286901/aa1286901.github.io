@@ -20,6 +20,15 @@
       <a class="wordmark" href="#overview"><img class="brand-icon" src="icons/app-192.png" alt="" width="40" height="40"> <span>ahmedov<span class="accent">.apps</span></span></a>
       <nav id="tabs" aria-label="Разделы"></nav>
       <a class="sidebar-support" href="mailto:support@ahmedov.online">Поддержка</a>
+      <section class="install-progress" id="install-progress" aria-label="Подготовка установки" hidden>
+        <span class="install-progress-icon" aria-hidden="true" data-icon="cloud"></span>
+        <div class="install-progress-copy" role="status">
+          <strong id="install-progress-title"></strong>
+          <p id="install-progress-message"></p>
+        </div>
+        <a class="primary" id="install-progress-link" hidden>Установить</a>
+        <button class="icon-button" id="install-progress-close" type="button" aria-label="Закрыть уведомление" data-icon="close" hidden></button>
+      </section>
     </aside>
     <main>
       <header class="topbar">

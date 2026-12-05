@@ -284,6 +284,51 @@ body:has(#detail[open]) { overflow: hidden; }
 .product-share { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; color: var(--accent); }
 .product-share:hover { background: var(--tint); }
 .share-status:empty { margin: 0; }
+.install-progress {
+  position: fixed;
+  z-index: 3;
+  bottom: 24px;
+  right: 24px;
+  width: min(520px, calc(100vw - 48px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: 0 6px 24px #0004;
+}
+.install-progress[hidden], .install-progress [hidden] { display: none; }
+.install-progress-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  color: var(--accent);
+  background: var(--tint);
+  border-radius: 50%;
+}
+.install-progress.is-pending .install-progress-icon svg { display: none; }
+.install-progress.is-pending .install-progress-icon::after {
+  content: "";
+  width: 17px;
+  height: 17px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: install-spin .85s linear infinite;
+}
+@keyframes install-spin { to { transform: rotate(360deg); } }
+.install-progress-copy { flex: 1; min-width: 0; }
+.install-progress-copy strong { display: block; font-size: 15px; line-height: 1.2; }
+.install-progress-copy p { color: var(--muted); margin-top: 3px; font-size: 13px; }
+.install-progress > .primary { font-size: 13px; }
+.install-progress > .icon-button { flex: none; border: 0; background: transparent; }
+@media (max-width: 780px) {
+  .install-progress { position: absolute; bottom: calc(100% + 8px); left: 0; right: 0; width: auto; }
+}
 .product-facts-rail {
   margin-block: 11px 16px;
   overflow-x: auto;

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-function streamVideoIpa($file, int $size, string $method): void
+function streamVideoIpa($file, int $size, string $method, string $filename = 'VideoLite.ipa'): void
 {
     $start = 0;
     $end = $size - 1;
@@ -34,7 +34,7 @@ function streamVideoIpa($file, int $size, string $method): void
         if (!ob_end_clean()) break;
     }
     header('Content-Type: application/octet-stream');
-    header('Content-Disposition: attachment; filename="VideoLite.ipa"');
+    header('Content-Disposition: attachment; filename="' . $filename . '"');
     header('Content-Length: ' . ($end - $start + 1));
     if ($method === 'GET') {
         fseek($file, $start);
