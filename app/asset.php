@@ -1,6 +1,7 @@
 <?php
 $assets = [
     'catalog-ui.js' => 'application/javascript; charset=utf-8',
+    'catalog-visuals.js' => 'application/javascript; charset=utf-8',
     'catalog-categories.js' => 'application/javascript; charset=utf-8',
     'style.css' => 'text/css; charset=utf-8',
 ];

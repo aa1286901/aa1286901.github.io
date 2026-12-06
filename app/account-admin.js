@@ -355,32 +355,91 @@ function imageLocation(value) {
   }
 }
 
+function productIcon(wrapper, product) {
+  wrapper.textContent = product.title[0] ?? '';
+  const src = imageLocation(product.img);
+  if (!src) return null;
+  const image = document.createElement('img');
+  image.alt = '';
+  image.loading = 'lazy';
+  image.src = src;
+  image.addEventListener('error', () => image.remove(), { once: true });
+  wrapper.append(image);
+  return image;
+}
+
 function sourceRow(product) {
+  const row = document.createElement('li');
   const button = document.createElement('button');
   const icon = document.createElement('span');
-  const image = document.createElement('img');
   const caption = document.createElement('span');
   const title = document.createElement('strong');
   const status = document.createElement('small');
+  row.className = 'app-row';
   button.type = 'button';
-  button.className = 'owner-source-app-button owner-source-app';
-  icon.className = 'owner-catalog-icon';
-  const src = imageLocation(product.img);
-  if (src) {
-    image.className = 'owner-catalog-icon';
-    image.alt = '';
-    image.loading = 'lazy';
-    image.src = src;
-    image.addEventListener('error', () => { icon.textContent = product.title[0]; });
-    icon.append(image);
-  } else icon.textContent = product.title[0];
+  button.className = 'app-link owner-source-app';
+  icon.className = 'app-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  productIcon(icon, product);
+  caption.className = 'app-caption';
   title.textContent = product.title;
-  status.textContent = (product.visible ? 'В каталоге' : 'Скрыто') + ' · ' +
-    (catalogSources[product.id] ? 'IPA добавлен' : 'Без IPA');
+  status.textContent = product.visible ? product.artistName || catalogCategories[product.category]?.[0] : 'Скрыто';
   caption.append(title, status);
   button.append(icon, caption);
   button.addEventListener('click', () => openProduct(product));
-  return button;
+  row.append(button);
+  return row;
+}
+
+function renderProductPreview(product) {
+  const category = catalogCategories[product.category]?.[0] ?? '';
+  const cover = get('catalog-preview-cover');
+  const image = productIcon(get('catalog-preview-icon'), product);
+  get('catalog-preview-title').textContent = product.title;
+  get('catalog-preview-category').textContent = category;
+  const state = get('catalog-preview-state');
+  state.textContent = (product.visible ? 'В каталоге' : 'Скрыто') + ' · ' +
+    (catalogSources[product.id] ? 'IPA добавлен' : 'Без IPA');
+  state.dataset.status = product.visible ? 'active' : 'closed';
+  cover.removeAttribute('style');
+  if (image) image.decode().then(() => {
+    if (editingProduct === product && image.isConnected) applyCoverColors(cover, image);
+  }).catch(() => { /* Keep the fallback cover for unavailable or cross-origin images. */ });
+
+  const facts = [['Категория', category], ['Версия', product.version], ['Размер', product.fileSize],
+    ['Совместимость', product.system], ['Разработчик', product.artistName]];
+  get('catalog-preview-facts').replaceChildren(...facts.map(([label, value]) => {
+    const item = document.createElement('div');
+    const term = document.createElement('dt');
+    const detail = document.createElement('dd');
+    term.textContent = label;
+    detail.textContent = value || 'Не указано';
+    item.append(term, detail);
+    return item;
+  }));
+
+  const heading = document.createElement('h3');
+  const rail = document.createElement('div');
+  heading.textContent = 'Скриншоты';
+  const screenshots = (product.screenshots ?? []).map(imageLocation).filter(Boolean);
+  if (screenshots.length) {
+    rail.className = 'preview-rail';
+    rail.setAttribute('role', 'region');
+    rail.setAttribute('aria-label', 'Скриншоты приложения');
+    rail.tabIndex = 0;
+    for (const [index, src] of screenshots.entries()) {
+      const screenshot = document.createElement('img');
+      screenshot.src = src;
+      screenshot.alt = 'Скриншот ' + (index + 1);
+      screenshot.loading = 'lazy';
+      rail.append(screenshot);
+    }
+  } else {
+    rail.className = 'preview-placeholder';
+    rail.textContent = 'Скриншоты для iPhone пока не добавлены';
+  }
+  get('catalog-preview-screens').replaceChildren(heading, rail);
+  get('catalog-preview-description').textContent = product.description || 'Описание пока не добавлено';
 }
 
 const productFields = ['title', 'category', 'description', 'artistName', 'img', 'version', 'system', 'fileSize'];
@@ -402,9 +461,18 @@ function syncDriveForm() {
   get('catalog-drive-remove').hidden = !source;
 }
 
-function openProduct(product) {
-  editingProduct = product;
-  get('catalog-editor-title').textContent = product ? 'Карточка приложения' : 'Добавить приложение';
+function setProductMode(mode) {
+  const preview = mode === 'preview';
+  catalogEditor.dataset.mode = mode;
+  catalogEditor.setAttribute('aria-labelledby', preview ? 'catalog-preview-title' : 'catalog-editor-title');
+  get('catalog-product-preview').hidden = !preview;
+  get('catalog-edit-fields').hidden = preview;
+  get('catalog-edit').hidden = !preview;
+  get('catalog-editor-scroll').scrollTop = 0;
+}
+
+function openEditor(product) {
+  get('catalog-editor-title').textContent = product ? 'Редактирование приложения' : 'Добавить приложение';
   get('catalog-product-id').firstChild.textContent = product ? 'ID приложения ' : 'ID App Store (если известен) ';
   deleteProduct.hidden = !product;
   for (const field of productFields) productForm.elements[field].value = product?.[field] ?? '';
@@ -417,11 +485,32 @@ function openProduct(product) {
   driveFeedback.textContent = '';
   syncDriveForm();
   showIconPreview();
+  setProductMode('edit');
   if (!catalogEditor.open) catalogEditor.showModal();
+  else productForm.elements.title.focus({ preventScroll: true });
+}
+
+function openProduct(product, feedback = '') {
+  editingProduct = product;
+  if (!product) {
+    openEditor();
+    return;
+  }
+  renderProductPreview(product);
+  get('catalog-preview-message').textContent = feedback;
+  setProductMode('preview');
+  if (!catalogEditor.open) catalogEditor.showModal();
+  else get('catalog-edit').focus({ preventScroll: true });
 }
 
 get('catalog-new').addEventListener('click', () => openProduct());
+get('catalog-edit').addEventListener('click', () => { if (editingProduct) openEditor(editingProduct); });
+get('catalog-edit-cancel').addEventListener('click', () => {
+  if (editingProduct) openProduct(editingProduct);
+  else catalogEditor.close();
+});
 get('catalog-editor-close').addEventListener('click', () => catalogEditor.close());
+catalogEditor.addEventListener('click', event => { if (event.target === catalogEditor) catalogEditor.close(); });
 
 productForm.addEventListener('submit', event => {
   event.preventDefault();
@@ -442,8 +531,7 @@ productForm.addEventListener('submit', event => {
     catalogProducts.push(product);
     renderSourceCatalog();
     if (catalogEditor.open && editingProduct === record) {
-      openProduct(product);
-      productFeedback.textContent = 'Карточка сохранена.';
+      openProduct(product, 'Карточка сохранена.');
     }
   });
 });
@@ -495,19 +583,35 @@ function renderSourceCatalog() {
     groups.get(product.category).push(product);
   }
   const categories = [...new Set([...Object.keys(catalogCategories), ...groups.keys()])];
+  const previous = new Map([...sourceList.querySelectorAll('[data-catalog-rail]')]
+    .map(rail => [rail.dataset.catalogRail, rail.scrollLeft]));
   const sections = [];
   for (const id of categories) {
     if (!groups.has(id)) continue;
     const products = groups.get(id).sort((a, b) => sourceCollator.compare(a.title, b.title));
-    const section = document.createElement('details');
-    const heading = document.createElement('summary');
+    const section = document.createElement('section');
+    const heading = document.createElement('h3');
+    const rail = document.createElement('div');
     section.className = 'owner-source-category';
-    heading.textContent = (catalogCategories[id]?.[0] ?? id) + ' · ' + products.length;
-    section.append(heading, ...products.map(sourceRow));
-    section.open = Boolean(query || chosen);
+    heading.textContent = catalogCategories[id]?.[0] ?? id;
+    rail.className = 'shelf owner-catalog-shelf';
+    rail.dataset.catalogRail = id;
+    rail.tabIndex = 0;
+    rail.setAttribute('role', 'region');
+    rail.setAttribute('aria-label', heading.textContent);
+    for (let index = 0; index < products.length; index += 3) {
+      const column = document.createElement('ul');
+      column.className = 'app-list';
+      column.append(...products.slice(index, index + 3).map(sourceRow));
+      rail.append(column);
+    }
+    section.append(heading, rail);
     sections.push(section);
   }
   sourceList.replaceChildren(...sections);
+  for (const rail of sourceList.querySelectorAll('[data-catalog-rail]')) {
+    if (previous.has(rail.dataset.catalogRail)) rail.scrollLeft = previous.get(rail.dataset.catalogRail);
+  }
   sourceFeedback.textContent = sections.length ? '' : 'Приложения не найдены.';
 }
 
