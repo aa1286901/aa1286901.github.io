@@ -98,15 +98,22 @@ function vkClient(string $root): array
     return $session;
 }
 
-function vkJobHasAccess(string $root, array $binding): bool
+function vkJobProduct(string $root, array $binding): ?array
 {
-    return store($root, static function (array $state) use ($binding): bool {
+    return store($root, static function (array $state) use ($binding): ?array {
         $account = $state['accounts'][$binding['client'] ?? ''] ?? null;
-        return isset(catalogProducts($state)[VK_CATALOG_ID]) && activeAccount($account)
-            && isset($account['active_session'], $account['certificate_id'])
-            && hash_equals($binding['session'] ?? '', hash('sha256', $account['active_session']))
-            && $account['certificate_id'] === ($binding['certificate'] ?? null);
+        if (!activeAccount($account) || !isset($account['active_session'], $account['certificate_id'])
+            || !hash_equals($binding['session'] ?? '', hash('sha256', $account['active_session']))
+            || $account['certificate_id'] !== ($binding['certificate'] ?? null)) return null;
+        return catalogProducts($state)[VK_CATALOG_ID] ?? null;
     });
+}
+
+function vkManifest(string $ipa, string $bundle, string $version, array $product): string
+{
+    return installationManifest($ipa, $bundle, $version, $product['title'],
+        'https://ahmedov.online/app/icons/vk-messenger-display.png',
+        'https://ahmedov.online/app/icons/vk-messenger-full.png');
 }
 
 $docroot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
@@ -138,7 +145,7 @@ if ($method === 'GET' || $method === 'HEAD') {
     try {
         $state = vkJobState($dir);
         $binding = json_decode((string) @file_get_contents($dir . '/binding.json'), true);
-        if ($state === null || !is_array($binding) || !vkJobHasAccess($accounts, $binding)) {
+        if ($state === null || !is_array($binding) || ($product = vkJobProduct($accounts, $binding)) === null) {
             respond(404, ['stage' => 'missing']);
         }
         if ($action === 'source') {
@@ -163,8 +170,15 @@ if ($method === 'GET' || $method === 'HEAD') {
         if (($state['stage'] ?? '') !== 'ready' || !is_string($token) || strlen($token) !== 64
             || !hash_equals($binding['delivery'], hash('sha256', $token))) respond(404, []);
         if ($action === 'manifest') {
+            $manifest = @file_get_contents($dir . '/install.plist');
+            if ($manifest === false) respond(404, []);
+            if (!str_contains($manifest, '<string>display-image</string>')) {
+                [$bundle, $version] = installationManifestIdentity($manifest);
+                $ipa = VK_ENDPOINT . '?action=ipa&job=' . $id . '&token=' . $token;
+                $manifest = vkManifest($ipa, $bundle, $version, $product);
+            }
             header('Content-Type: application/xml; charset=utf-8');
-            if ($method === 'GET') readfile($dir . '/install.plist');
+            if ($method === 'GET') echo $manifest;
             exit;
         }
         if ($action === 'ipa' && ($file = @fopen($dir . '/signed.ipa', 'rb'))) {
@@ -271,7 +285,7 @@ try {
         throw new RuntimeException('Unexpected VK IPA');
     }
     touch($source);
-    if (!vkJobHasAccess($accounts, $binding)) respond(403, ['error' => 'Сеанс или комплект подписи изменился.']);
+    if (vkJobProduct($accounts, $binding) === null) respond(403, ['error' => 'Сеанс или комплект подписи изменился.']);
     if (file_put_contents($sourceKey, hash('sha256', $sourceToken)) === false) {
         throw new RuntimeException('Cannot authorize IPA transfer');
     }
@@ -293,11 +307,10 @@ try {
     }
     $query = '&job=' . $id . '&token=' . $deliveryToken;
     $ipa = VK_ENDPOINT . '?action=ipa' . $query;
-    if (file_put_contents($dir . '/install.plist', installationManifest($ipa, $bundleId, $version, 'VK Мессенджер')) === false) {
+    $product = vkJobProduct($accounts, $binding);
+    if ($product === null) throw new RuntimeException('Client access changed during signing');
+    if (file_put_contents($dir . '/install.plist', vkManifest($ipa, $bundleId, $version, $product)) === false) {
         throw new RuntimeException('Cannot store manifest');
-    }
-    if (!vkJobHasAccess($accounts, $binding)) {
-        throw new RuntimeException('Client access changed during signing');
     }
     $manifest = VK_ENDPOINT . '?action=manifest' . $query;
     $result = ['install_url' => 'itms-services://?action=download-manifest&url=' . rawurlencode($manifest)];

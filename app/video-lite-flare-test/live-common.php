@@ -52,17 +52,29 @@ function downloadFlare(string $resource, $output, int $limit): int
     return $size;
 }
 
-function installationManifest(string $ipaUrl, string $bundleId, string $version, string $appTitle = 'Video Lite'): string
-{
-    $url = htmlspecialchars($ipaUrl, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+function installationManifest(
+    string $ipaUrl,
+    string $bundleId,
+    string $version,
+    string $appTitle = 'Video Lite',
+    ?string $displayImage = null,
+    ?string $fullSizeImage = null
+): string {
+    $assets = '';
+    foreach (['software-package' => $ipaUrl, 'display-image' => $displayImage, 'full-size-image' => $fullSizeImage] as $kind => $url) {
+        if ($url === null) continue;
+        $url = htmlspecialchars($url, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+        $assets .= "<dict><key>kind</key><string>{$kind}</string><key>url</key><string>{$url}</string></dict>\n";
+    }
     $title = htmlspecialchars($appTitle, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+    $bundleId = htmlspecialchars($bundleId, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+    $version = htmlspecialchars($version, ENT_XML1 | ENT_QUOTES, 'UTF-8');
     return <<<XML
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict><key>items</key><array><dict>
-<key>assets</key><array><dict>
-<key>kind</key><string>software-package</string><key>url</key><string>{$url}</string>
-</dict></array>
+<key>assets</key><array>
+{$assets}</array>
 <key>metadata</key><dict>
 <key>bundle-identifier</key><string>{$bundleId}</string>
 <key>bundle-version</key><string>{$version}</string>
@@ -71,20 +83,27 @@ function installationManifest(string $ipaUrl, string $bundleId, string $version,
 XML;
 }
 
+function installationManifestIdentity(string $content): array
+{
+    $xml = @simplexml_load_string($content, SimpleXMLElement::class, LIBXML_NONET);
+    $metadata = $xml === false ? [] : $xml->xpath("/plist/dict/key[text()='items']/following-sibling::array[1]/dict[1]/key[text()='metadata']/following-sibling::dict[1]");
+    $dict = $metadata[0] ?? null;
+    $bundle = (string) ($dict?->xpath("key[text()='bundle-identifier']/following-sibling::string[1]")[0] ?? '');
+    $version = (string) ($dict?->xpath("key[text()='bundle-version']/following-sibling::string[1]")[0] ?? '');
+    if (!isBundleId($bundle) || !preg_match('/\A[0-9][A-Za-z0-9.-]{0,63}\z/', $version)) {
+        throw new RuntimeException('Unexpected signed metadata');
+    }
+    return [$bundle, $version];
+}
+
 function signedVersion(string $installPath, string $bundleId): string
 {
     $temp = tmpfile();
     if ($temp === false) throw new RuntimeException('Temporary file unavailable');
     try {
         downloadFlare($installPath . '/manifest.plist', $temp, 32768);
-        $xml = @simplexml_load_string(stream_get_contents($temp), SimpleXMLElement::class, LIBXML_NONET);
-        $metadata = $xml === false ? [] : $xml->xpath("/plist/dict/key[text()='items']/following-sibling::array[1]/dict[1]/key[text()='metadata']/following-sibling::dict[1]");
-        $dict = $metadata[0] ?? null;
-        $actualBundle = (string) ($dict?->xpath("key[text()='bundle-identifier']/following-sibling::string[1]")[0] ?? '');
-        $version = (string) ($dict?->xpath("key[text()='bundle-version']/following-sibling::string[1]")[0] ?? '');
-        if ($actualBundle !== $bundleId || !preg_match('/\A[0-9][A-Za-z0-9.-]{0,63}\z/', $version)) {
-            throw new RuntimeException('Unexpected signed metadata');
-        }
+        [$actualBundle, $version] = installationManifestIdentity(stream_get_contents($temp));
+        if ($actualBundle !== $bundleId) throw new RuntimeException('Unexpected signed metadata');
         return $version;
     } finally {
         fclose($temp);
