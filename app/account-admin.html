@@ -12,8 +12,9 @@
   <link rel="manifest" href="account-admin.webmanifest">
   <link rel="apple-touch-icon" href="icons/owner-192.png">
   <link rel="stylesheet" href="asset.php?file=style.css">
+  <script src="asset.php?file=catalog-visuals.js" defer></script>
   <script src="asset.php?file=catalog-categories.js" defer></script>
-  <script src="account-admin.js?v=7" defer></script>
+  <script src="account-admin.js?v=8" defer></script>
 </head>
 <body>
   <main class="admin-account">
@@ -154,46 +155,79 @@
         <p id="client-certificate-message" class="account-form-error" role="status"></p>
       </section>
     </dialog>
-    <dialog class="owner-dialog owner-product-editor" id="catalog-editor" aria-labelledby="catalog-editor-title">
-      <div class="owner-dialog-header">
-        <h2 id="catalog-editor-title">Карточка приложения</h2>
-        <button type="button" class="owner-secondary owner-close" id="catalog-editor-close" aria-label="Закрыть карточку">×</button>
+    <dialog class="owner-product-editor" id="catalog-editor" aria-labelledby="catalog-preview-title">
+      <div class="sheet-toolbar">
+        <span class="sheet-grab" aria-hidden="true"></span>
+        <button type="button" class="icon-button" id="catalog-edit" aria-label="Редактировать приложение" title="Редактировать">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M4 20l4.3-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Zm10.9-13.6 3 3"/></svg>
+        </button>
+        <button type="button" class="icon-button" id="catalog-editor-close" aria-label="Закрыть карточку">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
       </div>
-      <form class="account-code-form" id="catalog-product-form">
-        <div class="owner-catalog-picture">
-          <img id="catalog-icon-preview" width="54" height="54" alt="" hidden>
-          <label>Ссылка на иконку
-            <input name="img" type="text" maxlength="2048" placeholder="https://…" spellcheck="false">
-          </label>
+      <div class="sheet-scroll" id="catalog-editor-scroll">
+        <div id="catalog-product-preview">
+          <div class="product-cover" id="catalog-preview-cover" aria-hidden="true"></div>
+          <article class="product-body">
+            <header class="product-header">
+              <span class="app-icon product-icon" id="catalog-preview-icon"></span>
+              <div class="product-heading">
+                <h2 id="catalog-preview-title"></h2>
+                <span class="product-genre" id="catalog-preview-category"></span>
+                <div class="product-actions"><span class="owner-status" id="catalog-preview-state"></span></div>
+              </div>
+            </header>
+            <div class="product-facts-rail" tabindex="0" role="region" aria-label="Характеристики приложения">
+              <dl class="product-facts" id="catalog-preview-facts"></dl>
+            </div>
+            <section class="product-previews" id="catalog-preview-screens"></section>
+            <section class="product-description">
+              <h3>Описание</h3>
+              <p id="catalog-preview-description"></p>
+            </section>
+            <p class="product-status" id="catalog-preview-message" role="status"></p>
+          </article>
         </div>
-        <label>Название <input name="title" maxlength="90" required></label>
-        <div><label for="catalog-editor-category">Категория</label> <select id="catalog-editor-category" name="category" required></select></div>
-        <label id="catalog-product-id">ID App Store (если известен) <input name="id" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20"></label>
-        <label>Описание <textarea name="description" rows="4" maxlength="3000"></textarea></label>
-        <div class="owner-product-facts">
-          <label>Разработчик <input name="artistName" maxlength="90"></label>
-          <label>Версия <input name="version" maxlength="40"></label>
-          <label>Минимальный iOS <input name="system" maxlength="40"></label>
-          <label>Размер <input name="fileSize" maxlength="40"></label>
+        <div class="product-body" id="catalog-edit-fields" hidden>
+          <h2 id="catalog-editor-title">Редактирование приложения</h2>
+          <form class="account-code-form" id="catalog-product-form">
+            <div class="owner-catalog-picture">
+              <img id="catalog-icon-preview" width="54" height="54" alt="" hidden>
+              <label>Ссылка на иконку
+                <input name="img" type="text" maxlength="2048" placeholder="https://…" spellcheck="false">
+              </label>
+            </div>
+            <label>Название <input name="title" maxlength="90" required></label>
+            <div><label for="catalog-editor-category">Категория</label> <select id="catalog-editor-category" name="category" required></select></div>
+            <label id="catalog-product-id">ID App Store (если известен) <input name="id" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20"></label>
+            <label>Описание <textarea name="description" rows="4" maxlength="3000"></textarea></label>
+            <div class="owner-product-facts">
+              <label>Разработчик <input name="artistName" maxlength="90"></label>
+              <label>Версия <input name="version" maxlength="40"></label>
+              <label>Минимальный iOS <input name="system" maxlength="40"></label>
+              <label>Размер <input name="fileSize" maxlength="40"></label>
+            </div>
+            <label>Скриншоты для iPhone <textarea name="screenshots" rows="3" placeholder="Одна ссылка на строку"></textarea></label>
+            <label class="owner-check"><input name="visible" type="checkbox"> Показывать в каталоге</label>
+            <div class="owner-source-actions">
+              <button type="submit" class="primary">Сохранить карточку</button>
+              <button type="button" class="owner-secondary" id="catalog-edit-cancel">Отмена</button>
+              <button type="button" class="owner-secondary owner-danger" id="catalog-delete">Удалить приложение</button>
+            </div>
+            <p id="catalog-product-feedback" class="account-form-error" role="status"></p>
+          </form>
+          <form class="account-code-form owner-issued" id="catalog-drive-form" hidden>
+            <h3>IPA в Google Drive</h3>
+            <label for="catalog-drive-link">Ссылка или ID файла Google Drive</label>
+            <input id="catalog-drive-link" type="text" name="source" placeholder="https://drive.google.com/file/d/…" maxlength="2048" autocapitalize="off" spellcheck="false" required>
+            <div class="owner-source-actions">
+              <button type="submit" class="owner-secondary">Сохранить ссылку</button>
+              <button type="button" class="owner-secondary" id="catalog-drive-remove" hidden>Удалить ссылку</button>
+            </div>
+            <p id="catalog-drive-feedback" class="account-form-error" role="status"></p>
+          </form>
         </div>
-        <label>Скриншоты для iPhone <textarea name="screenshots" rows="3" placeholder="Одна ссылка на строку"></textarea></label>
-        <label class="owner-check"><input name="visible" type="checkbox"> Показывать в каталоге</label>
-        <div class="owner-source-actions">
-          <button type="submit" class="primary">Сохранить карточку</button>
-          <button type="button" class="owner-secondary owner-danger" id="catalog-delete">Удалить приложение</button>
-        </div>
-        <p id="catalog-product-feedback" class="account-form-error" role="status"></p>
-      </form>
-      <form class="account-code-form owner-issued" id="catalog-drive-form" hidden>
-        <h3>IPA в Google Drive</h3>
-        <label for="catalog-drive-link">Ссылка или ID файла Google Drive</label>
-        <input id="catalog-drive-link" type="text" name="source" placeholder="https://drive.google.com/file/d/…" maxlength="2048" autocapitalize="off" spellcheck="false" required>
-        <div class="owner-source-actions">
-          <button type="submit" class="owner-secondary">Сохранить ссылку</button>
-          <button type="button" class="owner-secondary" id="catalog-drive-remove" hidden>Удалить ссылку</button>
-        </div>
-        <p id="catalog-drive-feedback" class="account-form-error" role="status"></p>
-      </form>
+      </div>
     </dialog>
   </main>
 </body>
