@@ -18,8 +18,12 @@ jobs:
           python - <<'PY'
           import ftplib, os, time, uuid
           from pathlib import Path
-          files = ['icons/vk-messenger-display.png', 'icons/vk-messenger-full.png',
-                   'video-lite-flare-test/live-common.php', 'vk-install.php']
+          test_dir = Path('app/video-lite-flare-test')
+          files = ['video-lite-flare-test/' + name for name in
+                   ('.htaccess', '.user.ini', 'sign-common.php', 'live-common.php', 'ipa-stream.php')]
+          files += ['vk-install.php']
+          files += ['video-lite-flare-test/' + item.name for item in sorted(test_dir.iterdir())
+                    if item.is_file() and ('video-lite-flare-test/' + item.name) not in files]
           for file in files:
               for attempt in range(3):
                   try:
@@ -30,7 +34,14 @@ jobs:
                       with ftplib.FTP() as ftp:
                           ftp.connect(os.environ['FTP_SERVER'], 21, timeout=16)
                           ftp.login(os.environ['FTP_USERNAME'], os.environ['FTP_PASSWORD'])
-                          ftp.cwd(folder)
+                          try:
+                              ftp.cwd(folder)
+                          except ftplib.error_perm as error:
+                              if not str(error).startswith('550') or folder != '/ahmedov.online/app/video-lite-flare-test':
+                                  raise
+                              ftp.cwd('/ahmedov.online/app')
+                              ftp.mkd('video-lite-flare-test')
+                              ftp.cwd('video-lite-flare-test')
                           with source.open('rb') as body:
                               ftp.storbinary('STOR ' + temporary, body)
                           if ftp.size(temporary) != source.stat().st_size:
