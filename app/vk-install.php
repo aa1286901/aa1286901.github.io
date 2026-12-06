@@ -5,6 +5,7 @@ require __DIR__ . '/video-lite-flare-test/sign-common.php';
 require __DIR__ . '/video-lite-flare-test/live-common.php';
 require __DIR__ . '/video-lite-flare-test/ipa-stream.php';
 require_once __DIR__ . '/account-storage.php';
+require_once __DIR__ . '/catalog-storage.php';
 
 const VK_ENDPOINT = 'https://ahmedov.online/app/vk-install.php';
 const VK_BUNDLE = 'com.vk.vkme';
@@ -101,7 +102,8 @@ function vkJobHasAccess(string $root, array $binding): bool
 {
     return store($root, static function (array $state) use ($binding): bool {
         $account = $state['accounts'][$binding['client'] ?? ''] ?? null;
-        return activeAccount($account) && isset($account['active_session'], $account['certificate_id'])
+        return isset(catalogProducts($state)[VK_CATALOG_ID]) && activeAccount($account)
+            && isset($account['active_session'], $account['certificate_id'])
             && hash_equals($binding['session'] ?? '', hash('sha256', $account['active_session']))
             && $account['certificate_id'] === ($binding['certificate'] ?? null);
     });
@@ -120,8 +122,9 @@ if ($method === 'GET' && $action === 'availability') {
         $configured = extension_loaded('curl') && function_exists('openssl_cms_verify')
             && function_exists('simplexml_load_string');
         $config = vkConfig($root);
-        $source = is_dir($accounts) ? store($accounts, static fn(array $state) => catalogDriveSources($state, $config)[VK_CATALOG_ID] ?? null) :
-            catalogDriveSources([], $config)[VK_CATALOG_ID] ?? null;
+        $read = static fn(array $state) => isset(catalogProducts($state)[VK_CATALOG_ID])
+            ? catalogDriveSources($state, $config)[VK_CATALOG_ID] ?? null : null;
+        $source = is_dir($accounts) ? store($accounts, $read) : $read([]);
         respond(200, ['available' => $configured && $source !== null]);
     } catch (Throwable) {
         respond(200, ['available' => false]);
@@ -185,6 +188,7 @@ try {
     [$client, $session] = vkClient($accounts) + ['', ''];
     $config = vkConfig($root);
     $entitlement = store($accounts, static function (array $state) use ($accounts, $client, $session, $config): array {
+        if (!isset(catalogProducts($state)[VK_CATALOG_ID])) respond(404, ['error' => 'Приложение недоступно в каталоге.']);
         $account = $state['accounts'][$client] ?? null;
         if (!currentClient($account, $session)) respond(401, ['error' => 'Войдите в профиль с действующим кодом доступа.']);
         $certificate = $account['certificate_id'] ?? null;

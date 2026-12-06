@@ -175,5 +175,9 @@ jobs:
             curl --fail --silent --show-error --retry 3 --max-time 40 \
               "https://ahmedov.online/app/${file}?deploy=${GITHUB_SHA}" \
               --output "$RUNNER_TEMP/ahmedov-app-response"
-            cmp "$path" "$RUNNER_TEMP/ahmedov-app-response"
+            if [[ "$file" == products.json ]]; then
+              jq -e 'type == "array"' "$RUNNER_TEMP/ahmedov-app-response" >/dev/null
+            else
+              cmp "$path" "$RUNNER_TEMP/ahmedov-app-response"
+            fi
           done

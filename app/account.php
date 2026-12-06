@@ -7,6 +7,7 @@ const RESET_HASH = 'fee7f71d8c7f55765216eebc043d1c14e78beb8cd39269a4a906008997df
 const RESET_EXPIRES = 1796465462;
 const SITE_ORIGIN = 'https://ahmedov.online';
 require_once __DIR__ . '/account-storage.php';
+require_once __DIR__ . '/catalog-storage.php';
 
 ini_set('display_errors', '0');
 umask(0077);
@@ -135,7 +136,8 @@ $action = $_GET['action'] ?? '';
 $reads = ['session', 'admin-state'];
 $publicOwnerActions = ['admin-setup', 'admin-reset', 'admin-login'];
 $ownerActions = ['admin-logout', 'admin-issue', 'admin-revoke', 'admin-update', 'admin-code', 'admin-rotate-code',
-    'admin-set-owner-code', 'admin-certificate', 'admin-remove-certificate', 'admin-catalog-source'];
+    'admin-set-owner-code', 'admin-certificate', 'admin-remove-certificate', 'admin-catalog-source',
+    'admin-catalog-list', 'admin-catalog-save', 'admin-catalog-delete'];
 $writes = array_merge(['login', 'logout'], $publicOwnerActions, $ownerActions);
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
 if ($method === 'GET' && in_array($action, $reads, true)) {
@@ -145,7 +147,7 @@ if ($method === 'GET' && in_array($action, $reads, true)) {
         reply(403, ['error' => 'Откройте страницу на ahmedov.online.']);
     }
     $input = $action === 'admin-certificate' ? $_POST :
-        json_decode((string) file_get_contents('php://input', false, null, 0, 4096), true);
+        json_decode((string) file_get_contents('php://input', false, null, 0, $action === 'admin-catalog-save' ? 100000 : 4096), true);
     if (!is_array($input)) reply(400, ['error' => 'Некорректный запрос.']);
 } else {
     reply(405, ['error' => 'Запрос не поддерживается.']);
@@ -271,20 +273,67 @@ try {
         establishOwnerSession($version);
         reply(200, ['code' => codeLabel($code), 'owner_token' => $_SESSION['owner_token']]);
     }
+    if ($action === 'admin-catalog-list') {
+        $products = store($root, static function (array $state): array {
+            if (!ownerSignedIn($state)) reply(401, ['error' => 'Войдите в панель владельца.']);
+            $screenshots = json_decode((string) file_get_contents(__DIR__ . '/screenshots.json'), true, 32, JSON_THROW_ON_ERROR);
+            return array_values(array_map(static fn(array $product): array => $product + [
+                'visible' => true,
+                'revision' => catalogRevision($product),
+                'screenshots' => $screenshots[$product['id']] ?? [],
+            ], catalogProducts($state, true)));
+        });
+        reply(200, ['products' => $products]);
+    }
+    if ($action === 'admin-catalog-save' || $action === 'admin-catalog-delete') {
+        $create = ($input['create'] ?? false) === true && $action === 'admin-catalog-save';
+        $delete = $action === 'admin-catalog-delete';
+        $id = $input['id'] ?? '';
+        $revision = $input['revision'] ?? '';
+        if (!is_string($id) || ($id === '' ? !$create : !preg_match('/\A[0-9]{1,20}\z/', $id))
+            || !is_string($revision)) reply(422, ['error' => 'Проверьте ID карточки.']);
+        try {
+            $product = $delete ? null : editedProduct($input);
+        } catch (InvalidArgumentException $error) {
+            reply(422, ['error' => $error->getMessage()]);
+        }
+        $saved = store($root, static function (array &$state) use ($create, $delete, $id, $revision, $product): ?array {
+            if (!ownerSignedIn($state)) reply(401, ['error' => 'Войдите в панель владельца.']);
+            $products = catalogProducts($state, true);
+            if ($create) {
+                if ($id === '') {
+                    do {
+                        $id = '9' . random_int(1000000000, 9999999999);
+                    } while (isset($products[$id]) || array_key_exists($id, $state['catalog_edits'] ?? []));
+                } elseif (isset($products[$id]) || array_key_exists($id, $state['catalog_edits'] ?? [])) {
+                    reply(409, ['error' => 'Этот ID уже использовался.']);
+                }
+            } elseif (!isset($products[$id]) || !hash_equals(catalogRevision($products[$id]), $revision)) {
+                reply(409, ['error' => 'Карточка изменилась. Откройте её заново.']);
+            }
+            if ($delete) {
+                $state['catalog_edits'][$id] = null;
+                if ($id === VK_CATALOG_ID) $state['catalog_ipa_sources'][$id] = null;
+                else unset($state['catalog_ipa_sources'][$id]);
+                return null;
+            }
+            $record = ['id' => $id] + $product;
+            $state['catalog_edits'][$id] = $record;
+            return $record + ['revision' => catalogRevision($record)];
+        }, true);
+        reply(200, ['product' => $saved]);
+    }
     if ($action === 'admin-catalog-source') {
         $id = $input['id'] ?? '';
         $value = $input['source'] ?? null;
         if (!array_key_exists('source', $input) || !is_string($id) || !preg_match('/\A[0-9]{1,20}\z/', $id)) {
             reply(422, ['error' => 'Выберите приложение из каталога.']);
         }
-        $products = json_decode((string) file_get_contents(__DIR__ . '/products.json'), true, 32, JSON_THROW_ON_ERROR);
-        if (!in_array($id, array_column($products, 'id'), true)) {
-            reply(404, ['error' => 'Приложение не найдено в каталоге.']);
-        }
         $source = is_string($value) && strlen($value) <= 2048 ? driveSourceFromLink(trim($value)) : null;
         if ($value !== null && $source === null) reply(422, ['error' => 'Укажите ссылку на файл Google Drive или его ID.']);
         store($root, static function (array &$state) use ($id, $source): void {
             if (!ownerSignedIn($state)) reply(401, ['error' => 'Войдите в панель владельца.']);
+            if (!isset(catalogProducts($state, true)[$id])) reply(404, ['error' => 'Приложение не найдено в каталоге.']);
             if ($source !== null || $id === VK_CATALOG_ID) {
                 $state['catalog_ipa_sources'][$id] = $source;
             } else {
