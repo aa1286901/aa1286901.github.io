@@ -15,6 +15,14 @@ const sourceList = get('catalog-source-list');
 const sourceSearch = get('catalog-source-search');
 const sourceCategory = get('catalog-source-category');
 const sourceFeedback = get('catalog-source-message');
+const catalogEditor = get('catalog-editor');
+const productForm = get('catalog-product-form');
+const productFeedback = get('catalog-product-feedback');
+const driveForm = get('catalog-drive-form');
+const driveFeedback = get('catalog-drive-feedback');
+const deleteProduct = get('catalog-delete');
+let editingProduct;
+let catalogLoad;
 const ownerCredential = get('owner-password');
 const link = new URLSearchParams(location.hash.slice(1));
 const setupToken = link.get('setup');
@@ -135,12 +143,14 @@ async function refresh() {
   if (signedIn) {
     await loadPlans();
     catalogSources = state.catalog_sources ?? {};
-    loadSourceCatalog().catch(error => { sourceFeedback.textContent = error.message; });
+    if (!get('owner-panel-catalog').hidden) loadSourceCatalog(true);
     accounts = state.accounts;
     renderAccounts();
   } else {
     accounts = [];
     catalogSources = {};
+    catalogProducts = undefined;
+    if (catalogEditor.open) catalogEditor.close();
     sourceList.replaceChildren();
     get('owner-accounts').replaceChildren();
     clearIssuedCode();
@@ -215,6 +225,7 @@ async function perform(button, feedback, operation) {
       await refresh().catch(problem => { message.textContent = problem.message; });
     } else {
       feedback.textContent = error.message;
+      if (error.status === 409 && feedback === productFeedback) loadSourceCatalog(true);
     }
   } finally {
     button.disabled = false;
@@ -334,60 +345,142 @@ function sourceLink(source) {
   return url.href;
 }
 
-function sourceRow(product) {
-  const row = document.createElement('details');
-  const summary = document.createElement('summary');
-  const title = document.createElement('span');
-  const status = document.createElement('small');
-  row.className = 'owner-source-app';
-  title.textContent = product.title;
-  summary.append(title, status);
-  row.append(summary);
-  const template = get('catalog-source-row').content.cloneNode(true);
-  const form = template.querySelector('form');
-  const input = form.elements.source;
-  const feedback = form.querySelector('[role="status"]');
-  const save = form.querySelector('[type="submit"]');
-  const remove = form.querySelector('[type="button"]');
-  input.id = 'catalog-source-' + product.id;
-  form.querySelector('label').htmlFor = input.id;
-  row.append(template);
-
-  function syncSource(source) {
-    input.value = sourceLink(source);
-    status.textContent = source ? 'Ссылка добавлена' : 'Без ссылки';
-    status.classList.toggle('accent', Boolean(source));
-    remove.hidden = !source;
+function imageLocation(value) {
+  try {
+    if (/^media\/catalog\/\d+\/[a-z0-9-]+\.webp$/.test(value)) return value;
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
+  } catch {
+    return '';
   }
-  async function submit(value, button) {
-    if (save.disabled || remove.disabled) return;
-    const other = button === save ? remove : save;
-    other.disabled = true;
-    input.readOnly = true;
-    try {
-      await perform(button, feedback, async () => {
-        const { source } = await request('admin-catalog-source', { id: product.id, source: value });
-        if (!ownerToken) return;
-        catalogSources[product.id] = source;
-        syncSource(source);
-        if (!row.isConnected) renderSourceCatalog();
-        feedback.textContent = source ? 'Ссылка сохранена.' : 'Ссылка удалена.';
-      });
-    } finally {
-      other.disabled = false;
-      input.readOnly = false;
-    }
-  }
-  syncSource(catalogSources[product.id]);
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    submit(input.value.trim(), save);
-  });
-  remove.addEventListener('click', () => {
-    if (window.confirm('Удалить ссылку для «' + product.title + '»?')) submit(null, remove);
-  });
-  return row;
 }
+
+function sourceRow(product) {
+  const button = document.createElement('button');
+  const icon = document.createElement('span');
+  const image = document.createElement('img');
+  const caption = document.createElement('span');
+  const title = document.createElement('strong');
+  const status = document.createElement('small');
+  button.type = 'button';
+  button.className = 'owner-source-app-button owner-source-app';
+  icon.className = 'owner-catalog-icon';
+  const src = imageLocation(product.img);
+  if (src) {
+    image.className = 'owner-catalog-icon';
+    image.alt = '';
+    image.loading = 'lazy';
+    image.src = src;
+    image.addEventListener('error', () => { icon.textContent = product.title[0]; });
+    icon.append(image);
+  } else icon.textContent = product.title[0];
+  title.textContent = product.title;
+  status.textContent = (product.visible ? 'В каталоге' : 'Скрыто') + ' · ' +
+    (catalogSources[product.id] ? 'IPA добавлен' : 'Без IPA');
+  caption.append(title, status);
+  button.append(icon, caption);
+  button.addEventListener('click', () => openProduct(product));
+  return button;
+}
+
+const productFields = ['title', 'category', 'description', 'artistName', 'img', 'version', 'system', 'fileSize'];
+
+function showIconPreview() {
+  const preview = get('catalog-icon-preview');
+  const source = imageLocation(productForm.elements.img.value.trim());
+  preview.hidden = !source;
+  if (source) preview.src = source;
+  else preview.removeAttribute('src');
+}
+get('catalog-icon-preview').addEventListener('error', event => { event.currentTarget.hidden = true; });
+productForm.elements.img.addEventListener('change', showIconPreview);
+
+function syncDriveForm() {
+  const source = catalogSources[editingProduct?.id];
+  driveForm.hidden = !editingProduct;
+  driveForm.elements.source.value = sourceLink(source);
+  get('catalog-drive-remove').hidden = !source;
+}
+
+function openProduct(product) {
+  editingProduct = product;
+  get('catalog-editor-title').textContent = product ? 'Карточка приложения' : 'Добавить приложение';
+  get('catalog-product-id').firstChild.textContent = product ? 'ID приложения ' : 'ID App Store (если известен) ';
+  deleteProduct.hidden = !product;
+  for (const field of productFields) productForm.elements[field].value = product?.[field] ?? '';
+  productForm.elements.category.value = product?.category || sourceCategory.value || Object.keys(catalogCategories)[0];
+  productForm.elements.id.value = product?.id ?? '';
+  productForm.elements.id.readOnly = Boolean(product);
+  productForm.elements.visible.checked = product?.visible ?? true;
+  productForm.elements.screenshots.value = (product?.screenshots ?? []).join('\n');
+  productFeedback.textContent = '';
+  driveFeedback.textContent = '';
+  syncDriveForm();
+  showIconPreview();
+  if (!catalogEditor.open) catalogEditor.showModal();
+}
+
+get('catalog-new').addEventListener('click', () => openProduct());
+get('catalog-editor-close').addEventListener('click', () => catalogEditor.close());
+
+productForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const data = Object.fromEntries(productFields.map(field => [field, productForm.elements[field].value.trim()]));
+  const record = editingProduct;
+  Object.assign(data, {
+    id: record?.id ?? productForm.elements.id.value.trim(),
+    create: !record,
+    revision: record?.revision ?? '',
+    visible: productForm.elements.visible.checked,
+    screenshots: productForm.elements.screenshots.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean),
+  });
+  const button = productForm.querySelector('[type="submit"]');
+  perform(button, productFeedback, async () => {
+    const { product } = await request('admin-catalog-save', data);
+    catalogProducts ??= [];
+    catalogProducts = catalogProducts.filter(item => item.id !== product.id);
+    catalogProducts.push(product);
+    renderSourceCatalog();
+    if (catalogEditor.open && editingProduct === record) {
+      openProduct(product);
+      productFeedback.textContent = 'Карточка сохранена.';
+    }
+  });
+});
+
+deleteProduct.addEventListener('click', () => {
+  const product = editingProduct;
+  if (!product || !window.confirm('Удалить «' + product.title + '» из каталога?')) return;
+  perform(deleteProduct, productFeedback, async () => {
+    await request('admin-catalog-delete', { id: product.id, revision: product.revision });
+    catalogProducts = catalogProducts.filter(item => item.id !== product.id);
+    delete catalogSources[product.id];
+    if (editingProduct === product && catalogEditor.open) catalogEditor.close();
+    renderSourceCatalog();
+    sourceFeedback.textContent = 'Приложение удалено.';
+  });
+});
+
+function saveDriveSource(value, button) {
+  const id = editingProduct?.id;
+  if (!id) return;
+  perform(button, driveFeedback, async () => {
+    const { source } = await request('admin-catalog-source', { id, source: value });
+    catalogSources[id] = source;
+    renderSourceCatalog();
+    if (catalogEditor.open && editingProduct?.id === id) {
+      syncDriveForm();
+      driveFeedback.textContent = source ? 'Ссылка сохранена.' : 'Ссылка удалена.';
+    }
+  });
+}
+driveForm.addEventListener('submit', event => {
+  event.preventDefault();
+  saveDriveSource(driveForm.elements.source.value.trim(), driveForm.querySelector('[type="submit"]'));
+});
+get('catalog-drive-remove').addEventListener('click', event => {
+  if (window.confirm('Удалить ссылку Google Drive для этого приложения?')) saveDriveSource(null, event.currentTarget);
+});
 
 const sourceCollator = new Intl.Collator(['en', 'ru'], { sensitivity: 'base', numeric: true });
 
@@ -418,24 +511,32 @@ function renderSourceCatalog() {
   sourceFeedback.textContent = sections.length ? '' : 'Приложения не найдены.';
 }
 
-async function loadSourceCatalog() {
-  if (!catalogProducts) {
-    sourceFeedback.textContent = 'Загрузка приложений…';
-    const response = await fetch('products.json', { cache: 'no-store' });
-    if (!response.ok) throw new Error('Не удалось загрузить приложения каталога.');
-    const data = await response.json();
-    if (!Array.isArray(data)) throw new Error('Не удалось загрузить приложения каталога.');
-    catalogProducts = data;
-    const ids = new Set(data.map(product => product.category));
-    const keys = [...new Set([...Object.keys(catalogCategories), ...ids])];
-    sourceCategory.replaceChildren(new Option('Все категории', ''), ...keys.filter(id => ids.has(id))
-      .map(id => new Option(catalogCategories[id]?.[0] ?? id, id)));
-  }
-  renderSourceCatalog();
+function loadSourceCatalog(force = false) {
+  if (catalogLoad || (!force && catalogProducts)) return;
+  sourceFeedback.textContent = 'Загрузка приложений…';
+  catalogLoad = request('admin-catalog-list', {}).then(({ products }) => {
+    if (!ownerToken) return;
+    catalogProducts = products;
+    renderSourceCatalog();
+  }).catch(error => { sourceFeedback.textContent = error.message; }).finally(() => { catalogLoad = null; });
 }
 
+const categoryOptions = () => Object.entries(catalogCategories).map(([id, [label]]) => new Option(label, id));
+sourceCategory.replaceChildren(new Option('Все категории', ''), ...categoryOptions());
+productForm.elements.category.replaceChildren(...categoryOptions());
 sourceSearch.addEventListener('input', renderSourceCatalog);
 sourceCategory.addEventListener('change', renderSourceCatalog);
+
+const ownerTabs = [...document.querySelectorAll('[data-owner-panel]')];
+for (const tab of ownerTabs) {
+  tab.addEventListener('click', () => {
+    for (const item of ownerTabs) {
+      item.setAttribute('aria-pressed', String(item === tab));
+      get(item.getAttribute('aria-controls')).hidden = item !== tab;
+    }
+    if (tab.dataset.ownerPanel === 'catalog') loadSourceCatalog(true);
+  });
+}
 
 function loadClientCode(account) {
   const version = ++codeRequest;

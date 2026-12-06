@@ -413,10 +413,10 @@ function screenshotPlaceholder() {
   return '<div class="preview-placeholder">' + svg('grid') + '<span>Скриншоты для iPhone пока не найдены</span></div>';
 }
 
-async function showScreenshots(section, id) {
+async function showScreenshots(section, app) {
   const index = await screenshotIndex;
   if (!section.isConnected) return;
-  const paths = index?.[id];
+  const paths = app.screenshots ?? index?.[app.id];
   const images = Array.isArray(paths) ? paths.map(safeImage).filter(Boolean) : [];
   section.insertAdjacentHTML('beforeend', images.length ?
     '<div class="preview-rail" tabindex="0" role="region" aria-label="Скриншоты приложения">' +
@@ -455,7 +455,7 @@ function showAppDetails(app) {
     '</dl></div><section class="product-previews"><h3>Скриншоты</h3></section>' +
     '<section class="product-description"><h3>Описание</h3><p>' + escapeHtml(app.description) + '</p></section>' +
     similarApps(app) + '</article>';
-  showScreenshots(detailContent.querySelector('.product-previews'), app.id);
+  showScreenshots(detailContent.querySelector('.product-previews'), app);
   if (app.id === vkMessengerId) {
     loadProfileSession();
     syncVkInstallButton();

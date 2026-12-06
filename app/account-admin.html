@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="icons/owner-192.png">
   <link rel="stylesheet" href="asset.php?file=style.css">
   <script src="asset.php?file=catalog-categories.js" defer></script>
-  <script src="account-admin.js?v=6" defer></script>
+  <script src="account-admin.js?v=7" defer></script>
 </head>
 <body>
   <main class="admin-account">
@@ -35,6 +35,12 @@
       </form>
     </section>
     <div id="owner-dashboard" hidden>
+      <nav class="owner-tabs" aria-label="Панель владельца">
+        <button type="button" data-owner-panel="clients" aria-pressed="true" aria-controls="owner-panel-clients">Клиенты</button>
+        <button type="button" data-owner-panel="catalog" aria-pressed="false" aria-controls="owner-panel-catalog">Каталог</button>
+        <button type="button" data-owner-panel="settings" aria-pressed="false" aria-controls="owner-panel-settings">Настройки</button>
+      </nav>
+      <div id="owner-panel-clients">
       <dl class="owner-summary">
         <div><dt>Пользователи</dt><dd id="owner-total">0</dd></div>
         <div><dt>Активный доступ</dt><dd id="owner-active">0</dd></div>
@@ -73,7 +79,9 @@
           <p id="owner-list-message" class="account-form-error" role="status"></p>
         </section>
       </div>
-      <details class="account-access owner-security">
+      </div>
+      <div id="owner-panel-settings" hidden>
+      <details class="account-access owner-security" open>
         <summary>Вход владельца</summary>
         <p class="muted">Сохрани новый код в менеджере паролей. При его выпуске прежний способ входа и другие сеансы владельца перестанут действовать.</p>
         <button class="owner-secondary" id="owner-generate" type="button">Выпустить код владельца</button>
@@ -84,8 +92,12 @@
         </div>
         <p id="owner-security-message" class="account-form-error" role="status"></p>
       </details>
-      <section class="account-access owner-catalog" aria-labelledby="owner-catalog-title">
-        <h2 id="owner-catalog-title">Приложения каталога</h2>
+      </div>
+      <section id="owner-panel-catalog" class="account-access owner-catalog" hidden aria-labelledby="owner-catalog-title">
+        <header class="owner-catalog-header">
+          <h2 id="owner-catalog-title">Приложения каталога</h2>
+          <button type="button" id="catalog-new" class="primary">Добавить приложение</button>
+        </header>
         <div class="account-code-form owner-filters">
           <input id="catalog-source-search" type="search" aria-label="Поиск приложения" placeholder="Поиск по названию">
           <select id="catalog-source-category" aria-label="Категория приложения">
@@ -142,17 +154,47 @@
         <p id="client-certificate-message" class="account-form-error" role="status"></p>
       </section>
     </dialog>
-    <template id="catalog-source-row">
-      <form class="account-code-form owner-source-form">
-        <label>Ссылка или ID файла Google Drive</label>
-        <input type="text" name="source" placeholder="https://drive.google.com/file/d/…" maxlength="2048" autocapitalize="off" spellcheck="false" required>
-        <div class="owner-source-actions">
-          <button type="submit" class="primary">Сохранить ссылку</button>
-          <button type="button" class="owner-secondary" hidden>Удалить ссылку</button>
+    <dialog class="owner-dialog owner-product-editor" id="catalog-editor" aria-labelledby="catalog-editor-title">
+      <div class="owner-dialog-header">
+        <h2 id="catalog-editor-title">Карточка приложения</h2>
+        <button type="button" class="owner-secondary owner-close" id="catalog-editor-close" aria-label="Закрыть карточку">×</button>
+      </div>
+      <form class="account-code-form" id="catalog-product-form">
+        <div class="owner-catalog-picture">
+          <img id="catalog-icon-preview" width="54" height="54" alt="" hidden>
+          <label>Ссылка на иконку
+            <input name="img" type="text" maxlength="2048" placeholder="https://…" spellcheck="false">
+          </label>
         </div>
-        <p class="account-form-error" role="status"></p>
+        <label>Название <input name="title" maxlength="90" required></label>
+        <div><label for="catalog-editor-category">Категория</label> <select id="catalog-editor-category" name="category" required></select></div>
+        <label id="catalog-product-id">ID App Store (если известен) <input name="id" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20"></label>
+        <label>Описание <textarea name="description" rows="4" maxlength="3000"></textarea></label>
+        <div class="owner-product-facts">
+          <label>Разработчик <input name="artistName" maxlength="90"></label>
+          <label>Версия <input name="version" maxlength="40"></label>
+          <label>Минимальный iOS <input name="system" maxlength="40"></label>
+          <label>Размер <input name="fileSize" maxlength="40"></label>
+        </div>
+        <label>Скриншоты для iPhone <textarea name="screenshots" rows="3" placeholder="Одна ссылка на строку"></textarea></label>
+        <label class="owner-check"><input name="visible" type="checkbox"> Показывать в каталоге</label>
+        <div class="owner-source-actions">
+          <button type="submit" class="primary">Сохранить карточку</button>
+          <button type="button" class="owner-secondary owner-danger" id="catalog-delete">Удалить приложение</button>
+        </div>
+        <p id="catalog-product-feedback" class="account-form-error" role="status"></p>
       </form>
-    </template>
+      <form class="account-code-form owner-issued" id="catalog-drive-form" hidden>
+        <h3>IPA в Google Drive</h3>
+        <label for="catalog-drive-link">Ссылка или ID файла Google Drive</label>
+        <input id="catalog-drive-link" type="text" name="source" placeholder="https://drive.google.com/file/d/…" maxlength="2048" autocapitalize="off" spellcheck="false" required>
+        <div class="owner-source-actions">
+          <button type="submit" class="owner-secondary">Сохранить ссылку</button>
+          <button type="button" class="owner-secondary" id="catalog-drive-remove" hidden>Удалить ссылку</button>
+        </div>
+        <p id="catalog-drive-feedback" class="account-form-error" role="status"></p>
+      </form>
+    </dialog>
   </main>
 </body>
 </html>
