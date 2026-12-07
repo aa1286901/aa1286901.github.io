@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="asset.php?file=style.css">
   <script src="asset.php?file=catalog-visuals.js" defer></script>
   <script src="asset.php?file=catalog-categories.js" defer></script>
-  <script src="account-admin.js?v=8" defer></script>
+  <script src="account-admin.js?v=9" defer></script>
 </head>
 <body>
   <main class="admin-account">
@@ -200,6 +200,7 @@
             <label>Название <input name="title" maxlength="90" required></label>
             <div><label for="catalog-editor-category">Категория</label> <select id="catalog-editor-category" name="category" required></select></div>
             <label id="catalog-product-id">ID App Store (если известен) <input name="id" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20"></label>
+            <label>Bundle ID для универсального профиля <input name="bundleId" placeholder="com.example.app" maxlength="255" autocapitalize="off" spellcheck="false"></label>
             <label>Описание <textarea name="description" rows="4" maxlength="3000"></textarea></label>
             <div class="owner-product-facts">
               <label>Разработчик <input name="artistName" maxlength="90"></label>

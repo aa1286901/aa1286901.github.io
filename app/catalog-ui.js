@@ -35,8 +35,7 @@ const tabs = {
 
 const categories = catalogCategories;
 const titleCollator = new Intl.Collator('ru', { sensitivity: 'accent', numeric: true });
-const vkMessengerId = '1441659687';
-const vkInstallEndpoint = 'vk-install.php';
+const installEndpoint = 'install.php';
 const installStages = {
   preparing: 'Сервер получает IPA и файлы подписи…',
   signing: 'Подписываем приложение…',
@@ -88,8 +87,7 @@ let planList;
 let planRequest;
 const rubles = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
 const accountDate = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeZone: 'Europe/Moscow' });
-let vkInstallInProgress = false;
-let vkSourceAvailable;
+let installInProgress = false;
 const screenshotIndex = fetch('screenshots.json', { cache: 'no-store' })
   .then(response => response.ok ? response.json() : {})
   .catch(() => ({}));
@@ -247,7 +245,7 @@ function loadProfileSession() {
     const changed = profileEnded !== ended || JSON.stringify(previous ?? null) !== JSON.stringify(data.account);
     profileEnded = ended;
     profileAccount = data.account;
-    syncVkInstallButton();
+    syncInstallButton();
     if (changed && route().page === 'profile' && !document.getElementById('account-code')?.value) render();
   }).catch(() => {}).finally(() => { profileSession = undefined; });
 }
@@ -411,15 +409,13 @@ function showAppDetails(app) {
     appIcon(app, 'product-icon') +
     '<div class="product-heading"><h2 id="detail-title">' + escapeHtml(title) + '</h2><a class="product-genre" data-related href="#category/' +
     app.category + '">' + escapeHtml(category) + '</a>' +
-    '<div class="product-actions"><button class="download-cloud" type="button"' +
-    (app.id === vkMessengerId ? ' disabled data-install-vk aria-label="Установить VK Мессенджер"' :
-      ' disabled aria-label="Установка недоступна"') + '>' +
+    '<div class="product-actions"><button class="download-cloud" type="button" disabled data-install-app aria-label="Установить ' +
+    escapeHtml(title) + '">' +
     svg('cloud') + '<span>Установить</span></button>' +
     '<button type="button" class="icon-button product-share" data-share-app aria-label="Поделиться" title="Поделиться">' +
     svg('share') + '</button></div></div></header>' +
     '<p class="product-status share-status" role="status"></p>' +
-    (app.id === vkMessengerId ? '<p class="product-status" data-vk-install-status role="status"></p>' :
-      '<p class="product-status">Установочный файл пока не добавлен.</p>') +
+    '<p class="product-status" data-install-status role="status"></p>' +
     '<div class="product-facts-rail" tabindex="0" role="region" aria-label="Характеристики приложения">' +
     '<dl class="product-facts">' + facts.map(([label, value]) =>
       '<div><dt>' + label + '</dt><dd>' +
@@ -428,14 +424,14 @@ function showAppDetails(app) {
     '<section class="product-description"><h3>Описание</h3><p>' + escapeHtml(app.description) + '</p></section>' +
     similarApps(app) + '</article>';
   showScreenshots(detailContent.querySelector('.product-previews'), app);
-  if (app.id === vkMessengerId) {
-    loadProfileSession();
-    syncVkInstallButton();
-    fetch(vkInstallEndpoint + '?action=availability', { cache: 'no-store' }).then(response => response.json())
-      .then(data => { vkSourceAvailable = data.available === true; })
-      .catch(() => { vkSourceAvailable = false; })
-      .finally(syncVkInstallButton);
-  }
+  loadProfileSession();
+  syncInstallButton();
+  const installButton = detailContent.querySelector('[data-install-app]');
+  fetch(installEndpoint + '?action=availability&app=' + encodeURIComponent(app.id), { cache: 'no-store' })
+    .then(response => response.json())
+    .then(data => { installButton.dataset.available = String(data.available === true); })
+    .catch(() => { installButton.dataset.available = 'false'; })
+    .finally(() => { if (installButton.isConnected) syncInstallButton(); });
   const cover = detailContent.querySelector('.product-cover');
   const icon = detailContent.querySelector('.product-icon img');
   if (icon) icon.decode().then(() => applyCoverColors(cover, icon)).catch(() => {
@@ -523,7 +519,7 @@ function renderInstallProgress(title, message, { pending = false } = {}) {
 }
 
 function launchInstallation(url) {
-  renderInstallProgress('Запускаем установку', 'Подтвердите установку VK Мессенджера в окне iOS.');
+  renderInstallProgress('Запускаем установку', 'Подтвердите установку приложения в окне iOS.');
   const link = document.getElementById('install-progress-link');
   link.href = url;
   link.click();
@@ -531,30 +527,32 @@ function launchInstallation(url) {
   installRetryTimer = setTimeout(() => { link.hidden = false; }, 3000);
 }
 
-function syncVkInstallButton() {
-  const button = detailContent.querySelector('[data-install-vk]');
+function syncInstallButton() {
+  const button = detailContent.querySelector('[data-install-app]');
   if (!button) return;
-  button.disabled = !(profileAccount?.has_certificate && vkSourceAvailable);
-  const status = detailContent.querySelector('[data-vk-install-status]');
+  const available = button.dataset.available;
+  button.disabled = !(profileAccount?.has_certificate && available === 'true');
+  const status = detailContent.querySelector('[data-install-status]');
   status.hidden = !button.disabled;
-  status.textContent = !profileAccount ? 'Войди через вкладку «Профиль», чтобы установить приложение.' :
-    !profileAccount.has_certificate ? 'Владелец ещё не назначил комплект подписи.' :
-      vkSourceAvailable === false ? 'Установочный файл в Google Drive пока не подключён.' : 'Проверяем доступ к установке…';
+  if (!available) status.textContent = 'Проверяем доступ к установке…';
+  else if (available === 'false') status.textContent = 'Установочный файл пока не подключён.';
+  else if (!profileAccount) status.textContent = 'Войди через вкладку «Профиль», чтобы установить приложение.';
+  else status.textContent = 'Владелец ещё не назначил комплект подписи.';
 }
 
-async function prepareVkInstallation() {
-  if (!profileAccount?.has_certificate || !vkSourceAvailable) return;
+async function prepareInstallation(app, button) {
+  if (!app || button.disabled || button.dataset.available !== 'true' || !profileAccount?.has_certificate) return;
   closeProduct();
-  if (vkInstallInProgress) return;
-  vkInstallInProgress = true;
+  if (installInProgress) return;
+  installInProgress = true;
   const job = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
-  const heading = 'Готовим установку VK Мессенджера';
+  const heading = 'Готовим установку';
   const controller = new AbortController();
   const deadline = Date.now() + 360000;
   let result;
   let lastStage = 'preparing';
   renderInstallProgress(heading, installStages.preparing, { pending: true });
-  fetch(vkInstallEndpoint + '?action=start&job=' + job, {
+  fetch(installEndpoint + '?action=start&app=' + encodeURIComponent(app.id) + '&job=' + job, {
     method: 'POST', headers: { 'X-Install-Flow': '1' }, signal: controller.signal,
   }).then(response => response.json()).then(reply => { result = reply; }).catch(() => {});
 
@@ -564,7 +562,7 @@ async function prepareVkInstallation() {
       if (result) break;
       const poll = new AbortController();
       const timer = setTimeout(() => poll.abort(), 6000);
-      const status = await fetch(vkInstallEndpoint + '?action=status&job=' + job, {
+      const status = await fetch(installEndpoint + '?action=status&job=' + job, {
         cache: 'no-store', signal: poll.signal,
       }).then(response => response.ok ? response.json() : null).catch(() => null)
         .finally(() => clearTimeout(timer));
@@ -578,7 +576,7 @@ async function prepareVkInstallation() {
     const url = result?.install_url;
     const prefix = 'itms-services://?action=download-manifest&url=';
     if (result?.stage !== 'ready' || typeof url !== 'string' || !url.startsWith(prefix) ||
-        !/^https:\/\/ahmedov\.online\/app\/vk-install\.php\?action=manifest&job=[a-f0-9]{32}&token=[a-f0-9]{64}$/.test(decodeURIComponent(url.slice(prefix.length)))) {
+        !/^https:\/\/ahmedov\.online\/app\/install\.php\?action=manifest&job=[a-f0-9]{32}&token=[a-f0-9]{64}$/.test(decodeURIComponent(url.slice(prefix.length)))) {
       throw new Error(result?.error || 'Хостинг не закончил подготовку. Повторите попытку.');
     }
     launchInstallation(url);
@@ -586,7 +584,7 @@ async function prepareVkInstallation() {
     renderInstallProgress('Установка не готова', error.message);
   } finally {
     controller.abort();
-    vkInstallInProgress = false;
+    installInProgress = false;
   }
 }
 
@@ -738,7 +736,7 @@ document.addEventListener('click', event => {
     window.scrollTo(0, 0);
   }
   if (control.dataset.app) openApp(control.dataset.app);
-  if (control.hasAttribute('data-install-vk')) prepareVkInstallation();
+  if (control.hasAttribute('data-install-app')) prepareInstallation(selectedApp, control);
   if (control.hasAttribute('data-share-app') && selectedApp) {
     shareApp(selectedApp, detailContent.querySelector('.share-status'));
   }
@@ -767,7 +765,7 @@ document.addEventListener('click', event => {
     control.disabled = true;
     accountRequest('logout', {}).then(() => {
       profileAccount = null;
-      syncVkInstallButton();
+      syncInstallButton();
       profileEnded = false;
       if (route().page === 'profile') render();
     }).catch(error => {
@@ -797,7 +795,7 @@ view.addEventListener('submit', async event => {
   try {
     const { account } = await accountRequest('login', { code: input.value });
     profileAccount = account;
-    syncVkInstallButton();
+    syncInstallButton();
     profileEnded = false;
     if (route().page === 'profile') render();
   } catch (error) {
