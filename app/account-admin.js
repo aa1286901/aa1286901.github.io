@@ -442,7 +442,7 @@ function renderProductPreview(product) {
   get('catalog-preview-description').textContent = product.description || 'Описание пока не добавлено';
 }
 
-const productFields = ['title', 'category', 'description', 'artistName', 'img', 'version', 'system', 'fileSize'];
+const productFields = ['title', 'category', 'description', 'artistName', 'img', 'version', 'system', 'fileSize', 'bundleId'];
 
 function showIconPreview() {
   const preview = get('catalog-icon-preview');

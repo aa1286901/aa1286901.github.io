@@ -46,6 +46,15 @@ function editedProduct(array $input): array
     if ($product['img'] !== '' && !catalogImage($product['img'])) {
         throw new InvalidArgumentException('Для иконки нужна HTTPS-ссылка или путь к изображению каталога.');
     }
+    $bundleId = $input['bundleId'] ?? '';
+    if (!is_string($bundleId)) throw new InvalidArgumentException('Проверьте Bundle ID.');
+    $bundleId = trim($bundleId);
+    if ($bundleId !== '') {
+        if (strlen($bundleId) > 255 || !preg_match('/\A[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\z/', $bundleId)) {
+            throw new InvalidArgumentException('Проверьте Bundle ID. Пример — com.example.app.');
+        }
+        $product['bundleId'] = $bundleId;
+    }
     $screenshots = $input['screenshots'] ?? [];
     if (!is_array($screenshots) || !array_is_list($screenshots) || count($screenshots) > 10) {
         throw new InvalidArgumentException('Укажите до 10 ссылок на скриншоты.');
