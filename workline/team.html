@@ -45,7 +45,7 @@ label{display:block;color:var(--sub);font-size:13px}label input,label select{col
 </style>
 <body><main></main><script src="wl-data.js"></script><script src="wl-icons.js"></script><script>
 const $=q=>document.querySelector(q), icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+symbols[k]+'</svg>',rub=n=>n.toLocaleString('ru-RU')+' ₽',sum=a=>a.reduce((s,n)=>s+n,0),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
-const roles=['Торговый представитель','Заведующий складом','Водитель','РОП и владелец'],names=['Мурад Алиев','Рашид Омаров','Руслан Саидов','Магомед Ахмедов'],icons=['Store','Boxes','Truck','ShieldCheck']
+const roles=['Торговый представитель','Заведующий складом','Водитель','РОП'],names=['Мурад Алиев','Рашид Омаров','Руслан Саидов','Магомед Ахмедов'],icons=['Store','Boxes','Truck','ShieldCheck']
 const shops=['Строймаркет','Мастер','Мир крепежа','Профи','Домстрой','Арсенал','Инструмент Юг','Стройбаза']
 const stops=[
  ['Избербаш, трасса Р-217, 68а/1','42.571082,47.847019'],
@@ -62,9 +62,9 @@ function directions(ids){
  return 'https://yandex.ru/maps/?mode=routes&rtt=auto&rtext=~'+ids.map(i=>stops[i][1]).join('~')
 }
 function itinerary(ids){
- if(d.r!==0)return ''
+ if(d.r!==0&&d.r!==3)return ''
  if(!ids.length)return '<p class="box">На этот день визитов нет</p>'
- const left=day?ids:ids.filter(i=>!visit(i)||d.active===i)
+ const left=day?ids:ids.filter(i=>!doneAt(i))
  const link=(points,label,secondary=false)=>'<a class="btn'+(secondary?' alt':'')+'" rel="noopener noreferrer" target="_blank" href="'+directions(points)+'">'+icon('MapPin')+' '+label+'</a>'
  return '<section style="text-align:center">'+(left.length?link(left,'Построить маршрут · '+left.length):'<p>Все точки посещены</p>')+
  '<small>Яндекс Карты · от вашего местоположения</small>'+
@@ -83,18 +83,18 @@ const button=(txt,act,cl='btn')=>'<button class="'+cl+'" onclick="'+act+'">'+txt
 const row=(k,title,sub,act,end=icon('ChevronRight'),cl='')=>button('<span class="square">'+(symbols[k]?icon(k):k)+'</span><span class="grow"><b>'+title+'</b><small>'+sub+'</small></span>'+end,act,'row '+cl)
 const tabs=(a,v,fn)=>'<div class="tabs">'+a.map((t,i)=>button(t,fn+'('+i+')',v===i?'on':'')).join('')+'</div>'
 const hero=(label,title,a,b)=>'<section class="hero"><svg viewBox="0 0 140 175"><g transform="rotate(-24 70 80)" stroke="#ffffff18" stroke-width="12"><path d="M5 -50V250M60 -50V250M120 -50V250M-50 30H220M-50 110H220M-50 155H220"/></g><path stroke="#ff4560" stroke-width="4" d="M16 123L55 103Q62 99 58 92L44 65Q41 58 48 54L99 31"/><circle cx="16" cy="123" r="5" fill="#fff"/><circle cx="99" cy="31" r="16" stroke="none" fill="#ff224455"/><circle cx="99" cy="31" r="7" stroke="white" fill="#ff1234"/></svg><small>'+label+'</small><h1>'+title+'</h1><div class="flex">'+[a,b].map(([n,t])=>'<div><b>'+n+'</b><small>'+t+'</small></div>').join('')+'</div></section>'
-function go(n){clearUI();runId=null;historyDay="";tab=n;detail='';filter=0;day=0;render(true)}
+function go(n){trail=[];repFilter=tripFilter='';clearUI();runId=null;historyDay="";tab=n;detail='';filter=0;day=0;render(true)}
 function selectTeamUser(n){d.r=n;go(0)}
-function openItem(type,n){detail=type;idx=n;render(true)}
+function openItem(type,n){if(d.r===3){trail.push([detail,idx,runId,day]);if(detail!==4)runId=null}detail=type;idx=n;render(true)}
 function changeDay(n){day=n;render()}
 function changeFilter(n){filter=n;render()}
 const visit=i=>d.visits.find(v=>v.i===i&&(v.text==='Визит завершён'||v.completed)),last=i=>visit(i)?'Сегодня, '+visit(i).t:(i+2)+' дн. назад'
-const shopRow=(i,j)=>row(j===undefined?'Store':j+1,shops[i],addr[i]+'<br>'+(d.active===i?'Идёт визит · ':'')+last(i)+(d.debt[i]?' · Долг '+rub(d.debt[i]):''),'openItem(1,'+i+')',visit(i)&&d.active!==i&&!day?'<span class="done">'+icon('Check')+'</span>':icon('ChevronRight'))
+const shopRow=(i,j)=>row(j===undefined?'Store':j+1,shops[i],addr[i]+'<br>'+(d.r===3?person(d.reps,ownerOf(i))+' · ':'')+(d.tasks[i]?'Поручение · '+esc(d.tasks[i])+'<br>':'')+(ongoing(i)?'Идёт визит · ':'')+last(i)+(d.debt[i]?' · Долг '+rub(d.debt[i]):''),'openItem(1,'+i+')',doneAt(i)&&!day?'<span class="done">'+icon('Check')+'</span>':icon('ChevronRight'))
 const orderRow=o=>row(o.s===4?'PackageCheck':'Package',shops[o.i]+' · № '+o.id,states[o.s]+' · '+sum(o.q)+' шт.'+(o.boxes?' · Ящиков '+o.boxes:'')+'<br>'+addr[o.i],'openItem(2,'+o.id+')','<b>'+rub(total(o))+'</b>',o.s===4?'done':'')
 const empty='<p class="box">Здесь пока нет заказов</p>',list=os=>os.map(orderRow).join('')||empty
 function route(){
  let a=d.routes[day],done=day?0:a.filter(i=>visit(i)&&d.active!==i).length
- return hero(day?'Завтра · План визитов':'Сегодня · План визитов',day?'План на завтра':'Мой маршрут',[done+' из '+a.length,'Посещено'],[rub(sum(a.map(i=>d.debt[i]))),'Долг точек'])+tabs(['Сегодня','Завтра'],day,'changeDay')+itinerary(a)+'<h2>Маршрут по магазинам</h2>'+a.map((i,j)=>shopRow(i,j)).join('')
+ return selectBox('demoRep','Торговый в демо',optPeople(d.reps),d.rep,'d.rep=+this.value;go(0)')+hero(day?'Завтра · План визитов':'Сегодня · План визитов',day?'План на завтра':'Мой маршрут',[done+' из '+a.length,'Посещено'],[rub(sum(a.map(i=>d.debt[i]))),'Долг точек'])+tabs(['Сегодня','Завтра'],day,'changeDay')+itinerary(a)+'<h2>Маршрут по магазинам</h2>'+a.map((i,j)=>shopRow(i,j)).join('')
 }
 function settings(){
  return '<h1>Настройки</h1><h2>Сменить роль</h2>'+roles.map((t,i)=>row(icons[i],t,esc(names[i]),'selectTeamUser('+i+')',d.r===i?icon('Check'):icon('ChevronRight'),d.r===i?'selected':'')).join('')+row(d.dark?'Moon':'Sun','Тема',d.dark?'Тёмная':'Светлая','d.dark=!d.dark;render()')+'<a class="btn alt" href="./">Вернуться в магазин</a><p>Демо одного рабочего дня. Все роли используют общие данные в этом браузере. Без подключения к МойСклад и GPS.</p>'+button('Сбросить демоданные','resetDemo()','btn alt')
@@ -106,28 +106,27 @@ function visitButton(i){
 }
 function toggleVisit(){
  const finish=d.active===idx
- d.active=finish?null:idx
+ agent().active=finish?null:idx
  mark(finish?'Визит завершён':'Начало визита')
 }
-function mark(text){d.visits.unshift({i:idx,t:time(),text});render(true)}
-function pay(){let n=+$('#pay').value;if(!Number.isInteger(n)||n<=0||n>d.debt[idx])return alert('Введите целую сумму в пределах долга');d.debt[idx]-=n;d.payments.unshift({i:idx,n,t:time()});mark('Получено '+rub(n))}
+function mark(text){d.visits.unshift({rep:d.rep,i:idx,t:time(),text});render(true)}
+function pay(){let n=+$('#pay').value;if(!Number.isInteger(n)||n<=0||n>d.debt[idx])return alert('Введите целую сумму в пределах долга');d.debt[idx]-=n;d.payments.unshift({rep:d.rep,i:idx,n,t:time()});mark('Получено '+rub(n))}
 const mapLink=i=>'<a class="btn alt" target="_blank" rel="noopener" href="'+directions([i])+'">'+icon('MapPin')+' Маршрут в Яндекс Картах</a>'
 function shop(){
  let i=idx,task=esc(d.tasks[i]),vs=d.visits.filter(v=>v.i===i)
  return '<h1>'+shops[i]+'</h1><p>'+addr[i]+'</p><div class="box flex"><div class="grow">Долг<b style="display:block;font-size:21px">'+rub(d.debt[i])+'</b></div><div>Последний визит<small>'+last(i)+'</small></div></div>'+
- (d.r===3?'<div class="box">Задача торговому<input id="task" maxlength="120" value="'+task+'" placeholder="Что сделать в магазине?">'+button('Сохранить задачу','d.tasks[idx]=document.getElementById(&quot;task&quot;).value;render();alert(&quot;Задача сохранена&quot;)')+button('Перенести на '+(d.routes[0].includes(i)?'завтра':'сегодня'),'movePoint()','btn alt')+'</div>':
+ (d.r===3?shopTools(i):
  visitButton(i)+mapLink(i)+(task?'<div class="box"><b>Задача от РОПа</b><p>'+task+'</p>'+button('Отметить выполнение','completeTask()','btn alt')+'</div>':'')+
  button(icon('Plus')+' Оформить заказ','startOrder()')+
  (d.debt[i]?'<div class="box">Погашение долга<div class="flex"><input type="number" inputmode="numeric" id="pay" placeholder="Сумма, ₽">'+button('Принять','pay()')+'</div></div>':'')+
  '<div class="box">Визит без заказа<select id="reason"><option>Остался товар</option><option>Нет денег</option><option>Закрыто</option><option>Цена высокая</option><option>Нет владельца</option></select>'+button('Зафиксировать визит','noOrder()','btn alt')+'</div>')+
- '<h2>История визитов</h2>'+vs.map(v=>'<div class="log">'+v.t+' · '+esc(v.text)+'</div>').join('')+'<div class="log">'+(i+2)+' дн. назад · Проверка выкладки</div><h2>Заказы точки</h2>'+list(d.orders.filter(o=>o.i===i))
+ '<h2>История визитов</h2>'+vs.map(v=>'<div class="log">'+v.t+' · '+person(d.reps,v.rep)+' · '+esc(v.text)+'</div>').join('')+'<div class="log">'+(i+2)+' дн. назад · Проверка выкладки</div><h2>Заказы точки</h2>'+list(d.orders.filter(o=>o.i===i&&(d.r===3||o.rep===d.rep)))
 }
-function movePoint(){let n=d.routes[0].includes(idx)?0:1;d.routes[n].splice(d.routes[n].indexOf(idx),1);d.routes[1-n].push(idx);day=1-n;go(1);changeDay(1-n)}
 function completeTask(){let t=d.tasks[idx];d.tasks[idx]='';mark('Выполнено · '+t)}
 function noOrder(){if(d.active!==idx)return alert('Сначала начните визит');mark('Без заказа · '+$('#reason').value)}
 function startOrder(q=products.map(()=>0)){cart=q.slice();detail=3;render(true)}
 function adjust(i,n){cart[i]=Math.max(0,cart[i]+n);render()}
-function createOrder(){if(!sum(cart))return;let id=Math.max(...d.orders.map(o=>o.id))+1;d.orders.unshift({id,i:idx,q:cart.slice(),picked:[],boxes:0,s:0,events:[time()+' · Принят заказ']});detail=1;mark('Заказ № '+id);openItem(2,id)}
+function createOrder(){if(!sum(cart))return;let id=Math.max(...d.orders.map(o=>o.id))+1;d.orders.unshift({id,i:idx,rep:d.rep,today:true,q:cart.slice(),picked:[],boxes:0,s:0,events:[time()+' · Принят заказ']});detail=1;mark('Заказ № '+id);openItem(2,id)}
 function compose(){
  let prev=d.orders.find(o=>o.i===idx)
  return '<h1>Новый заказ</h1><p>'+shops[idx]+'</p>'+(prev?button('Повторить № '+prev.id,'repeatOrder('+prev.id+')','btn alt'):'')+products.map((p,i)=>'<div class="row"><div class="grow"><b>'+p.name+'</b><small>'+rub(price(i))+' / шт.</small></div><div class="counter">'+button('−','adjust('+i+',-1)','')+cart[i]+button('+','adjust('+i+',1)','')+'</div></div>').join('')+(sum(cart)?button('На склад · '+rub(total({q:cart})),'createOrder()','btn sticky'):'<p>Добавьте товар кнопкой «+»</p>')
@@ -189,7 +188,7 @@ function orderSelect(t=null){
  (t?'':selectBox('status','Статус',[['','Все статусы'],...states.map((n,i)=>[i,i===7?'На сборке и доработке':n])],subset??'','subset=this.value===\'\'?null:+this.value;render()'))+
  '<details class="box" '+(area||when||sales||search?'open':'')+'><summary>Поиск и фильтры</summary><label>Магазин или номер<input value="'+esc(search)+'" onchange="search=this.value.trim();render()"></label>'+
  selectBox('area','Населённый пункт',[['','Все'],...towns.map(n=>[n,n])],area,'area=this.value;render()')+
- selectBox('sales','Торговый',[['','Все'],['0',names[0]]],sales,'sales=this.value;render()')+
+ selectBox('sales','Торговый',[['','Все'],...optPeople(d.reps)],sales,'sales=this.value;render()')+
  '<label>Дата заказа<input type="date" value="'+when+'" onchange="when=this.value;render()"></label>'+secondary('Сбросить фильтры','clearUI();render()')+'</details>'+
  (os.filter(o=>(!area||zone(o)===area)&&(!when||when===dayKey(o.created))&&(!sales||String(o.rep??0)===sales)&&(shops[o.i]+' '+o.id).toLowerCase().includes(search.toLowerCase())).map(o=>'<div class="flex">'+(!o.s?'<input class="tick" type="checkbox" aria-label="Выбрать заказ '+o.id+'" '+(selected.includes(o.id)?'checked':'')+' onchange="selectOrder('+o.id+',this.checked)">':'')+orderRow(o)+'</div>').join('')||empty)+
  (selected.length?button((t?'Добавить в рейс':'Создать рейс')+' · '+selected.length,t?'attach('+t.id+')':'newForm()','btn sticky'):'')
@@ -275,15 +274,15 @@ function receiveBack(id){
 function order(){
  const o=shownOrder(),t=trip(o.run),check=d.r===1&&o.s===8
  return '<span class="badge">'+stage(o)+'</span><h1>Заказ № '+o.id+'</h1><b>'+shops[o.i]+'</b><p>'+addr[o.i]+'</p>'+
- (t?'<p>'+titleOf(t)+' · '+esc(t.who)+' · '+esc(t.truck)+'</p>':'')+
+ (d.r===3?'<p>Торговый · '+person(d.reps,o.rep??0)+'</p>':'')+(t?'<p>'+titleOf(t)+' · '+esc(t.who)+' · '+esc(t.truck)+'</p>':'')+
  (o.mark?wrap('<strong>№ '+o.mark+'</strong> · '+o.boxes+' ящ. с этой маркировкой'):'')+
  (o.workers?'<p>Сборка · '+esc(o.workers.join(', '))+'</p>':'')+(o.checkedBy?'<p>Проверил · '+esc(o.checkedBy)+'</p>':'')+
  (d.r===2?mapLink(o.i):'')+h((check?'Проверка':'Товары')+' · '+rub(total(o)))+
  o.q.map((n,i)=>!n?'':check?checkLine(o,i):'<div class="row"><span class="grow">'+products[i].name+'<small>'+rub(price(i))+' за шт.</small></span><b>'+n+' шт.</b></div>').join('')+
  (d.r===1?workActions(o)+secondary('Печать листа сборки','window.print()'):'')+
  (d.r===2?runOrder(o):cashLog(d.cash.filter(c=>c.order===o.id)))+
- (d.r===1&&t?secondary('Открыть рейс','showTrip('+t.id+')'):'')+
- ([0,3].includes(d.r)?secondary('Карточка магазина','openItem(1,'+o.i+')'):'')+
+ ([1,3].includes(d.r)&&t?secondary('Открыть рейс','showTrip('+t.id+')'):'')+
+ ((d.r===3||d.r===0&&ownerOf(o.i)===d.rep)?secondary('Карточка магазина','openItem(1,'+o.i+')'):'')+
  '<section class="trace">'+h('История заказа')+logList(o.events)+'</section>'
 }
 function advance(s){
@@ -467,7 +466,7 @@ function runOrder(o){
  return html
 }
 let runId=null,historyDay=''
-function showTrip(id){routeEdit=null;runId=id;detail=4;render(true)}
+function showTrip(id){if(d.r===3)trail.push([detail,idx,runId,day]);routeEdit=null;runId=id;detail=4;render(true)}
 function begin(id){
  const t=trip(id)
  if(d.r!==2||running()||!t||t.start||t.phase!=='sent'||t.driver!==d.driver)return
@@ -496,38 +495,105 @@ function driverProfile(){
  return hero('Водитель · '+esc(running()?.truck||d.cars.find(c=>c.driver===d.driver)?.name||'Без машины'),esc(names[2]),[all.length,'Завершено рейсов'],[all.reduce((n,t)=>n+cargo(t).filter(o=>o.s===4).length,0),'Доставлено заказов'])+
  cashPanel()+row('Settings','Настройки','Тема и смена роли','go(3)')
 }
+let repFilter='',tripFilter='',trail=[]
+const agent=()=>d.reps[d.rep],ownerOf=i=>d.reps.findIndex(p=>p.routes.some(a=>a.includes(i))),ongoing=i=>d.reps.some(p=>p.active===i),doneAt=i=>visit(i)&&!ongoing(i)
+function initLead(){
+ if(!d.reps){
+  d.rep=0
+  d.reps=[{name:'Мурад Алиев',routes:d.routes,target:5,active:d.active??null},{name:'Тимур Магомедов',routes:[[],[]],target:4,active:null}]
+  d.visits.forEach(v=>v.rep=0)
+  d.orders.forEach(o=>{o.rep=0;o.today=o.id===1201||o.id>1205})
+ }
+ names[0]=agent().name;d.routes=agent().routes;d.active=agent().active
+}
+const repSelect=()=>selectBox('repFilter','Торговый',[['','Все сотрудники'],...optPeople(d.reps)],repFilter,'repFilter=this.value;render()')
+const jump=(n,f)=>{go(n);filter=f;render()}
+const activity=vs=>vs.map(v=>row('Clock',v.t+' · '+shops[v.i],person(d.reps,v.rep)+' · '+esc(v.text),'openItem(1,'+v.i+')')).join('')||'<p>Пока нет событий</p>'
+function score(p,i){
+ const a=p.routes[0],v=d.visits.find(v=>v.rep===i&&(v.completed||v.text==='Визит завершён'))
+ return row('UserRound',person(d.reps,i),a.filter(j=>doneAt(j)&&visit(j).rep===i).length+' из '+a.length+' точек · Заказы '+d.orders.filter(o=>o.today&&o.rep===i).length+' из '+p.target+'<br>'+(p.active!=null?'Сейчас · '+shops[p.active]+' · '+(d.visits.find(x=>x.i===p.active&&x.text==='Начало визита')?.t||''):v?'Последний визит · '+shops[v.i]+' · '+v.t:'Визитов пока нет'),'openItem(7,'+i+')')
+}
 function manager(){
- let a=d.routes[0],n=a.filter(i=>visit(i)&&d.active!==i).length,today=d.orders.filter(o=>o.id===1201||o.id>1205)
- return hero('Сегодня · Отдел продаж','Итоги дня',[rub(sum(today.map(total))),'Заказы · '+today.length],[rub(sum(d.payments.map(p=>p.n))+cashSum(d.cash)),'Собрано'])+
- row('UserRound',names[0],(d.active!=null?'Сейчас в «'+shops[d.active]+'»<br>':'')+n+' из '+a.length+' по плану · '+new Set(d.visits.map(v=>v.i)).size+' всего','go(1)')+
- h('Рейсы и маршруты')+tripList(d.trips.slice().reverse())+'<h2>Исполнение заказов</h2>'+states.map((s,i)=>[s,d.orders.filter(o=>o.s===i).length,i]).filter(x=>x[1]).map(([s,n,i])=>row(i<2?'Boxes':'Truck',s,'Заказов · '+n,'go(2);changeFilter('+(i+1)+')')).join('')+
- '<h2>Последние визиты и операции</h2>'+d.visits.map(v=>row('Clock',v.t+' · '+shops[v.i],esc(v.text),'openItem(1,'+v.i+')')).join('')+
- '<h2>Долги магазинов · '+rub(sum(d.debt))+'</h2>'+shops.map((_,i)=>shopRow(i)).join('')
+ const a=d.reps.flatMap(p=>p.routes[0]),n=a.filter(doneAt).length
+ return hero('Сегодня · Отдел продаж','Сводка',[n+' / '+a.length,'Точки по плану'],[d.orders.filter(o=>o.today).length+' / '+sum(d.reps.map(p=>p.target)),'Заказы'])+
+ h('На контроле')+row('MapPin','Осталось посетить · '+(a.length-n),'Сегодня, включая начатые визиты','jump(2,1)')+
+ row('ClipboardList','Открытые поручения · '+d.tasks.filter(Boolean).length,'Все магазины','jump(2,2)')+
+ row('Boxes','На доработке · '+d.orders.filter(o=>o.s===9).length,'Проверка склада','jump(3,10)')+
+ row('Truck','Не доставлено · '+d.orders.filter(o=>o.s===5).length,'Проверить причину в заказе','jump(3,6)')+
+ h('Торговые')+d.reps.map(score).join('')+h('Последние события')+activity(d.visits.slice(0,12))
+}
+function teamPage(){
+ return '<h1>Торговые</h1>'+d.reps.map(score).join('')+wrap('<label>Новый сотрудник<input id="newRep" maxlength="45" placeholder="Имя и фамилия"></label>'+button('Добавить торгового','addRep()'))
+}
+function addRep(){
+ const name=$('#newRep').value.trim()
+ if(!name||d.reps.some(p=>p.name.toLowerCase()===name.toLowerCase()))return alert('Введите уникальное имя')
+ d.reps.push({name,active:null,target:5,routes:[[],[]]});openItem(7,d.reps.length-1)
+}
+function setTarget(){
+ const n=+$('#goal').value
+ if(!Number.isInteger(n)||n<0||n>999)return alert('Укажите от 0 до 999 заказов')
+ d.reps[idx].target=n;back()
+}
+function swapShop(j,k){
+ const a=d.reps[idx].routes[day]
+ if(k>=0&&k<a.length){[a[j],a[k]]=[a[k],a[j]];render()}
+}
+function agentPage(){
+ const p=d.reps[idx],a=p.routes[day]
+ return '<h1>'+person(d.reps,idx)+'</h1>'+wrap('<label>План заказов на сегодня<input id="goal" type="number" value="'+p.target+'"></label>'+secondary('Сохранить план','setTarget()'))+
+ h('Маршрут')+tabs(['Сегодня','Завтра'],day,'changeDay')+
+ (a.length?itinerary(a)+a.map((i,j)=>'<div class="flex">'+shopRow(i,j)+(j?button('↑','swapShop('+j+','+(j-1)+')','square'):'')+(j<a.length-1?button('↓','swapShop('+j+','+(j+1)+')','square'):'')+'</div>').join(''):'<p>Нет точек на этот день</p>')+
+ secondary('Распределить магазины','go(2)')+h('История за день')+activity(d.visits.filter(v=>v.rep===idx))
+}
+function shopTools(i){
+ const r=ownerOf(i),n=+d.reps[r].routes[1].includes(i)
+ return wrap(((ongoing(i)||visit(i))?'<b>'+(ongoing(i)?'Идёт визит':'Точка посещена')+' · '+person(d.reps,r)+'</b>':selectBox('whoRep','Ответственный',optPeople(d.reps),r)+selectBox('planDay','День визита',[[0,'Сегодня'],[1,'Завтра']],n))+
+ '<label>Поручение<input id="task" maxlength="120" value="'+esc(d.tasks[i])+'" placeholder="Что сделать в магазине?"></label>'+button('Сохранить','assignStore()')+(d.tasks[i]?secondary('Снять поручение','document.getElementById(&quot;task&quot;).value=\'\';assignStore()'):''))
+}
+function assignStore(){
+ const i=idx,r=ownerOf(i),p=d.reps[r],n=+p.routes[1].includes(i),to=(ongoing(i)||visit(i))?r:+$('#whoRep').value,b=(ongoing(i)||visit(i))?n:+$('#planDay').value,t=$('#task').value.trim()
+ const note=text=>d.visits.unshift({rep:to,i,t:time(),text:'РОП · '+text})
+ if(to!==r||n!==b){
+  p.routes[n].splice(p.routes[n].indexOf(i),1);d.reps[to].routes[b].push(i)
+  note('Назначено на '+(b?'завтра':'сегодня')+' · '+d.reps[to].name)
+ }
+ if(t!==d.tasks[i]){note(t?'Поручение · '+t:'Поручение снято');d.tasks[i]=t}
+ back()
+}
+function leadStores(){
+ const ids=shops.map((_,i)=>i).filter(i=>(!repFilter||ownerOf(i)===+repFilter)&&(!area||addr[i].split(',')[0]===area)&&[true,d.reps[ownerOf(i)].routes[0].includes(i)&&!doneAt(i),d.tasks[i],ongoing(i),visit(i),d.reps[ownerOf(i)].routes[1].includes(i)][filter])
+ return '<h1>Магазины</h1>'+repSelect()+selectBox('town','Населённый пункт',[['','Все'],...[...new Set(addr.map(x=>x.split(',')[0]))].map(x=>[x,x])],area,'area=this.value;render()')+selectBox('scope','Показать',['Все точки','Осталось сегодня','Есть поручение','Идёт визит','Посещены сегодня','План на завтра'].map((x,i)=>[i,x]),filter,'changeFilter(+this.value)')+h('Точки · '+ids.length)+ids.map(i=>shopRow(i)).join('')
+}
+function leadOrders(){return repSelect()+ordersPage()}
+function leadTrips(){
+ return '<h1>Рейсы</h1>'+selectBox('fleet','Водитель',[['','Все'],...optPeople(d.drivers)],tripFilter,'tripFilter=this.value;render()')+selectBox('phaseFilter','Показать',['Все рейсы','На складе','У водителя','В пути','Завершены','С недоставкой'].map((x,i)=>[i,x]),filter,'changeFilter(+this.value)')+tripList(d.trips.filter(t=>(!tripFilter||+tripFilter===t.driver)&&[true,t.phase!=='sent',t.phase==='sent'&&!t.start,t.start&&!t.end,t.end,cargo(t).some(o=>o.s===5)][filter]))
 }
 function ordersPage(){
- let os=d.orders
+ let os=d.orders.filter(o=>d.r===3?!repFilter||o.rep===+repFilter:o.rep===d.rep)
  return '<h1>Заказы</h1><select aria-label="Статус" onchange="changeFilter(+this.value)">'+['Все статусы',...states].map((s,i)=>'<option value="'+i+'" '+(filter===i?'selected':'')+'>'+s+'</option>').join('')+'</select>'+list(os.filter(o=>!filter||o.s===filter-1))
 }
 function back(){
+ if(d.r===3&&trail.length){[detail,idx,runId,day]=trail.pop();render(true);return}
  if(detail===6){clearUI();showTrip(runId);return}
  if(detail===2&&runId){showTrip(runId);return}
  if(detail===3)detail=1;else {detail='';runId=null;routeEdit=null}
  render(true)
 }
 function render(top=false){
- initTrips();initWarehouse()
+ initTrips();initWarehouse();initLead()
  try{localStorage.setItem(key,JSON.stringify(d))}catch{}
  document.documentElement.className=d.dark?'dark':''
- const r=d.r,labels=[['Маршрут','Магазины','Заказы','Настройки'],['Главная','Заказы','Рейсы','Водители','Профиль'],['Рейсы','История рейсов','Профиль'],['Сводка','Маршруты','Заказы','Настройки']][r]
- const glyphs=[['Store','Store','ClipboardList','Settings'],['Boxes','ClipboardList','Truck','UserRound','Settings'],['Truck','Clock','UserRound'],['ShieldCheck','MapPin','ClipboardList','Settings']][r]
- const prefs=r===1?5:3
- const pages=[[route,()=>'<h1>Мои магазины</h1>'+shops.map((_,i)=>shopRow(i)).join(''),ordersPage,settings],[workHome,orderSelect,runs,people,workProfile,settings],[driver,tripHistory,driverProfile,settings],[manager,route,ordersPage,settings]][r]
- const content=detail?button(icon('ArrowLeft')+' Назад','back()','back')+[null,shop,order,compose,()=>tripView(trip(runId)),tripForm,()=>orderSelect(trip(runId))][detail]():pages[tab]()
+ const r=d.r,labels=[['Маршрут','Магазины','Заказы','Настройки'],['Главная','Заказы','Рейсы','Водители','Профиль'],['Рейсы','История рейсов','Профиль'],['Сводка','Торговые','Магазины','Заказы','Рейсы']][r]
+ const glyphs=[['Store','Store','ClipboardList','Settings'],['Boxes','ClipboardList','Truck','UserRound','Settings'],['Truck','Clock','UserRound'],['ShieldCheck','UserRound','Store','ClipboardList','Truck']][r]
+ const prefs=[1,3].includes(r)?5:3
+ const pages=[[route,()=>'<h1>Мои магазины</h1>'+shops.flatMap((_,i)=>ownerOf(i)===d.rep?[shopRow(i)]:[]).join(''),ordersPage,settings],[workHome,orderSelect,runs,people,workProfile,settings],[driver,tripHistory,driverProfile,settings],[manager,teamPage,leadStores,leadOrders,leadTrips,settings]][r]
+ const content=detail?button(icon('ArrowLeft')+' Назад','back()','back')+[null,shop,order,compose,()=>tripView(trip(runId)),tripForm,()=>orderSelect(trip(runId)),agentPage][detail]():pages[tab]()
  $('main').innerHTML='<header><strong class="grow"><em>W</em>ork<em>Line</em></strong><span class="badge">ДЕМО</span>'+button(icon('Settings'),'go('+prefs+')','square').replace('<button','<button aria-label="Настройки роли"')+'</header>'+
  button(icon(icons[r])+'<span>'+roles[r]+' · '+esc(names[r].split(' ')[0])+'</span>'+icon('ChevronRight'),'go('+prefs+')','back')+content+
  '<nav>'+labels.map((t,i)=>button(icon(glyphs[i])+t,'go('+i+')',tab===i?'active':'')).join('')+'</nav>'
  if(top)scrollTo(0,0)
 }
-if(location.hash==='#roles'&&d.r===1)tab=5
+if(location.hash==='#roles'&&[1,3].includes(d.r))tab=5
 render()
 </script></body></html>
