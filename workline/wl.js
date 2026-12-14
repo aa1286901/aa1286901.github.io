@@ -207,7 +207,7 @@ function historyPage(){
 function profile(){
  return head('Мой профиль',themeBtn())+'<div class="user">'+icon('CircleUserRound')+'<span><b>'+esc(who()||'Гость')+'</b><small>'+esc(user||data.customer?.phone||'Локальный профиль')+'</small></span></div>'+
  (user?'':primary('login','Войти или зарегистрироваться'))+
- row('customer','UserRound','Мои данные')+row('customer','MapPin','Адрес доставки')+row('orders','ClipboardList','Мои заказы')+row('methods','CreditCard','Способы оплаты')+
+ row('team','Boxes','Команда WorkLine','Демо')+row('customer','UserRound','Мои данные')+row('customer','MapPin','Адрес доставки')+row('orders','ClipboardList','Мои заказы')+row('methods','CreditCard','Способы оплаты')+
  row('bonus','Coins','Бонусы и скидки',bal().toLocaleString('ru'))+row('fav','Heart','Избранное',data.fav.length||'')+row('news','Bell','Уведомления')+row('support','Headset','Поддержка')+row('settings','Settings','Настройки')+row('logout','LogOut',user?'Выйти':'На заставку')
 }
 function bonus(){
@@ -215,7 +215,7 @@ function bonus(){
  (data.demo?'<p>Тестовый баланс 4 280. Начисление 1% за демозаказ. Демозаказы не отправляются магазину.</p>'+btn('demo','Выйти из деморежима','link'):'')+
  block('История начислений',data.demo?orders().filter(o=>o.demo&&!o.cancel).map(o=>row('order','Coins','Демозаказ №'+o.id,'+'+o.earned+' / −'+o.used,o.id)).join('')+'<p>Стартовый баланс · +4 280</p>':'<p>Начислений пока нет</p>')
 }
-function settings(){return head('Настройки')+row('theme',mode==='dark'?'Moon':'Sun','Тема',mode==='dark'?'Тёмная':'Светлая')+row('demo','Gift','Деморежим бонусов',data.demo?'Вкл':'Выкл')+'<p>Данные профиля, заказы и избранное хранятся только в этом браузере.</p>'}
+function settings(){return head('Настройки')+row('team','Boxes','Сменить роль','Демо')+row('theme',mode==='dark'?'Moon':'Sun','Тема',mode==='dark'?'Тёмная':'Светлая')+row('demo','Gift','Деморежим бонусов',data.demo?'Вкл':'Выкл')+'<p>Данные профиля, заказы и избранное хранятся только в этом браузере.</p>'}
 const screens={home,catalog,group,list,detail,cart:basket,checkout,payment,orders:historyPage,profile,settings,bonus}
 function render(){
  theme()
@@ -263,6 +263,7 @@ document.addEventListener('click',async e=>{
  if(!b)return
  const a=b.dataset.a,id=+b.dataset.id,p=find(id)
  switch(a){
+ case 'team':location.href='team.html#roles';break
  case 'close':dialog.close();break
  case 'back':back();break
  case 'theme':mode=mode==='light'?'dark':'light';write('theme',mode);render();break
