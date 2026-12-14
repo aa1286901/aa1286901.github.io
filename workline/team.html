@@ -98,7 +98,7 @@ function route(){
  return selectBox('demoRep','Торговый в демо',optPeople(d.reps),d.rep,'d.rep=+this.value;go(0)')+monthKPIs(repOrders(d.rep),agent().monthPlan)+row('ShieldCheck','Мои бонусы','Приоритетные товары и начисления','go(3)')+hero(day?'Завтра · План визитов':'Сегодня · План визитов',day?'План на завтра':'Мой маршрут',[done+' из '+a.length,'Посещено'],[rub(sum(a.map(i=>d.debt[i]))),'Долг точек'])+tabs(['Сегодня','Завтра'],day,'changeDay')+itinerary(a)+'<h2>Маршрут по магазинам</h2>'+a.map((i,j)=>shopRow(i,j)).join('')
 }
 function settings(){
- return '<h1>Настройки</h1>'+button('Показать рабочий день','selectTeamUser(3);openItem(8,2003)')+'<h2>Сменить роль</h2>'+roles.map((t,i)=>row(icons[i],t,esc(names[i]),'selectTeamUser('+i+')',d.r===i?icon('Check'):icon('ChevronRight'),d.r===i?'selected':'')).join('')+row(d.dark?'Moon':'Sun','Тема',d.dark?'Тёмная':'Светлая','d.dark=!d.dark;render()')+'<a class="btn alt" href="./">Вернуться в магазин</a><p>Демо за декабрь 2026. Все роли используют данные этого браузера. Оплата и возвраты моделируются вручную. Интеграции с МоимСкладом и GPS в демо нет.</p>'+button('Сбросить демоданные','resetDemo()','btn alt')
+ return '<h1>Настройки</h1>'+button('Показать рабочий день','selectTeamUser(3);openItem(8,2004)')+'<h2>Сменить роль</h2>'+roles.map((t,i)=>row(icons[i],t,esc(names[i]),'selectTeamUser('+i+')',d.r===i?icon('Check'):icon('ChevronRight'),d.r===i?'selected':'')).join('')+row(d.dark?'Moon':'Sun','Тема',d.dark?'Тёмная':'Светлая','d.dark=!d.dark;render()')+'<a class="btn alt" href="./">Вернуться в магазин</a><p>Демо за декабрь 2026. Все роли используют данные этого браузера. Оплата и возвраты моделируются вручную. Интеграции с МоимСкладом и GPS в демо нет.</p>'+button('Сбросить демоданные','resetDemo()','btn alt')
 }
 function resetDemo(){if(confirm('Вернуть исходные заказы, визиты и долги?')){d=seed();go(0)}}
 function visitButton(i){
@@ -110,7 +110,13 @@ function toggleVisit(){
  agent().active=finish?null:idx
  mark(finish?'Визит завершён':'Начало визита')
 }
-function mark(text){d.visits.unshift({rep:d.rep,i:idx,t:time(),text});render(true)}
+function mark(text){
+ const recent=d.visits.filter(v=>!v.date&&v.rep===d.rep&&v.i===idx)
+ const started=recent.findIndex(v=>v.text==='Начало визита')
+ const ordered=text==='Визит завершён'&&started>=0&&recent.slice(0,started).some(v=>v.text.startsWith('Заказ №'))
+ d.visits.unshift({rep:d.rep,i:idx,t:time(),text,ordered})
+ render(true)
+}
 function pay(){let n=+$('#pay').value;if(!Number.isInteger(n)||n<=0||n>d.debt[idx])return alert('Введите целую сумму в пределах долга');d.debt[idx]-=n;d.payments.unshift({rep:d.rep,i:idx,n,t:time()});mark('Получено '+rub(n))}
 const mapLink=i=>!stops[i][1]?'<small>У демо-точки нет координат</small>':'<a class="btn alt" target="_blank" rel="noopener" href="'+directions([i])+'">'+icon('MapPin')+' Маршрут в Яндекс Картах</a>'
 function shop(){
@@ -522,7 +528,7 @@ function manager(){
  row('ClipboardList','Открытые поручения · '+d.tasks.filter(Boolean).length,'Все магазины','jump(2,2)')+
  row('Boxes','На доработке · '+d.orders.filter(o=>o.s===9).length,'Проверка склада','jump(3,10)')+
  row('Truck','Не доставлено · '+d.orders.filter(o=>o.s===5).length,'Проверить причину в заказе','jump(3,6)')+
- secondary('Показать рабочий день','openItem(8,2003)')+h('Торговые')+d.reps.map(score).join('')+h('Последние события')+activity(d.visits.slice(0,12))
+ secondary('Показать рабочий день','openItem(8,2004)')+h('Торговые')+d.reps.map(score).join('')+h('Последние события')+activity(d.visits.slice(0,12))
 }
 function teamPage(){
  return '<h1>Торговые</h1>'+d.reps.map(score).join('')+wrap('<label>Новый сотрудник<input id="newRep" maxlength="45" placeholder="Имя и фамилия"></label>'+button('Добавить торгового','addRep()'))
@@ -734,11 +740,11 @@ function campaignForm(){
 }
 function repVisitStats(i){
  const visits=d.visits.filter(v=>v.rep===i&&(v.completed||v.text==='Визит завершён'))
- const generated=visits.filter(v=>v.date&&v.text.startsWith('Заказ №')).length
+ const generated=visits.filter(v=>v.ordered||v.text.startsWith('Заказ №')).length
  return wrap('<b>Визитов за месяц · '+visits.length+'</b><p>Магазинов купили · '+unique(repOrders(i).filter(o=>o.s===4)).length+'</p><p>Визитов с заказом в истории демо · '+generated+'</p>')
 }
 function demoStory(){
- const o=byId(2003),t=trip(o.run)
+ const o=byId(2004),t=trip(o.run)
  return '<span class="badge">Демо за 2 минуты</span><h1>Путь заказа № '+o.id+'</h1><p>'+shops[o.i]+' · '+addr[o.i]+'</p>'+
  row('Store','Торговый принял заказ',person(d.reps,o.rep)+' · '+rub(total(o)),'openItem(2,'+o.id+')')+
  row('Boxes','Склад собрал груз',o.boxes+' ящ. · маркировка № '+o.mark,'openItem(2,'+o.id+')')+
