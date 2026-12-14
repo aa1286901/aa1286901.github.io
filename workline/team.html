@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Команда · WorkLine</title>
-<style>
+<style>nav button{min-width:0}nav{gap:0}nav button{font-size:clamp(9px,2.7vw,12px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--bg:#f4f5f7;--fg:#15161a;--sub:#626773;--card:white;--line:#e4e6ea;--red:#dc0926;--ok:#087854;--soft:#ffedef;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 .dark{color-scheme:dark;--bg:#0e0e11;--fg:#fafafa;--sub:#acadb6;--card:#1c1c21;--line:#313138;--ok:#52dbab;--soft:#401820;--red:#ff5264}
@@ -63,6 +63,7 @@ function directions(ids){
 }
 function itinerary(ids){
  if(d.r!==0&&d.r!==3)return ''
+ ids=ids.filter(i=>stops[i][1])
  if(!ids.length)return '<p class="box">На этот день визитов нет</p>'
  const left=day?ids:ids.filter(i=>!doneAt(i))
  const link=(points,label,secondary=false)=>'<a class="btn'+(secondary?' alt':'')+'" rel="noopener noreferrer" target="_blank" href="'+directions(points)+'">'+icon('MapPin')+' '+label+'</a>'
@@ -78,26 +79,26 @@ function seed(){
  return {r:0,dark:false,debt:[12500,0,35000,8400,0,22900,5200,14500],routes:[[0,1,2,7],[3,4,5,6]],tasks:['','','Забрать часть долга и проверить выкладку','','','','',''],visits:[{i:1,t:'10:15',text:'Без заказа · Остался товар'},{i:0,t:'09:20',text:'Заказ № 1201'}],payments:[],orders:[0,3,4,5,6].map((i,j)=>({id:1201+j,i,q:[j+1,2,0,j%2,0,0,0,0],s:[0,1,2,2,4][j],boxes:[0,2,3,2,4][j],picked:j?[0,1,...(j%2?[3]:[])]:[],events:[j?'Вчера · Принят заказ':'09:20 · Принят заказ',...['08:30 · Собран','08:50 · Передан водителю','09:05 · В пути','09:50 · Доставлен'].slice(0,j===3?2:j)].reverse()}))}
 }
 let d=seed();try{d=JSON.parse(localStorage.getItem(key))||d}catch{}
-let tab=location.hash==='#roles'?3:0,day=0,detail='',idx=0,cart=[],filter=0
+let tab=0,day=0,detail='',idx=0,cart=[],filter=0
 const button=(txt,act,cl='btn')=>'<button class="'+cl+'" onclick="'+act+'">'+txt+'</button>'
 const row=(k,title,sub,act,end=icon('ChevronRight'),cl='')=>button('<span class="square">'+(symbols[k]?icon(k):k)+'</span><span class="grow"><b>'+title+'</b><small>'+sub+'</small></span>'+end,act,'row '+cl)
 const tabs=(a,v,fn)=>'<div class="tabs">'+a.map((t,i)=>button(t,fn+'('+i+')',v===i?'on':'')).join('')+'</div>'
 const hero=(label,title,a,b)=>'<section class="hero"><svg viewBox="0 0 140 175"><g transform="rotate(-24 70 80)" stroke="#ffffff18" stroke-width="12"><path d="M5 -50V250M60 -50V250M120 -50V250M-50 30H220M-50 110H220M-50 155H220"/></g><path stroke="#ff4560" stroke-width="4" d="M16 123L55 103Q62 99 58 92L44 65Q41 58 48 54L99 31"/><circle cx="16" cy="123" r="5" fill="#fff"/><circle cx="99" cy="31" r="16" stroke="none" fill="#ff224455"/><circle cx="99" cy="31" r="7" stroke="white" fill="#ff1234"/></svg><small>'+label+'</small><h1>'+title+'</h1><div class="flex">'+[a,b].map(([n,t])=>'<div><b>'+n+'</b><small>'+t+'</small></div>').join('')+'</div></section>'
-function go(n){trail=[];repFilter=tripFilter='';clearUI();runId=null;historyDay="";tab=n;detail='';filter=0;day=0;render(true)}
+function go(n){trail=[];repFilter=tripFilter=brandFilter='';clearUI();runId=null;historyDay="";tab=n;detail='';filter=0;day=0;render(true)}
 function selectTeamUser(n){d.r=n;go(0)}
 function openItem(type,n){if(d.r===3){trail.push([detail,idx,runId,day]);if(detail!==4)runId=null}detail=type;idx=n;render(true)}
 function changeDay(n){day=n;render()}
 function changeFilter(n){filter=n;render()}
-const visit=i=>d.visits.find(v=>v.i===i&&(v.text==='Визит завершён'||v.completed)),last=i=>visit(i)?'Сегодня, '+visit(i).t:(i+2)+' дн. назад'
+const visit=i=>d.visits.find(v=>!v.date&&v.i===i&&(v.text==='Визит завершён'||v.completed)),last=i=>visit(i)?'Сегодня, '+visit(i).t:d.visits.find(v=>v.i===i&&v.date)?.t||'Визитов пока нет'
 const shopRow=(i,j)=>row(j===undefined?'Store':j+1,shops[i],addr[i]+'<br>'+(d.r===3?person(d.reps,ownerOf(i))+' · ':'')+(d.tasks[i]?'Поручение · '+esc(d.tasks[i])+'<br>':'')+(ongoing(i)?'Идёт визит · ':'')+last(i)+(d.debt[i]?' · Долг '+rub(d.debt[i]):''),'openItem(1,'+i+')',doneAt(i)&&!day?'<span class="done">'+icon('Check')+'</span>':icon('ChevronRight'))
 const orderRow=o=>row(o.s===4?'PackageCheck':'Package',shops[o.i]+' · № '+o.id,states[o.s]+' · '+sum(o.q)+' шт.'+(o.boxes?' · Ящиков '+o.boxes:'')+'<br>'+addr[o.i],'openItem(2,'+o.id+')','<b>'+rub(total(o))+'</b>',o.s===4?'done':'')
 const empty='<p class="box">Здесь пока нет заказов</p>',list=os=>os.map(orderRow).join('')||empty
 function route(){
  let a=d.routes[day],done=day?0:a.filter(i=>visit(i)&&d.active!==i).length
- return selectBox('demoRep','Торговый в демо',optPeople(d.reps),d.rep,'d.rep=+this.value;go(0)')+hero(day?'Завтра · План визитов':'Сегодня · План визитов',day?'План на завтра':'Мой маршрут',[done+' из '+a.length,'Посещено'],[rub(sum(a.map(i=>d.debt[i]))),'Долг точек'])+tabs(['Сегодня','Завтра'],day,'changeDay')+itinerary(a)+'<h2>Маршрут по магазинам</h2>'+a.map((i,j)=>shopRow(i,j)).join('')
+ return selectBox('demoRep','Торговый в демо',optPeople(d.reps),d.rep,'d.rep=+this.value;go(0)')+monthKPIs(repOrders(d.rep),agent().monthPlan)+row('ShieldCheck','Мои бонусы','Приоритетные товары и начисления','go(3)')+hero(day?'Завтра · План визитов':'Сегодня · План визитов',day?'План на завтра':'Мой маршрут',[done+' из '+a.length,'Посещено'],[rub(sum(a.map(i=>d.debt[i]))),'Долг точек'])+tabs(['Сегодня','Завтра'],day,'changeDay')+itinerary(a)+'<h2>Маршрут по магазинам</h2>'+a.map((i,j)=>shopRow(i,j)).join('')
 }
 function settings(){
- return '<h1>Настройки</h1><h2>Сменить роль</h2>'+roles.map((t,i)=>row(icons[i],t,esc(names[i]),'selectTeamUser('+i+')',d.r===i?icon('Check'):icon('ChevronRight'),d.r===i?'selected':'')).join('')+row(d.dark?'Moon':'Sun','Тема',d.dark?'Тёмная':'Светлая','d.dark=!d.dark;render()')+'<a class="btn alt" href="./">Вернуться в магазин</a><p>Демо одного рабочего дня. Все роли используют общие данные в этом браузере. Без подключения к МойСклад и GPS.</p>'+button('Сбросить демоданные','resetDemo()','btn alt')
+ return '<h1>Настройки</h1><h2>Сменить роль</h2>'+roles.map((t,i)=>row(icons[i],t,esc(names[i]),'selectTeamUser('+i+')',d.r===i?icon('Check'):icon('ChevronRight'),d.r===i?'selected':'')).join('')+row(d.dark?'Moon':'Sun','Тема',d.dark?'Тёмная':'Светлая','d.dark=!d.dark;render()')+'<a class="btn alt" href="./">Вернуться в магазин</a><p>Демо за декабрь 2026. Все роли используют данные этого браузера. Оплата и возвраты моделируются вручную. Интеграции с МоимСкладом и GPS в демо нет.</p>'+button('Сбросить демоданные','resetDemo()','btn alt')
 }
 function resetDemo(){if(confirm('Вернуть исходные заказы, визиты и долги?')){d=seed();go(0)}}
 function visitButton(i){
@@ -111,7 +112,7 @@ function toggleVisit(){
 }
 function mark(text){d.visits.unshift({rep:d.rep,i:idx,t:time(),text});render(true)}
 function pay(){let n=+$('#pay').value;if(!Number.isInteger(n)||n<=0||n>d.debt[idx])return alert('Введите целую сумму в пределах долга');d.debt[idx]-=n;d.payments.unshift({rep:d.rep,i:idx,n,t:time()});mark('Получено '+rub(n))}
-const mapLink=i=>'<a class="btn alt" target="_blank" rel="noopener" href="'+directions([i])+'">'+icon('MapPin')+' Маршрут в Яндекс Картах</a>'
+const mapLink=i=>!stops[i][1]?'<small>У демо-точки нет координат</small>':'<a class="btn alt" target="_blank" rel="noopener" href="'+directions([i])+'">'+icon('MapPin')+' Маршрут в Яндекс Картах</a>'
 function shop(){
  let i=idx,task=esc(d.tasks[i]),vs=d.visits.filter(v=>v.i===i)
  return '<h1>'+shops[i]+'</h1><p>'+addr[i]+'</p><div class="box flex"><div class="grow">Долг<b style="display:block;font-size:21px">'+rub(d.debt[i])+'</b></div><div>Последний визит<small>'+last(i)+'</small></div></div>'+
@@ -126,16 +127,16 @@ function completeTask(){let t=d.tasks[idx];d.tasks[idx]='';mark('Выполне�
 function noOrder(){if(d.active!==idx)return alert('Сначала начните визит');mark('Без заказа · '+$('#reason').value)}
 function startOrder(q=products.map(()=>0)){cart=q.slice();detail=3;render(true)}
 function adjust(i,n){cart[i]=Math.max(0,cart[i]+n);render()}
-function createOrder(){if(!sum(cart))return;let id=Math.max(...d.orders.map(o=>o.id))+1;d.orders.unshift({id,i:idx,rep:d.rep,today:true,q:cart.slice(),picked:[],boxes:0,s:0,events:[time()+' · Принят заказ']});detail=1;mark('Заказ № '+id);openItem(2,id)}
+function createOrder(){if(!sum(cart))return;let id=Math.max(...d.orders.map(o=>o.id))+1;d.orders.unshift({id,i:idx,rep:d.rep,today:true,created:demoDate(30),rates:d.rates.slice(),q:cart.slice(),picked:[],boxes:0,s:0,events:[time()+' · Принят заказ']});detail=1;mark('Заказ № '+id);openItem(2,id)}
 function compose(){
  let prev=d.orders.find(o=>o.i===idx)
- return '<h1>Новый заказ</h1><p>'+shops[idx]+'</p>'+(prev?button('Повторить № '+prev.id,'repeatOrder('+prev.id+')','btn alt'):'')+products.map((p,i)=>'<div class="row"><div class="grow"><b>'+p.name+'</b><small>'+rub(price(i))+' / шт.</small></div><div class="counter">'+button('−','adjust('+i+',-1)','')+cart[i]+button('+','adjust('+i+',1)','')+'</div></div>').join('')+(sum(cart)?button('На склад · '+rub(total({q:cart})),'createOrder()','btn sticky'):'<p>Добавьте товар кнопкой «+»</p>')
+ return '<h1>Новый заказ</h1><p>'+shops[idx]+'</p>'+(prev?button('Повторить № '+prev.id,'repeatOrder('+prev.id+')','btn alt'):'')+products.map((p,i)=>'<div class="row"><div class="grow"><b>'+p.name+'</b><small>'+rub(price(i))+' / шт.'+(d.rates[i]?' · Бонус '+d.rates[i]+'%':'')+'</small></div><div class="counter">'+button('−','adjust('+i+',-1)','')+cart[i]+button('+','adjust('+i+',1)','')+'</div></div>').join('')+(sum(cart)?wrap('Ожидаемый бонус · '+rub(orderBonus({q:cart,rates:d.rates})))+button('На склад · '+rub(total({q:cart})),'createOrder()','btn sticky'):'<p>Добавьте товар кнопкой «+»</p>')
 }
 function repeatOrder(id){startOrder(d.orders.find(o=>o.id===id).q)}
 
 const current=()=>d.orders.find(o=>o.id===idx)
 const byId=id=>d.orders.find(o=>o.id===id), activeTrip=o=>d.trips.find(t=>!t.end&&t.ids.includes(o.id))
-const shownOrder=()=>trip(runId)?.archive?.find(x=>x.id===idx)||current()
+const shownOrder=()=>d.r===3?current():trip(runId)?.archive?.find(x=>x.id===idx)||current()
 const stage=o=>states[o.s],nowStr=()=>new Date().toLocaleString('ru-RU'),dayKey=t=>new Date(t).toLocaleDateString('sv-SE')
 const wrap=x=>'<div class="box">'+x+'</div>',h=x=>'<h2>'+x+'</h2>',secondary=(x,a)=>button(x,a,'btn alt')
 const log=(msg,o)=>{const line=nowStr()+' · '+msg;if(o)o.events.unshift(line);d.audit.unshift((o?'№ '+o.id+' · ':'')+line)}
@@ -277,7 +278,7 @@ function order(){
  (d.r===3?'<p>Торговый · '+person(d.reps,o.rep??0)+'</p>':'')+(t?'<p>'+titleOf(t)+' · '+esc(t.who)+' · '+esc(t.truck)+'</p>':'')+
  (o.mark?wrap('<strong>№ '+o.mark+'</strong> · '+o.boxes+' ящ. с этой маркировкой'):'')+
  (o.workers?'<p>Сборка · '+esc(o.workers.join(', '))+'</p>':'')+(o.checkedBy?'<p>Проверил · '+esc(o.checkedBy)+'</p>':'')+
- (d.r===2?mapLink(o.i):'')+h((check?'Проверка':'Товары')+' · '+rub(total(o)))+
+ (d.r===2?mapLink(o.i):'')+orderKPI(o)+h((check?'Проверка':'Товары')+' · '+rub(total(o)))+
  o.q.map((n,i)=>!n?'':check?checkLine(o,i):'<div class="row"><span class="grow">'+products[i].name+'<small>'+rub(price(i))+' за шт.</small></span><b>'+n+' шт.</b></div>').join('')+
  (d.r===1?workActions(o)+secondary('Печать листа сборки','window.print()'):'')+
  (d.r===2?runOrder(o):cashLog(d.cash.filter(c=>c.order===o.id)))+
@@ -337,7 +338,7 @@ function routePanel(t){
  if(!pts.length)return ''
  const can=d.r===1&&t.phase==='ready'||d.r===2&&!t.end
  return (editing?wrap('<b>Порядок доставки</b><small>Перетащите строку или нажмите стрелку</small>'+draft.map((i,j)=>'<div class="flex picker" draggable="true" ondragstart="event.dataTransfer.setData(\'text/plain\',\''+j+'\')" ondragover="event.preventDefault()" ondrop="event.preventDefault();shiftStop(Number(event.dataTransfer.getData(\'text/plain\')),'+j+')"><span class="grow">'+(j+1)+'. '+shops[i]+'</span>'+button('↑','shiftStop('+j+','+(j-1)+')','square')+button('↓','shiftStop('+j+','+(j+1)+')','square')+'</div>').join('')+button('Сохранить порядок','saveRoute('+id+')')+secondary('Отмена','routeEdit=null;render()')):'')+
- '<a class="btn alt" href="'+directions(pts)+'" target="_blank" rel="noopener noreferrer">'+icon('MapPin')+' Маршрут в Яндекс Картах</a>'+
+ (pts.every(i=>stops[i][1])?'<a class="btn alt" href="'+directions(pts)+'" target="_blank" rel="noopener noreferrer">'+icon('MapPin')+' Маршрут в Яндекс Картах</a>':'<small>У этого демомаршрута есть точки без координат</small>')+
  (can&&!editing&&pts.length>1?secondary('Изменить порядок','editRoute('+id+')'):'')+
  (d.r===2&&!editing&&pts.join()!==t.plan.filter(i=>pts.includes(i)).join()?secondary('Вернуть маршрут завсклада','saveRoute('+id+',true)'):'')
 }
@@ -495,7 +496,7 @@ function driverProfile(){
  return hero('Водитель · '+esc(running()?.truck||d.cars.find(c=>c.driver===d.driver)?.name||'Без машины'),esc(names[2]),[all.length,'Завершено рейсов'],[all.reduce((n,t)=>n+cargo(t).filter(o=>o.s===4).length,0),'Доставлено заказов'])+
  cashPanel()+row('Settings','Настройки','Тема и смена роли','go(3)')
 }
-let repFilter='',tripFilter='',trail=[]
+let repFilter='',tripFilter='',brandFilter='',trail=[]
 const agent=()=>d.reps[d.rep],ownerOf=i=>d.reps.findIndex(p=>p.routes.some(a=>a.includes(i))),ongoing=i=>d.reps.some(p=>p.active===i),doneAt=i=>visit(i)&&!ongoing(i)
 function initLead(){
  if(!d.reps){
@@ -511,16 +512,16 @@ const jump=(n,f)=>{go(n);filter=f;render()}
 const activity=vs=>vs.map(v=>row('Clock',v.t+' · '+shops[v.i],person(d.reps,v.rep)+' · '+esc(v.text),'openItem(1,'+v.i+')')).join('')||'<p>Пока нет событий</p>'
 function score(p,i){
  const a=p.routes[0],v=d.visits.find(v=>v.rep===i&&(v.completed||v.text==='Визит завершён'))
- return row('UserRound',person(d.reps,i),a.filter(j=>doneAt(j)&&visit(j).rep===i).length+' из '+a.length+' точек · Заказы '+d.orders.filter(o=>o.today&&o.rep===i).length+' из '+p.target+'<br>'+(p.active!=null?'Сейчас · '+shops[p.active]+' · '+(d.visits.find(x=>x.i===p.active&&x.text==='Начало визита')?.t||''):v?'Последний визит · '+shops[v.i]+' · '+v.t:'Визитов пока нет'),'openItem(7,'+i+')')
+ return row('UserRound',person(d.reps,i),rub(sum(repOrders(i).map(saleValue)))+' · '+planPercent(sum(repOrders(i).map(saleValue)),p.monthPlan)+' плана<br>'+a.filter(j=>doneAt(j)&&visit(j).rep===i).length+' из '+a.length+' точек · Заказы '+d.orders.filter(o=>o.today&&o.rep===i).length+' из '+p.target+'<br>'+(p.active!=null?'Сейчас · '+shops[p.active]+' · '+(d.visits.find(x=>x.i===p.active&&x.text==='Начало визита')?.t||''):v?'Последний визит · '+shops[v.i]+' · '+v.t:'Визитов пока нет'),'openItem(7,'+i+')')
 }
 function manager(){
  const a=d.reps.flatMap(p=>p.routes[0]),n=a.filter(doneAt).length
- return hero('Сегодня · Отдел продаж','Сводка',[n+' / '+a.length,'Точки по плану'],[d.orders.filter(o=>o.today).length+' / '+sum(d.reps.map(p=>p.target)),'Заказы'])+
+ return '<h1>Отдел продаж</h1><p>'+demoMonth+' · '+shops.length+' магазинов · '+d.trips.length+' рейсов</p>'+monthKPIs(d.orders,sum(d.reps.map(p=>p.monthPlan)))+row('ShieldCheck','KPI и бонусы','Управление приоритетными товарами','go(5)')+
  h('На контроле')+row('MapPin','Осталось посетить · '+(a.length-n),'Сегодня, включая начатые визиты','jump(2,1)')+
  row('ClipboardList','Открытые поручения · '+d.tasks.filter(Boolean).length,'Все магазины','jump(2,2)')+
  row('Boxes','На доработке · '+d.orders.filter(o=>o.s===9).length,'Проверка склада','jump(3,10)')+
  row('Truck','Не доставлено · '+d.orders.filter(o=>o.s===5).length,'Проверить причину в заказе','jump(3,6)')+
- h('Торговые')+d.reps.map(score).join('')+h('Последние события')+activity(d.visits.slice(0,12))
+ h('Примеры заказов')+list([byId(2001),byId(2002)].filter(Boolean))+h('Торговые')+d.reps.map(score).join('')+h('Последние события')+activity(d.visits.slice(0,12))
 }
 function teamPage(){
  return '<h1>Торговые</h1>'+d.reps.map(score).join('')+wrap('<label>Новый сотрудник<input id="newRep" maxlength="45" placeholder="Имя и фамилия"></label>'+button('Добавить торгового','addRep()'))
@@ -528,12 +529,14 @@ function teamPage(){
 function addRep(){
  const name=$('#newRep').value.trim()
  if(!name||d.reps.some(p=>p.name.toLowerCase()===name.toLowerCase()))return alert('Введите уникальное имя')
- d.reps.push({name,active:null,target:5,routes:[[],[]]});openItem(7,d.reps.length-1)
+ d.reps.push({name,active:null,target:5,monthPlan:360000,routes:[[],[]]});openItem(7,d.reps.length-1)
 }
 function setTarget(){
  const n=+$('#goal').value
  if(!Number.isInteger(n)||n<0||n>999)return alert('Укажите от 0 до 999 заказов')
- d.reps[idx].target=n;back()
+ const plan=$('#monthPlan').valueAsNumber
+ if(!Number.isInteger(plan)||plan<0)return alert('Укажите месячный план в рублях')
+ Object.assign(d.reps[idx],{target:n,monthPlan:plan});back()
 }
 function swapShop(j,k){
  const a=d.reps[idx].routes[day]
@@ -541,10 +544,10 @@ function swapShop(j,k){
 }
 function agentPage(){
  const p=d.reps[idx],a=p.routes[day]
- return '<h1>'+person(d.reps,idx)+'</h1>'+wrap('<label>План заказов на сегодня<input id="goal" type="number" value="'+p.target+'"></label>'+secondary('Сохранить план','setTarget()'))+
+ return '<h1>'+person(d.reps,idx)+'</h1>'+monthKPIs(repOrders(idx),p.monthPlan)+bonusPanel(repOrders(idx))+wrap('<label>План заказов на сегодня<input id="goal" type="number" value="'+p.target+'"></label>'+'<label>План месяца, ₽<input id="monthPlan" type="number" min="0" value="'+p.monthPlan+'"></label>'+secondary('Сохранить план','setTarget()'))+
  h('Маршрут')+tabs(['Сегодня','Завтра'],day,'changeDay')+
  (a.length?itinerary(a)+a.map((i,j)=>'<div class="flex">'+shopRow(i,j)+(j?button('↑','swapShop('+j+','+(j-1)+')','square'):'')+(j<a.length-1?button('↓','swapShop('+j+','+(j+1)+')','square'):'')+'</div>').join(''):'<p>Нет точек на этот день</p>')+
- secondary('Распределить магазины','go(2)')+h('История за день')+activity(d.visits.filter(v=>v.rep===idx))
+ secondary('Распределить магазины','go(2)')+h('Визиты за месяц')+activity(d.visits.filter(v=>v.rep===idx).slice(0,20))
 }
 function shopTools(i){
  const r=ownerOf(i),n=+d.reps[r].routes[1].includes(i)
@@ -565,12 +568,24 @@ function leadStores(){
  const ids=shops.map((_,i)=>i).filter(i=>(!repFilter||ownerOf(i)===+repFilter)&&(!area||addr[i].split(',')[0]===area)&&[true,d.reps[ownerOf(i)].routes[0].includes(i)&&!doneAt(i),d.tasks[i],ongoing(i),visit(i),d.reps[ownerOf(i)].routes[1].includes(i)][filter])
  return '<h1>Магазины</h1>'+repSelect()+selectBox('town','Населённый пункт',[['','Все'],...[...new Set(addr.map(x=>x.split(',')[0]))].map(x=>[x,x])],area,'area=this.value;render()')+selectBox('scope','Показать',['Все точки','Осталось сегодня','Есть поручение','Идёт визит','Посещены сегодня','План на завтра'].map((x,i)=>[i,x]),filter,'changeFilter(+this.value)')+h('Точки · '+ids.length)+ids.map(i=>shopRow(i)).join('')
 }
-function leadOrders(){return repSelect()+ordersPage()}
+function leadOrders(){
+ const os=d.orders.filter(o=>!repFilter||o.rep===+repFilter)
+ const brand=p=>p.name.startsWith('Ruiba')?'Ruiba':/FengBao|\bFB/i.test(p.name)?'FengBao':'Другие товары'
+ const brands=['Ruiba','FengBao','Другие товары']
+ return '<h1>Продажи за месяц</h1>'+repSelect()+h('Отгрузки по брендам')+
+ brands.map(name=>wrap(name+' · '+rub(sum(os.filter(shipped).map(o=>sum(products.map((p,i)=>brand(p)===name?netQuantity(o,i)*price(i):0))))))).join('')+
+ selectBox('brand','Товары бренда',[['','Все'],...brands.map(x=>[x,x])],brandFilter,'brandFilter=this.value;render()')+
+ products.map((p,i)=>{
+  if(brandFilter&&brand(p)!==brandFilter)return ''
+  const units=sum(os.filter(shipped).map(o=>netQuantity(o,i)))
+  return wrap(esc(p.name)+' · '+units+' шт. · '+rub(units*price(i)))
+ }).join('')+ordersPage(brandFilter?os.filter(o=>products.some((p,i)=>brand(p)===brandFilter&&o.q[i])):os)
+}
 function leadTrips(){
  return '<h1>Рейсы</h1>'+selectBox('fleet','Водитель',[['','Все'],...optPeople(d.drivers)],tripFilter,'tripFilter=this.value;render()')+selectBox('phaseFilter','Показать',['Все рейсы','На складе','У водителя','В пути','Завершены','С недоставкой'].map((x,i)=>[i,x]),filter,'changeFilter(+this.value)')+tripList(d.trips.filter(t=>(!tripFilter||+tripFilter===t.driver)&&[true,t.phase!=='sent',t.phase==='sent'&&!t.start,t.start&&!t.end,t.end,cargo(t).some(o=>o.s===5)][filter]))
 }
-function ordersPage(){
- let os=d.orders.filter(o=>d.r===3?!repFilter||o.rep===+repFilter:o.rep===d.rep)
+function ordersPage(orders){
+ let os=orders||d.orders.filter(o=>d.r===3?!repFilter||o.rep===+repFilter:o.rep===d.rep)
  return '<h1>Заказы</h1><select aria-label="Статус" onchange="changeFilter(+this.value)">'+['Все статусы',...states].map((s,i)=>'<option value="'+i+'" '+(filter===i?'selected':'')+'>'+s+'</option>').join('')+'</select>'+list(os.filter(o=>!filter||o.s===filter-1))
 }
 function back(){
@@ -580,20 +595,134 @@ function back(){
  if(detail===3)detail=1;else {detail='';runId=null;routeEdit=null}
  render(true)
 }
+const demoMonth='Декабрь 2026',demoDate=day=>new Date(2026,11,day,12).getTime()
+const demoAreas=[
+ ['Избербаш','Каякент','Каспийск'],['Махачкала','Семёндер','Шамхал'],
+ ['Каспийск','Манас','Карабудахкент'],['Дербент','Дагестанские Огни','Мамедкала'],
+ ['Магарамкент','Касумкент','Ахты'],['Хасавюрт','Кизилюрт','Бабаюрт'],
+ ['Кизляр','Тарумовка','Кочубей']
+]
+const storeNames=['Инструмент','Крепёж','Мастерская','Стройснаб','Дом и сад','Стройцентр','Профинструмент']
+const newReps=['Тимур Магомедов','Камиль Гаджиев','Арсен Керимов','Шамиль Исмаилов','Али Мусаев','Рамазан Абдуллаев']
+const extraStores=demoAreas.slice(1).flatMap((towns,region)=>storeNames.map((name,i)=>({name:name+' · '+towns[i%towns.length],town:towns[i%towns.length],rep:region+1})))
+extraStores.forEach(s=>{shops.push(s.name);stops.push([s.town+', демо-точка','']);addr.push(stops.at(-1)[0])})
+
+function initMonth(){
+ if(d.monthReady)return
+ d.monthReady=true
+ for(const name of newReps){
+  if(!d.reps.some(p=>p.name===name))d.reps.push({name,active:null,target:5,routes:[[],[]]})
+ }
+ if(d.drivers.length<3)d.drivers.push({name:'Ахмед Ибрагимов',phone:''})
+ if(!d.cars.some(c=>c.driver===2))d.cars.push({name:'ГАЗель · М 305 АК 05',driver:2})
+ d.reps.forEach(p=>{p.monthPlan??=360000})
+ d.rates=products.map(p=>p.name.startsWith('Ruiba')?2:0)
+ d.unitGoal=30
+ const assigned=d.reps.map(p=>p.routes.flat())
+ extraStores.forEach((s,j)=>{
+  const i=j+8
+  if(ownerOf(i)<0){
+   const rep=d.reps.findIndex(p=>p.name===newReps[s.rep-1])
+   d.reps[rep].routes[Number(j%7>=4)].push(i)
+   assigned[rep].push(i)
+  }
+  d.tasks[i]??=''
+  d.debt[i]??=j%5===0?7800+j*300:0
+ })
+ d.orders.forEach(o=>{o.rates??=d.rates.slice();o.paid??=o.s===4;if(o.id<=1205)o.created=demoDate(30)})
+ for(let batch=0;batch<30;batch++){
+  const rep=batch%7, driver=batch%3, date=demoDate(1+batch%29)
+  const points=assigned[rep]
+  if(!points.length)continue
+  const orders=Array.from({length:6},(_,j)=>{
+   const i=points[(batch+j)%points.length]
+   const q=products.map((p,k)=>(j+batch+k)%4===0?2+(batch+j)%6:0)
+   q[5]+=j%3===0?2:0
+   const id=2001+batch*6+j
+   const s=batch>=27?2:j===5&&batch%5===0?5:4
+   const returned=q.map((n,k)=>s===4&&k===5&&n>1&&batch%4===0&&j===0?1:0)
+   const events=['Принят заказ','Собран','Передан водителю',s===4?'Доставлен':s===5?'Не доставлен · Магазин закрыт':'Ожидает выезда']
+   if(sum(returned))events.push('Частичный возврат · 1 шт.')
+   return {id,i,rep,q,s,boxes:1+j%3,mark:j+1,events:events.reverse().map(e=>dateLabel(date)+' · '+e),
+    rates:d.rates.slice(),returned,paid:s===4&&j!==4,today:false,created:date}
+  })
+  const t=newTrip(orders,addr[orders[0].i].split(',')[0])
+  const car=d.cars.findIndex(c=>c.driver===driver)
+  Object.assign(t,{date,driver,car,truck:d.cars[car]?.name||truck,who:d.drivers[driver].name,phase:'sent',
+   start:batch<27?date:null,end:batch<27?date+7200000:null,load:t.ids.slice(),plan:unique(orders),route:unique(orders)})
+  orders.forEach(o=>{o.run=t.id})
+  d.orders.push(...orders)
+  d.visits.unshift(...orders.map(o=>({i:o.i,rep,date,t:dateLabel(date),text:'Заказ № '+o.id,completed:true})))
+ }
+ d.visits.sort((a,b)=>(b.date??demoDate(30))-(a.date??demoDate(30)))
+}
+const netQuantity=(o,i)=>Math.max(0,o.q[i]-(o.returned?.[i]||0))
+const shipped=o=>o.s===4||o.s===2||o.s===3||o.s===5
+const saleValue=o=>shipped(o)?sum(o.q.map((_,i)=>netQuantity(o,i)*price(i))):0
+const orderBonus=o=>sum(o.q.map((_,i)=>Math.round(netQuantity(o,i)*price(i)*(o.rates?.[i]||0))))/100
+const confirmed=o=>o.s===4&&o.paid
+const repOrders=i=>d.orders.filter(o=>o.rep===i)
+const planPercent=(actual,plan)=>plan?Math.round(actual/plan*100)+'%':'—'
+function monthKPIs(os,plan){
+ const actual=sum(os.map(saleValue))
+ return wrap('<b>Отгрузки за вычетом возвратов</b><h2>'+rub(actual)+' из '+rub(plan)+' · '+planPercent(actual,plan)+'</h2>'+
+ '<small>До плана '+rub(Math.max(0,plan-actual))+'</small><small>Заказано '+rub(sum(os.map(total)))+' · '+os.length+' заказов</small>')
+}
+function bonusPanel(os){
+ const units=sum(os.filter(shipped).map(o=>sum(o.q.map((_,i)=>o.rates?.[i]?netQuantity(o,i):0))))
+ return wrap('<b>Приоритетные товары</b><small>Отгружено '+units+' из '+d.unitGoal+' шт. за месяц</small>'+
+ '<p>Подтверждено '+rub(sum(os.filter(confirmed).map(orderBonus)))+'</p><p>Ожидается '+rub(sum(os.filter(o=>!confirmed(o)&&o.s!==5).map(orderBonus)))+'</p>')
+}
+function saveBonusRules(){
+ if(d.r!==3)return
+ const rates=products.map((_,i)=>$('#rate'+i).valueAsNumber),goal=$('#bonusGoal').valueAsNumber
+ if(!rates.every(v=>Number.isFinite(v)&&v>=0&&v<=100)||!Number.isInteger(goal)||goal<1)return alert('Укажите ставки от 0 до 100% и цель в целых штуках')
+ d.rates=rates;d.unitGoal=goal;render()
+}
+function monthlyBonus(){
+ const os=d.r===3?d.orders:repOrders(d.rep)
+ return '<h1>KPI и бонусы</h1><p>'+demoMonth+'</p>'+bonusPanel(os)+
+ (d.r===3?wrap('<label>Цель отдела, шт.<input id="bonusGoal" type="number" min="1" value="'+d.unitGoal+'"></label>'+
+ products.map((p,i)=>'<label>'+esc(p.name)+' · бонус, %<input id="rate'+i+'" type="number" step="0.1" min="0" max="100" value="'+d.rates[i]+'"></label>').join('')+
+ '<small>Ставки применяются к новым заказам. Оплата в демо отмечается в доставленном заказе.</small>'+button('Сохранить ставки','saveBonusRules()'))+
+ h('Бонусы торговых')+d.reps.map((p,i)=>row('UserRound',person(d.reps,i),rub(sum(repOrders(i).filter(confirmed).map(orderBonus)))+' подтверждено','openItem(7,'+i+')')).join(''):
+ h('Действующие ставки')+d.rates.map((rate,i)=>rate?wrap(esc(products[i].name)+' · '+rate+'%'):'').join(''))+
+ h('Заказы с бонусом')+list(os.filter(o=>orderBonus(o)>0).slice(0,15))
+}
+function markDemoPaid(){
+ const o=current()
+ if(d.r!==3||o.s!==4||o.paid)return
+ o.paid=true;log('Оплата подтверждена в демо',o);render()
+}
+function markDemoReturn(){
+ const o=current(),i=+$('#returnItem').value
+ if(d.r!==3||o.s!==4||!netQuantity(o,i))return
+ o.returned??=o.q.map(()=>0)
+ o.returned[i]++;log('Демо-возврат · '+products[i].name+' · 1 шт.',o);render()
+}
+function orderKPI(o){
+ if(![0,3].includes(d.r))return ''
+ return wrap('<b>'+ (confirmed(o)?'Подтверждённый бонус':o.s===5?'Бонус при повторной доставке':'Ожидаемый бонус')+' · '+rub(orderBonus(o))+'</b>'+
+ '<small>Отгружено за вычетом возвратов '+rub(saleValue(o))+'</small>'+
+ (sum(o.returned||[])?'<small>Возвращено '+sum(o.returned)+' шт.</small>':'')+
+ (d.r===3&&o.s===4?(o.paid?'<p>Оплата подтверждена</p>':secondary('Подтвердить оплату в демо','markDemoPaid()'))+
+ (o.q.some((_,i)=>netQuantity(o,i))?selectBox('returnItem','Демо-возврат одной единицы',products.flatMap((p,i)=>netQuantity(o,i)?[[i,p.name]]:[]),'')+secondary('Отметить возврат','markDemoReturn()'):''):''))
+}
+
 function render(top=false){
- initTrips();initWarehouse();initLead()
+ initTrips();initWarehouse();initLead();initMonth()
  try{localStorage.setItem(key,JSON.stringify(d))}catch{}
  document.documentElement.className=d.dark?'dark':''
- const r=d.r,labels=[['Маршрут','Магазины','Заказы','Настройки'],['Главная','Заказы','Рейсы','Водители','Профиль'],['Рейсы','История рейсов','Профиль'],['Сводка','Торговые','Магазины','Заказы','Рейсы']][r]
- const glyphs=[['Store','Store','ClipboardList','Settings'],['Boxes','ClipboardList','Truck','UserRound','Settings'],['Truck','Clock','UserRound'],['ShieldCheck','UserRound','Store','ClipboardList','Truck']][r]
- const prefs=[1,3].includes(r)?5:3
- const pages=[[route,()=>'<h1>Мои магазины</h1>'+shops.flatMap((_,i)=>ownerOf(i)===d.rep?[shopRow(i)]:[]).join(''),ordersPage,settings],[workHome,orderSelect,runs,people,workProfile,settings],[driver,tripHistory,driverProfile,settings],[manager,teamPage,leadStores,leadOrders,leadTrips,settings]][r]
+ const r=d.r,labels=[['Маршрут','Магазины','Заказы','KPI'],['Главная','Заказы','Рейсы','Водители','Профиль'],['Рейсы','История рейсов','Профиль'],['Сводка','Команда','Точки','Продажи','Рейсы','KPI']][r]
+ const glyphs=[['Store','Store','ClipboardList','Settings'],['Boxes','ClipboardList','Truck','UserRound','Settings'],['Truck','Clock','UserRound'],['ShieldCheck','UserRound','Store','ClipboardList','Truck','ShieldCheck']][r]
+ const prefs=[4,5,3,6][r]
+ const pages=[[route,()=>'<h1>Мои магазины</h1>'+shops.flatMap((_,i)=>ownerOf(i)===d.rep?[shopRow(i)]:[]).join(''),ordersPage,monthlyBonus,settings],[workHome,orderSelect,runs,people,workProfile,settings],[driver,tripHistory,driverProfile,settings],[manager,teamPage,leadStores,leadOrders,leadTrips,monthlyBonus,settings]][r]
  const content=detail?button(icon('ArrowLeft')+' Назад','back()','back')+[null,shop,order,compose,()=>tripView(trip(runId)),tripForm,()=>orderSelect(trip(runId)),agentPage][detail]():pages[tab]()
  $('main').innerHTML='<header><strong class="grow"><em>W</em>ork<em>Line</em></strong><span class="badge">ДЕМО</span>'+button(icon('Settings'),'go('+prefs+')','square').replace('<button','<button aria-label="Настройки роли"')+'</header>'+
  button(icon(icons[r])+'<span>'+roles[r]+' · '+esc(names[r].split(' ')[0])+'</span>'+icon('ChevronRight'),'go('+prefs+')','back')+content+
  '<nav>'+labels.map((t,i)=>button(icon(glyphs[i])+t,'go('+i+')',tab===i?'active':'')).join('')+'</nav>'
  if(top)scrollTo(0,0)
 }
-if(location.hash==='#roles'&&[1,3].includes(d.r))tab=5
+if(location.hash==='#roles')tab=[4,5,3,6][d.r]
 render()
 </script></body></html>
