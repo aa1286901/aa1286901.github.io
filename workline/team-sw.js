@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'workline-team-pwa-';
-const CACHE = CACHE_PREFIX + 'v2';
+const CACHE = CACHE_PREFIX + 'v3';
 const HOME = self.registration.scope;
 const ASSETS = [HOME, './wl-data.js', './wl-icons.js', './team.webmanifest', './team-icon-192.png', './team-icon-512.png'];
 const offlineFiles = new Set(ASSETS.map(path => new URL(path, HOME).href));
