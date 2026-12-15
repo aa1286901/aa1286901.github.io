@@ -1,4 +1,7 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Команда · WorkLine</title>
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<link rel="manifest" href="./team.webmanifest">
+<link rel="apple-touch-icon" href="./team-icon-192.png">
+<meta name="theme-color" content="#f4f4f6"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Команда · WorkLine</title>
 <style>nav button{min-width:0}nav{gap:0}nav button{font-size:clamp(9px,2.7vw,12px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--bg:#f4f5f7;--fg:#15161a;--sub:#626773;--card:white;--line:#e4e6ea;--red:#dc0926;--ok:#087854;--soft:#ffedef;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
@@ -66,8 +69,22 @@ nav button.active svg{stroke-width:2.4}
 :focus-visible{outline:2px solid var(--red);outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){.screen.entering{animation:appear .18s ease-out}@keyframes appear{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}}
 @media print{.role-caption{display:none}}
+
+nav{width:min(calc(100% - 20px),720px);bottom:max(8px,env(safe-area-inset-bottom));padding:5px 3px;border:1px solid var(--line);border-radius:23px;box-shadow:0 6px 24px #15101819}
+nav button{font-size:clamp(10px,2.9vw,12px);padding:3px}
+nav button.active span{background:var(--soft);border-radius:8px;padding:1px 5px}
+.focus-card{border-radius:24px}.row,.box{border-radius:17px}
+.panel-open{overflow:hidden}
+dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,560px);max-width:100%;max-height:85dvh;padding:0;border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;background:var(--card);color:var(--fg)}
+dialog::backdrop{background:#16121c66}
+.panel-inner{padding:10px 18px calc(18px + env(safe-area-inset-bottom))}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.panel-head h2{margin:0}.panel-head button{background:var(--bg)}
+.panel-grip{display:grid;place-items:center;height:22px;touch-action:none}
+.panel-grip::after{content:'';width:34px;height:4px;background:var(--line);border-radius:4px}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:panel-rise .23s ease-out}@keyframes panel-rise{from{transform:translateY(100%)}to{transform:none}}}
 </style>
-<body><main></main><script src="wl-data.js"></script><script src="wl-icons.js"></script><script>
+<body><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script src="wl-data.js"></script><script src="wl-icons.js"></script><script>
 const $=q=>document.querySelector(q), icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+symbols[k]+'</svg>',rub=n=>n.toLocaleString('ru-RU')+' ₽',sum=a=>a.reduce((s,n)=>s+n,0),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const roles=['Торговый представитель','Заведующий складом','Водитель','РОП'],names=['Мурад Алиев','Рашид Омаров','Руслан Саидов','Магомед Ахмедов'],icons=['Store','Boxes','Truck','ShieldCheck']
 const shops=['Строймаркет','Мастер','Мир крепежа','Профи','Домстрой','Арсенал','Инструмент Юг','Стройбаза']
@@ -107,7 +124,7 @@ const button=(txt,act,cl='btn')=>'<button class="'+cl+'" onclick="'+act+'">'+txt
 const row=(k,title,sub,act,end=icon('ChevronRight'),cl='')=>button('<span class="square">'+(symbols[k]?icon(k):k)+'</span><span class="grow"><b>'+title+'</b><small>'+sub+'</small></span>'+end,act,'row '+cl)
 const tabs=(a,v,fn)=>'<div class="tabs">'+a.map((t,i)=>button(t,fn+'('+i+')',v===i?'on':'')).join('')+'</div>'
 const hero=(label,title,a,b)=>'<section class="hero"><svg viewBox="0 0 140 175"><g transform="rotate(-24 70 80)" stroke="#ffffff18" stroke-width="12"><path d="M5 -50V250M60 -50V250M120 -50V250M-50 30H220M-50 110H220M-50 155H220"/></g><path stroke="#ff4560" stroke-width="4" d="M16 123L55 103Q62 99 58 92L44 65Q41 58 48 54L99 31"/><circle cx="16" cy="123" r="5" fill="#fff"/><circle cx="99" cy="31" r="16" stroke="none" fill="#ff224455"/><circle cx="99" cy="31" r="7" stroke="white" fill="#ff1234"/></svg><small>'+label+'</small><h1>'+title+'</h1><div class="flex">'+[a,b].map(([n,t])=>'<div><b>'+n+'</b><small>'+t+'</small></div>').join('')+'</div></section>'
-function go(n){saleStore='';trail=[];repFilter=tripFilter=brandFilter='';clearUI();runId=null;historyDay="";tab=n;detail='';filter=0;day=0;render(true)}
+function go(n){closePanel();saleStore='';trail=[];repFilter=tripFilter=brandFilter='';clearUI();runId=null;historyDay="";tab=n;detail='';filter=0;day=0;render(true)}
 function selectTeamUser(n){d.r=n;go(0)}
 function openItem(type,n){if(d.r===3){trail.push([detail,idx,runId,day]);if(detail!==4)runId=null}detail=type;idx=n;render(true)}
 function changeDay(n){day=n;render()}
@@ -127,8 +144,16 @@ function route(){
  (points.length?disclosure('Маршрут и долги',itinerary(points)+'<p>Долг точек маршрута · '+rub(sum(points.map(i=>d.debt[i])))+'</p>'):'')
 }
 function settings(){
- return '<h1>Настройки</h1>'+button('Показать рабочий день','selectTeamUser(3);openItem(8,2004)')+'<h2>Сменить роль</h2>'+(d.r===0?selectBox('demoRep','Торговый в демо',optPeople(d.reps),d.rep,'d.rep=+this.value;go(0)'):d.r===2?driverSwitch():'')+roles.map((t,i)=>row(icons[i],t,esc(names[i]),'selectTeamUser('+i+')',d.r===i?icon('Check'):icon('ChevronRight'),d.r===i?'selected':'')).join('')+row(d.dark?'Moon':'Sun','Тема',d.dark?'Тёмная':'Светлая','d.dark=!d.dark;render()')+'<a class="btn alt" href="./">Вернуться в магазин</a><p>Демо за декабрь 2026. Все роли используют данные этого браузера. Оплата и возвраты моделируются вручную. Интеграции с МоимСкладом и GPS в демо нет.</p>'+button('Сбросить демоданные','resetDemo()','btn alt')
+ const shortcuts=d.r===3||d.r===1?morePage(false):d.r===2?driverProfile():d.r===0?monthKPIs(repOrders(d.rep),agent().monthPlan):''
+ return pageTitle('Профиль',esc(names[d.r])+' · '+roles[d.r])+
+ row('UserRound','Сменить роль','Выбрать сотрудника в демо','openPanel(0)')+
+ (standalone()?'':row('Plus','Установить WorkLine','Добавить на главный экран','installApp()'))+
+ row(d.dark?'Moon':'Sun','Оформление',d.dark?'Тёмное':'Светлое','d.dark=!d.dark;render()')+
+ shortcuts+disclosure('О демо',secondary('Показать рабочий день','selectTeamUser(3);openItem(8,2004)')+
+ '<p>Данные хранятся в этом браузере. Оплата и возвраты моделируются вручную.</p>'+
+ '<a class="btn alt" href="./">Открыть каталог WorkLine</a>'+secondary('Сбросить демоданные','resetDemo()'))
 }
+
 function resetDemo(){if(confirm('Вернуть исходные заказы, визиты и долги?')){d=seed();go(0)}}
 function visitButton(i){
  if(d.active!=null&&d.active!==i)return button('Открыт визит · '+shops[d.active],'openItem(1,'+d.active+')','btn alt')
@@ -320,13 +345,13 @@ function order(){
  (d.r===3?'<p>Торговый · '+person(d.reps,o.rep??0)+'</p>':'')+(t?'<p>'+titleOf(t)+' · '+esc(t.who)+' · '+esc(t.truck)+'</p>':'')+
  (o.mark?wrap('<strong>№ '+o.mark+'</strong> · '+o.boxes+' ящ. с этой маркировкой'):'')+
  (o.workers?'<p>Сборка · '+esc(o.workers.join(', '))+'</p>':'')+(o.checkedBy?'<p>Проверил · '+esc(o.checkedBy)+'</p>':'')+
- (d.r===2?mapLink(o.i):'')+orderKPI(o)+h((check?'Проверка':'Товары')+' · '+rub(total(o)))+
+ (d.r===2?runOrder(o)+mapLink(o.i):'')+orderKPI(o)+h((check?'Проверка':'Товары')+' · '+rub(total(o)))+
  o.q.map((n,i)=>!n?'':check?checkLine(o,i):'<div class="row"><span class="grow">'+products[i].name+'<small>'+rub(price(i))+' за шт.</small></span><b>'+n+' шт.</b></div>').join('')+
  (d.r===1?workActions(o)+secondary('Печать листа сборки','window.print()'):'')+
  (d.r===2?'':cashLog(d.cash.filter(c=>c.order===o.id)))+
  ([1,3].includes(d.r)&&t?secondary('Открыть рейс','showTrip('+t.id+')'):'')+
  ((d.r===3||d.r===0&&ownerOf(o.i)===d.rep)?secondary('Карточка магазина','openItem(1,'+o.i+')'):'')+
- '<section class="trace">'+h('История заказа')+logList(o.events)+'</section>'
+ secondary(d.r===2?'Детали доставки':'История заказа','openPanel(2)')
 }
 function advance(s){
  const o=current(),t=running()
@@ -390,7 +415,7 @@ function tripView(t){
  const nextPoint=driver&&t===running()?t.route.find(i=>left.some(o=>o.i===i)):null
  const nextOrder=nextPoint==null?null:left.find(o=>o.i===nextPoint)
  const nextAction=nextOrder?focusCard('Следующая точка',shops[nextPoint],addr[nextPoint]+' · '+boxes(left.filter(o=>o.i===nextPoint))+' ящ.','Открыть заказ № '+nextOrder.id,'runId='+id+';openItem(2,'+nextOrder.id+')'):''
- let html=nextAction+hero(titleOf(t)+' · '+phase(t),esc(t.name),[unique(a).length,'Магазинов'],[boxes(a),'Ящиков'])+
+ let html=nextAction+(nextOrder?mapLink(nextPoint):'')+hero(titleOf(t)+' · '+phase(t),esc(t.name),[unique(a).length,'Магазинов'],[boxes(a),'Ящиков'])+
  wrap('<b>'+esc(t.truck)+'</b><p>'+esc(t.who)+' · '+dateLabel(t.date)+(t.start?' · Выезд '+clock(t.start):'')+(t.end?' · Финиш '+clock(t.end):'')+'</p><b>'+a.length+' зак. · '+sum(a.map(o=>sum(o.q)))+' шт. · '+rub(sum(a.map(total)))+'</b>'+
  (open?'<p>Загружено: '+loaded.length+' из '+a.length+' · '+unique(loaded).length+' точ. · '+rub(sum(loaded.map(total)))+'</p>':ready?'<p>Проверьте обратный порядок погрузки перед выдачей</p>':'<progress max="'+a.length+'" value="'+(a.length-left.length)+'"></progress><p>Доставлено: '+a.filter(o=>o.s===4).length+' · Недоставка: '+fail.length+' · Осталось: '+boxes(left)+' ящ.</p>'))
  if(open){
@@ -543,7 +568,7 @@ function tripHistory(){
 function driverProfile(){
  const all=d.trips.filter(t=>t.driver===d.driver&&t.end)
  return hero('Водитель · '+esc(running()?.truck||d.cars.find(c=>c.driver===d.driver)?.name||'Без машины'),esc(names[2]),[all.length,'Завершено рейсов'],[all.reduce((n,t)=>n+cargo(t).filter(o=>o.s===4).length,0),'Доставлено заказов'])+
- cashPanel()+row('Settings','Настройки','Тема и смена роли','go(3)')
+ cashPanel()
 }
 let repFilter='',tripFilter='',brandFilter='',trail=[]
 const agent=()=>d.reps[d.rep],ownerOf=i=>d.reps.findIndex(p=>p.routes.some(a=>a.includes(i))),ongoing=i=>d.reps.some(p=>p.active===i),doneAt=i=>visit(i)&&!ongoing(i)
@@ -809,8 +834,8 @@ function demoStory(){
 const pageTitle=(title,caption)=>'<div class="page-title"><h1>'+title+'</h1>'+(caption?'<p>'+caption+'</p>':'')+'</div>'
 const disclosure=(title,body,open=false)=>'<details class="box disclosure"'+(open?' open':'')+'><summary><span>'+title+'</span>'+icon('ChevronDown')+'</summary><div class="disclosure-body">'+body+'</div></details>'
 const focusCard=(label,title,sub,action,handler)=>'<section class="focus-card"><small>'+label+'</small><h2>'+title+'</h2><p>'+sub+'</p>'+button(action+' '+icon('ArrowRight'),handler)+'</section>'
-function morePage(){
- return pageTitle('Ещё',roles[d.r])+(d.r===3?
+function morePage(showTitle=true){
+ return (showTitle?pageTitle('Ещё',roles[d.r]):'')+(d.r===3?
  row('Store','Точки','Магазины, визиты и поручения','go(2)')+
  row('Truck','Рейсы','Доставка по магазинам','go(4)')+
  row('Percent','Бонусы','Цели, ставки и начисления','go(5)'):
@@ -837,28 +862,82 @@ function enableDaySwipe(){
  view.addEventListener('touchcancel',()=>{start=null},{passive:true})
 }
 const navItems=[
- [[0,'Мой день','MapPin'],[1,'Магазины','Store'],[2,'Заказы','ClipboardList'],[3,'Бонусы','Percent']],
- [[0,'Склад','Boxes'],[1,'Заказы','ClipboardList'],[2,'Рейсы','Truck'],[6,'Ещё','Menu']],
- [[0,'Рейсы','Truck'],[1,'История','Clock'],[2,'Профиль','UserRound']],
- [[0,'Сводка','House'],[1,'Команда','UserRound'],[3,'Продажи','ClipboardList'],[7,'Ещё','Menu']]
+ [[0,'Мой день','MapPin'],[1,'Магазины','Store'],[2,'Заказы','ClipboardList'],[3,'Бонусы','Percent'],[4,'Профиль','UserRound']],
+ [[0,'Склад','Boxes'],[1,'Заказы','ClipboardList'],[2,'Рейсы','Truck'],[5,'Профиль','UserRound']],
+ [[0,'Рейсы','Truck'],[1,'История','Clock'],[3,'Профиль','UserRound']],
+ [[0,'Сводка','House'],[1,'Команда','UserRound'],[3,'Продажи','ClipboardList'],[6,'Профиль','UserRound']]
 ]
 function render(top=false){
  initTrips();initWarehouse();initLead();initMonth()
  try{localStorage.setItem(key,JSON.stringify(d))}catch{}
  document.documentElement.className=d.dark?'dark':''
  const r=d.r
- const prefs=[4,5,3,6][r]
  const pages=[[route,()=>'<h1>Мои магазины</h1>'+shops.flatMap((_,i)=>ownerOf(i)===d.rep?[shopRow(i)]:[]).join(''),ordersPage,monthlyBonus,settings],[workHome,orderSelect,runs,people,workProfile,settings,morePage],[driver,tripHistory,driverProfile,settings],[manager,teamPage,leadStores,leadOrders,leadTrips,monthlyBonus,settings,morePage]][r]
  const content=detail?button(icon('ArrowLeft')+' Назад','back()','back')+[null,shop,order,compose,()=>tripView(trip(runId)),tripForm,()=>orderSelect(trip(runId)),agentPage,demoStory][detail]():pages[tab]()
- const activeTab=r===3&&[2,4,5].includes(tab)?7:r===1&&[3,4].includes(tab)?6:tab
- const crumb=!detail&&((r===3&&[2,4,5].includes(tab))||(r===1&&[3,4].includes(tab)))?button(icon('ArrowLeft')+' Ещё','go('+activeTab+')','back'):''
- $('main').innerHTML='<header><strong class="grow"><em>W</em>ork<em>Line</em></strong><span class="badge">Демо</span>'+button(icon('Settings')+'<span>Настройки</span>','go('+prefs+')','role-button')+'</header>'+
+ const activeTab=r===3&&[2,4,5,7].includes(tab)?6:r===1&&[3,4,6].includes(tab)?5:r===2&&tab===2?3:tab
+ const crumb=!detail&&((r===3&&[2,4,5].includes(tab))||(r===1&&[3,4].includes(tab)))?button(icon('ArrowLeft')+' Профиль','go('+activeTab+')','back'):''
+ $('main').innerHTML='<header><strong class="grow"><em>W</em>ork<em>Line</em></strong><span class="badge">Демо</span>'+'</header>'+
  '<div class="role-caption">'+roles[r]+'</div>'+crumb+
  '<div class="screen'+(top?' entering':'')+'">'+content+'</div>'+
  '<nav aria-label="Разделы">'+navItems[r].map(([n,label,glyph])=>button(icon(glyph)+'<span>'+label+'</span>','go('+n+')',activeTab===n?'active':'').replace('<button','<button'+(activeTab===n?' aria-current="page"':''))).join('')+'</nav>'
  enableDaySwipe()
  if(top)scrollTo(0,0)
 }
+
+let installPrompt
+const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault()
+ installPrompt=event
+})
+window.addEventListener('appinstalled',()=>{installPrompt=null;closePanel();render()})
+async function installApp(){
+ if(!installPrompt){openPanel(1);return}
+ const prompt=installPrompt
+ installPrompt=null
+ try {await prompt.prompt()} catch {openPanel(1)}
+}
+function openPanel(kind){
+ const panel=$('#workline-panel')
+ let title,content
+ if(kind===0){
+  title='Сменить роль'
+  content=roles.map((t,i)=>row(icons[i],t,esc(names[i]),'selectTeamUser('+i+')',d.r===i?icon('Check'):icon('ChevronRight'))).join('')+
+   (d.r===0?selectBox('demoRep','Торговый в демо',optPeople(d.reps),d.rep,'d.rep=+this.value;go(0)'):d.r===2?driverSwitch():'')
+ }else if(kind===1){
+  title='Установить WorkLine'
+  content='<p><b>iPhone</b> · Откройте в Safari, нажмите «Поделиться» и выберите «На экран Домой».</p><p><b>Android</b> · В меню Chrome выберите «Установить приложение» или «Добавить на главный экран».</p>'
+ }else{
+  const o=shownOrder()
+  title=d.r===2?'Детали доставки':'История заказа'
+  content='<p>'+shops[o.i]+' · № '+o.id+'</p><p>'+addr[o.i]+' · '+stage(o)+'</p>'+
+   (o.mark?'<p>'+o.boxes+' ящ. · маркировка № '+o.mark+'</p>':'')+logList(o.events)
+ }
+ panel.querySelector('.panel-inner').innerHTML='<div class="panel-grip" aria-hidden="true"></div><div class="panel-head"><h2 id="panel-title">'+title+'</h2>'+button(icon('X'),'closePanel()','square').replace('<button','<button aria-label="Закрыть" autofocus')+'</div>'+content
+ if(!panel.open)panel.showModal()
+ document.body.classList.add('panel-open')
+}
+function closePanel(){
+ const panel=$('#workline-panel')
+ if(panel.open)panel.close()
+ document.body.classList.remove('panel-open')
+}
+const panel=$('#workline-panel')
+panel.addEventListener('close',()=>document.body.classList.remove('panel-open'))
+panel.addEventListener('click',event=>{if(event.target===panel)closePanel()})
+let dragStart
+panel.addEventListener('pointerdown',event=>{
+ if(!event.target.matches('.panel-grip'))return
+ dragStart=event.clientY
+ event.target.setPointerCapture(event.pointerId)
+})
+panel.addEventListener('pointerup',event=>{
+ if(dragStart!=null&&event.clientY-dragStart>55)closePanel()
+ dragStart=null
+})
+panel.addEventListener('pointercancel',()=>{dragStart=null})
+
 if(location.hash==='#roles')tab=[4,5,3,6][d.r]
 render()
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./team-sw.js',{scope:'./team.html'}).catch(error=>console.warn('WorkLine offline',error))}
 </script></body></html>
