@@ -1,11 +1,11 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<link rel="manifest" href="./team.webmanifest">
-<link rel="apple-touch-icon" href="./team-icon-192.png">
+<link rel="manifest" href="./team.webmanifest?v=wl1">
+<link rel="apple-touch-icon" href="./team-wl-180.png">
 <meta name="theme-color" content="#f4f4f6"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Команда · WorkLine</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;--bg:#fff;--fg:#1a1b1e;--sub:#606369;--line:#e4e5e7;--card:#fff;--surface:#f5f6f7;--red:#bd1730;--action:#bd1730;--ok:#156448;--soft:#fff0f2;--edge:20px;--rail:248px}
-.dark{color-scheme:dark;--bg:#151517;--fg:#fafafa;--sub:#b5b7bc;--line:#353539;--card:#1c1c1f;--surface:#242428;--red:#ff8493;--action:#bc1933;--ok:#87d9b2;--soft:#392329}
+:root{font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;--bg:#fff;--fg:#1a1b1e;--sub:#606369;--line:#e4e5e7;--card:#fff;--surface:#f5f6f7;--red:#cb1010;--action:#cb1010;--ok:#156448;--soft:#fff0f2;--edge:20px;--rail:248px}
+.dark{color-scheme:dark;--bg:#151517;--fg:#fafafa;--sub:#b5b7bc;--line:#353539;--card:#1c1c1f;--surface:#242428;--red:#ff453b;--action:#ce1010;--ok:#87d9b2;--soft:#392329}
 body{margin:0 auto;background:var(--bg);color:var(--fg);max-width:760px;padding:env(safe-area-inset-top) var(--edge) calc(96px + env(safe-area-inset-bottom))}
 svg,.row svg,.tool-button svg,nav button.active svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
 button,input,select,a{font:inherit;color:inherit;background:transparent;border:none;text-decoration:none}
@@ -126,9 +126,9 @@ dialog{inset:0;margin:auto;border-radius:16px;border:1px solid var(--line)}
  --surface:#eeeef1;
  --fg:#121215;
  --sub:#595960;
- --red:#bf1332;
- --action:#be1031;
- --soft:#fbe9ed;
+ --red:#c70e0e;
+ --action:#cd1010;
+ --soft:#fdeae7;
  --glass:rgba(252,252,254,.88);
  --shine:rgba(255,255,255,.92);
  --lift:0 2px 8px #18192509,0 1px 2px #18192507;
@@ -144,8 +144,8 @@ dialog{inset:0;margin:auto;border-radius:16px;border:1px solid var(--line)}
  --shine:rgba(255,255,255,.13);
  --lift:0 0 0 1px #ffffff0b;
  --floating:0 6px 24px #0005,inset 0 1px 1px var(--shine);
- --red:#ff8395;
- --soft:#40232b;
+ --red:#ff483e;
+ --soft:#3b201e;
  --fg:#f8f8fb;
  --sub:#bcbcc3;
 }
@@ -289,6 +289,24 @@ dialog .row>svg:last-child {color:var(--red)}
 @media print{
  .group,.box,.row,.hero,.focus-card {box-shadow:none}
 }
+
+.brand em,header strong em {color:#e01612}
+.dark .brand em,.dark header strong em {color:#ff3027}
+.brand {font-weight:800;letter-spacing:-.05em}
+@supports (-webkit-background-clip:text){
+ .dark .brand,.brand em {background:linear-gradient(#fff 20%,#b4b4b7 83%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+ .brand em,.dark .brand em {background-image:linear-gradient(#ff3b30 18%,#d00908 62%,#a40705 85%)}
+}
+.stop-title {display:flex;align-items:baseline;gap:10px;font-size:17px}
+.stop-title .stop {margin:0;padding:0 9px;white-space:nowrap;font-size:13px;font-weight:600}
+.cargo-tag {display:grid;place-items:center;background:#ffda87;color:#402401;border-radius:12px;padding:7px 9px;font-size:11px;font-weight:600;line-height:1.25;flex:none}
+.cargo-tag span {font-size:21px;font-weight:750;white-space:nowrap}
+.shipment {display:flex;gap:12px;align-items:center;text-align:left}
+.box .row.shipment {margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line);border-bottom:0}
+.shipment .grow b {display:block;font-size:18px}
+.shipment small {display:block;margin-top:2px}
+.btn.sticky {bottom:var(--dock);background:var(--action);box-shadow:0 4px 16px #0002;border:none}
+@media(min-width:960px){.btn.sticky{bottom:12px}}
 </style>
 <body><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script src="wl-icons.js"></script><script>
 symbols.ChevronDown='<path d="m6 9 6 6 6-6"/>'
@@ -302,7 +320,7 @@ const themeKey='workline.appearance'
 function welcome(message='',retry=false){
  closePanel()
  document.documentElement.dataset.role='guest'
- $('main').innerHTML='<section class="welcome"><div class="brand"><em>W</em>ork<em>Line</em></div>'+
+ $('main').innerHTML='<section class="welcome"><div class="brand"><em>W</em>ork<em>L</em>ine</div>'+
  '<h1>Команда</h1><p>'+ (message||'Демонстрационная версия')+'</p>'+
  (retry?button('Повторить загрузку','loadDemo()'):message?'':button('Войти','openPanel(0)'))+'</section>'
 }
@@ -663,7 +681,7 @@ function order(){
  return '<div class="flex"><h1 class="grow">Заказ № '+o.id+'</h1>'+statusTag(o)+'</div><b>'+shops[o.i]+'</b><p>'+addr[o.i]+'</p>'+
  '<div class="flex total-line"><span class="grow">Итого</span><b>'+rub(total(o))+'</b></div>'+
  (d.r===3?'<p>Торговый · '+person(d.reps,o.rep??0)+'</p>':'')+(t?'<p>'+titleOf(t)+' · '+esc(t.who)+' · '+esc(t.truck)+'</p>':'')+
- (o.mark?wrap('<strong>'+o.boxes+' ящ.</strong><p>Маркировка № '+o.mark+'</p>'):'')+
+ (o.mark?wrap('<div class="shipment">'+cargoLabel(o,false)+'</div>'):'')+
  (o.workers?'<p>Сборка · '+esc(o.workers.join(', '))+'</p>':'')+(o.checkedBy?'<p>Проверил · '+esc(o.checkedBy)+'</p>':'')+
  (d.r===2?runOrder(o)+mapLink(o.i):'')+orderKPI(o)+h(check?'Проверка':'Товары')+
  o.q.map((n,i)=>!n?'':check?checkLine(o,i):'<div class="row"><span class="grow">'+products[i].name+'<small>'+rub(price(i))+' за шт.</small></span><b>'+n+' шт.</b><b>'+rub(price(i)*n)+'</b></div>').join('')+
@@ -730,6 +748,11 @@ function routePanel(t){
  (can&&!editing&&pts.length>1?secondary('Изменить порядок','editRoute('+id+')'):'')+
  (d.r===2&&!editing&&pts.join()!==t.plan.filter(i=>pts.includes(i)).join()?secondary('Вернуть маршрут завсклада','saveRoute('+id+',true)'):'')
 }
+function cargoLabel(o,showOrder=true){
+ const n=o.boxes,word=n%100>=11&&n%100<=14?'ящиков':n%10===1?'ящик':n%10>=2&&n%10<=4?'ящика':'ящиков'
+ return '<span class="cargo-tag">Маркировка<span>№ '+o.mark+'</span></span><span class="grow"><b>'+n+' '+word+'</b>'+
+ (showOrder?'<small>Заказ № '+o.id+'</small><small>'+stage(o)+(o.s===5?' · '+esc(o.events[0]):'')+'</small>':'')+'</span>'
+}
 function tripView(t){
  const a=cargo(t),left=pending(t),fail=a.filter(o=>o.s===5),money=d.cash.filter(c=>c.run===t.id),id=t.id,loaded=a.filter(o=>o.s===10)
  const warehouse=d.r===1,driver=d.r===2,open=t.phase==='open',ready=t.phase==='ready'
@@ -741,7 +764,7 @@ function tripView(t){
  (open?'<p>Загружено: '+loaded.length+' из '+a.length+' · '+unique(loaded).length+' точ. · '+rub(sum(loaded.map(total)))+'</p>':ready?'<p>Проверьте обратный порядок погрузки перед выдачей</p>':'<progress max="'+a.length+'" value="'+(a.length-left.length)+'"></progress><p>Доставлено: '+a.filter(o=>o.s===4).length+' · Недоставка: '+fail.length+' · Осталось: '+boxes(left)+' ящ.</p>'))
  if(open){
   if(warehouse)html+=button('Добавить заказ','clearUI();detail=6;render(true)')
-  html+=h('Заказы рейса')+list(a)+h('Порядок погрузки')+t.load.map((n,j)=>wrap((j+1)+'. '+shops[byId(n).i]+' · № '+byId(n).mark+' · '+byId(n).boxes+' ящ.')).join('')
+  html+=h('Заказы рейса')+list(a)+h('Порядок погрузки')+t.load.map((n,j)=>wrap('<b>'+(j+1)+'. '+shops[byId(n).i]+'</b><div class="row shipment">'+cargoLabel(byId(n))+'</div>')).join('')
   if(warehouse&&a.length&&a.length===loaded.length)html+=button('Завершить погрузку','seal('+id+')')
   if(warehouse&&!a.length)html+=secondary('Удалить пустой рейс','dropRun('+id+')')
   return html
@@ -753,7 +776,7 @@ function tripView(t){
  html+=h(t.end?'Итоги по магазинам':'Порядок разгрузки')
  t.route.forEach((i,j)=>{
   const os=a.filter(o=>o.i===i)
-  html+=wrap('<b><span class="stop'+(nextPoint===i?' next':'')+'">'+(j+1)+'</span>'+shops[i]+'</b><p>'+addr[i]+' · '+boxes(os)+' ящ.</p>'+os.map(o=>button('<strong>№ '+o.mark+'</strong><span class="grow"><b>'+o.boxes+' ящ. · Заказ '+o.id+'</b><small>'+stage(o)+(o.s===5?' · '+esc(o.events[0]):'')+'</small></span>'+icon('ChevronRight'),'runId='+id+';openItem(2,'+o.id+')','row '+(o.s===4?'done':''))+(o.s===5&&t.end?(t.returned?.includes(o.id)?'<small>Принято на складе</small>':warehouse?secondary('Принять груз № '+o.mark,'receiveBack('+o.id+')'):'<small>Вернуть на склад</small>'):'')).join(''))
+  html+=wrap('<b class="stop-title"><span class="stop'+(nextPoint===i?' next':'')+'">Точка '+(j+1)+'</span>'+shops[i]+'</b><p>'+addr[i]+'</p>'+os.map(o=>button(cargoLabel(o)+icon('ChevronRight'),'runId='+id+';openItem(2,'+o.id+')','row shipment '+(o.s===4?'done':''))+(o.s===5&&t.end?(t.returned?.includes(o.id)?'<small>Принято на складе</small>':warehouse?secondary('Принять груз № '+o.mark,'receiveBack('+o.id+')'):'<small>Вернуть на склад</small>'):'')).join(''))
  })
  return html+disclosure('Деньги по рейсу','<p>Принято '+rub(cashSum(money))+' · Сдано '+rub(cashSum(money.filter(c=>c.received)))+'</p>'+cashLog(money)+(driver&&money.some(c=>!c.received)?secondary('К сдаче денег','go(2)'):''),money.some(c=>!c.received))
 }
@@ -1133,7 +1156,7 @@ function render(top=false){
  const content=detail?button(icon('ArrowLeft')+' Назад','back()','back')+[null,shop,order,compose,()=>tripView(trip(runId)),tripForm,()=>orderSelect(trip(runId)),agentPage,demoStory][detail]():pages[tab]()
  const activeTab=r===0&&repSubview==='day'?0:r===0&&[1,3].includes(tab)?4:r===3&&[2,4,5,7].includes(tab)?6:r===1&&[3,4,6].includes(tab)?5:r===2&&tab===2?3:tab
  const crumb=!detail&&((r===3&&[2,4,5].includes(tab))||(r===1&&[3,4].includes(tab)))?button(icon('ArrowLeft')+' Профиль','go('+activeTab+')','back'):''
- $('main').innerHTML='<header><strong class="grow"><em>W</em>ork<em>Line</em></strong><span class="badge">Демо</span>'+'<span class="role-button">'+roles[r]+'</span>'+'</header>'+crumb+
+ $('main').innerHTML='<header><strong class="grow"><em>W</em>ork<em>L</em>ine</strong><span class="badge">Демо</span>'+'<span class="role-button">'+roles[r]+'</span>'+'</header>'+crumb+
  '<div class="screen'+(top?' entering':'')+'">'+content+'</div>'+
  '<nav aria-label="Разделы">'+navItems[r].map(([n,label,glyph])=>button(icon(glyph)+'<span>'+label+'</span>','go('+n+')',activeTab===n?'active':'').replace('<button','<button'+(activeTab===n?' aria-current="page"':''))).join('')+'</nav>'
  enableDaySwipe()
