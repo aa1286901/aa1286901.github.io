@@ -481,6 +481,12 @@ dialog[open]::backdrop{background:#0d0f1559;backdrop-filter:blur(3px);-webkit-ba
  #invoices article+article{break-before:page}
  #invoices p{color:black;break-inside:avoid}
  }
+.lead-chips{display:flex;gap:7px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+.lead-chips button{border:0;flex:none;border-radius:22px;padding:9px 13px;background:var(--card);color:var(--fg);font-size:14px;font-weight:600}
+.lead-chips button.chosen{color:white;background:var(--action)}
+.lead-bar{display:block;width:100%;height:4px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
+.lead-bar i{display:block;background:var(--action);height:100%;border-radius:4px}
+html[data-role="3"] nav button span{font-size:clamp(9px,2.65vw,11px);white-space:nowrap;letter-spacing:-.25px}
 </style>
 <body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script>
 symbols.ChevronDown='<path d="m6 9 6 6 6-6"/>'
@@ -564,7 +570,7 @@ const button=(txt,act,cl='btn')=>'<button class="'+cl+'" onclick="'+act+'">'+txt
 const row=(k,title,sub,act,end=icon('ChevronRight'),cl='')=>button('<span class="square">'+(symbols[k]?icon(k):k)+'</span><span class="grow"><b>'+title+'</b><small>'+sub+'</small></span>'+end,act,'row '+cl)
 const tabs=(a,v,fn)=>'<div class="tabs">'+a.map((t,i)=>button(t,fn+'('+i+')',v===i?'on':'')).join('')+'</div>'
 const hero=(label,title,a,b)=>'<section class="hero"><small>'+label+'</small><h1>'+title+'</h1><div class="flex">'+[a,b].map(([n,t])=>'<div><b>'+n+'</b><small>'+t+'</small></div>').join('')+'</div></section>'
-function go(n){closePanel();storeGroup=0;searchVisible=false;repSubview='';storeQuery=orderQuery='';orderGroup=0;routeSelection=false;selectedStores=[];saleStore='';trail=[];repFilter=tripFilter=brandFilter='';clearUI();runId=null;historyDay="";tab=n;detail='';filter=0;day=0;render(true)}
+function go(n){leadGroup=0;leadWorker=leadProduct=-1;closePanel();storeGroup=0;searchVisible=false;repSubview='';storeQuery=orderQuery='';orderGroup=0;routeSelection=false;selectedStores=[];saleStore='';trail=[];repFilter=tripFilter=brandFilter='';clearUI();runId=null;historyDay="";tab=n;detail='';filter=0;day=0;render(true)}
 function selectTeamUser(n){signedIn=true;d.r=n;go(0)}
 function openItem(type,n){if(d.r===3){trail.push([detail,idx,runId,day]);if(detail!==4)runId=null}detail=type;idx=n;render(true)}
 function changeDay(n){day=n;render()}
@@ -886,8 +892,8 @@ function choosePicker(i){
 }
 symbols.WLPrint='<path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z"/>'
 // Swipe rows share a single pointer controller with open warehouse trips.
-function swRow(face,primary,more){
- if(d.r===3||!primary&&!more)return face
+function swRow(face,primary,more,managerRow=false){
+ if((d.r===3&&!managerRow)||!primary&&!more)return face
  return '<div class="sw-order no-swipeback"><div class="sw-tools start">'+primary+'</div><div class="sw-tools end">'+more+'</div>'+face.replace('<button class="','<button class="sw-face sw-standard ')+'</div>'
 }
 const swAction=(label,fn,key='ChevronRight',cl='')=>button(icon(key)+label,fn,cl)
@@ -1567,8 +1573,8 @@ function planGap(actual,plan){
 function manager(){
  const points=d.reps.flatMap(p=>p.routes[0])
  const tasks=[
-  ['Truck','Не доставлено',d.orders.filter(o=>o.s===5).length,'jump(3,6)'],
-  ['Boxes','На доработке',d.orders.filter(o=>o.s===9).length,'jump(3,10)'],
+  ['Truck','Не доставлено',d.orders.filter(o=>o.s===5).length,'jump(8,6)'],
+  ['Boxes','На доработке',d.orders.filter(o=>o.s===9).length,'jump(8,10)'],
   ['MapPin','Осталось посетить',points.filter(i=>!doneAt(i)).length,'jump(2,1)'],
   ['ClipboardList','Открытые поручения',d.tasks.filter(Boolean).length,'jump(2,2)']
  ]
@@ -1583,8 +1589,76 @@ function manager(){
  disclosure('Последние события',activity(d.visits.slice(0,12)))+
  secondary('Показать рабочий день','openItem(8,2004)')
 }
+let leadGroup=0,leadWorker=-1,leadProduct=-1
+function leadRow(face,left,right){
+ return swRow(face,left,right,true)
+}
+function leadJump(n,fields={}){
+ go(n)
+ if(fields.rep!=null)repFilter=String(fields.rep)
+ if(fields.driver!=null)tripFilter=String(fields.driver)
+ if(fields.worker!=null)leadWorker=fields.worker
+ if(fields.state!=null)filter=fields.state+1
+ if(fields.product!=null)leadProduct=fields.product
+ if(fields.sales){repFilter=fields.sales.rep;saleStore=fields.sales.shop}
+ render(true)
+}
+function leadMember(group,i){
+ const isDriver=group===2,isPicker=group===4
+ const name=isDriver?person(d.drivers,i):isPicker?person(d.team,i):esc(names[1])
+ const a=isDriver?d.trips.filter(t=>t.driver===i):isPicker?d.orders.filter(o=>o.staff?.includes(i)):d.orders.filter(o=>[0,1,6,7,8,9,10].includes(o.s))
+ const summary=isDriver?a.filter(t=>!t.end).length+' активных · '+a.filter(t=>t.end).length+' завершено':isPicker?a.filter(o=>[7,9].includes(o.s)).length+' в работе · '+a.length+' назначено':a.length+' на складе · '+a.filter(o=>o.s===8).length+' на проверке'
+ const link=isDriver?'leadJump(4,{driver:'+i+'})':isPicker?'leadJump(8,{worker:'+i+'})':'leadJump(8,{state:8})'
+ const title=isDriver?'Рейсы':isPicker?'Заказы':'Проверка'
+ const view='leadMemberInfo('+group+','+i+')'
+ return {name,summary,a,link,title,html:leadRow(row(isDriver?'Truck':isPicker?'Package':'Boxes',name,summary,view),swMain(title,link,isDriver?'Truck':'ClipboardList'),swAction('Сводка',view,'UserRound'))}
+}
+function leadMemberInfo(group,i){
+ const m=leadMember(group,i)
+ infoSheet(m.name,'<p>'+m.summary+'</p>'+button(m.title,m.link)+(group===2?m.a.slice(0,8).map(t=>row('Truck',titleOf(t),phase(t),'closePanel();showTrip('+t.id+')')).join(''):m.a.slice(0,10).map(o=>row('Package','№ '+o.id,stage(o),'closePanel();openItem(2,'+o.id+')')).join('')))
+}
+function leadSetGroup(n){leadGroup=n;render()}
 function teamPage(){
- return '<h1>Торговые</h1>'+d.reps.map(score).join('')+wrap('<label>Новый сотрудник<input id="newRep" maxlength="45" placeholder="Имя и фамилия"></label>'+button('Добавить торгового','addRep()'))
+ const groups=['Все','Торговые','Водители','Склад','Сборщики']
+ const section=(k,a)=>!leadGroup||leadGroup===k?h(groups[k]+' · '+a.length)+a.join(''):''
+ return pageTitle('Команда',(d.reps.length+d.drivers.length+d.team.length+1)+' чел.')+
+ '<div class="lead-chips">'+groups.map((x,i)=>button(x,'leadSetGroup('+i+')',i===leadGroup?'chosen':'')).join('')+'</div>'+
+ section(1,d.reps.map((p,i)=>leadRow(score(p,i),swMain('План','openItem(7,'+i+')','UserRound'),swAction('Заказы','leadJump(8,{rep:'+i+'})','ClipboardList')+swAction('Продажи','leadJump(3,{rep:'+i+'})','Percent'))))+
+ section(2,d.drivers.map((p,i)=>leadMember(2,i).html))+section(3,[leadMember(3,0).html])+section(4,d.team.map((p,i)=>leadMember(4,i).html))+
+ (!leadGroup||leadGroup===1?disclosure('Добавить торгового','<label>Имя и фамилия<input id="newRep" maxlength="45"></label>'+button('Добавить','addRep()')):'')
+}
+function leadFilters(){
+ return repSelect()+selectBox('saleStore','Магазин',[['','Все'],...shops.map((name,i)=>[i,name])],saleStore,'saleStore=this.value;render()')
+}
+function leadAllOrders(){
+ const q=orderQuery.trim().toLowerCase()
+ const os=d.orders.filter(o=>(!repFilter||o.rep===+repFilter)&&(saleStore===''||o.i===+saleStore)&&(!filter||o.s===filter-1)&&(leadWorker<0||o.staff?.includes(leadWorker))&&(leadProduct<0||o.q[leadProduct])&&(!q||('№ '+o.id+' '+shops[o.i]+' '+addr[o.i]).toLowerCase().includes(q)))
+ const active=!!(repFilter||saleStore!==''||leadWorker>=0||leadProduct>=0)
+ return pageTitle('Заказы',os.length+' из '+d.orders.length)+searchBar('lead-q','Номер, магазин или адрес',orderQuery,'order')+
+ selectBox('leadState','Статус',[['0','Все статусы'],...states.map((s,i)=>[i+1,s])],filter,'changeFilter(+this.value)')+
+ disclosure('Фильтры'+(active?' · активны':''),leadFilters()+selectBox('leadWorker','Сборщик',[[-1,'Все'],...optPeople(d.team)],leadWorker,'leadWorker=+this.value;render()')+
+ selectBox('leadProduct','Товар',[[-1,'Все'],...products.map((p,i)=>[i,p.name])],leadProduct,'leadProduct=+this.value;render()'),active)+
+ (active||filter||q?secondary('Сбросить фильтры','go(8)'):'')+
+ (os.map(o=>leadRow(button('<span class="grow"><b>№ '+o.id+' · '+esc(shops[o.i])+'</b><small>'+person(d.reps,o.rep)+' · '+sum(o.q)+' шт.</small></span><span class="right"><b>'+rub(total(o))+'</b>'+statusTag(o)+'</span>','openItem(2,'+o.id+')','row order-card'),swMain('Магазин','openItem(1,'+o.i+')','Store'),swAction('История','orderHistory('+o.id+')','Clock')+(o.run&&trip(o.run)?swAction('Рейс','showTrip('+o.run+')','Truck'):''))).join('')||empty)
+}
+const leadBrand=p=>p.name.startsWith('Ruiba')?'Ruiba':/FengBao|\bFB/i.test(p.name)?'FengBao':'Другие товары'
+const leadSales=()=>d.orders.filter(o=>shipped(o)&&(!repFilter||o.rep===+repFilter)&&(saleStore===''||o.i===+saleStore))
+function leadProductOrders(i){leadJump(8,{product:i,sales:{rep:repFilter,shop:saleStore}})}
+function leadProductInfo(i){
+ const a=leadSales().filter(o=>o.q[i]),units=sum(a.map(o=>netQuantity(o,i)))
+ infoSheet(esc(products[i].name),wrap('<b>'+rub(units*price(i))+'</b><p>Отгружено за вычетом возвратов: '+units+' шт.</p><small>Возвращено: '+sum(a.map(o=>o.returned?.[i]||0))+' шт. · Цена: '+rub(price(i))+'</small>')+button('Все заказы с товаром','leadProductOrders('+i+')')+secondary('Бонусы команды','go(5)'))
+}
+function leadOrders(){
+ const os=leadSales(),a=products.map((p,i)=>({i,p,qty:sum(os.map(o=>netQuantity(o,i)))})).filter(x=>!brandFilter||leadBrand(x.p)===brandFilter).sort((a,b)=>b.qty*price(b.i)-a.qty*price(a.i))
+ const amount=sum(a.map(x=>x.qty*price(x.i)))
+ return pageTitle('Продажи',demoMonth)+wrap('<small>Отгрузки за вычетом возвратов</small><h2>'+rub(amount)+'</h2><small>'+sum(a.map(x=>x.qty))+' шт. · '+os.filter(o=>a.some(x=>netQuantity(o,x.i)>0)).length+' заказов с отгрузкой</small>')+
+ disclosure('Фильтры',leadFilters(),!!repFilter||saleStore!=='')+
+ '<div class="lead-chips">'+['',...new Set(products.map(leadBrand))].map((b,j)=>button(esc(b||'Все бренды'),'brandFilter=this.innerText===&quot;Все бренды&quot;?&quot;&quot;:this.innerText;render()',brandFilter===b?'chosen':'')).join('')+'</div>'+
+ (!brandFilter?disclosure('Отгрузки по брендам',[...new Set(products.map(leadBrand))].map(b=>'<p>'+b+' · '+rub(sum(a.filter(x=>leadBrand(x.p)===b).map(x=>x.qty*price(x.i))))+'</p>').join('')):'')+
+ h('Товары по сумме отгрузок')+a.map(({i,p,qty})=>{
+ const val=qty*price(i),share=amount?Math.round(val/amount*100):0,act='leadProductInfo('+i+')'
+ return leadRow(button('<span class="grow"><b>'+esc(p.name)+'</b><small>'+qty+' шт. · '+share+'% от суммы</small><span class="lead-bar"><i style="width:'+share+'%"></i></span></span><b>'+rub(val)+'</b>',act,'row'),swMain('Заказы','leadProductOrders('+i+')','ClipboardList'),swAction('Детали',act,'Package')+swAction('Бонусы','go(5)','Percent'))
+ }).join('')
 }
 function addRep(){
  const name=$('#newRep').value.trim()
@@ -1629,19 +1703,6 @@ function assignStore(){
 function leadStores(){
  const ids=shops.map((_,i)=>i).filter(i=>(!repFilter||ownerOf(i)===+repFilter)&&(!area||addr[i].split(',')[0]===area)&&[true,d.reps[ownerOf(i)].routes[0].includes(i)&&!doneAt(i),d.tasks[i],ongoing(i),visit(i),d.reps[ownerOf(i)].routes[1].includes(i)][filter])
  return '<h1>Магазины</h1>'+repSelect()+selectBox('town','Населённый пункт',[['','Все'],...[...new Set(addr.map(x=>x.split(',')[0]))].map(x=>[x,x])],area,'area=this.value;render()')+selectBox('scope','Показать',['Все точки','Осталось сегодня','Есть поручение','Идёт визит','Посещены сегодня','План на завтра'].map((x,i)=>[i,x]),filter,'changeFilter(+this.value)')+h('Точки · '+ids.length)+ids.map(i=>shopRow(i)).join('')
-}
-function leadOrders(){
- const os=d.orders.filter(o=>(!repFilter||o.rep===+repFilter)&&(saleStore===''||o.i===+saleStore)&&(!filter||o.s===filter-1))
- const brand=p=>p.name.startsWith('Ruiba')?'Ruiba':/FengBao|\bFB/i.test(p.name)?'FengBao':'Другие товары'
- const brands=['Ruiba','FengBao','Другие товары']
- return pageTitle('Продажи',demoMonth)+disclosure('Фильтры',repSelect()+selectBox('saleStore','Магазин',[['','Все'],...shops.map((name,i)=>[i,name])],saleStore,'saleStore=this.value;render()'),!!repFilter||saleStore!=='')+h('Отгрузки по брендам')+
- brands.map(name=>wrap(name+' · '+rub(sum(os.filter(shipped).map(o=>sum(products.map((p,i)=>brand(p)===name?netQuantity(o,i)*price(i):0))))))).join('')+
- selectBox('brand','Товары бренда',[['','Все'],...brands.map(x=>[x,x])],brandFilter,'brandFilter=this.value;render()')+
- products.map((p,i)=>{
-  if(brandFilter&&brand(p)!==brandFilter)return ''
-  const units=sum(os.filter(shipped).map(o=>netQuantity(o,i)))
-  return wrap(esc(p.name)+' · '+units+' шт. · '+rub(units*price(i)))
- }).join('')+ordersPage(brandFilter?os.filter(o=>products.some((p,i)=>brand(p)===brandFilter&&o.q[i])):os)
 }
 function leadTrips(){
  return '<h1>Рейсы</h1>'+selectBox('fleet','Водитель',[['','Все'],...optPeople(d.drivers)],tripFilter,'tripFilter=this.value;render()')+selectBox('phaseFilter','Показать',['Все рейсы','На складе','У водителя','В пути','Завершены','С недоставкой'].map((x,i)=>[i,x]),filter,'changeFilter(+this.value)')+tripList(d.trips.filter(t=>(!tripFilter||+tripFilter===t.driver)&&[true,t.phase!=='sent',t.phase==='sent'&&!t.start,t.start&&!t.end,t.end,cargo(t).some(o=>o.s===5)][filter]))
@@ -1814,8 +1875,8 @@ function releaseView(){
  document.documentElement.classList?.remove('wl-live')
 }
 function remember(){
- const values=[tab,detail,idx,runId,day,repSubview,storeGroup,searchVisible,storeQuery,orderQuery,orderGroup,filter,historyDay,repFilter,tripFilter,brandFilter,search,area,when,sales,subset,saleStore,book,routeSelection,selectedStores.slice(),trail.slice()]
- return ()=>{[tab,detail,idx,runId,day,repSubview,storeGroup,searchVisible,storeQuery,orderQuery,orderGroup,filter,historyDay,repFilter,tripFilter,brandFilter,search,area,when,sales,subset,saleStore,book,routeSelection,selectedStores,trail]=values;routeEdit=null}
+ const values=[tab,detail,idx,runId,day,repSubview,storeGroup,searchVisible,storeQuery,orderQuery,orderGroup,filter,historyDay,repFilter,tripFilter,brandFilter,search,area,when,sales,subset,saleStore,leadGroup,leadWorker,leadProduct,book,routeSelection,selectedStores.slice(),trail.slice()]
+ return ()=>{[tab,detail,idx,runId,day,repSubview,storeGroup,searchVisible,storeQuery,orderQuery,orderGroup,filter,historyDay,repFilter,tripFilter,brandFilter,search,area,when,sales,subset,saleStore,leadGroup,leadWorker,leadProduct,book,routeSelection,selectedStores,trail]=values;routeEdit=null}
 }
 function switchTab(n){
  const saved=tabMemory.get(n)
@@ -1959,7 +2020,7 @@ const navItems=[
  [[0,'Магазины','Store'],[2,'Заказы','ClipboardList'],[4,'Профиль','UserRound']],
  [[0,'Склад','Boxes'],[1,'Заказы','ClipboardList'],[2,'Рейсы','Truck'],[5,'Профиль','UserRound']],
  [[0,'Рейсы','Truck'],[1,'История','Clock'],[3,'Профиль','UserRound']],
- [[0,'Сводка','House'],[1,'Команда','Team'],[3,'Продажи','ClipboardList'],[6,'Профиль','UserRound']]
+ [[0,'Сводка','House'],[1,'Команда','Team'],[8,'Заказы','ClipboardList'],[3,'Продажи','Percent'],[6,'Профиль','UserRound']]
 ]
 function render(top=false){
  if(!signedIn)return
@@ -1972,7 +2033,7 @@ function render(top=false){
  if(themeTag)themeTag.content=d.dark?'#101012':'#f7f7f9'
  const r=d.r
  document.documentElement.dataset.role=String(r)
- const pages=[[repStores,route,ordersPage,monthlyBonus,repProfile],[workHome,orderSelect,runs,people,workProfile,settings,morePage],[driver,tripHistory,driverProfile,settings],[manager,teamPage,leadStores,leadOrders,leadTrips,monthlyBonus,settings,morePage]][r]
+ const pages=[[repStores,route,ordersPage,monthlyBonus,repProfile],[workHome,orderSelect,runs,people,workProfile,settings,morePage],[driver,tripHistory,driverProfile,settings],[manager,teamPage,leadStores,leadOrders,leadTrips,monthlyBonus,settings,morePage,leadAllOrders]][r]
  const content=detail?button(icon('ArrowLeft')+' Назад','back()','wl-back')+[null,shop,order,compose,()=>tripView(trip(runId)),tripForm,()=>orderSelect(trip(runId)),agentPage,demoStory][detail]():pages[tab]()
  const activeTab=r===0&&repSubview==='day'?0:r===0&&[1,3].includes(tab)?4:r===3&&[2,4,5,7].includes(tab)?6:r===1&&[3,4,6].includes(tab)?5:r===2&&tab===2?3:tab
  const crumb=!detail&&((r===3&&[2,4,5].includes(tab))||(r===1&&[3,4].includes(tab)))?button(icon('ArrowLeft')+' Профиль','go('+activeTab+')','wl-back'):''
@@ -1980,7 +2041,7 @@ function render(top=false){
  const body=crumb+
  '<div class="screen">'+content+'</div>'
  const nav='<nav aria-label="Разделы">'+navItems[r].map(([n,label,glyph])=>button(icon(glyph)+'<span>'+label+'</span>','switchTab('+n+')',activeTab===n?'active':'').replace('<button','<button'+(activeTab===n?' aria-current="page"':''))).join('')+'</nav>'
- bindSwipeScroll(r!==3&&body.includes('sw-order'))
+ bindSwipeScroll(body.includes('sw-order'))
  displayScreen(header,body,nav,activeTab,top)
  enableDaySwipe()
  if(top&&!document.createElement)scrollTo(0,0)
