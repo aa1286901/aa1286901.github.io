@@ -492,6 +492,7 @@ let shops, stops, addr, products, d
 let signedIn=false, storeGroup=0, searchVisible=false
 const themeKey='workline.appearance'
 function welcome(message='',retry=false){
+ bindSwipeScroll(false)
  releaseView()
  closePanel()
  document.documentElement.dataset.role='guest'
@@ -616,6 +617,37 @@ function toggleRouteStore(i){
  selectedStores=selectedStores.includes(i)?selectedStores.filter(x=>x!==i):selectedStores.concat(i)
  render()
 }
+function repDayShortcut(progress){
+ const points=d.routes[0].filter(i=>!doneAt(i))
+ const next=d.active??points[0]
+ const face=row('Clock','Мой день',progress,'day=0;showRepSubview(&quot;day&quot;)',icon('ChevronRight'),'day-card')
+ const primary=next==null?'':swMain(d.active===next?'К визиту':'К точке','openItem(1,'+next+')','MapPin')
+ return swRow(face,primary,swMap(points)+swAction('Завтра','day=1;showRepSubview(&quot;day&quot;)','Clock','sw-change'))
+}
+function shopShortcut(i){
+ const face=row('MapPin',esc(addr[i]),'Последний визит · '+esc(last(i)),'storeHistory('+i+')')
+ const more=swMap([i])+(d.debt[i]?swAction('Оплата долга','debtSheet('+i+')','Coins','sw-change'):'')+swAction('История','storeHistory('+i+')','Clock','sw-history')
+ return swRow(face,swMain('Новый заказ','startOrder()','Package'),more)
+}
+function repeatLine(id,i){
+ const o=byId(id)
+ if(d.r!==0||o?.rep!==d.rep||ownerOf(o.i)!==d.rep||!o.q[i])return
+ idx=o.i
+ startOrder(o.q.map((n,k)=>k===i?n:0))
+}
+function repLine(o,i){
+ const p=products[i],qty=o.q[i]
+ const action='lineInfo('+o.id+','+i+')'
+ const face=row('Package',esc(p.name),qty+' шт. × '+rub(price(i)),action,'<b>'+rub(price(i)*qty)+'</b>')
+ const primary=ownerOf(o.i)===d.rep?swMain('В новый заказ','repeatLine('+o.id+','+i+')','Package'):''
+ return swRow(face,primary,swAction('Подробнее',action,'ClipboardList'))
+}
+function lineInfo(id,i){
+ const p=products[i],o=byId(id)
+ if(d.r!==0||o?.rep!==d.rep)return
+ infoSheet(esc(p.name),wrap(esc(p.desc||'')+'<p>Заказ № '+id+' · '+o.q[i]+' шт. × '+rub(price(i))+'</p><b>'+rub(price(i)*o.q[i])+'</b>')+
+ (ownerOf(o.i)===d.rep?button('В новый заказ','closePanel();repeatLine('+id+','+i+')'):''))
+}
 function repStores(){
  const ids=shops.flatMap((_,i)=>ownerOf(i)===d.rep?[i]:[])
  const byName=(a,b)=>shops[a].localeCompare(shops[b],'ru')
@@ -631,7 +663,7 @@ function repStores(){
  return '<div class="flex"><h1 class="grow">Магазины</h1>'+controls+'</div>'+
  (searchVisible?searchBar('rep-store-search','Название или адрес',storeQuery,'store'):'')+
  tabs(['Все','С долгом','Без визита'].map((label,i)=>label+' '+groups[i].length),storeGroup,'chooseGroup')+
- (routeSelection?'':row('Clock','Мой день',progress,'showRepSubview(&quot;day&quot;)',icon('ChevronRight'),'day-card'))+
+ (routeSelection?'':repDayShortcut(progress))+
  '<div class="store-tools"><small>'+ (routeSelection?'Выбрано: '+selectedStores.length:'Мои магазины')+'</small>'+
  button(routeSelection?'Отмена':'Выбрать для маршрута','selectRouteMode()','tool-button accent')+'</div>'+
  '<div class="flat-list store-list">'+(matches.map(i=>{
@@ -699,7 +731,7 @@ const mapLink=i=>'<a class="btn alt" target="_blank" rel="noopener" href="'+dire
 function shop(){
  let i=idx,task=esc(d.tasks[i]),vs=d.visits.filter(v=>v.i===i)
  const purchased=sum(d.orders.filter(o=>o.i===i&&o.s===4).map(saleValue))
- return '<h1>'+shops[i]+'</h1><p>'+addr[i]+'</p><div class="store-metrics"><div class="box"><small>Текущий долг</small><b>'+rub(d.debt[i])+'</b></div><div class="box"><small>Сумма доставок в демо</small><b>'+rub(purchased)+'</b></div></div><p>Последний визит · '+last(i)+'</p>'+
+ return '<h1>'+shops[i]+'</h1>'+(d.r===0?shopShortcut(i):'<p>'+addr[i]+'</p>')+'<div class="store-metrics"><div class="box"><small>Текущий долг</small><b>'+rub(d.debt[i])+'</b></div><div class="box"><small>Сумма доставок в демо</small><b>'+rub(purchased)+'</b></div></div>'+(d.r===0?'':'<p>Последний визит · '+last(i)+'</p>')+
  (d.r===3?shopTools(i):visitButton(i)+(d.active===i?'<p class="visit-active">Визит начат</p>':'')+(task?'<div class="box"><b>Задача от РОПа</b><p>'+task+'</p>'+button('Отметить выполнение','completeTask()','btn alt')+'</div>':'')+
  button('Создать заказ','startOrder()',d.active===i?'btn':'btn alt')+
  (d.debt[i]?'<details class="box"><summary>Записать погашение долга</summary><div class="pay-form"><input type="number" inputmode="numeric" id="pay" placeholder="Сумма, ₽">'+button('Принять','pay()')+'</div></details>':'')+
@@ -1032,40 +1064,89 @@ function snapOrder(face,x){
  shiftOrder(face,x)
  swOpen=x?face:null
 }
-document.addEventListener('pointerdown',e=>{
- const face=e.target.closest('.sw-face')
+// Touch owns its gesture until touchend/touchcancel. Safari may cancel
+// the parallel pointer stream when the finger drifts vertically.
+function beginSwipe(target,p,id,touch){
+ const face=target.closest('.sw-face')
  swBlock=null
- if(swOpen&&!swOpen.parentElement.contains(e.target))snapOrder(swOpen,0)
- if(!face||!e.isPrimary||e.button!==0||e.clientX<32)return
+ if(swOpen&&!swOpen.parentElement.contains(target))snapOrder(swOpen,0)
+ if(!face||p.clientX<32)return
  const row=face.parentElement
- swDrag={face,id:e.pointerId,x:e.clientX,y:e.clientY,base:face.getBoundingClientRect().left-row.getBoundingClientRect().left,
+ swDrag={face,id,touch,x:p.clientX,y:p.clientY,base:face.getBoundingClientRect().left-row.getBoundingClientRect().left,
  left:-row.querySelector('.end').offsetWidth,right:row.querySelector('.start').offsetWidth}
-},true)
-document.addEventListener('pointermove',e=>{
- const g=swDrag
- if(!g||g.id!==e.pointerId)return
- const dx=e.clientX-g.x,dy=e.clientY-g.y
+}
+function moveSwipe(g,p,event){
+ const dx=p.clientX-g.x,dy=p.clientY-g.y
  if(!g.active){
-  if(Math.hypot(dx,dy)<8)return
-  if(Math.abs(dx)<Math.abs(dy)*1.25){swDrag=null;return}
-  g.active=true;g.face.setPointerCapture(e.pointerId);g.face.style.transition='none'
+  if(Math.max(Math.abs(dx),Math.abs(dy))<5)return
+  if(Math.abs(dx)<=Math.abs(dy)){swDrag=null;return}
+  g.active=true
+  if(!g.touch)g.face.setPointerCapture(g.id)
+  g.face.style.transition='none'
+ }
+ // Never reclassify a horizontal drag from its later Y displacement.
+ if(g.touch){
+  if(event.cancelable)event.preventDefault()
+  event.stopPropagation()
  }
  g.offset=Math.max(g.left,Math.min(g.right,g.base+dx))
  shiftOrder(g.face,g.offset)
-},true)
-function finishSwipe(e){
- const g=swDrag
- if(!g||g.id!==e.pointerId)return
+}
+function endSwipe(g,p,cancel){
  swDrag=null
  if(!g.active)return
  swBlock=g.face
- const dx=e.clientX-g.x
- const open=e.type==='pointerup'&&Math.abs(dx)>Math.min(42,g.face.offsetWidth*.13)
+ const dx=cancel?0:p.clientX-g.x
+ const open=Math.abs(dx)>Math.min(42,g.face.offsetWidth*.13)
  const x=open?(dx>0?(g.base<0&&g.offset<=0?0:g.right):(g.base>0&&g.offset>=0?0:g.left)):g.base
  snapOrder(g.face,x)
 }
+const nativeTouch='ontouchstart' in window||navigator.maxTouchPoints>0
+document.addEventListener('pointerdown',e=>{
+ if((nativeTouch&&e.pointerType==='touch')||!e.isPrimary||e.button!==0)return
+ beginSwipe(e.target,e,e.pointerId,false)
+},true)
+document.addEventListener('pointermove',e=>{
+ const g=swDrag
+ if(g&&!g.touch&&g.id===e.pointerId)moveSwipe(g,e,e)
+},true)
+function finishSwipe(e){
+ const g=swDrag
+ if(g&&!g.touch&&g.id===e.pointerId)endSwipe(g,e,e.type!=='pointerup')
+}
 document.addEventListener('pointerup',finishSwipe,true)
 document.addEventListener('pointercancel',finishSwipe,true)
+function moveFinger(e){
+ const g=swDrag
+ if(!g?.touch)return
+ const p=Array.from(e.touches).find(t=>t.identifier===g.id)
+ if(!p||e.touches.length!==1){endSwipe(g,null,true);return}
+ moveSwipe(g,p,e)
+}
+function finishFinger(e){
+ const g=swDrag
+ if(!g?.touch)return
+ const p=Array.from(e.changedTouches).find(t=>t.identifier===g.id)
+ if(p||e.type==='touchcancel')endSwipe(g,p,e.type==='touchcancel')
+}
+if(nativeTouch){
+ window.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1){
+   if(swDrag?.touch)endSwipe(swDrag,null,true)
+   return
+  }
+  const p=e.touches[0]
+  beginSwipe(e.target,p,p.identifier,true)
+ },{capture:true,passive:true})
+ window.addEventListener('touchend',finishFinger,true)
+ window.addEventListener('touchcancel',finishFinger,true)
+}
+// Register before the first move, only while a swipe surface is mounted.
+function bindSwipeScroll(enabled){
+ if(!nativeTouch)return
+ if(enabled)window.addEventListener('touchmove',moveFinger,{capture:true,passive:false})
+ else window.removeEventListener('touchmove',moveFinger,true)
+}
 document.addEventListener('click',e=>{
  if(swBlock?.contains(e.target)){e.stopImmediatePropagation();e.preventDefault();swBlock=null}
  else if(e.target.closest('.sw-tools')&&swOpen)snapOrder(swOpen,0)
@@ -1252,7 +1333,7 @@ function order(){
  (o.mark?wrap('<div class="shipment">'+cargoLabel(o,false)+'</div>'):'')+
  (o.workers?'<p>Сборка · '+esc(o.workers.join(', '))+'</p>':'')+(o.checkedBy?'<p>Проверил · '+esc(o.checkedBy)+'</p>':'')+
  (d.r===2?runOrder(o)+mapLink(o.i):'')+orderKPI(o)+h(check?'Проверка':'Товары')+
- o.q.map((n,i)=>!n?'':check?checkLine(o,i):'<div class="row"><span class="grow">'+products[i].name+'<small>'+rub(price(i))+' за шт.</small></span><b>'+n+' шт.</b><b>'+rub(price(i)*n)+'</b></div>').join('')+
+ o.q.map((n,i)=>!n?'':check?checkLine(o,i):d.r===0&&o.rep===d.rep?repLine(o,i):'<div class="row"><span class="grow">'+products[i].name+'<small>'+rub(price(i))+' за шт.</small></span><b>'+n+' шт.</b><b>'+rub(price(i)*n)+'</b></div>').join('')+
  (d.r===1?workActions(o)+secondary('Печать листа сборки','window.print()'):'')+
  (d.r===2?'':cashLog(d.cash.filter(c=>c.order===o.id)))+
  ([1,3].includes(d.r)&&t?secondary('Открыть рейс','showTrip('+t.id+')'):'')+
@@ -1899,6 +1980,7 @@ function render(top=false){
  const body=crumb+
  '<div class="screen">'+content+'</div>'
  const nav='<nav aria-label="Разделы">'+navItems[r].map(([n,label,glyph])=>button(icon(glyph)+'<span>'+label+'</span>','switchTab('+n+')',activeTab===n?'active':'').replace('<button','<button'+(activeTab===n?' aria-current="page"':''))).join('')+'</nav>'
+ bindSwipeScroll(r!==3&&body.includes('sw-order'))
  displayScreen(header,body,nav,activeTab,top)
  enableDaySwipe()
  if(top&&!document.createElement)scrollTo(0,0)
@@ -1988,6 +2070,7 @@ function openPanel(kind){
   content='<p>'+shops[o.i]+' · № '+o.id+'</p><p>'+addr[o.i]+' · '+stage(o)+'</p>'+
    (o.mark?'<p>'+o.boxes+' ящ. · маркировка № '+o.mark+'</p>':'')+logList(o.events)
  }
+ if(kind===11)bindSwipeScroll(true)
  panel.querySelector('.panel-inner').innerHTML='<div class="panel-grip" aria-hidden="true"></div><div class="panel-head"><h2 id="panel-title">'+title+'</h2>'+button(icon('X'),'closePanel()','square').replace('<button','<button aria-label="Закрыть" autofocus')+'</div>'+content
  const shown=panel.open
  if(!shown)panel.showModal()
