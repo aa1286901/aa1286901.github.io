@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f6fa">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pocket">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://*.mzstatic.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<title>Pocket Store</title><link rel="stylesheet" href="style.css"><script src="app.js" defer></script></head>
+<body><main>
+<header><div class="brand"><img src="icon-180.png" alt="">Pocket<span>Store</span></div><label id="country"><select aria-label="Регион магазина"></select></label></header>
+<h1>Обзор</h1>
+<form role="search"><input type="search" aria-label="Поиск приложений" placeholder="Название, ссылка, ID или Bundle ID" maxlength="220" enterkeyhint="search"><button aria-label="Найти"></button></form>
+<section id="page" aria-live="polite"></section>
+</main><nav aria-label="Разделы"></nav>
+<dialog><div class="handle"></div><button id="close" aria-label="Закрыть">×</button><article></article></dialog>
+<div id="toast" role="status" hidden></div></body></html>
