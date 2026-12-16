@@ -1602,7 +1602,7 @@ function openPanel(kind){
  if(shown&&![0,6,7].includes(kind))animateWL(panel.querySelector('.panel-inner'),[{opacity:.25,translate:'18px 0'},{opacity:1,translate:'0 0'}],200)
  else if([0,6,7].includes(kind)){
   // Keep the tap targets at their final position throughout role selection.
-  animateWL(panel,[{opacity:.15,clipPath:'inset(40% 0 0 round 26px)'},{opacity:1,clipPath:'inset(0 round 0px)'}],230)
+  animateWL(panel,[{opacity:.25},{opacity:1}],230)
  }else animateWL(panel,[{transform:'translateY(100%)'},{transform:'translateY(0)'}],310)
  panel.scrollTop=0
  document.body.classList.add('panel-open')
