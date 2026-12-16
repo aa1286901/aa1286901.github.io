@@ -22,7 +22,59 @@ function probe($path,$field){
     if(curl_getinfo($ch,CURLINFO_HTTP_CODE)!==200)return false;
     return $field==='issuer'?($json['issuer']??'')==='https://appleid.apple.com':!empty($json['keys'][0]['kid']);
 }
+function pocket_fixed_local_probe(array $cmd): bool {
+    if (!function_exists('proc_open') || !function_exists('proc_get_status') ||
+        !function_exists('proc_terminate') || !function_exists('proc_close') ||
+        !is_executable($cmd[0])) {
+        return false;
+    }
+    $process = @proc_open($cmd, [
+        0 => ['file', '/dev/null', 'r'],
+        1 => ['file', '/dev/null', 'w'],
+        2 => ['file', '/dev/null', 'w'],
+    ], $pipes, null, ['PATH' => '/usr/local/bin:/usr/bin:/bin', 'GOTOOLCHAIN' => 'local']);
+    if (!is_resource($process)) return false;
+    $deadline = microtime(true) + 1.0;
+    do {
+        $state = proc_get_status($process);
+        if (!$state['running']) {
+            $code = proc_close($process);
+            return $state['exitcode'] === 0 || ($state['exitcode'] === -1 && $code === 0);
+        }
+        usleep(10000);
+    } while (microtime(true) < $deadline);
+    proc_terminate($process, 9);
+    proc_close($process);
+    return false;
+}
+function pocket_runtime_checks(): array {
+    $plist = false;
+    if (class_exists('DOMDocument')) {
+        $doc = new DOMDocument();
+        $plist = $doc->loadXML('<plist version="1.0"><dict><key>sample</key><integer>42</integer></dict></plist>', LIBXML_NONET)
+            && $doc->getElementsByTagName('integer')->item(0)->textContent === '42';
+    }
+    $native = pocket_fixed_local_probe(['/usr/bin/true']) || pocket_fixed_local_probe(['/bin/true']);
+    $go = false;
+    $wasm = false;
+    if ($native) {
+        foreach (['/usr/bin/go', '/usr/local/go/bin/go', '/usr/local/bin/go'] as $goBinary) {
+            if (pocket_fixed_local_probe([$goBinary, 'version'])) { $go = true; break; }
+        }
+        $test = 'const m=new WebAssembly.Module(Buffer.from("0061736d010000000105016000017f030201000707010372756e00000a06010400412a0b","hex")); if(new WebAssembly.Instance(m).exports.run()!==42) process.exitCode=1;';
+        foreach (['/usr/bin/node', '/usr/local/bin/node', '/usr/bin/nodejs'] as $nodeBinary) {
+            if (pocket_fixed_local_probe([$nodeBinary, '-e', $test])) { $wasm = true; break; }
+        }
+    }
+    return [
+        'Тестовый XML plist в PHP' => $plist,
+        'Запуск локального процесса из PHP' => $native,
+        'Go CLI на стандартных путях' => $go,
+        'Тестовый WebAssembly через серверный Node.js' => $wasm,
+    ];
+}
 $checks=[];
+$runtime=[];
 if($method==='POST'){
     if(!$session||!isset($_SESSION['token'])||array_keys($_POST)!==['ticket']||!is_string($_POST['ticket'])||!hash_equals($_SESSION['token'],$_POST['ticket'])){http_response_code(403);exit('Обновите страницу и разрешите cookie.');}
     unset($_SESSION['token']);
@@ -47,6 +99,7 @@ if($method==='POST'){
     }
     $checks['Apple · конфигурация входа']=$_SESSION['apple'][0];
     $checks['Apple · публичные ключи']=$_SESSION['apple'][1];
+    $runtime=pocket_runtime_checks();
 }
 $token=bin2hex(random_bytes(24));
 if($session){$_SESSION['token']=$token;session_write_close();}
@@ -61,6 +114,10 @@ if($session){$_SESSION['token']=$token;session_write_close();}
 <section><strong>Пройдено <?=count(array_filter($checks))?> из <?=count($checks)?></strong>
 <?php foreach($checks as $label=>$ok):?><div><?=e($label)?><b class="<?=$ok?'':'no'?>"><?=$ok?'✓ Да':'Нет'?></b></div><?php endforeach;?>
 </section>
+<section id="runtime-diagnostics"><strong>Проверки среды на сервере</strong>
+<?php foreach($runtime as $label=>$ok):?><div><?=e($label)?><b class="<?=$ok?'':'no'?>"><?=$ok?'✓ Да':'Не подтверждено'?></b></div><?php endforeach;?>
+</section>
+<p>Тестовый модуль WebAssembly возвращает число 42. Проверка не запускает Crumb и не проверяет вход в Apple ID.</p>
 <p>Ответы Apple получены по HTTPS, если обе последние проверки отмечены зелёным. Результаты сетевых проверок сохраняются на минуту.</p>
 <?php else:?>
 <section><strong>Что проверим</strong><p>Сессии, шифрование, работу с архивами и доступ к публичным сервисам Apple.</p>PHP сам создаст одноразовый тестовый пароль и проверит его локально.</section>
