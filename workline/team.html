@@ -421,6 +421,13 @@ dialog[open]::backdrop{background:#0d0f1559;backdrop-filter:blur(3px);-webkit-ba
  html.wl-live,html.wl-live body,.wl-live main,.wl-live .view,.wl-live .page-current,.wl-live .page-content{position:static;transform:none;display:block;overflow:visible;height:auto;margin:0}
  .wl-live .page:not(.page-current){display:none}
 }
+
+.review-track{display:flex;align-items:stretch;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;border-radius:17px;margin:9px 0;background:var(--card);overscroll-behavior-x:contain}
+.review-track::-webkit-scrollbar{display:none}
+.review-track>div{flex:0 0 100%;min-width:0;scroll-snap-align:start}
+.review-track .row{width:100%;margin:0;border-bottom:none;box-shadow:none}
+.remove-sku{flex:0 0 94px;background:var(--action);color:white;scroll-snap-align:end;font-weight:600}
+@media(hover:hover) and (pointer:fine){.review-track>div{flex:1}.remove-sku{background:var(--soft);color:var(--red)}}
 </style>
 <body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script>
 symbols.ChevronDown='<path d="m6 9 6 6 6-6"/>'
@@ -1540,6 +1547,15 @@ async function installApp(){
  installPrompt=null
  try {await prompt.prompt()} catch {openPanel(1)}
 }
+function removeSku(i){
+ setAmount(i,0)
+ if(sum(cart))openPanel(11)
+ else closePanel()
+}
+function reviewRow(p,i){
+ return '<div class="review-track"><div>'+row('Boxes',esc(p.name),cart[i]+' шт. · '+rub(price(i)*cart[i]),'openProduct('+i+')')+'</div>'+
+ button('Убрать','removeSku('+i+')','remove-sku').replace('<button','<button aria-label="Убрать '+esc(p.name)+' из заказа"')+'</div>'
+}
 function openPanel(kind){
  const panel=$('#workline-panel')
  let title,content
@@ -1548,7 +1564,7 @@ function openPanel(kind){
   content=productEditor(editingProduct)
  }else if(kind===11){
   title='В заказе · '+sum(cart)+' шт.'
-  content=products.map((p,i)=>cart[i]?row('Boxes',esc(p.name),cart[i]+' шт. · '+rub(price(i)*cart[i]),'openProduct('+i+')'):'').join('')+wrap('Итого · '+rub(total({q:cart})))
+  content=products.map((p,i)=>cart[i]?reviewRow(p,i):'').join('')+wrap('Итого · '+rub(total({q:cart})))
  }else if(kind===0){
   title='Выберите роль'
   content=roles.map((name,i)=>row(icons[i],name,'','chooseRole('+i+')')).join('')
@@ -1583,8 +1599,11 @@ function openPanel(kind){
  panel.querySelector('.panel-inner').innerHTML='<div class="panel-grip" aria-hidden="true"></div><div class="panel-head"><h2 id="panel-title">'+title+'</h2>'+button(icon('X'),'closePanel()','square').replace('<button','<button aria-label="Закрыть" autofocus')+'</div>'+content
  const shown=panel.open
  if(!shown)panel.showModal()
- if(shown)animateWL(panel.querySelector('.panel-inner'),[{opacity:.25,translate:'18px 0'},{opacity:1,translate:'0 0'}],200)
- else animateWL(panel,[{transform:'translateY(100%)'},{transform:'translateY(0)'}],340)
+ if(shown&&![0,6,7].includes(kind))animateWL(panel.querySelector('.panel-inner'),[{opacity:.25,translate:'18px 0'},{opacity:1,translate:'0 0'}],200)
+ else if([0,6,7].includes(kind)){
+  // Keep the tap targets at their final position throughout role selection.
+  animateWL(panel,[{opacity:.15,clipPath:'inset(40% 0 0 round 26px)'},{opacity:1,clipPath:'inset(0 round 0px)'}],230)
+ }else animateWL(panel,[{transform:'translateY(100%)'},{transform:'translateY(0)'}],310)
  panel.scrollTop=0
  document.body.classList.add('panel-open')
 }
