@@ -435,7 +435,25 @@ dialog[open]::backdrop{background:#0d0f1559;backdrop-filter:blur(3px);-webkit-ba
  .wh-card{background:var(--card);border-radius:16px;margin:10px 0;padding:0 10px 8px}
  .wh-card .row{margin:0;padding:10px 0;box-shadow:none;border:0;min-width:0;flex:1}
  .wh-card .tick{padding:0;margin:8px 4px;min-width:24px}
- .wh-print{width:100%;min-height:44px;color:var(--red);font-size:14px;font-weight:600}
+ .sw-order{position:relative;isolation:isolate;overflow:hidden;border-radius:16px;margin:8px 0;user-select:none;-webkit-user-select:none}
+ .sw-order .sw-face{display:block;width:100%;padding:12px 14px;text-align:left;background:var(--card);position:relative;touch-action:pan-y pinch-zoom;transition:transform .26s cubic-bezier(.2,.82,.22,1);color:var(--fg)}
+ .sw-face span{display:flex;justify-content:space-between;align-items:center;gap:8px}
+ .sw-face strong{font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ .sw-face b{font-size:14px;white-space:nowrap}
+ .sw-face small{display:block;margin:4px 0 0;font-size:13px}
+ .sw-tools{display:flex;position:absolute;inset:0 auto 0 0}
+ .sw-tools.end{left:auto;right:0}
+ .sw-tools button{display:grid;align-content:center;justify-items:center;gap:5px;width:min(24vw,92px);color:white;background:#0668d6;font-weight:600;font-size:13px;line-height:1.15;text-align:center;padding:3px}
+ .sw-tools button svg{width:21px;height:21px}
+ .sw-tools .sw-next{background:#087e59;width:min(32vw,122px)}
+ .sw-tools .sw-change{background:#6744c3}
+ .sw-tools .sw-remove{background:#d32e3e}
+ .sw-order[data-side="1"] .end,.sw-order[data-side="-1"] .start{visibility:hidden}
+ .sw-person{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:8px 12px;border-radius:16px;margin:6px 0;background:var(--card);text-align:left}
+ .sw-person b{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--soft)}
+ .sw-person[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--red)}
+ .sw-person[aria-pressed=true] b{color:white;background:var(--action)}
+ @media(prefers-reduced-motion:reduce){.sw-order .sw-face{transition:none}}
  .wh-card .square{display:none}
  .wh-card .btn{min-height:44px;margin:0;padding:8px;font-size:15px}
  .bulk{position:sticky;bottom:var(--dock);z-index:5;display:grid;grid-template-columns:repeat(3,1fr);padding:6px;border-radius:18px;background:var(--card);box-shadow:0 4px 24px #0003}
@@ -818,9 +836,113 @@ function choosePicker(i){
  selected=[]
  render()
 }
-function warehouseList(os,inRun=false){
+symbols.WLPrint='<path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z"/>'
+function swipeOrder(o){
+ const id=o.id,working=[7,9].includes(o.s)
+ const action=(title,key,handler,cl='')=>button(icon(key)+title,handler,cl)
+ const next=canPick(o)?action('Назначить','Team','editCrew('+id+')','sw-next'):
+ working?action('Собран','PackageCheck','idx='+id+';changeStep(8)','sw-next'):
+ [8,1].includes(o.s)?action(o.s===8?'Проверить':'Загрузить','Package','idx='+id+';openPanel(22)','sw-next'):''
+ const other=action('Печать','WLPrint','printBatch(['+id+'],true)')+
+ (working?action('Сменить сборщика','Team','editCrew('+id+')','sw-change'):'')+
+ (canPick(o)?action('Убрать из рейса','X','removeFromTrip('+id+')','sw-remove'):'')
+ const title='<span><strong>№ '+id+' · '+esc(shops[o.i])+'</strong><b>'+rub(total(o))+'</b></span>'
+ const info='<small>'+states[o.s]+' · '+sum(o.q)+' шт.'+(o.boxes?' · '+o.boxes+' ящ.':'')+'</small>'
+ const crew=o.workers?.length?'<small>'+esc(o.workers.join(', '))+'</small>':''
+ return '<div class="sw-order no-swipeback"><div class="sw-tools start">'+next+'</div><div class="sw-tools end">'+other+'</div>'+button(title+info+crew,'openItem(2,'+id+')','sw-face')+'</div>'
+}
+function removeFromTrip(id){
+ const o=byId(id)
+ if(d.r!==1||!canPick(o)||activeTrip(o).id!==runId||!confirm('Убрать заказ № '+id+' из рейса?'))return
+ idx=id;detach()
+}
+let crewDraft=[]
+function editCrew(id){
+ idx=id
+ crewDraft=canPick(current())?[]:current().staff.slice()
+ openPanel(23)
+}
+function toggleCrew(el,i){
+ if(crewDraft.includes(i))crewDraft=crewDraft.filter(k=>k!==i)
+ else crewDraft.push(i)
+ el.setAttribute('aria-pressed',String(crewDraft.includes(i)))
+}
+function saveCrew(){
+ const o=current(),t=activeTrip(o)
+ if(d.r!==1||detail!==4||t?.phase!=='open'||t.id!==runId)return
+ if(canPick(o))return giveOrders([o.id],crewDraft)
+ if(![7,9].includes(o.s))return
+ if(!crewDraft.length)return alert('Выберите сборщика')
+ o.staff=crewDraft.slice();o.workers=o.staff.map(i=>d.team[i].name)
+ log('Смена сборщиков · '+o.workers.join(', '),o)
+ closePanel();render();notifyWL('Сборщики обновлены')
+}
+function crewSheet(){
+ return d.team.map((p,i)=>{
+  const busy=d.orders.filter(o=>[7,9].includes(o.s)&&o.staff.includes(i)).length
+  const initials=p.name.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()
+  return '<button class="sw-person" aria-pressed="'+crewDraft.includes(i)+'" onclick="toggleCrew(this,'+i+')"><b>'+esc(initials)+'</b><span>'+esc(p.name)+'<small>В работе · '+busy+'</small></span></button>'
+ }).join('')+button(canPick(current())?'Передать на сборку':'Сохранить','saveCrew()')
+}
+// Keep vertical scrolling native. Capture only after horizontal intent is clear.
+let swDrag=null,swOpen=null,swBlock=null
+function shiftOrder(face,x){
+ face.parentElement.dataset.side=Math.sign(x)
+ face.style.transform='translate3d('+x+'px,0,0)'
+}
+function snapOrder(face,x){
+ face.style.transition=''
+ shiftOrder(face,x)
+ swOpen=x?face:null
+}
+document.addEventListener('pointerdown',e=>{
+ const face=e.target.closest('.sw-face')
+ swBlock=null
+ if(swOpen&&!swOpen.parentElement.contains(e.target))snapOrder(swOpen,0)
+ if(!face||!e.isPrimary||e.button!==0||e.clientX<32)return
+ const row=face.parentElement
+ swDrag={face,id:e.pointerId,x:e.clientX,y:e.clientY,base:face.getBoundingClientRect().left-row.getBoundingClientRect().left,
+ left:-row.querySelector('.end').offsetWidth,right:row.querySelector('.start').offsetWidth}
+},true)
+document.addEventListener('pointermove',e=>{
+ const g=swDrag
+ if(!g||g.id!==e.pointerId)return
+ const dx=e.clientX-g.x,dy=e.clientY-g.y
+ if(!g.active){
+  if(Math.hypot(dx,dy)<8)return
+  if(Math.abs(dx)<Math.abs(dy)*1.25){swDrag=null;return}
+  g.active=true;g.face.setPointerCapture(e.pointerId);g.face.style.transition='none'
+ }
+ g.offset=Math.max(g.left,Math.min(g.right,g.base+dx))
+ shiftOrder(g.face,g.offset)
+},true)
+function finishSwipe(e){
+ const g=swDrag
+ if(!g||g.id!==e.pointerId)return
+ swDrag=null
+ if(!g.active)return
+ swBlock=g.face
+ const dx=e.clientX-g.x
+ const open=e.type==='pointerup'&&Math.abs(dx)>Math.min(42,g.face.offsetWidth*.13)
+ const x=open?(dx>0?(g.base<0&&g.offset<=0?0:g.right):(g.base>0&&g.offset>=0?0:g.left)):g.base
+ snapOrder(g.face,x)
+}
+document.addEventListener('pointerup',finishSwipe,true)
+document.addEventListener('pointercancel',finishSwipe,true)
+document.addEventListener('click',e=>{
+ if(swBlock?.contains(e.target)){e.stopImmediatePropagation();e.preventDefault();swBlock=null}
+ else if(e.target.closest('.sw-tools')&&swOpen)snapOrder(swOpen,0)
+},true)
+document.addEventListener('focusin',e=>{
+ const tools=e.target.closest('.sw-tools')
+ if(tools&&e.target.matches(':focus-visible')){
+  if(swOpen)snapOrder(swOpen,0)
+  snapOrder(tools.parentElement.querySelector('.sw-face'),tools.offsetWidth*(tools.classList.contains('start')?1:-1))
+ }
+})
+function warehouseList(os){
  const towns=[...new Set(addr.map(x=>x.split(',')[0]))]
- const visible=inRun?os:os.filter(o=>(!area||zone(o)===area)&&(!when||when===dayKey(o.created))&&(!sales||String(o.rep??0)===sales)&&(shops[o.i]+' '+o.id).toLowerCase().includes(search.toLowerCase()))
+ const visible=os.filter(o=>(!area||zone(o)===area)&&(!when||when===dayKey(o.created))&&(!sales||String(o.rep??0)===sales)&&(shops[o.i]+' '+o.id).toLowerCase().includes(search.toLowerCase()))
  const shown=new Set(visible.map(o=>o.id))
  selected=selected.filter(id=>shown.has(id))
  const chosen=selected.map(byId)
@@ -831,17 +953,17 @@ function warehouseList(os,inRun=false){
  }).join('')
  const dock=chosen.length?'<div class="bulk">'+button('Выбрано · '+chosen.length+'　 Снять выбор','selected=[];render()','')+
  '<button '+(chosen.every(canPick)?'':'disabled')+' onclick="startBatch(selected,20)">Сборщик</button>'+
- button('Накладные','printBatch()','')+(inRun?button('Листы сборки','printBatch(selected,true)',''):'<button '+(chosen.every(canRoute)?'':'disabled')+' onclick="startBatch(selected,21)">В рейс</button>')+'</div>':''
- return (inRun?'':'<h1>Заказы</h1>')+'<div class="crew">'+crew+'</div>'+
+ button('Накладные','printBatch()','')+'<button '+(chosen.every(canRoute)?'':'disabled')+' onclick="startBatch(selected,21)">В рейс</button>'+'</div>':''
+ return '<h1>Заказы</h1>'+'<div class="crew">'+crew+'</div>'+
  (pickerId===null?'<small>Выберите сборщика для назначения касанием</small>':secondary(person(d.team,pickerId)+' · Завершить назначение','choosePicker(pickerId)'))+
- (inRun?'':(selectBox('status','Статус',[['','Все статусы'],...states.map((n,i)=>[i,i===7?'На сборке и доработке':n])],subset??'','subset=this.value===\'\'?null:+this.value;render()'))+
+ (selectBox('status','Статус',[['','Все статусы'],...states.map((n,i)=>[i,i===7?'На сборке и доработке':n])],subset??'','subset=this.value===\'\'?null:+this.value;render()'))+
  '<details class="box" '+(area||when||sales||search?'open':'')+'><summary>Поиск и фильтры</summary><label>Магазин или номер<input value="'+esc(search)+'" onchange="search=this.value.trim();render()"></label>'+
  selectBox('area','Населённый пункт',[['','Все'],...towns.map(n=>[n,n])],area,'area=this.value;render()')+
  selectBox('sales','Торговый',[['','Все'],...optPeople(d.reps)],sales,'sales=this.value;render()')+
- '<label>Дата заказа<input type="date" value="'+when+'" onchange="when=this.value;render()"></label>'+secondary('Сбросить фильтры','clearUI();render()')+'</details>')+
- (visible.map(o=>warehouseRow(o,inRun)).join('')||empty)+dock
+ '<label>Дата заказа<input type="date" value="'+when+'" onchange="when=this.value;render()"></label>'+secondary('Сбросить фильтры','clearUI();render()')+'</details>'+
+ (visible.map(warehouseRow).join('')||empty)+dock
 }
-function warehouseRow(o,inRun){
+function warehouseRow(o){
  const id=o.id, quick=pickerId!==null
  const tap='giveOrders(['+id+'],[pickerId])'
  let card=orderRow(o),action=''
@@ -855,7 +977,7 @@ function warehouseRow(o,inRun){
   if([8,1].includes(o.s))action=button(o.s===8?'Проверить':'Загрузить','idx='+id+';openPanel(22)')
  }
  return '<div class="wh-card"><div class="flex">'+(quick?'':'<input class="tick" type="checkbox" aria-label="Выбрать заказ '+id+'" '+(selected.includes(id)?'checked':'')+' onchange="selectOrder('+id+',this.checked)">')+card+'</div>'+
- (o.workers?'<small>Сборка · '+esc(o.workers.join(', '))+'</small>':'')+action+(inRun?button('Печать листа сборки','printBatch(['+id+'],true)','wh-print'):'')+'</div>'
+ (o.workers?'<small>Сборка · '+esc(o.workers.join(', '))+'</small>':'')+action+'</div>'
 }
 function startBatch(ids,kind){batch=ids.slice();openPanel(kind)}
 function routeBatch(id){
@@ -1072,7 +1194,7 @@ function tripView(t){
  (open?'<p>Загружено: '+loaded.length+' из '+a.length+' · '+unique(loaded).length+' точ. · '+rub(sum(loaded.map(total)))+'</p>':ready?'<p>Проверьте обратный порядок погрузки перед выдачей</p>':'<progress max="'+a.length+'" value="'+(a.length-left.length)+'"></progress><p>Доставлено: '+a.filter(o=>o.s===4).length+' · Недоставка: '+fail.length+' · Осталось: '+boxes(left)+' ящ.</p>'))
  if(open){
   if(warehouse)html+=button('Добавить заказ','clearUI();detail=6;render(true)')
-  html+=h('Заказы рейса')+(warehouse&&a.length?warehouseList(a,true):list(a))+h('Порядок погрузки')+t.load.map((n,j)=>wrap('<b>'+(j+1)+'. '+shops[byId(n).i]+'</b><div class="row shipment">'+cargoLabel(byId(n))+'</div>')).join('')
+  html+=h('Заказы рейса')+(warehouse&&a.length?a.map(swipeOrder).join(''):list(a))+h('Порядок погрузки')+t.load.map((n,j)=>wrap('<b>'+(j+1)+'. '+shops[byId(n).i]+'</b><div class="row shipment">'+cargoLabel(byId(n))+'</div>')).join('')
   if(warehouse&&a.length&&a.length===loaded.length)html+=button('Завершить погрузку','seal('+id+')')
   if(warehouse&&!a.length)html+=secondary('Удалить пустой рейс','dropRun('+id+')')
   return html
@@ -1665,7 +1787,10 @@ function reviewRow(p,i){
 function openPanel(kind){
  const panel=$('#workline-panel')
  let title,content
- if(kind===20){
+ if(kind===23){
+  title=(canPick(current())?'Назначить':'Сменить сборщика')+' · № '+idx
+  content=crewSheet()
+ }else if(kind===20){
   title='На сборку · '+batch.length
   content=wrap(d.team.map((p,i)=>'<label class="flex picker"><input type="checkbox" class="tick" id="staff'+i+'">'+esc(p.name)+'</label>').join(''))+button('Передать на сборку','giveOrders(batch,d.team.map((p,i)=>i).filter(i=>panel.querySelector(\'#staff\'+i).checked))')
  }else if(kind===21){
