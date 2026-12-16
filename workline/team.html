@@ -11,14 +11,14 @@ svg,.row svg,.tool-button svg,nav button.active svg{width:18px;height:18px;fill:
 button,input,select,a{font:inherit;color:inherit;background:transparent;border:none;text-decoration:none}
 button,a,summary{cursor:pointer;padding:0;touch-action:manipulation}
 button:active,a:active{opacity:.72}button:disabled{opacity:.45;cursor:default}
-header,.flex,.row,.tabs,.btn,.square,nav,.counter,.role-button,.profile-identity,.panel-head,.store-tools,.search-bar,.tool-button,.back{display:flex;align-items:center;gap:12px}
+header,.flex,.row,.tabs,.btn,.square,nav,.counter,.role-button,.profile-identity,.panel-head,.store-tools,.search-bar,.tool-button,.wl-back{display:flex;align-items:center;gap:12px}
 .grow{flex:1;min-width:0}
 header{height:60px;border-bottom:1px solid var(--line);margin-bottom:24px;gap:8px}
 strong,h1,h2,.btn,.amount,.tiles b,.counter{font-weight:600}
 b,summary,.tool-button,nav button,.tabs button{font-weight:500}
 header strong{font-size:21px;letter-spacing:-1px}
 em,.accent,.active{color:var(--red);font-style:normal}
-.role-button,.back,.tool-button{min-height:44px;font-size:14px;gap:8px}
+.role-button,.wl-back,.tool-button{min-height:44px;font-size:14px;gap:8px}
 .role-button{min-width:0;color:var(--sub);font-size:13px;gap:4px}
 small,p,label{display:block;color:var(--sub);font-size:14px;margin:4px 0}
 h1,h2,.amount{line-height:1.16;overflow-wrap:anywhere}
@@ -119,7 +119,7 @@ nav button:last-child{margin-top:auto}nav .active,nav button:hover{background:va
 .screen .row{min-height:64px}.tiles{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
 dialog{inset:0;margin:auto;border-radius:16px;border:1px solid var(--line)}
 }
-@media print{header,nav,button,.back,.trace,a,details,.tick,.store-tools,.search-bar,.action-dock{display:none!important}body{max-width:none;padding:0;--fg:black;--bg:white;--card:white;--sub:#222}.row{break-inside:avoid;border-radius:0;margin:0;padding:8px}.badge{color:black}input{border:none}}
+@media print{header,nav,button,.wl-back,.trace,a,details,.tick,.store-tools,.search-bar,.action-dock{display:none!important}body{max-width:none;padding:0;--fg:black;--bg:white;--card:white;--sub:#222}.row{break-inside:avoid;border-radius:0;margin:0;padding:8px}.badge{color:black}input{border:none}}
 /* WorkLine mobile surfaces and controls */
 :root {
  --bg:#f7f7f9;
@@ -207,7 +207,7 @@ html[data-role="guest"] body {padding:env(safe-area-inset-top) 24px env(safe-are
 .choice {border-radius:50%;width:28px;height:28px}
 .btn {font-size:17px;border-radius:16px;font-weight:650;min-height:50px}
 .btn.alt {background:var(--surface);border:0;font-weight:550}
-.btn.exit,.btn.repeat,.btn.alt.back {color:var(--red)}
+.btn.exit,.btn.repeat,.btn.alt.wl-back {color:var(--red)}
 .btn.exit {margin-top:24px}
 .btn.repeat {justify-content:flex-start;font-size:16px}
 .focus-card,.hero {padding:20px}
@@ -256,7 +256,7 @@ dialog .row>svg:last-child {color:var(--red)}
  header strong {font-size:20px}
  header .role-button {font-size:12px;min-height:36px;text-align:right}
  .screen>.page-title,.screen>h1 {margin:8px 0 16px}
- .back {display:inline-flex;color:var(--red);min-height:44px}
+ .wl-back {display:inline-flex;color:var(--red);min-height:44px}
  nav {
   width:min(calc(100% - 24px),736px);bottom:calc(8px + env(safe-area-inset-bottom));border:1px solid var(--shine);
   padding:4px;background:var(--glass);border-radius:32px;box-shadow:var(--floating);
@@ -342,17 +342,97 @@ dialog .row>svg:last-child {color:var(--red)}
 .order-foot .btn {min-height:44px;padding:9px 14px}
 @media(min-width:960px){.order-foot.action-dock{display:block}.order-foot.action-dock .btn{width:100%}}
 @media(prefers-reduced-motion:no-preference){.rail {scroll-behavior:smooth}.sku-info img{transition:transform .28s}.sku-info:active img{transform:scale(1.05)}}
+/* WorkLine theme for Framework7 Core */
+html.wl-live,html.wl-live body{overflow:hidden;height:100%;padding:0;max-width:none;overscroll-behavior:none}
+.wl-live main{height:100%;display:flex;flex-direction:column;isolation:isolate}
+.wl-live .view{position:relative;flex:1;min-height:0;overflow:hidden;isolation:isolate}
+.wl-live .page,.wl-live .page-content{position:absolute;inset:0;background:var(--bg)}
+.wl-live .page-content{overflow:auto;overscroll-behavior-y:contain;scroll-padding-bottom:calc(var(--dock) + 60px);-webkit-overflow-scrolling:touch}
+.wl-live .sheet-body{padding:0 var(--edge) calc(var(--dock) + 24px);max-width:760px;margin:auto}
+.wl-live .page-previous{transform:translate3d(-20%,0,0);visibility:hidden;pointer-events:none}
+.wl-live .page-current{z-index:2;transform:translate3d(0,0,0)}
+.wl-live .page-next{z-index:3;transform:translate3d(100%,0,0)}
+.wl-live .router-transition .page,.wl-live .page-swipeback-active,.wl-live .page-transitioning{visibility:visible;will-change:transform}
+.wl-live .router-transition,.wl-live:has(.page-transitioning) main{pointer-events:none}
+.wl-live .page-transitioning{transition:transform .28s cubic-bezier(.22,.74,.23,1)}
+.wl-live .page-swipeback-active.page-current,.wl-live .router-transition .page-next,.wl-live .router-transition-backward .page-current{box-shadow:-10px 0 38px #0002}
+@keyframes wl-in{from{transform:translate3d(100%,0,0)}to{transform:translate3d(0,0,0)}}
+@keyframes wl-recede{from{transform:translate3d(0,0,0)}to{transform:translate3d(-20%,0,0);filter:brightness(.86)}}
+.wl-live .router-transition-forward .page-next{animation:wl-in .34s cubic-bezier(.22,.74,.23,1) both}
+.wl-live .router-transition-forward .page-current{animation:wl-recede .34s cubic-bezier(.22,.74,.23,1) both}
+.wl-live .router-transition-backward .page-current{animation:wl-in .31s cubic-bezier(.7,0,.8,.4) reverse both}
+.wl-live .router-transition-backward .page-previous{animation:wl-recede .31s cubic-bezier(.7,0,.8,.4) reverse both}
+.wl-live header{z-index:5}
+.wl-live header .wl-caption{display:none}
+.wl-live nav{z-index:7}
+.wl-live nav button{position:relative;transition:color .22s}
+.wl-live nav button.active{background:none;box-shadow:none}
+.wl-live nav:before{content:'';position:absolute;pointer-events:none;border-radius:28px;z-index:-1;background:var(--soft);left:4px;top:4px;bottom:4px;width:calc((100% - 8px)/var(--items));transform:translateX(calc(var(--at)*100%));transition:transform .32s cubic-bezier(.2,.82,.22,1.08)}
+.wl-live nav{gap:0}
+.wl-live nav button.active svg{stroke-width:2}
+.wl-live button:active:not(:disabled),.wl-live button.active-state:not(:disabled){scale:.978;opacity:.76}
+.wl-live button{transition:scale .16s ease,background-color .18s,color .18s}
+.wl-live .counter button:active{scale:.86}
+.wl-live .wl-back{font-size:16px;font-weight:500;gap:3px;color:var(--red)}
+.wl-live .wl-back svg{width:22px;height:22px}
+.wl-live .store-card,.wl-live .order-card,.wl-live .box{border-radius:19px}
+.wl-live .row:active{background:var(--surface)}
+.wl-live .hero,.wl-live .focus-card{border-radius:24px}
+.wl-live .sku .counter output{min-width:24px;text-align:center}
+.wl-live .sku.chosen .counter{background:var(--soft)}
+.wl-live .sku.chosen output{color:var(--red)}
+body.panel-open main{pointer-events:none}
+dialog[open]{animation:none}
+dialog[open]::backdrop{background:#0d0f1559;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.panel-grip{touch-action:none;cursor:grab;height:28px}
+.panel-head .square{width:40px;height:40px}
+.wl-live .wl-note{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:50%;width:max-content;max-width:90vw;transform:translateX(-50%);z-index:15;display:flex;gap:10px;align-items:center;font-size:15px;font-weight:600;background:var(--glass);color:var(--fg);border:1px solid var(--shine);padding:14px 20px;border-radius:30px;box-shadow:var(--floating);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);pointer-events:none}
+.wl-note svg{color:var(--ok);stroke-width:2.5}
+.wl-note:empty{display:none}
+.wl-live .page-previous [id]{pointer-events:none}
+@media(max-width:959px){
+ .wl-live header{position:relative;margin:0 auto;width:100%;max-width:760px;padding:calc(env(safe-area-inset-top) + 6px) var(--edge) 6px;min-height:calc(env(safe-area-inset-top) + 54px);flex:none}
+ .wl-live header>*{transition:opacity .18s,translate .22s}
+ .wl-live header .wl-caption{display:block;position:absolute;inset:auto 12% 14px;text-align:center;font-size:17px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;opacity:0;translate:0 6px}
+ .wl-live header.compact{box-shadow:0 1px 0 var(--line);background:var(--glass)}
+ .wl-live header.compact>*{opacity:0;translate:0 -6px}
+ .wl-live header.compact .wl-caption{opacity:1;translate:0 0}
+ .wl-live .page-content{scrollbar-width:none}
+ .wl-live .screen>.page-title,.wl-live .screen>h1{margin-top:5px}
+ .wl-live .screen>.page-title p{font-size:16px}
+ .wl-live .wl-back{position:sticky;top:0;background:var(--bg);z-index:2;border-radius:0 0 15px 0;padding-right:14px}
+ .wl-live .shelf .flex>button{display:none}
+ .wl-live .rail{margin-right:calc(0px - var(--edge));padding-right:var(--edge)}
+ .wl-live .tabs{border-radius:15px}
+ .wl-live .tabs .on{background:var(--card);color:var(--red);box-shadow:var(--lift)}
+}
+@media(min-width:960px){
+ .wl-live .view{margin-left:var(--rail)}
+ .wl-live .sheet-body{max-width:1230px;padding:32px 36px 80px}
+ .wl-live header,.wl-live nav{left:0}
+ .wl-live nav{gap:6px}
+ .wl-live nav:before{display:none}
+ .wl-live nav button.active{background:var(--soft)}
+}
+@media(prefers-reduced-motion:reduce){
+ .wl-live *{transition-duration:.001s!important;animation-duration:.001s!important}
+}
+@media print{
+ html.wl-live,html.wl-live body,.wl-live main,.wl-live .view,.wl-live .page-current,.wl-live .page-content{position:static;transform:none;display:block;overflow:visible;height:auto;margin:0}
+ .wl-live .page:not(.page-current){display:none}
+}
 </style>
-<body><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script src="wl-icons.js"></script><script>
+<body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script>
 symbols.ChevronDown='<path d="m6 9 6 6 6-6"/>'
 symbols.X='<path d="M6 6l12 12M6 18 18 6"/>'
 symbols.Team='<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2M16 3a4 4 0 0 1 0 8m2 3a6 6 0 0 1 4 6v1"/>'
-const $=q=>document.querySelector(q), icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+symbols[k]+'</svg>',rub=n=>n.toLocaleString('ru-RU')+' ₽',sum=a=>a.reduce((s,n)=>s+n,0),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const $=q=>q.startsWith('#')||q.startsWith('input[')?(document.querySelector('dialog[open] '+q)||document.querySelector('.page-current '+q)||document.querySelector(q)):document.querySelector(q), icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+symbols[k]+'</svg>',rub=n=>n.toLocaleString('ru-RU')+' ₽',sum=a=>a.reduce((s,n)=>s+n,0),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const roles=['Торговый представитель','Заведующий складом','Водитель','РОП'],names=['Мурад Алиев','Рашид Омаров','Руслан Саидов','Магомед Ахмедов'],icons=['Store','Boxes','Truck','ShieldCheck']
 let shops, stops, addr, products, d
 let signedIn=false, storeGroup=0, searchVisible=false
 const themeKey='workline.appearance'
 function welcome(message='',retry=false){
+ releaseView()
  closePanel()
  document.documentElement.dataset.role='guest'
  $('main').innerHTML='<section class="welcome"><div class="brand"><em>W</em>ork<em>L</em>ine</div>'+
@@ -361,7 +441,7 @@ function welcome(message='',retry=false){
 }
 async function loadDemo(){
  signedIn=false
- try{document.documentElement.className=localStorage.getItem(themeKey)==='dark'?'dark':''}catch{}
+ try{document.documentElement.classList?document.documentElement.classList.toggle('dark',localStorage.getItem(themeKey)==='dark'):document.documentElement.className=''}catch{}
  welcome('Загружаем данные…')
  const controller=new AbortController()
  const timer=setTimeout(()=>controller.abort(),20000)
@@ -375,7 +455,7 @@ async function loadDemo(){
   products=snapshot.products
   addr=stops.map(point=>point[0])
   d=snapshot.data
-  d.dark=document.documentElement.className==='dark'
+  d.dark=document.documentElement.classList?.contains('dark')||document.documentElement.className==='dark'
   welcome()
  }catch(error){
   console.error(error)
@@ -455,7 +535,7 @@ function liveSearch(event,key){
  if(key==='order')orderQuery=event.target.value
  const id=event.target.id,start=event.target.selectionStart,end=event.target.selectionEnd
  render()
- const next=document.getElementById(id)
+ const next=$('#'+id)
  if(next){next.focus({preventScroll:true});next.setSelectionRange(start,end)}
 }
 const searchBar=(id,label,value,key)=>'<label class="search-bar">'+icon('Search')+'<input id="'+id+'" type="text" inputmode="search" aria-label="'+label+'" placeholder="'+label+'" value="'+esc(value)+'" oninput="liveSearch(event,&quot;'+key+'&quot;)"></label>'
@@ -505,13 +585,12 @@ function repStores(){
  }).join('')||'<p class="empty-note">Магазины не найдены</p>')+'</div>'+routeLink
 }
 function showRepSubview(view){
- go(4)
- repSubview=view
+ closePanel();tab=4;detail='';repSubview=view
  render(true)
 }
 function repProfile(){
  if(!repSubview)return settings()
- const previous=repSubview==='day'?button(icon('ArrowLeft')+' Магазины','go(0)','back'):button(icon('ArrowLeft')+' Профиль','go(4)','back')
+ const previous=repSubview==='day'?button(icon('ArrowLeft')+' Магазины','go(0)','wl-back'):button(icon('ArrowLeft')+' Профиль','go(4)','wl-back')
  if(repSubview==='day')return previous+route()
  if(repSubview==='bonus')return previous+monthlyBonus()
  return previous+pageTitle('План продаж',demoMonth)+monthKPIs(repOrders(d.rep),agent().monthPlan)
@@ -548,12 +627,12 @@ function toggleVisit(){
  agent().active=finish?null:idx
  mark(finish?'Визит завершён':'Начало визита')
 }
-function mark(text){
+function mark(text,redraw=true){
  const recent=d.visits.filter(v=>!v.date&&v.rep===d.rep&&v.i===idx)
  const started=recent.findIndex(v=>v.text==='Начало визита')
  const ordered=text==='Визит завершён'&&started>=0&&recent.slice(0,started).some(v=>v.text.startsWith('Заказ №'))
  d.visits.unshift({rep:d.rep,i:idx,t:time(),text,ordered})
- render(true)
+ if(redraw)render(true)
 }
 function pay(){let n=+$('#pay').value;if(!Number.isInteger(n)||n<=0||n>d.debt[idx])return alert('Введите целую сумму в пределах долга');d.debt[idx]-=n;d.payments.unshift({rep:d.rep,i:idx,n,t:time()});mark('Получено '+rub(n))}
 const mapLink=i=>'<a class="btn alt" target="_blank" rel="noopener" href="'+directions([i])+'">'+icon('MapPin')+' Маршрут в Яндекс Картах</a>'
@@ -570,7 +649,7 @@ function shop(){
 function completeTask(){let t=d.tasks[idx];d.tasks[idx]='';mark('Выполнено · '+t)}
 function noOrder(){if(d.active!==idx)return alert('Сначала начните визит');const reason=$('input[name=reason]:checked').value;closePanel();mark('Без заказа · '+reason)}
 function startOrder(q=products.map(()=>0)){productQuery='';cart=q.slice();detail=3;render(true)}
-function createOrder(){if(!sum(cart))return;let id=Math.max(...d.orders.map(o=>o.id))+1;d.orders.unshift({id,i:idx,rep:d.rep,today:true,created:demoDate(30),rates:activeRates(),q:cart.slice(),picked:[],boxes:0,s:0,events:[time()+' · Принят заказ']});detail=1;mark('Заказ № '+id);openItem(2,id)}
+function createOrder(){if(!sum(cart))return;let id=Math.max(...d.orders.map(o=>o.id))+1;d.orders.unshift({id,i:idx,rep:d.rep,today:true,created:demoDate(30),rates:activeRates(),q:cart.slice(),picked:[],boxes:0,s:0,events:[time()+' · Принят заказ']});mark('Заказ № '+id,false);openItem(2,id);notifyWL('Заказ № '+id+' отправлен на склад')}
 const catalogueGroups=[
  ['Сверление и крепёж',['drill','impact']],
  ['Резка и шлифовка',['body','grinder','other']],
@@ -618,6 +697,7 @@ function setAmount(i,value){
  if(tile){
   tile.classList.toggle('chosen',value>0)
   tile.querySelector('output').textContent=value
+  animateWL(tile.querySelector('output'),[{scale:1.32},{scale:1}],220)
   tile.querySelector('.counter button').disabled=!value
  }
  const foot=$('#order-foot')
@@ -654,7 +734,7 @@ function refreshDraft(){
 function applyProduct(){
  if(!refreshDraft())return
  const n=Number($('#skuQty').value)
- closePanel();setAmount(editingProduct,n)
+ closePanel();setAmount(editingProduct,n);notifyWL(n?'В заказе · '+n+' шт.':'Товар убран')
 }
 function compose(){
  const rates=activeRates(),prev=d.orders.find(o=>o.i===idx)
@@ -725,7 +805,7 @@ function makeRun(){
  if(selected.some(id=>byId(id).s))return alert('Выберите свободные заказы')
  const t=newTrip([],name)
  Object.assign(t,{date:new Date(date+'T12:00').getTime(),driver,car,who:d.drivers[driver].name,truck:d.cars[car].name,phase:'open',load:[],route:[],plan:[]})
- log(titleOf(t)+' · создан · '+name);tab=2;filter=0;attach(t.id)
+ log(titleOf(t)+' · создан · '+name);const batch=selected;go(2);selected=batch;attach(t.id);notifyWL('Рейс создан')
 }
 function attach(id){
  const t=trip(id)
@@ -1122,6 +1202,7 @@ function ordersPage(orders){
  return '<h1>Заказы</h1><select aria-label="Статус" onchange="changeFilter(+this.value)">'+['Все статусы',...states].map((s,i)=>'<option value="'+i+'" '+(filter===i?'selected':'')+'>'+s+'</option>').join('')+'</select>'+list(os.filter(o=>!filter||o.s===filter-1))
 }
 function back(){
+ if(resumePrevious())return
  if(d.r===3&&trail.length){[detail,idx,runId,day]=trail.pop();render(true);return}
  if(detail===6){clearUI();showTrip(runId);return}
  if(detail===2&&runId){showTrip(runId);return}
@@ -1251,6 +1332,168 @@ function enableDaySwipe(){
  },{passive:true})
  view.addEventListener('touchcancel',()=>{start=null},{passive:true})
 }
+// Framework7 controls the view and interactive back gestures. Only navigation
+// state belongs to a page. All roles keep sharing the same live order data.
+let core,view,stack=[],serial=0,noticeTimer,tabMemory=new Map(),resuming=false
+const motionOK=()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches
+function animateWL(node,frames,ms=260){
+ if(!node?.animate||!motionOK())return
+ return node.animate(frames,{duration:ms,easing:'cubic-bezier(.2,.8,.25,1)'})
+}
+function notifyWL(message){
+ const box=$('#wl-note')
+ if(!box)return
+ clearTimeout(noticeTimer)
+ box.innerHTML=icon('Check')+esc(message)
+ animateWL(box,[{opacity:0,translate:'0 -25px'},{opacity:1,translate:'0 0'}])
+ noticeTimer=setTimeout(()=>{box.textContent=''},1950)
+}
+function releaseView(){
+ if(view){view.destroy();view=null}
+ stack=[];tabMemory.clear()
+ document.documentElement.classList?.remove('wl-live')
+}
+function remember(){
+ const values=[tab,detail,idx,runId,day,repSubview,storeGroup,searchVisible,storeQuery,orderQuery,orderGroup,filter,historyDay,repFilter,tripFilter,brandFilter,search,area,when,sales,subset,saleStore,book,routeSelection,selectedStores.slice(),trail.slice()]
+ return ()=>{[tab,detail,idx,runId,day,repSubview,storeGroup,searchVisible,storeQuery,orderQuery,orderGroup,filter,historyDay,repFilter,tripFilter,brandFilter,search,area,when,sales,subset,saleStore,book,routeSelection,selectedStores,trail]=values;routeEdit=null}
+}
+function switchTab(n){
+ const saved=tabMemory.get(n)
+ if(!saved||n===tab){go(n);return}
+ closePanel();clearUI();saved.restore();render(true)
+}
+function paintTabs(nav,active){
+ const list=navItems[d.r]
+ nav.style.setProperty('--at',list.findIndex(x=>x[0]===active))
+ nav.style.setProperty('--items',list.length)
+ Array.from(nav.children).forEach((el,i)=>{
+  const on=list[i][0]===active
+  el.classList.toggle('active',on)
+  if(on)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')
+ })
+}
+function pageShell(record){
+ return '<div class="page" data-name="wl-'+record.id+'"><div class="page-content"><div class="sheet-body">'+record.html+'</div></div></div>'
+}
+function compactHeader(){
+ const scroller=$('.page-current .page-content')
+ if(!scroller)return
+ const h=scroller.querySelector('h1')
+ const caption=$('.wl-caption')
+ if(!caption)return
+ caption.textContent=h?.textContent||''
+ $('header').classList.toggle('compact',!!h&&h.getBoundingClientRect().bottom<=scroller.getBoundingClientRect().top+12)
+}
+function makeView(){
+ if(!window.Framework7||!core){$('main').dataset.engine='basic';return}
+ try{
+  view=core.views.create('.view-main',{
+   url:'/wl/0/',browserHistory:false,iosDynamicNavbar:false,iosSwipeBack:motionOK(),iosSwipeBackActiveArea:32,
+   iosSwipeBackAnimateShadow:false,iosSwipeBackAnimateOpacity:false,restoreScrollTopOnBack:false,
+   animate:motionOK(),preloadPreviousPage:true,
+   routes:[{path:'/wl/:pageId/',async({to,resolve,reject}){
+    const target=stack.find(x=>x.id===Number(to.params.pageId))
+    if(target)resolve({content:pageShell(target)});else reject()
+   }}]
+  })
+  view.router.on('swipebackAfterChange',()=>resumePrevious(true))
+  view.router.on('pageBeforeIn',page=>{
+   const target=stack.find(x=>'wl-'+x.id===page.name)
+   if(target)page.el.querySelector('.page-content').scrollTop=target.y
+  })
+  view.router.on('routeChanged',compactHeader)
+  $('main').dataset.engine='framework7'
+ }catch(e){console.warn('Framework7 view',e);view=null}
+}
+function mountShell(header,nav){
+ const main=$('main')
+ main.innerHTML=header+'<div class="view view-main"></div>'+nav+'<div id="wl-note" role="status" class="wl-note"></div>'
+ document.documentElement.classList.add('wl-live')
+ if(window.Framework7&&!core){
+  try{core=new window.Framework7({el:'#workline',name:'WorkLine',theme:'ios',autoDarkMode:false,touch:{tapHold:false},clicks:{externalLinks:'a'}})}
+  catch(e){console.warn('Framework7',e)}
+ }
+ const head=$('header')
+ head.insertAdjacentHTML('beforeend','<span aria-hidden="true" class="wl-caption"></span>')
+ const pane=$('.view-main')
+ pane.addEventListener('scroll',e=>{
+  if(!e.target.matches('.page-current .page-content'))return
+  const rec=stack.at(-1)
+  if(rec)rec.y=e.target.scrollTop
+  compactHeader()
+ },true)
+}
+function rootPage(record,top){
+ if(view){view.destroy();view=null}
+ stack=[record];record.id=0
+ const pane=$('.view-main')
+ pane.innerHTML=pageShell(record)
+ pane.firstElementChild.classList.add('page-current')
+ makeView()
+ const area=pane.querySelector('.page-content')
+ area.scrollTop=record.y
+ if(top)animateWL(area,[{opacity:.42,translate:'0 7px'},{opacity:1,translate:'0 0'}],200)
+}
+function resumePrevious(swiped=false){
+ if(stack.length<2)return false
+ if(!swiped&&view&&!view.router.allowPageChange)return true
+ stack.pop()
+ const target=stack.at(-1)
+ target.restore()
+ if(view&&!swiped)view.router.back()
+ if(!view){
+  const pane=$('.view-main')
+  pane.innerHTML=pageShell(target)
+  pane.firstElementChild.classList.add('page-current')
+ }
+ resuming=true
+ try{render()}finally{resuming=false}
+ return true
+}
+function displayScreen(header,body,nav,activeTab,top){
+ if(!document.createElement){
+  $('main').innerHTML=header+body+nav
+  return
+ }
+ if(!$('.view-main'))mountShell(header,nav)
+ const key=[tab,repSubview,detail,detail===4||detail===6?runId:detail?idx:''].join('/')
+ const root=!detail&&!repSubview&&navItems[d.r].some(x=>x[0]===tab)
+ const last=stack.at(-1)
+ const record={html:body,key,id:++serial,y:0,restore:remember(),root}
+ let current=record
+ if(last?.key===key){
+  current=last
+  Object.assign(last,{html:body,restore:record.restore})
+  const page=view?.router.currentPageEl||$('.page-current')
+  const area=page.querySelector('.page-content')
+  const y=top?0:resuming?last.y:area.scrollTop
+  const visible=[...area.querySelectorAll('details')].map(e=>e.open)
+  area.querySelector('.sheet-body').innerHTML=body
+  if(!top&&!resuming)area.querySelectorAll('details').forEach((el,i)=>{if(visible[i])el.open=true})
+  last.y=area.scrollTop=y
+ }else if(!last||root||last.root&&detail&&tab!==Number(last.key.split('/')[0])&&!repSubview){
+  if(root&&tabMemory.has(tab)&&last?.key!==key)record.y=tabMemory.get(tab).y
+  rootPage(record,top)
+ }else if(stack.at(-2)?.key===key){
+  resumePrevious()
+  return
+ }else{
+  const replace=(detail===2&&last.key.split('/')[2]==='3')||(detail===4&&last.key.split('/')[2]==='5')
+  if(replace)stack.pop()
+  stack.push(record)
+  if(view){
+   view.router.navigate('/wl/'+record.id+'/',{reloadCurrent:replace,animate:motionOK()&&!replace})
+  }else{
+   const pane=$('.view-main')
+   pane.innerHTML=pageShell(record);pane.firstElementChild.classList.add('page-current')
+   animateWL(pane.firstElementChild,[{transform:'translateX(100%)'},{transform:'translateX(0)'}])
+  }
+ }
+ if(current.root)tabMemory.set(tab,current)
+ paintTabs($('nav'),activeTab)
+ compactHeader()
+}
+
 const navItems=[
  [[0,'Магазины','Store'],[2,'Заказы','ClipboardList'],[4,'Профиль','UserRound']],
  [[0,'Склад','Boxes'],[1,'Заказы','ClipboardList'],[2,'Рейсы','Truck'],[5,'Профиль','UserRound']],
@@ -1263,20 +1506,22 @@ function render(top=false){
  names[2]=d.drivers[d.driver].name
  d.routes=agent().routes
  d.active=agent().active
- document.documentElement.className=d.dark?'dark':''
+ if(document.documentElement.classList)document.documentElement.classList.toggle('dark',d.dark);else document.documentElement.className=d.dark?'dark':''
  const themeTag=document.querySelector('meta[name="theme-color"]')
  if(themeTag)themeTag.content=d.dark?'#101012':'#f7f7f9'
  const r=d.r
  document.documentElement.dataset.role=String(r)
  const pages=[[repStores,route,ordersPage,monthlyBonus,repProfile],[workHome,orderSelect,runs,people,workProfile,settings,morePage],[driver,tripHistory,driverProfile,settings],[manager,teamPage,leadStores,leadOrders,leadTrips,monthlyBonus,settings,morePage]][r]
- const content=detail?button(icon('ArrowLeft')+' Назад','back()','back')+[null,shop,order,compose,()=>tripView(trip(runId)),tripForm,()=>orderSelect(trip(runId)),agentPage,demoStory][detail]():pages[tab]()
+ const content=detail?button(icon('ArrowLeft')+' Назад','back()','wl-back')+[null,shop,order,compose,()=>tripView(trip(runId)),tripForm,()=>orderSelect(trip(runId)),agentPage,demoStory][detail]():pages[tab]()
  const activeTab=r===0&&repSubview==='day'?0:r===0&&[1,3].includes(tab)?4:r===3&&[2,4,5,7].includes(tab)?6:r===1&&[3,4,6].includes(tab)?5:r===2&&tab===2?3:tab
- const crumb=!detail&&((r===3&&[2,4,5].includes(tab))||(r===1&&[3,4].includes(tab)))?button(icon('ArrowLeft')+' Профиль','go('+activeTab+')','back'):''
- $('main').innerHTML='<header><strong class="grow"><em>W</em>ork<em>L</em>ine</strong><span class="badge">Демо</span>'+'<span class="role-button">'+roles[r]+'</span>'+'</header>'+crumb+
- '<div class="screen'+(top?' entering':'')+'">'+content+'</div>'+
- '<nav aria-label="Разделы">'+navItems[r].map(([n,label,glyph])=>button(icon(glyph)+'<span>'+label+'</span>','go('+n+')',activeTab===n?'active':'').replace('<button','<button'+(activeTab===n?' aria-current="page"':''))).join('')+'</nav>'
+ const crumb=!detail&&((r===3&&[2,4,5].includes(tab))||(r===1&&[3,4].includes(tab)))?button(icon('ArrowLeft')+' Профиль','go('+activeTab+')','wl-back'):''
+ const header='<header><strong class="grow"><em>W</em>ork<em>L</em>ine</strong><span class="badge">Демо</span>'+'<span class="role-button">'+roles[r]+'</span>'+'</header>'
+ const body=crumb+
+ '<div class="screen">'+content+'</div>'
+ const nav='<nav aria-label="Разделы">'+navItems[r].map(([n,label,glyph])=>button(icon(glyph)+'<span>'+label+'</span>','switchTab('+n+')',activeTab===n?'active':'').replace('<button','<button'+(activeTab===n?' aria-current="page"':''))).join('')+'</nav>'
+ displayScreen(header,body,nav,activeTab,top)
  enableDaySwipe()
- if(top)scrollTo(0,0)
+ if(top&&!document.createElement)scrollTo(0,0)
 }
 
 let installPrompt
@@ -1336,30 +1581,42 @@ function openPanel(kind){
    (o.mark?'<p>'+o.boxes+' ящ. · маркировка № '+o.mark+'</p>':'')+logList(o.events)
  }
  panel.querySelector('.panel-inner').innerHTML='<div class="panel-grip" aria-hidden="true"></div><div class="panel-head"><h2 id="panel-title">'+title+'</h2>'+button(icon('X'),'closePanel()','square').replace('<button','<button aria-label="Закрыть" autofocus')+'</div>'+content
- if(!panel.open)panel.showModal()
+ const shown=panel.open
+ if(!shown)panel.showModal()
+ if(shown)animateWL(panel.querySelector('.panel-inner'),[{opacity:.25,translate:'18px 0'},{opacity:1,translate:'0 0'}],200)
+ else animateWL(panel,[{transform:'translateY(100%)'},{transform:'translateY(0)'}],340)
  panel.scrollTop=0
  document.body.classList.add('panel-open')
 }
 function setTheme(dark){try{localStorage.setItem(themeKey,dark?'dark':'light')}catch{}d.dark=dark;closePanel();render()}
 function closePanel(){
  const panel=$('#workline-panel')
- if(panel.open)panel.close()
+ if(panel.open){panel.close();if(panel.style)panel.style.transform=''}
  document.body.classList.remove('panel-open')
 }
 const panel=$('#workline-panel')
 panel.addEventListener('close',()=>document.body.classList.remove('panel-open'))
 panel.addEventListener('click',event=>{if(event.target===panel)closePanel()})
-let dragStart
+let dragStart,dragTime
+panel.addEventListener('pointermove',event=>{
+ if(dragStart==null)return
+ panel.style.transform='translateY('+Math.max(0,event.clientY-dragStart)+'px)'
+})
 panel.addEventListener('pointerdown',event=>{
  if(!event.target.matches('.panel-grip'))return
- dragStart=event.clientY
+ dragStart=event.clientY;dragTime=performance.now()
  event.target.setPointerCapture(event.pointerId)
 })
 panel.addEventListener('pointerup',event=>{
- if(dragStart!=null&&event.clientY-dragStart>55)closePanel()
+ if(dragStart==null)return
+ const delta=Math.max(0,event.clientY-dragStart)
+ const dismiss=delta>88||delta>25&&delta/(performance.now()-dragTime)>.5
  dragStart=null
+ const fx=animateWL(panel,[{transform:panel.style.transform||'translateY(0)'},{transform:dismiss?'translateY(100%)':'translateY(0)'}],210)
+ panel.style.transform=''
+ if(dismiss){if(fx)fx.onfinish=closePanel;else closePanel()}
 })
-panel.addEventListener('pointercancel',()=>{dragStart=null})
+panel.addEventListener('pointercancel',()=>{dragStart=null;panel.style.transform=''})
 
 loadDemo()
 if('serviceWorker' in navigator){
