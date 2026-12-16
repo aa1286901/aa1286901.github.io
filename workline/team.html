@@ -439,14 +439,26 @@ dialog[open]::backdrop{background:#0d0f1559;backdrop-filter:blur(3px);-webkit-ba
  .sw-order .sw-face{display:block;width:100%;padding:12px 14px;text-align:left;background:var(--card);position:relative;touch-action:pan-y pinch-zoom;transition:transform .26s cubic-bezier(.2,.82,.22,1);color:var(--fg)}
  /* Keep the swipe surface opaque under both Safari and Framework7 press states. */
  #workline .sw-order button.sw-face{opacity:1;scale:none;background-color:var(--card);border-radius:0;-webkit-tap-highlight-color:transparent;z-index:1}
- .sw-face span{display:flex;justify-content:space-between;align-items:center;gap:8px}
+ .sw-face:not(.sw-standard) span{display:flex;justify-content:space-between;align-items:center;gap:8px}
  .sw-face strong{font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
- .sw-face b{font-size:14px;white-space:nowrap}
+ .sw-face:not(.sw-standard) b{font-size:14px;white-space:nowrap}
  .sw-face small{display:block;margin:4px 0 0;font-size:13px}
  .sw-tools{opacity:0;pointer-events:none;display:flex;position:absolute;inset:0 auto 0 0}
  .sw-tools.end{left:auto;right:0}
- .sw-tools button{display:grid;align-content:center;justify-items:center;gap:5px;width:min(24vw,92px);color:white;background:#0668d6;font-weight:600;font-size:13px;line-height:1.15;text-align:center;padding:3px}
- .sw-tools button svg{width:21px;height:21px}
+ .sw-tools a,.sw-tools button{display:grid;align-content:center;justify-items:center;gap:5px;width:min(24vw,92px);color:white;background:#0668d6;font-weight:600;font-size:13px;line-height:1.15;text-align:center;padding:3px}
+ .sw-order{min-width:0}
+ .sw-order .sw-tools{max-width:90%}
+ .sw-order .sw-tools>*{min-width:0}
+ .sw-tools .sw-history{background:#53607a}
+ .sw-tools a{text-decoration:none}
+ #workline .sw-order button.sw-standard{min-height:74px;padding:12px;box-shadow:none;margin:0;white-space:normal;width:100%;border:0}
+ #workline .sw-order button.sw-standard.row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+ .sw-standard .grow{min-width:0;overflow-wrap:anywhere}
+ .sw-standard .sw-workers{flex-basis:100%}
+ .sw-standard .stop-title{display:flex;flex-wrap:wrap}
+ .sw-standard p{margin:4px 0}
+ .sw-tools button,.sw-tools a{overflow-wrap:anywhere;white-space:normal}
+ .sw-tools a svg,.sw-tools button svg{width:21px;height:21px}
  .sw-tools .sw-next{background:#087e59;width:min(32vw,122px)}
  .sw-tools .sw-change{background:#6744c3}
  .sw-tools .sw-remove{background:#d32e3e}
@@ -565,7 +577,7 @@ function statusTag(o){
 function orderRow(o){
  const summary='<span class="grow"><b>№ '+o.id+'</b><small>'+shops[o.i]+'</small></span>'
  const amount='<span class="right"><b>'+rub(total(o))+'</b>'+statusTag(o)+'</span>'
- if(d.r===0)return button(summary+amount,'openItem(2,'+o.id+')','row order-card')
+ if(d.r===0)return repOrder(o,button(summary+amount,'openItem(2,'+o.id+')','row order-card'))
  return row(o.s===4?'PackageCheck':'Package',shops[o.i]+' · № '+o.id,states[o.s]+' · '+sum(o.q)+' шт.'+(o.boxes?' · Ящиков '+o.boxes:'')+'<br>'+addr[o.i],'openItem(2,'+o.id+')','<b>'+rub(total(o))+'</b>',o.s===4?'done':'')
 }
 const empty='<p class="box">Здесь пока нет заказов</p>',list=os=>os.map(orderRow).join('')||empty
@@ -626,7 +638,7 @@ function repStores(){
   if(!routeSelection){
    const store='<span class="grow"><b>'+shops[i]+'</b><small>'+addr[i]+'</small></span>'
    const debt='<span class="right"><b class="'+(d.debt[i]?'accent':'')+'">'+rub(d.debt[i])+'</b><small>'+last(i)+'</small></span>'
-   return button(store+debt+icon('ChevronRight'),'openItem(1,'+i+')','row store-card')
+   return repStore(i,button(store+debt+icon('ChevronRight'),'openItem(1,'+i+')','row store-card'))
   }
   const chosen=selectedStores.includes(i)
   return '<button class="row choice-row" aria-pressed="'+chosen+'" onclick="toggleRouteStore('+i+')"><span class="choice">'+(chosen?selectedStores.indexOf(i)+1:'')+'</span><span class="grow"><b>'+shops[i]+'</b><small>'+addr[i]+'</small></span></button>'
@@ -651,7 +663,7 @@ function route(){
  return pageTitle(day?'План на завтра':'Мой день',esc(agent().name))+
  '<div class="day-switch" data-day-swipe>'+tabs(['Сегодня','Завтра'],day,'changeDay')+
  (day?'<p>'+points.length+' точек в плане</p>':'<b>'+visited+' из '+points.length+' визитов</b><progress max="'+(points.length||1)+'" value="'+visited+'"></progress>')+
- action+(points.length?'<h2>Точки маршрута</h2>'+points.map((i,j)=>shopRow(i,j)).join(''):'<p class="box">Точек в плане пока нет</p>')+'</div>'+
+ '</div>'+action+(points.length?'<h2>Точки маршрута</h2>'+points.map((i,j)=>repStore(i,shopRow(i,j),true)).join(''):'<p class="box">Точек в плане пока нет</p>')+
  (points.length?disclosure('Маршрут и долги',itinerary(points)+'<p>Долг точек маршрута · '+rub(sum(points.map(i=>d.debt[i])))+'</p>'):'')
 }
 function settings(){
@@ -682,7 +694,7 @@ function mark(text,redraw=true){
  d.visits.unshift({rep:d.rep,i:idx,t:time(),text,ordered})
  if(redraw)render(true)
 }
-function pay(){let n=+$('#pay').value;if(!Number.isInteger(n)||n<=0||n>d.debt[idx])return alert('Введите целую сумму в пределах долга');d.debt[idx]-=n;d.payments.unshift({rep:d.rep,i:idx,n,t:time()});mark('Получено '+rub(n))}
+function pay(){let n=+$('#pay').value;if(!Number.isInteger(n)||n<=0||n>d.debt[idx])return alert('Введите целую сумму в пределах долга');if(d.r!==0||!confirm(shops[idx]+' · Получено '+rub(n)+'?'))return;closePanel();d.debt[idx]-=n;d.payments.unshift({rep:d.rep,i:idx,n,t:time()});mark('Получено '+rub(n))}
 const mapLink=i=>'<a class="btn alt" target="_blank" rel="noopener" href="'+directions([i])+'">'+icon('MapPin')+' Маршрут в Яндекс Картах</a>'
 function shop(){
  let i=idx,task=esc(d.tasks[i]),vs=d.visits.filter(v=>v.i===i)
@@ -782,6 +794,7 @@ function refreshDraft(){
 function applyProduct(){
  if(!refreshDraft())return
  const n=Number($('#skuQty').value)
+ if(!n&&!confirm('Убрать '+products[editingProduct].name+' из заказа?'))return
  closePanel();setAmount(editingProduct,n);notifyWL(n?'В заказе · '+n+' шт.':'Товар убран')
 }
 function compose(){
@@ -805,7 +818,7 @@ const selectBox=(id,label,a,v,change='')=>'<label>'+label+'<select id="'+id+'" o
 const person=(a,i)=>esc(a[i].name),optPeople=a=>a.map((p,i)=>[i,p.name])
 
 let search='',area='',when='',sales='',selected=[],subset=null,routeEdit=null,draft=[],book=0
-function clearUI(){pickerId=null;search=area=when=sales='';selected=[];subset=null;routeEdit=null}
+function clearUI(){bulkMode=false;pickerId=null;search=area=when=sales='';selected=[];subset=null;routeEdit=null}
 const zone=o=>addr[o.i].split(',')[0]
 function workHome(){
  const tiles=[
@@ -834,11 +847,133 @@ let pickerId=null, batch=[]
 const canPick=o=>o.s===6&&activeTrip(o)?.phase==='open'
 const canRoute=o=>o.s===0&&!activeTrip(o)
 function choosePicker(i){
+ bulkMode=false
  pickerId=pickerId===i?null:i
  selected=[]
  render()
 }
 symbols.WLPrint='<path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z"/>'
+// Swipe rows share a single pointer controller with open warehouse trips.
+function swRow(face,primary,more){
+ if(d.r===3||!primary&&!more)return face
+ return '<div class="sw-order no-swipeback"><div class="sw-tools start">'+primary+'</div><div class="sw-tools end">'+more+'</div>'+face.replace('<button class="','<button class="sw-face sw-standard ')+'</div>'
+}
+const swAction=(label,fn,key='ChevronRight',cl='')=>button(icon(key)+label,fn,cl)
+const swMain=(label,fn,key)=>swAction(label,fn,key,'sw-next')
+const swMap=ids=>ids.length?'<a target="_blank" rel="noopener noreferrer" href="'+directions(ids)+'">'+icon('MapPin')+'Маршрут</a>':''
+let sheetTitle='',sheetContent=''
+function infoSheet(title,content){
+ sheetTitle=title;sheetContent=content||'<p>Записей пока нет</p>';openPanel(24)
+}
+function orderHistory(id){
+ const o=byId(id)
+ infoSheet('История · № '+id,logList(o.events||[]))
+}
+function storeHistory(i){
+ infoSheet(esc(shops[i]),d.visits.filter(v=>v.i===i).map(v=>'<div class="log">'+esc(v.t)+' · '+person(d.reps,v.rep)+' · '+esc(v.text)+'</div>').join(''))
+}
+function debtSheet(i){
+ if(d.r!==0||!d.debt[i])return
+ idx=i
+ infoSheet('Оплата долга',wrap(esc(shops[i])+' · '+rub(d.debt[i])+'<label>Сумма, ₽<input type="number" id="pay" min="1" inputmode="numeric"></label>')+button('Принять','pay()'))
+}
+function repStore(i,face,inDay=false){
+ if(d.r!==0||routeSelection&&!inDay)return face
+ const active=d.active===i
+ const create='idx='+i+';startOrder()'
+ const next=inDay?(!day&&(active||d.active==null&&!doneAt(i))?swMain(active?'Завершить визит':'Начать визит','idx='+i+';toggleVisit()','MapPin'):''):swMain('Новый заказ',create,'Package')
+ const more=swMap([i])+(inDay?swAction('Новый заказ',create,'Package','sw-change')+(active&&!day?swAction('Без заказа','idx='+i+';openPanel(9)','X','sw-remove'):''):
+ (d.debt[i]?swAction('Оплата долга','debtSheet('+i+')','Coins','sw-change'):'')+swAction('История','storeHistory('+i+')','Clock','sw-history'))
+ return swRow(face,next,more)
+}
+function repOrder(o,face){
+ return swRow(face,swMain('Повторить','idx='+o.i+';repeatOrder('+o.id+')','Package'),swAction('История','orderHistory('+o.id+')','Clock')+swAction('Магазин','openItem(1,'+o.i+')','Store','sw-change'))
+}
+function driverCash(id,orderId){
+ const t=trip(id),o=byId(orderId)
+ if(d.r!==2||running()!==t||!t.ids.includes(orderId)||![2,3,4].includes(o.s))return
+ idx=orderId
+ infoSheet('Оплата · № '+orderId,cashFields(t))
+}
+function tripMoney(id){
+ const t=trip(id)
+ if(d.r!==2||t.driver!==d.driver)return
+ infoSheet('Платежи · '+titleOf(t),cashLog(d.cash.filter(c=>c.run===id)))
+}
+function tripSwipe(t,face){
+ const id=t.id,show='showTrip('+id+')'
+ if(d.r===2&&t.driver===d.driver){
+  if(t.end)return swRow(face,swMain('Отчёт',show,'ClipboardList'),swAction('Платежи','tripMoney('+id+')','Coins'))
+  const pts=t.route.filter(i=>pending(t).some(o=>o.i===i))
+  const next=!running()&&!t.start&&t.phase==='sent'?swMain('Начать рейс','begin('+id+')','Truck'):swMain('Открыть',show,'Truck')
+  return swRow(face,next,swMap(pts))
+ }
+ if(d.r!==1||t.end)return face
+ if(t.phase==='open')return swRow(face,swMain('Добавить заказы','clearUI();runId='+id+';detail=6;render(true)','Package'),t.ids.length?swAction('Порядок погрузки','loadSheet('+id+')','ClipboardList'):swAction('Удалить','dropRun('+id+')','X','sw-remove'))
+ if(t.phase==='ready')return swRow(face,swMain('Выдать','sendTrip('+id+')','Truck'),swAction('Порядок','runId='+id+';detail=4;editRoute('+id+')','ClipboardList'))
+ return face
+}
+function loadSheet(id){
+ const t=trip(id)
+ infoSheet('Погрузка · '+titleOf(t),t.load.map((n,j)=>wrap((j+1)+'. '+esc(shops[byId(n).i])+' · № '+n)).join('')||'<p>Нет загруженных заказов</p>')
+}
+function arrive(id,i){
+ const t=trip(id)
+ if(d.r!==2||running()!==t||!pending(t).some(o=>o.i===i))return
+ t.arrivals??={}
+ if(t.arrivals[i])return
+ t.arrivals[i]=stamp();log(titleOf(t)+' · Прибытие · '+shops[i]);render();notifyWL('Прибытие отмечено')
+}
+function pointSheet(id,i){
+ const t=trip(id)
+ if(d.r!==2||t.driver!==d.driver)return
+ infoSheet(esc(shops[i]),cargo(t).filter(o=>o.i===i).map(o=>row('Package','№ '+o.id,stage(o),'closePanel();runId='+id+';openItem(2,'+o.id+')')).join(''))
+}
+function driverPoint(t,i,j,face){
+ if(t.end||routeEdit!==null)return face
+ const open='pointSheet('+t.id+','+i+')'
+ const here=t.arrivals?.[i]
+ const next=t===running()&&!here&&pending(t).some(o=>o.i===i)?swMain('Прибыл','arrive('+t.id+','+i+')','MapPin'):''
+ return swRow(button(face+(here?'<small>Прибытие · '+clock(here)+'</small>':''),open,'sw-point'),next+swMap([i]),swAction('Заказы точки',open,'Package'))
+}
+function driverOrder(t,o,face){
+ if(t!==running()||routeEdit!==null)return face
+ const set='idx='+o.id+';runId='+t.id+';'
+ if(o.s===5)return swRow(face,swMain('Повторить выезд',set+'advance(3)','Truck'),swAction('Причина','orderHistory('+o.id+')','Clock'))
+ const cash=swAction('Принять деньги','driverCash('+t.id+','+o.id+')','Coins')
+ if(o.s===4)return swRow(face,cash,swAction('История','orderHistory('+o.id+')','Clock'))
+ if(![2,3].includes(o.s))return face
+ return swRow(face,swMain('Доставлено',set+'advance(4)','Check'),cash+swAction('Недоставка',set+'openPanel(5)','X','sw-remove'))
+}
+function driverLedger(i){
+ if(d.r!==1)return
+ infoSheet(person(d.drivers,i),cashLog(d.cash.filter(c=>trip(c.run)?.driver===i)))
+}
+function driverBalance(i,face){
+ const ready=held(i).filter(c=>c.sent)
+ return swRow(button(face,'driverLedger('+i+')','sw-point'),ready.length?swMain('Получить '+rub(cashSum(ready)),'handoff('+i+')','Coins'):'',swAction('История','driverLedger('+i+')','Clock'))
+}
+let bulkMode=false
+function toggleBulk(){
+ bulkMode=!bulkMode;pickerId=null;selected=[];render()
+}
+function warehouseSwipe(o){
+ const id=o.id,open=activeTrip(o)?.phase==='open',working=[7,9].includes(o.s)
+ let next='',extra=''
+ if(canRoute(o))next=swMain('В рейс','startBatch(['+id+'],21)','Truck')
+ else if(canPick(o))next=swMain('Назначить','editCrew('+id+')','Team')
+ else if(open&&working){
+  next=swMain('Собран','idx='+id+';changeStep(8)','PackageCheck')
+  extra=swAction('Сменить сборщика','editCrew('+id+')','Team','sw-change')
+ }else if(open&&[1,8].includes(o.s)){
+  next=swMain(o.s===8?'Проверить':'Загрузить','idx='+id+';openPanel(22)','Package')
+  if(o.s===8)extra=swAction('Доработка','idx='+id+';openPanel(25)','X','sw-remove')
+ }else if(o.s===5&&trip(o.run)?.end)next=swMain('Принять возврат','receiveBack('+id+')','Package')
+ const print=swAction('Накладная','printBatch(['+id+'])','WLPrint')
+ const history=swAction('История','orderHistory('+id+')','Clock','sw-history')
+ const face=orderRow(o).replace('</button>',(o.workers?.length?'<small class="sw-workers">'+esc(o.workers.join(', '))+'</small>':'')+'</button>')
+ return swRow(face,next,print+history+extra)
+}
 function swipeOrder(o){
  const id=o.id,working=[7,9].includes(o.s)
  const action=(title,key,handler,cl='')=>button(icon(key)+title,handler,cl)
@@ -871,7 +1006,7 @@ function toggleCrew(el,i){
 }
 function saveCrew(){
  const o=current(),t=activeTrip(o)
- if(d.r!==1||detail!==4||t?.phase!=='open'||t.id!==runId)return
+ if(d.r!==1||t?.phase!=='open'||!(detail===4&&t.id===runId||!detail&&tab===1))return
  if(canPick(o))return giveOrders([o.id],crewDraft)
  if(![7,9].includes(o.s))return
  if(!crewDraft.length)return alert('Выберите сборщика')
@@ -956,7 +1091,7 @@ function warehouseList(os){
  const dock=chosen.length?'<div class="bulk">'+button('Выбрано · '+chosen.length+'　 Снять выбор','selected=[];render()','')+
  '<button '+(chosen.every(canPick)?'':'disabled')+' onclick="startBatch(selected,20)">Сборщик</button>'+
  button('Накладные','printBatch()','')+'<button '+(chosen.every(canRoute)?'':'disabled')+' onclick="startBatch(selected,21)">В рейс</button>'+'</div>':''
- return '<h1>Заказы</h1>'+'<div class="crew">'+crew+'</div>'+
+ return '<div class="flex"><h1 class="grow">Заказы</h1>'+button(bulkMode?'Отмена':'Выбрать','toggleBulk()','tool-button accent')+'</div><div class="crew">'+crew+'</div>'+
  (pickerId===null?'<small>Выберите сборщика для назначения касанием</small>':secondary(person(d.team,pickerId)+' · Завершить назначение','choosePicker(pickerId)'))+
  (selectBox('status','Статус',[['','Все статусы'],...states.map((n,i)=>[i,i===7?'На сборке и доработке':n])],subset??'','subset=this.value===\'\'?null:+this.value;render()'))+
  '<details class="box" '+(area||when||sales||search?'open':'')+'><summary>Поиск и фильтры</summary><label>Магазин или номер<input value="'+esc(search)+'" onchange="search=this.value.trim();render()"></label>'+
@@ -966,6 +1101,7 @@ function warehouseList(os){
  (visible.map(warehouseRow).join('')||empty)+dock
 }
 function warehouseRow(o){
+ if(!bulkMode&&pickerId===null)return warehouseSwipe(o)
  const id=o.id, quick=pickerId!==null
  const tap='giveOrders(['+id+'],[pickerId])'
  let card=orderRow(o),action=''
@@ -1126,6 +1262,7 @@ function order(){
 function advance(s){
  const o=current(),t=running()
  if(d.r!==2||!t?.ids.includes(o.id)||!(o.s===5?s===3:[2,3].includes(o.s)&&[4,5].includes(s)))return
+ if(s===3&&t.arrivals)delete t.arrivals[o.i]
  o.s=s;log(states[s]+(s===5?' · '+$('#failure').value:''),o)
  if(s===5)closePanel()
  if(s===3)render(true);else if(runId)showTrip(runId);else go(0)
@@ -1134,7 +1271,7 @@ const phase=t=>t.end?'Завершён':t.start?'В пути':t.phase==='sent'?'
 const tripList=ts=>ts.map(tripRow).join('')||'<p class="box">Рейсов пока нет</p>'
 function tripRow(t){
  const a=cargo(t)
- return row(t.end?'Clock':'Truck',titleOf(t)+' · '+esc(t.name),dateLabel(t.start||t.date)+' · '+phase(t)+'<br>'+esc(t.who)+' · '+unique(a).length+' точ. · '+boxes(a)+' ящ.'+(a.some(o=>o.s===5)?'<br>Есть недоставка':''),'showTrip('+t.id+')')
+ return tripSwipe(t,row(t.end?'Clock':'Truck',titleOf(t)+' · '+esc(t.name),dateLabel(t.start||t.date)+' · '+phase(t)+'<br>'+esc(t.who)+' · '+unique(a).length+' точ. · '+boxes(a)+' ящ.'+(a.some(o=>o.s===5)?'<br>Есть недоставка':''),'showTrip('+t.id+')'))
 }
 function runs(){
  const tabs=['Все','Формируется','На сборке','В пути','Готов к выдаче','У водителя','Завершён']
@@ -1148,6 +1285,7 @@ function seal(id){
 function sendTrip(id){
  const t=trip(id)
  if(d.r!==1||t.phase!=='ready'||routeEdit!==null||cargo(t).some(o=>o.s!==10))return
+ if(!confirm('Выдать '+titleOf(t)+' водителю '+t.who+'?'))return
  t.plan=t.route.slice();t.phase='sent'
  for(const o of cargo(t)){o.s=2;log(titleOf(t)+' · передан водителю · '+t.who,o)}
  log(titleOf(t)+' · передан водителю');showTrip(id)
@@ -1208,7 +1346,11 @@ function tripView(t){
  html+=h(t.end?'Итоги по магазинам':'Порядок разгрузки')
  t.route.forEach((i,j)=>{
   const os=a.filter(o=>o.i===i)
-  html+=wrap('<b class="stop-title"><span class="stop'+(nextPoint===i?' next':'')+'">Точка '+(j+1)+'</span>'+shops[i]+'</b><p>'+addr[i]+'</p>'+os.map(o=>button(cargoLabel(o)+icon('ChevronRight'),'runId='+id+';openItem(2,'+o.id+')','row shipment '+(o.s===4?'done':''))+(o.s===5&&t.end?(t.returned?.includes(o.id)?'<small>Принято на складе</small>':warehouse?secondary('Принять груз № '+o.mark,'receiveBack('+o.id+')'):'<small>Вернуть на склад</small>'):'')).join(''))
+  const point='<b class="stop-title"><span class="stop'+(nextPoint===i?' next':'')+'">Точка '+(j+1)+'</span>'+shops[i]+'</b><p>'+addr[i]+'</p>'
+  html+=wrap((driver?driverPoint(t,i,j,point):point)+os.map(o=>{
+   const face=button(cargoLabel(o)+icon('ChevronRight'),'runId='+id+';openItem(2,'+o.id+')','row shipment '+(o.s===4?'done':''))
+   return (driver?driverOrder(t,o,face):face)+(o.s===5&&t.end?(t.returned?.includes(o.id)?'<small>Принято на складе</small>':warehouse?secondary('Принять груз № '+o.mark,'receiveBack('+o.id+')'):'<small>Вернуть на склад</small>'):'')
+  }).join(''))
  })
  return html+disclosure('Деньги по рейсу','<p>Принято '+rub(cashSum(money))+' · Сдано '+rub(cashSum(money.filter(c=>c.received)))+'</p>'+cashLog(money)+(driver&&money.some(c=>!c.received)?secondary('К сдаче денег','go(2)'):''),money.some(c=>!c.received))
 }
@@ -1224,7 +1366,7 @@ function dropRun(id){
 function people(){
  return '<h1>Водители</h1>'+d.drivers.map((p,i)=>{
  const ts=d.trips.filter(t=>t.driver===i&&!t.end),a=ts.find(t=>t.start)
- return wrap('<b>'+esc(p.name)+'</b><small>'+esc(p.phone)+'</small>'+(a?'В пути · осталось '+boxes(pending(a))+' ящ.':ts.length?'Назначено рейсов: '+ts.length:'Свободен'))+ts.map(tripRow).join('')+cashPanel(true,i)
+ return driverBalance(i,'<b>'+esc(p.name)+'</b><small>'+esc(p.phone)+'</small>'+(a?'В пути · осталось '+boxes(pending(a))+' ящ.':ts.length?'Назначено рейсов: '+ts.length:'Свободен'))+ts.map(tripRow).join('')+cashPanel(true,i)
  }).join('')+h('Недоставленные грузы')+tripList(d.trips.filter(t=>t.end&&cargo(t).some(o=>o.s===5&&!t.returned?.includes(o.id))))
 }
 const directories=['Сборщики','Водители','Автомобили']
@@ -1279,8 +1421,9 @@ function takeCash(id){
  if(!confirm(shops[o.i]+' · '+reason+' · '+rub(n)+' — деньги получены?'))return
  if(reason==='Старый долг')d.debt[o.i]-=n
  d.cash.unshift({at:stamp(),order:o.id,shop:o.i,run:id,n,reason,note:$('#memo').value.trim().slice(0,160)})
- o.events.unshift(time()+' · Водитель принял '+rub(n)+' · '+reason);render()
+ o.events.unshift(time()+' · Водитель принял '+rub(n)+' · '+reason);closePanel();render()
 }
+function cashFields(t){return '<label>Сумма, ₽<input id="amount" type="number" min="1" inputmode="numeric"></label><label>Назначение<select id="purpose"><option>За этот заказ</option><option>Старый долг</option><option>Другое</option></select></label><label>Комментарий<input id="memo" maxlength="160" placeholder="Необязательно"></label>'+button('Записать оплату','takeCash('+t.id+')')}
 function runOrder(o){
  const t=trip(o.run)
  if(!t)return ''
@@ -1289,7 +1432,7 @@ function runOrder(o){
  if(running()!==t||d.r!==2)return html
  if(o.s===5)return html+button('Повторить выезд','advance(3)')
  if(o.s!==4)html+=button('Доставлено','advance(4)')
- html+='<details class="box"><summary>Принять деньги</summary><label>Сумма, ₽<input id="amount" type="number" min="1" inputmode="numeric"></label><label>Назначение<select id="purpose"><option>За этот заказ</option><option>Старый долг</option><option>Другое</option></select></label><label>Комментарий<input id="memo" maxlength="160" placeholder="Необязательно"></label>'+button('Записать оплату','takeCash('+t.id+')')+'</details>'
+ html+=disclosure('Принять деньги',cashFields(t))
  if(o.s!==4)html+=secondary('Не удалось доставить','openPanel(5)')
  return html
 }
@@ -1312,7 +1455,7 @@ function driver(){
  const queue=d.trips.filter(t=>t.driver===d.driver&&t.phase==='sent'&&!t.start).sort((a,b)=>a.date-b.date)
  const first=current||queue[0]
  if(!first)return pageTitle('Рейсы',esc(names[2]))+'<p class="box">Назначенных рейсов пока нет</p>'
- return pageTitle('Мои рейсы',esc(names[2]))+tripView(first)+
+ return pageTitle('Мои рейсы',esc(names[2]))+(routeEdit===null?tripRow(first):'')+tripView(first)+
  (queue.length>(current?0:1)?disclosure('Следующие рейсы',queue.slice(current?0:1).map(tripRow).join('')):'')
 }
 function tripHistory(){
@@ -1778,18 +1921,24 @@ async function installApp(){
  try {await prompt.prompt()} catch {openPanel(1)}
 }
 function removeSku(i){
+ if(!confirm('Убрать '+products[i].name+' из заказа?'))return
  setAmount(i,0)
  if(sum(cart))openPanel(11)
  else closePanel()
 }
 function reviewRow(p,i){
- return '<div class="review-track"><div>'+row('Boxes',esc(p.name),cart[i]+' шт. · '+rub(price(i)*cart[i]),'openProduct('+i+')')+'</div>'+
- button('Убрать','removeSku('+i+')','remove-sku').replace('<button','<button aria-label="Убрать '+esc(p.name)+' из заказа"')+'</div>'
+ const edit='openProduct('+i+')'
+ return swRow(row('Boxes',esc(p.name),cart[i]+' шт. · '+rub(price(i)*cart[i]),edit),swMain('Изменить',edit,'Boxes'),swAction('Убрать','removeSku('+i+')','X','sw-remove'))
 }
 function openPanel(kind){
  const panel=$('#workline-panel')
  let title,content
- if(kind===23){
+ if(kind===24){
+  title=sheetTitle;content=sheetContent
+ }else if(kind===25){
+  title='Доработка · № '+idx
+  content=wrap('<label>Причина расхождения<input id="why" maxlength="200"></label>')+button('Вернуть на доработку','changeStep(9)')
+ }else if(kind===23){
   title=(canPick(current())?'Назначить':'Сменить сборщика')+' · № '+idx
   content=crewSheet()
  }else if(kind===20){
