@@ -307,6 +307,41 @@ dialog .row>svg:last-child {color:var(--red)}
 .shipment small {display:block;margin-top:2px}
 .btn.sticky {bottom:var(--dock);background:var(--action);box-shadow:0 4px 16px #0002;border:none}
 @media(min-width:960px){.btn.sticky{bottom:12px}}
+.shelf {margin:20px 0 0;min-width:0}
+.shelf h2 {margin:0;font-size:20px;letter-spacing:-.03em}
+.shelf .flex {gap:6px}
+.shelf .flex>button {height:36px;width:36px;display:grid;place-items:center;border-radius:50%;background:var(--surface)}
+.shelf .flex>button:first-of-type svg {transform:rotate(180deg)}
+.rail {display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:10px 3px 12px;scroll-padding-inline:3px;margin:0 -3px;scrollbar-width:none}
+.rail::-webkit-scrollbar {display:none}
+.sku {flex:0 0 clamp(146px,43%,196px);display:flex;flex-direction:column;scroll-snap-align:start;background:var(--card);border-radius:21px;box-shadow:var(--lift);border:1px solid var(--line);overflow:hidden}
+.sku.chosen {border-color:var(--red)}
+.sku-info {display:flex;flex-direction:column;flex:1;text-align:left;width:100%;padding-bottom:10px;align-items:stretch}
+.photo {display:block;position:relative;background:#141417;overflow:hidden}
+.photo img {display:block;width:100%;aspect-ratio:1;object-fit:contain;color:#fff}
+.photo i {position:absolute;bottom:6px;left:8px;font-size:11px;background:#111b;color:white;padding:2px 6px;border-radius:8px;font-style:normal}
+.sku-info strong {font-size:16px;line-height:1.15;letter-spacing:-.025em;margin:12px 10px 0}
+.sku-info small {font-size:13px;margin:4px 10px 10px}
+.sku-price {display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:auto 10px 0;font-weight:700;font-size:17px}
+.sku-price .bonus {font-size:12px;padding:2px 5px}
+.sku .counter {margin:0 8px 8px;justify-content:space-between;padding:0}
+.sku .counter button,.sku-editor .counter button {width:44px;height:44px}
+.sku .counter output {font-size:16px}
+.sku-editor .photo {border-radius:22px}
+.sku-editor img {height:clamp(150px,33dvh,350px)}
+.sku-editor .counter {width:156px;padding:0}
+.sku-editor input {margin:0;flex:1;border:0;text-align:center;padding:8px 0;background:transparent;font-weight:650}
+.sku-editor .flex {margin:16px 0;justify-content:space-between;flex-wrap:wrap}
+.sku-editor strong {font-size:22px}
+.sku-editor .btn {margin-bottom:0}
+.sku-editor p {margin-top:12px;font-size:16px;color:var(--fg)}
+.order-summary {display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;font-weight:650;gap:6px;flex-wrap:wrap}
+.order-summary span {color:var(--red);font-size:15px}
+.order-summary b {font-weight:700;font-size:18px}
+.action-dock.order-foot {padding:10px 14px}
+.order-foot .btn {min-height:44px;padding:9px 14px}
+@media(min-width:960px){.order-foot.action-dock{display:block}.order-foot.action-dock .btn{width:100%}}
+@media(prefers-reduced-motion:no-preference){.rail {scroll-behavior:smooth}.sku-info img{transition:transform .28s}.sku-info:active img{transform:scale(1.05)}}
 </style>
 <body><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script src="wl-icons.js"></script><script>
 symbols.ChevronDown='<path d="m6 9 6 6 6-6"/>'
@@ -535,17 +570,98 @@ function shop(){
 function completeTask(){let t=d.tasks[idx];d.tasks[idx]='';mark('Выполнено · '+t)}
 function noOrder(){if(d.active!==idx)return alert('Сначала начните визит');const reason=$('input[name=reason]:checked').value;closePanel();mark('Без заказа · '+reason)}
 function startOrder(q=products.map(()=>0)){productQuery='';cart=q.slice();detail=3;render(true)}
-function adjust(i,n){cart[i]=Math.max(0,cart[i]+n);render()}
 function createOrder(){if(!sum(cart))return;let id=Math.max(...d.orders.map(o=>o.id))+1;d.orders.unshift({id,i:idx,rep:d.rep,today:true,created:demoDate(30),rates:activeRates(),q:cart.slice(),picked:[],boxes:0,s:0,events:[time()+' · Принят заказ']});detail=1;mark('Заказ № '+id);openItem(2,id)}
+const catalogueGroups=[
+ ['Сверление и крепёж',['drill','impact']],
+ ['Резка и шлифовка',['body','grinder','other']],
+ ['Измерение',['laser']]
+]
+const normaliseProduct=s=>s.toLowerCase().replaceAll('ё','е').replace(/[^a-zа-я0-9]/g,'')
+function productPhoto(p){
+ return '<span class="photo"><img src="./team-products/'+p.id+'.webp" alt="'+esc(p.name)+'" decoding="async" loading="lazy">'+(p.id===201?'<i>Иллюстрация</i>':'')+'</span>'
+}
+function skuLabel(p){
+ const [model,...name]=p.name.split(' ')
+ return [name.join(' ').replace('верт','вёрт'),model]
+}
+function productCard(i,rates){
+ const p=products[i],[name,model]=skuLabel(p)
+ const tap=(delta,word)=>'<button aria-label="'+word+' · '+esc(p.name)+'" onclick="adjust('+i+','+delta+')" '+(delta<0&&!cart[i]?'disabled':'')+'>'+(delta<0?'−':'+')+'</button>'
+ return '<article id="sku-'+i+'" class="sku'+(cart[i]?' chosen':'')+'">'+
+ button(productPhoto(p)+'<strong>'+esc(name)+'</strong><small>'+esc(model)+'</small><span class="sku-price">'+rub(price(i))+(rates[i]?'<span class="bonus">+'+rates[i]+'%</span>':'')+'</span>','openProduct('+i+')','sku-info')+
+ '<div class="counter">'+tap(-1,'Убрать единицу')+'<output>'+cart[i]+'</output>'+tap(1,'Добавить единицу')+'</div></article>'
+}
+function catalogue(rates){
+ const q=normaliseProduct(productQuery)
+ const arrows=[-1,1].map(n=>'<button aria-label="'+(n<0?'Назад':'Вперёд')+'" onclick="shiftShelf(this,'+n+')">'+icon('ChevronRight')+'</button>').join('')
+ return catalogueGroups.map(([name,cats])=>{
+  const items=products.map((p,i)=>({p,i})).filter(({p})=>cats.includes(p.cat)&&(!q||normaliseProduct([p.name,p.desc,productBrand(p),name].join(' ')).includes(q)))
+  if(!items.length)return ''
+  return '<section class="shelf"><div class="flex"><h2 class="grow">'+name+'</h2>'+(items.length>2?arrows:'')+'</div><div class="rail" tabindex="0" aria-label="'+name+'">'+items.map(({i})=>productCard(i,rates)).join('')+'</div></section>'
+ }).join('')||'<p class="empty-note">Товары не найдены</p>'
+}
+function shiftShelf(el,n){
+ const rail=el.closest('section').querySelector('.rail')
+ const last=rail.scrollWidth-rail.clientWidth
+ if(n>0&&rail.scrollLeft>=last-2)rail.scrollLeft=0
+ else if(n<0&&rail.scrollLeft<2)rail.scrollLeft=last
+ else rail.scrollBy({left:n*(rail.firstElementChild.offsetWidth+12)})
+}
+function orderFooter(rates){
+ const count=sum(cart)
+ if(!count)return '<p id="order-foot" class="empty-note">Добавьте товар кнопкой «+»</p>'
+ return '<div id="order-foot" class="action-dock order-foot">'+button('<span>В заказе · '+count+' шт. ›</span><b>'+rub(total({q:cart}))+'</b>','openPanel(11)','order-summary')+'<small>Ожидаемый бонус · '+rub(orderBonus({q:cart,rates}))+'</small>'+button('Отправить на склад','createOrder()')+'</div>'
+}
+function setAmount(i,value){
+ cart[i]=value
+ const tile=$('#sku-'+i)
+ if(tile){
+  tile.classList.toggle('chosen',value>0)
+  tile.querySelector('output').textContent=value
+  tile.querySelector('.counter button').disabled=!value
+ }
+ const foot=$('#order-foot')
+ if(foot)foot.outerHTML=orderFooter(activeRates())
+ else render()
+}
+function adjust(i,n){setAmount(i,Math.max(0,cart[i]+n))}
+let editingProduct=0
+function openProduct(i){editingProduct=i;openPanel(10)}
+function productEditor(i){
+ const p=products[i],qty=cart[i]||1,rate=activeRates()[i]
+ return '<div class="sku-editor">'+productPhoto(p)+'<p>'+esc(productBrand(p))+(p.id===201?'':' · '+esc(skuLabel(p)[1]))+' · '+esc(p.desc.replaceAll(' | ',' · '))+'</p>'+
+ '<div class="flex"><strong>'+rub(price(i))+' / шт.</strong><div class="counter">'+
+ button('−','draftStep(-1)','').replace('<button','<button aria-label="Уменьшить количество"')+
+ '<input type="text" inputmode="numeric" id="skuQty" aria-label="Количество" value="'+qty+'" onfocus="this.select()" oninput="refreshDraft()">'+
+ button('+','draftStep(1)','').replace('<button','<button aria-label="Увеличить количество"')+'</div></div>'+
+ '<small id="skuReward">'+rewardText(i,qty,rate)+'</small><button class="btn" id="skuApply" onclick="applyProduct()">'+applyLabel(i,qty)+'</button></div>'
+}
+function rewardText(i,n,r){return r&&n?'Бонус '+r+'% · '+rub(Math.round(price(i)*n*r)/100):''}
+function applyLabel(i,n){return n?(cart[i]?'Сохранить':'Добавить')+' · '+rub(n*price(i)):'Убрать из заказа'}
+function draftStep(step){
+ const input=$('#skuQty')
+ input.value=Math.max(cart[editingProduct]?0:1,(parseInt(input.value,10)||0)+step)
+ refreshDraft()
+}
+function refreshDraft(){
+ const i=editingProduct,v=$('#skuQty').value,n=Number(v)
+ const valid=/^\d+$/.test(v)&&Number.isSafeInteger(n*price(i))&&(n>0||cart[i]>0)
+ $('#skuApply').disabled=!valid
+ $('#skuApply').textContent=valid?applyLabel(i,n):'Укажите количество'
+ $('#skuReward').textContent=valid?rewardText(i,n,activeRates()[i]):''
+ return valid
+}
+function applyProduct(){
+ if(!refreshDraft())return
+ const n=Number($('#skuQty').value)
+ closePanel();setAmount(editingProduct,n)
+}
 function compose(){
  const rates=activeRates(),prev=d.orders.find(o=>o.i===idx)
- const positions=products.map((p,i)=>[p,i]).filter(([p])=>p.name.toLowerCase().includes(productQuery.trim().toLowerCase()))
- const count=sum(cart)
  return pageTitle('Новый заказ',shops[idx])+'<div class="flex total-line"><span class="grow">Задолженность</span><b>'+rub(d.debt[idx])+'</b></div>'+
  searchBar('rep-product-search','Найти товар',productQuery,'product')+
  (prev?button(icon('RotateCcw')+' Повторить № '+prev.id,'repeatOrder('+prev.id+')','btn repeat'):'')+
- '<div class="flat-list product-list">'+(positions.map(([p,i])=>'<div class="row"><div class="grow"><b>'+esc(p.name)+'</b><small>'+rub(price(i))+' / шт.'+(rates[i]?' <span class="bonus">+'+rates[i]+'%</span>':'')+'</small></div><div class="counter">'+button('−','adjust('+i+',-1)','').replace('<button','<button aria-label="Уменьшить количество"')+cart[i]+button('+','adjust('+i+',1)','').replace('<button','<button aria-label="Увеличить количество"')+'</div></div>').join('')||'<p class="empty-note">Товары не найдены</p>')+'</div>'+
- (count?'<div class="action-dock"><div class="flex"><b class="grow">Итого</b><b>'+rub(total({q:cart}))+'</b></div><small>Ожидаемый бонус · '+rub(orderBonus({q:cart,rates}))+'</small>'+button('Отправить на склад','createOrder()')+'</div>':'<p class="empty-note">Добавьте товар кнопкой «+»</p>')
+ catalogue(rates)+orderFooter(rates)
 }
 function repeatOrder(id){startOrder(d.orders.find(o=>o.id===id).q)}
 
@@ -1182,7 +1298,13 @@ async function installApp(){
 function openPanel(kind){
  const panel=$('#workline-panel')
  let title,content
- if(kind===0){
+ if(kind===10){
+  title=esc(skuLabel(products[editingProduct])[0])
+  content=productEditor(editingProduct)
+ }else if(kind===11){
+  title='В заказе · '+sum(cart)+' шт.'
+  content=products.map((p,i)=>cart[i]?row('Boxes',esc(p.name),cart[i]+' шт. · '+rub(price(i)*cart[i]),'openProduct('+i+')'):'').join('')+wrap('Итого · '+rub(total({q:cart})))
+ }else if(kind===0){
   title='Выберите роль'
   content=roles.map((name,i)=>row(icons[i],name,'','chooseRole('+i+')')).join('')
  }else if(kind===6||kind===7){
