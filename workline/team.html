@@ -487,7 +487,7 @@ dialog[open]::backdrop{background:#0d0f1559;backdrop-filter:blur(3px);-webkit-ba
 .lead-chips button.chosen{color:white;background:var(--action)}
 .lead-bar{display:block;width:100%;height:4px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
 .lead-bar i{display:block;background:var(--action);height:100%;border-radius:4px}
-html[data-role="3"] nav button span{font-size:clamp(9px,2.65vw,11px);white-space:nowrap;letter-spacing:-.25px}
+html[data-role="1"] nav button span,html[data-role="3"] nav button span{font-size:clamp(9px,2.65vw,11px);white-space:nowrap;letter-spacing:-.25px}
 @media screen{
 #workline header.has-back>:is(strong,.badge,.role-button){display:none}
 #workline header.has-back .wl-back{position:static;opacity:1;translate:none;background:none;z-index:3;flex:none;padding:0}
@@ -528,7 +528,23 @@ html[data-role="3"] nav button span{font-size:clamp(9px,2.65vw,11px);white-space
 .photo.inv-photo{display:grid;place-items:center;background:var(--surface);color:var(--sub)}.inv-photo svg{width:42px;height:42px}
 .inventory [hidden]{display:none!important}
 </style>
-<body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script src="./inventory.js?v=1"></script><script>
+<style>
+.stock-thumb,.stock-thumb .photo{display:grid;place-items:center;flex:none;width:50px;height:50px;border-radius:12px;background:white;overflow:hidden}
+.stock-thumb img,.stock-image img{object-fit:contain;width:100%;height:100%;min-height:0}
+.stock-image .photo{display:block;width:100%;height:152px;background:white;border-radius:18px;overflow:hidden}
+.stock-input,.stock-step{display:flex;align-items:center;gap:8px}
+.stock-input{padding:10px 0;border-bottom:1px solid #8883;justify-content:space-between;font-size:14px;overflow-wrap:anywhere}
+.stock-input small{display:block;color:var(--sub)}
+.inventory .stock-input input{width:72px;margin:0;text-align:center;padding:5px}
+.inventory .stock-step input{width:44px;background:transparent}
+.inventory .stock-step{gap:0;flex:none;background:var(--surface);border-radius:14px}
+.inventory .stock-step button{width:34px;height:44px;font-size:22px;color:var(--red)}
+.stock-foot{position:sticky;bottom:0;background:var(--card);padding:5px 0}
+.inventory .grow{min-width:0;overflow-wrap:anywhere}
+.inventory .box>strong{display:block;font-size:28px;letter-spacing:-.7px;margin:6px 0}
+.inventory .sw-order{margin:8px 0}
+@media(max-width:370px){.stock-input .stock-thumb{display:none}}
+</style><body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script src="./inventory.js?v=20261218-3"></script><script>
 symbols.ChevronDown='<path d="m6 9 6 6 6-6"/>'
 symbols.X='<path d="M6 6l12 12M6 18 18 6"/>'
 symbols.Team='<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2M16 3a4 4 0 0 1 0 8m2 3a6 6 0 0 1 4 6v1"/>'
@@ -613,7 +629,7 @@ const row=(k,title,sub,act,end=icon('ChevronRight'),cl='')=>button('<span class=
 const tabs=(a,v,fn)=>'<div class="tabs">'+a.map((t,i)=>button(t,fn+'('+i+')',v===i?'on':'')).join('')+'</div>'
 const hero=(label,title,a,b)=>'<section class="hero"><small>'+label+'</small><h1>'+title+'</h1><div class="flex">'+[a,b].map(([n,t])=>'<div><b>'+n+'</b><small>'+t+'</small></div>').join('')+'</div></section>'
 function go(n){reportDays=30;leadGroup=0;leadWorker=leadProduct=-1;closePanel();storeGroup=0;searchVisible=false;repSubview='';storeQuery=orderQuery='';orderGroup=0;routeSelection=false;selectedStores=[];saleStore='';trail=[];repFilter=tripFilter=brandFilter='';clearUI();runId=null;historyDay="";tab=n;detail='';filter=0;day=0;render(true)}
-function selectTeamUser(n){signedIn=true;d.r=n;go(n===0?1:0)}
+function selectTeamUser(n){signedIn=true;d.r=n;go(n===0?1:n>=4?4:0)}
 function openItem(type,n){if(d.r===3){trail.push([detail,idx,runId,day]);if(detail!==4)runId=null}detail=type;idx=n;render(true)}
 function changeDay(n){day=n;render()}
 function changeFilter(n){filter=n;render()}
@@ -747,7 +763,7 @@ function route(){
  (points.length?disclosure('Маршрут и долги',itinerary(points)+'<p>Долг точек маршрута · '+rub(sum(points.map(i=>d.debt[i])))+'</p>'):'')
 }
 function settings(){
- const shortcuts=d.r===3||d.r===1?morePage(false):d.r===2?driverProfile():d.r===0?row('Percent','Бонусы','Начисления и приоритетные товары','showRepSubview(&quot;bonus&quot;)')+row('ClipboardList','План продаж',demoMonth,'showRepSubview(&quot;plan&quot;)')+row('MapPin','План визитов','Сегодня и завтра','go(1)'):''
+ const shortcuts=d.r>=4?row('Clock','Документы','Движение товара','go(2)'):d.r===3||d.r===1?morePage(false):d.r===2?driverProfile():d.r===0?row('Percent','Бонусы','Начисления и приоритетные товары','showRepSubview(&quot;bonus&quot;)')+row('ClipboardList','План продаж',demoMonth,'showRepSubview(&quot;plan&quot;)')+row('MapPin','План визитов','Сегодня и завтра','go(1)'):''
  return pageTitle('Профиль','')+'<div class="profile-identity"><span class="profile-avatar">'+esc(names[d.r].split(' ').slice(0,2).map(n=>n[0]).join(''))+'</span><div class="grow"><b>'+esc(names[d.r])+'</b><small>'+roles[d.r]+'</small></div></div>'+
  (d.r===0?'<div class="group">'+shortcuts+'</div>':shortcuts)+
  (standalone()?'':row('Plus','Установить WorkLine','Добавить на главный экран','installApp()'))+
@@ -793,10 +809,11 @@ function createOrder(){if(!sum(cart))return;if(cart.some((n,i)=>n>Stock.free(i))
 const catalogueGroups=[
  ['Сверление и крепёж',['drill','impact']],
  ['Резка и шлифовка',['body','grinder','other']],
- ['Измерение',['laser']],['Комплектующие',['parts']],['Сад и расходники',['garden']]
+ ['Измерение',['laser']],['Наборы',['sets']],['Комплектующие',['parts','accessory']],['Сад и расходники',['garden']]
 ]
 const normaliseProduct=s=>s.toLowerCase().replaceAll('ё','е').replace(/[^a-zа-я0-9]/g,'')
 function productPhoto(p){
+ if(p.photo)return '<span class="photo"><img src="./img/'+p.photo+'.png" alt="'+esc(p.name)+'" loading="lazy" decoding="async"></span>'
  if(p.local)return '<span class="photo inv-photo">'+icon('Package')+'</span>'
  return '<span class="photo"><img src="./team-products/'+p.id+'.webp" alt="'+esc(p.name)+'" decoding="async" loading="lazy">'+(p.id===201?'<i>Иллюстрация</i>':'')+'</span>'
 }
@@ -1042,7 +1059,7 @@ function warehouseSwipe(o){
  const id=o.id,open=activeTrip(o)?.phase==='open',working=[7,9].includes(o.s)
  let next='',extra=''
  if(o.s===11)next=swMain('Сверить','Stock.approve('+id+')','Check')
- else if(canRoute(o))next=swMain('В рейс','startBatch(['+id+'],21)','Truck')
+ else if(canRoute(o)){next=swMain('В рейс','startBatch(['+id+'],21)','Truck');if(o.s===0)extra=swAction('Резерв','Stock.approve('+id+')','Boxes','sw-change')}
  else if(canPick(o))next=swMain('Назначить','editCrew('+id+')','Team')
  else if(open&&working){
   next=swMain('Собран','idx='+id+';changeStep(8)','PackageCheck')
@@ -1646,7 +1663,7 @@ function manager(){
  ]
  const plan=sum(d.reps.map(p=>p.monthPlan)),actual=sum(d.orders.map(saleValue))
  const scale=Math.max(1,actual,plan)
- return pageTitle('Сводка',demoMonth)+
+ return pageTitle('Сводка',demoMonth)+Stock.rop()+
  '<div class="overview"><section class="focus-card sales-report"><div class="target"><small>Отгрузки за вычетом возвратов</small>'+(plan?'<b>'+planPercent(actual,plan)+' плана</b>':'')+'</div><div class="amount">'+rub(actual)+'</div>'+
  (plan?'<div class="comparison" aria-hidden="true"><span><i style="width:'+actual/scale*100+'%"></i></span><span><i style="width:'+plan/scale*100+'%"></i></span></div><p>План '+rub(plan)+'</p>':'')+
  '<p>'+planGap(actual,plan)+'</p>'+secondary('Открыть продажи '+icon('ArrowRight'),'go(3)')+'</section><div class="control-list">'+
@@ -1893,20 +1910,13 @@ function markDemoPaid(){
  if(d.r!==3||o.s!==4||o.paid)return
  o.paid=true;log('Оплата подтверждена в демо',o);render()
 }
-function markDemoReturn(){
- const o=current(),i=+$('#returnItem').value
- if(d.r!==3||o.s!==4||!netQuantity(o,i))return
- o.returned??=o.q.map(()=>0)
- o.returned[i]++;log('Демо-возврат · '+products[i].name+' · 1 шт.',o);render()
-}
 function orderKPI(o){
  if(o.s===12)return ''
  if(![0,3].includes(d.r))return ''
  return wrap('<b>'+ (confirmed(o)?'Подтверждённый бонус':o.s===5?'Возможный бонус при повторной доставке':'Ожидаемый бонус')+' · '+rub(orderBonus(o))+'</b>'+
  '<small>Отгружено за вычетом возвратов '+rub(saleValue(o))+'</small>'+
  (sum(o.returned||[])?'<small>Возвращено '+sum(o.returned)+' шт.</small>':'')+
- (d.r===3&&o.s===4?(o.paid?'<p>Оплата подтверждена</p>':secondary('Подтвердить оплату в демо','markDemoPaid()'))+
- (o.q.some((_,i)=>netQuantity(o,i))?selectBox('returnItem','Демо-возврат одной единицы',products.flatMap((p,i)=>netQuantity(o,i)?[[i,p.name]]:[]),'')+secondary('Отметить возврат','markDemoReturn()'):''):''))
+ (d.r===3&&o.s===4?(o.paid?'<p>Оплата подтверждена</p>':secondary('Подтвердить оплату в демо','markDemoPaid()')):''))
 }
 
 
@@ -2149,7 +2159,7 @@ function displayScreen(header,body,nav,activeTab,top){
 
 const navItems=[
  [[1,'Мой день','Clock'],[0,'Магазины','Store'],[2,'Заказы','ClipboardList'],[4,'Профиль','UserRound']],
- [[0,'Склад','Boxes'],[1,'Заказы','ClipboardList'],[2,'Рейсы','Truck'],[5,'Профиль','UserRound']],
+ [[0,'Склад','Boxes'],[1,'Заказы','ClipboardList'],[7,'Товары','Package'],[2,'Рейсы','Truck'],[5,'Профиль','UserRound']],
  [[0,'Рейсы','Truck'],[1,'История','Clock'],[3,'Профиль','UserRound']],
  [[0,'Сводка','House'],[1,'Команда','Team'],[8,'Заказы','ClipboardList'],[3,'Продажи','Percent'],[6,'Профиль','UserRound']]
 ]
@@ -2164,10 +2174,10 @@ function render(top=false){
  if(themeTag)themeTag.content=d.dark?'#101012':'#f7f7f9'
  const r=d.r
  document.documentElement.dataset.role=String(r)
- const pages=r>=4?[Stock.purchases,Stock.list,Stock.history,settings]:[[repStores,route,ordersPage,monthlyBonus,repProfile],[workHome,orderSelect,runs,people,workProfile,settings,morePage,Stock.list,Stock.purchases,Stock.history],[driver,tripHistory,driverProfile,settings],[manager,teamPage,leadStores,leadOrders,leadTrips,monthlyBonus,settings,morePage,leadAllOrders]][r]
+ const pages=r>=4?[Stock.purchases,Stock.list,Stock.history,settings,Stock.overview]:[[repStores,route,ordersPage,monthlyBonus,repProfile],[workHome,orderSelect,runs,people,workProfile,settings,morePage,Stock.list,Stock.purchases,Stock.history],[driver,tripHistory,driverProfile,settings],[manager,teamPage,leadStores,leadOrders,leadTrips,monthlyBonus,settings,morePage,leadAllOrders]][r]
  const content=detail?button(icon('ArrowLeft')+' Назад','back()','wl-back')+[null,shop,order,compose,()=>tripView(trip(runId)),tripForm,()=>orderSelect(trip(runId)),agentPage,demoStory][detail]():pages[tab]()
- const activeTab=r===1&&tab>=7?0:r===0&&repSubview==='day'?0:r===0&&tab===3?4:r===3&&[2,4,5,7].includes(tab)?6:r===1&&[3,4,6].includes(tab)?5:r===2&&tab===2?3:tab
- const crumb=r===1&&tab>=7?button(icon('ArrowLeft')+' Склад','go(0)','wl-back'):!detail&&((r===3&&[2,4,5].includes(tab))||(r===1&&[3,4].includes(tab)))?button(icon('ArrowLeft')+' Профиль','go('+activeTab+')','wl-back'):''
+ const activeTab=r>=4&&tab===2?3:r===1&&tab>7?0:r===0&&repSubview==='day'?0:r===0&&tab===3?4:r===3&&[2,4,5,7].includes(tab)?6:r===1&&[3,4,6].includes(tab)?5:r===2&&tab===2?3:tab
+ const crumb=r>=4&&tab===2?button(icon('ArrowLeft')+' Обзор','go(4)','wl-back'):r===1&&tab>7?button(icon('ArrowLeft')+' Склад','go(0)','wl-back'):!detail&&((r===3&&[2,4,5].includes(tab))||(r===1&&[3,4].includes(tab)))?button(icon('ArrowLeft')+' Профиль','go('+activeTab+')','wl-back'):''
  const header='<header><strong class="grow wl-header-brand"><img class="wl-emblem" src="./team-wl-192.png?v=wl-20261217" alt="" width="32" height="32"><span class="wl-word"><em>W</em>ork<em>L</em>ine</span></strong><span class="badge">Демо</span>'+'<span class="role-button">'+roles[r]+'</span>'+'</header>'
  const body=crumb+
  '<div class="screen">'+content+'</div>'
@@ -2307,7 +2317,7 @@ panel.addEventListener('pointercancel',()=>{dragStart=null;panel.style.transform
 roles.push('Закупщик','Владелец')
 names.push('Камиль Магомедов','Али Алиев')
 icons.push('Package','ShieldCheck')
-for(let i=0;i<2;i++)navItems.push([[0,'Закупки','Truck'],[1,'Товары','Boxes'],[2,'Движение','Clock'],[3,'Профиль','UserRound']])
+for(let i=0;i<2;i++)navItems.push([[4,'Обзор','House'],[0,'Закупки','Truck'],[1,'Товары','Boxes'],[3,'Профиль','UserRound']])
 loadDemo()
 if('serviceWorker' in navigator){
  navigator.serviceWorker.register('./team-sw.js?v=ios4',{scope:'./team.html',updateViaCache:'none'}).catch(console.warn)
