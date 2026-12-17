@@ -243,7 +243,7 @@ const state=b=>b.cancel?'Отменено':b.done?b.lines.some(l=>left(l)||l.bad
 const waiting=b=>!b.cancel&&!b.done&&(b.sent||b.stage)
 const when=()=>dateLabel(stamp())+' '+clock(stamp())
 function record(title,ref='',at=when(),who=names[d.r]){
- const v={id:++serial,title,ref,at,who,warehouse:site.id,lines:[]}
+ const v={id:++serial,time:stamp(),title,ref,at,who,warehouse:site.id,lines:[]}
  journal.unshift(v);return v
 }
 function editLog(b,t){
@@ -314,6 +314,7 @@ function seed(){
 }
 function stage(id,n){
  const b=doc(id);if(!money()||!b||b.cancel||b.done||b.partial)return
+ if(n===-1&&Fin.hasPayment(id))return alert('Есть оплата. Сначала сверьте расчёты с поставщиком')
  if(n===-1){
  if(!confirm('Отменить поставку № '+id+'?'))return
  b.cancel=true;b.sent=false
@@ -538,5 +539,11 @@ function overview(){
  const a=products.map((_,i)=>metrics(i)),open=docs.filter(waiting)
  return '<div class="inventory">'+pageTitle('Обзор',site.title)+wrap('<small>Рекомендуем заказать</small><strong>'+a.filter(x=>x.need).length+' поз.</strong>'+action('Посмотреть потребность',"reports('buy')"))+alt('Новая закупка','create()')+h('Требуют внимания')+row('Truck','Ожидается · '+open.length,'Частично принято · '+open.filter(b=>b.partial).length+' · просрочено '+open.filter(b=>b.eta&&b.eta<dayKey(stamp())).length,"Stock.showBuys('wait')")+row('ClipboardList','Черновики · '+docs.filter(editable).length,'Продолжить оформление',"Stock.showBuys('draft')")+row('Boxes','Расхождения · '+docs.filter(b=>b.done&&state(b)!=='Принято').length,'Недостача или брак',"Stock.showBuys('diff')")+h('Аналитика')+rop().replace('назначить KPI','остатки')+row('Clock','Журнал документов','Приёмка, отгрузка и пересчёты','go(2)')+'</div>'
 }
-return {showBuys,blankReceipt,splitLine,rop,overview,boost,reports,suggest,prices,quick,copyBuy,assemble,timeline,stage,trace,fix,refund,allocate,take,tally,scan,pauseCount,finishCount,filterRows,batch,step,addBatch,recipe,saveRecipe,init,home,list,history,purchases,open,item,events,min,count,hint,post,kit,create,terms,termsSave,edit,delta,saveLine,remove,send,receive,accept,approve,reserve,cancel,ship,free,newItem,addItem}
+function supplierBills(){
+ return docs.filter(b=>!b.cancel&&(b.sent||b.stage)).map(b=>({id:b.id,title:b.supplier,date:b.date,rate:b.rate,cn:Math.round(sum(b.lines.map(l=>l.yuan*l.n))*100),shipping:Math.round((b.freight+b.extra)*100),done:b.done}))
+}
+function inventoryValue(){return Math.round(sum(lots.flat().map(x=>x.cost*x.n))*100)}
+function fifo(o,i){return journal.find(v=>v.id===o.outbound)?.lines.find(l=>l.i===i)?.cost??null}
+function writeoffs(start){return journal.filter(v=>v.time>=start&&v.adjust).map(v=>({id:v.id,at:v.time,n:Math.round(-sum(v.lines.map(e=>e.n*e.cost))*100)}))}
+return {supplierBills,inventoryValue,fifo,writeoffs,showBuys,blankReceipt,splitLine,rop,overview,boost,reports,suggest,prices,quick,copyBuy,assemble,timeline,stage,trace,fix,refund,allocate,take,tally,scan,pauseCount,finishCount,filterRows,batch,step,addBatch,recipe,saveRecipe,init,home,list,history,purchases,open,item,events,min,count,hint,post,kit,create,terms,termsSave,edit,delta,saveLine,remove,send,receive,accept,approve,reserve,cancel,ship,free,newItem,addItem}
 })()

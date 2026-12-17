@@ -544,7 +544,18 @@ html[data-role="1"] nav button span,html[data-role="3"] nav button span{font-siz
 .inventory .box>strong{display:block;font-size:28px;letter-spacing:-.7px;margin:6px 0}
 .inventory .sw-order{margin:8px 0}
 @media(max-width:370px){.stock-input .stock-thumb{display:none}}
-</style><body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script src="./inventory.js?v=20261218-3"></script><script>
+</style><style>
+.fin .row .grow{min-width:0;overflow-wrap:anywhere}
+.fin .row>span:last-child{max-width:42%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.fin .inv-line span{overflow-wrap:anywhere}
+.fin .inv-line b{flex:none;max-width:60%;overflow-wrap:anywhere}
+.fin .box strong{font-size:clamp(21px,6.6vw,32px);overflow-wrap:anywhere}
+.fin input,.fin select{width:100%;margin-bottom:8px}
+.fin .sw-order{margin:8px 0}
+.fin .metricbar{height:6px;border-radius:4px;background:var(--soft);overflow:hidden}
+.fin .metricbar i{display:block;height:100%;background:var(--red)}
+html[data-role="5"] nav button span,html[data-role="6"] nav button span{font-size:clamp(9px,2.65vw,11px);white-space:nowrap;letter-spacing:-.25px}
+</style><body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script src="./inventory.js?v=fin21"></script><script src="./finance.js?v=fin21"></script><script>
 symbols.ChevronDown='<path d="m6 9 6 6 6-6"/>'
 symbols.X='<path d="M6 6l12 12M6 18 18 6"/>'
 symbols.Team='<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2M16 3a4 4 0 0 1 0 8m2 3a6 6 0 0 1 4 6v1"/>'
@@ -579,7 +590,7 @@ async function loadDemo(){
   addr=stops.map(point=>point[0])
   d=snapshot.data
   refreshDemo()
-  Stock.init()
+  Stock.init();Fin.init()
   d.dark=document.documentElement.classList?.contains('dark')||document.documentElement.className==='dark'
   welcome()
  }catch(error){
@@ -690,7 +701,7 @@ function repDayShortcut(progress){
 }
 function shopShortcut(i){
  const face=row('MapPin',esc(addr[i]),'Последний визит · '+esc(last(i)),'storeHistory('+i+')')
- const more=swMap([i])+(d.debt[i]?swAction('Оплата долга','debtSheet('+i+')','Coins','sw-change'):'')+swAction('История','storeHistory('+i+')','Clock','sw-history')
+ const more=swMap([i])+swAction('Оплата','debtSheet('+i+')','Coins','sw-change')+swAction('История','storeHistory('+i+')','Clock','sw-history')
  return swRow(face,swMain('Новый заказ','startOrder()','Package'),more)
 }
 function repeatLine(id,i){
@@ -763,9 +774,9 @@ function route(){
  (points.length?disclosure('Маршрут и долги',itinerary(points)+'<p>Долг точек маршрута · '+rub(sum(points.map(i=>d.debt[i])))+'</p>'):'')
 }
 function settings(){
- const shortcuts=d.r>=4?row('Clock','Документы','Движение товара','go(2)'):d.r===3||d.r===1?morePage(false):d.r===2?driverProfile():d.r===0?row('Percent','Бонусы','Начисления и приоритетные товары','showRepSubview(&quot;bonus&quot;)')+row('ClipboardList','План продаж',demoMonth,'showRepSubview(&quot;plan&quot;)')+row('MapPin','План визитов','Сегодня и завтра','go(1)'):''
+ const shortcuts=d.r>=5?Fin.shortcuts():d.r>=4?row('Clock','Документы','Движение товара','go(2)'):d.r===3||d.r===1?morePage(false):d.r===2?driverProfile():d.r===0?row('Percent','Бонусы','Начисления и приоритетные товары','showRepSubview(&quot;bonus&quot;)')+row('ClipboardList','План продаж',demoMonth,'showRepSubview(&quot;plan&quot;)')+row('MapPin','План визитов','Сегодня и завтра','go(1)'):''
  return pageTitle('Профиль','')+'<div class="profile-identity"><span class="profile-avatar">'+esc(names[d.r].split(' ').slice(0,2).map(n=>n[0]).join(''))+'</span><div class="grow"><b>'+esc(names[d.r])+'</b><small>'+roles[d.r]+'</small></div></div>'+
- (d.r===0?'<div class="group">'+shortcuts+'</div>':shortcuts)+
+ (d.r===0?Fin.wallet()+'<div class="group">'+shortcuts+'</div>':shortcuts)+
  (standalone()?'':row('Plus','Установить WorkLine','Добавить на главный экран','installApp()'))+
  row(d.dark?'Moon':'Sun','Тема',d.dark?'Тёмная':'Светлая','openPanel(4)')+
  disclosure('О демо',(d.r===3?secondary('Показать рабочий день','openItem(8,2004)'):'')+
@@ -790,15 +801,14 @@ function mark(text,redraw=true){
  d.visits.unshift({rep:d.rep,i:idx,t:time(),text,ordered})
  if(redraw)render(true)
 }
-function pay(){let n=+$('#pay').value;if(!Number.isInteger(n)||n<=0||n>d.debt[idx])return alert('Введите целую сумму в пределах долга');if(d.r!==0||!confirm(shops[idx]+' · Получено '+rub(n)+'?'))return;closePanel();d.debt[idx]-=n;d.payments.unshift({rep:d.rep,i:idx,n,t:time()});mark('Получено '+rub(n))}
 const mapLink=i=>'<a class="btn alt" target="_blank" rel="noopener" href="'+directions([i])+'">'+icon('MapPin')+' Маршрут в Яндекс Картах</a>'
 function shop(){
  let i=idx,task=esc(d.tasks[i]),vs=d.visits.filter(v=>v.i===i)
  const purchased=sum(d.orders.filter(o=>o.i===i&&o.s===4).map(saleValue))
  return '<h1>'+shops[i]+'</h1>'+(d.r===0?shopShortcut(i):'<p>'+addr[i]+'</p>')+'<div class="store-metrics"><div class="box"><small>Текущий долг</small><b>'+rub(d.debt[i])+'</b></div><div class="box"><small>Сумма доставок в демо</small><b>'+rub(purchased)+'</b></div></div>'+(d.r===0?'':'<p>Последний визит · '+last(i)+'</p>')+
- (d.r===3?shopTools(i):visitButton(i)+(d.active===i?'<p class="visit-active">Визит начат</p>':'')+(task?'<div class="box"><b>Задача от РОПа</b><p>'+task+'</p>'+button('Отметить выполнение','completeTask()','btn alt')+'</div>':'')+
+ (d.r===3?shopTools(i)+Fin.shopInfo(i):visitButton(i)+(d.active===i?'<p class="visit-active">Визит начат</p>':'')+(task?'<div class="box"><b>Задача от РОПа</b><p>'+task+'</p>'+button('Отметить выполнение','completeTask()','btn alt')+'</div>':'')+
  button('Создать заказ','startOrder()',d.active===i?'btn':'btn alt')+
- (d.debt[i]?'<details class="box"><summary>Записать погашение долга</summary><div class="pay-form"><input type="number" inputmode="numeric" id="pay" placeholder="Сумма, ₽">'+button('Принять','pay()')+'</div></details>':'')+
+ Fin.shopInfo(i)+
  disclosure('Адрес и навигация',mapLink(i))+(d.active===i?secondary('Визит без заказа','openPanel(9)'):'') )+
  disclosure('История визитов',vs.map(v=>'<div class="log">'+v.t+' · '+person(d.reps,v.rep)+' · '+esc(v.text)+'</div>').join('')+(vs.length?'':'<p>Визитов пока нет</p>'))+disclosure('Заказы точки',list(d.orders.filter(o=>o.i===i&&(d.r===3||o.rep===d.rep))))
 }
@@ -934,7 +944,7 @@ function workHome(){
  openRun?focusCard('Рейс на складе',esc(openRun.name),titleOf(openRun),'Открыть рейс','showTrip('+openRun.id+')'):
  focusCard('Склад','Очередь свободна','Можно подготовить следующий рейс','Создать рейс','newForm()')
  return pageTitle('Склад','Махачкала')+Stock.home()+action+h('Заказы и рейсы')+'<div class="tiles">'+tiles.map(([n,v,a])=>button('<b>'+v+'</b><small>'+n+'</small>',a,'box')).join('')+'</div>'+
- (held().length?row('UserRound','Деньги у водителей',rub(cashSum(held())),'go(3)'):'')+
+
  disclosure('Кто занят сборкой',d.team.map((p,k)=>{
  const busy=d.orders.filter(o=>[7,9].includes(o.s)&&o.staff.includes(k))
  return busy.length?busy.map(o=>row('Clock',esc(p.name)+' · № '+o.id,shops[o.i]+' · '+Math.max(0,Math.floor((stamp()-o.since)/60000))+' мин','openItem(2,'+o.id+')')).join(''):wrap('<div class="flex"><b class="grow">'+esc(p.name)+'</b><span class="done">Свободен</span></div>')
@@ -970,18 +980,14 @@ function orderHistory(id){
 function storeHistory(i){
  infoSheet(esc(shops[i]),d.visits.filter(v=>v.i===i).map(v=>'<div class="log">'+esc(v.t)+' · '+person(d.reps,v.rep)+' · '+esc(v.text)+'</div>').join(''))
 }
-function debtSheet(i){
- if(d.r!==0||!d.debt[i])return
- idx=i
- infoSheet('Оплата долга',wrap(esc(shops[i])+' · '+rub(d.debt[i])+'<label>Сумма, ₽<input type="number" id="pay" min="1" inputmode="numeric"></label>')+button('Принять','pay()'))
-}
+function debtSheet(i){Fin.pay(i)}
 function repStore(i,face,inDay=false){
  if(d.r!==0||routeSelection&&!inDay)return face
  const active=d.active===i
  const create='idx='+i+';startOrder()'
  const next=inDay?(!day&&(active||d.active==null&&!doneAt(i))?swMain(active?'Завершить визит':'Начать визит','idx='+i+';toggleVisit()','MapPin'):''):swMain('Новый заказ',create,'Package')
  const more=swMap([i])+(inDay?swAction('Новый заказ',create,'Package','sw-change')+(active&&!day?swAction('Без заказа','idx='+i+';openPanel(9)','X','sw-remove'):''):
- (d.debt[i]?swAction('Оплата долга','debtSheet('+i+')','Coins','sw-change'):'')+swAction('История','storeHistory('+i+')','Clock','sw-history'))
+ swAction('Оплата','debtSheet('+i+')','Coins','sw-change')+swAction('История','storeHistory('+i+')','Clock','sw-history'))
  return swRow(face,next,more)
 }
 function repOrder(o,face){
@@ -991,7 +997,7 @@ function driverCash(id,orderId){
  const t=trip(id),o=byId(orderId)
  if(d.r!==2||running()!==t||!t.ids.includes(orderId)||![2,3,4].includes(o.s))return
  idx=orderId
- infoSheet('Оплата · № '+orderId,cashFields(t))
+ Fin.pay(o.i,o.id)
 }
 function tripMoney(id){
  const t=trip(id)
@@ -1047,9 +1053,7 @@ function driverLedger(i){
  if(d.r!==1)return
  infoSheet(person(d.drivers,i),cashLog(d.cash.filter(c=>trip(c.run)?.driver===i)))
 }
-function driverBalance(i,face){
- const ready=held(i).filter(c=>c.sent)
- return swRow(button(face,'driverLedger('+i+')','sw-point'),ready.length?swMain('Получить '+rub(cashSum(ready)),'handoff('+i+')','Coins'):'',swAction('История','driverLedger('+i+')','Clock'))
+function driverBalance(i,face){return button(face,'driverLedger('+i+')','sw-point')
 }
 let bulkMode=false
 function toggleBulk(){
@@ -1412,7 +1416,7 @@ function advance(s){
  const o=current(),t=running()
  if(d.r!==2||!t?.ids.includes(o.id)||!(o.s===5?s===3:[2,3].includes(o.s)&&[4,5].includes(s)))return
  if(s===3&&t.arrivals)delete t.arrivals[o.i]
- o.s=s;log(states[s]+(s===5?' · '+$('#failure').value:''),o)
+ o.s=s;Fin.sync(o);log(states[s]+(s===5?' · '+$('#failure').value:''),o)
  if(s===5)closePanel()
  if(s===3)render(true);else if(runId)showTrip(runId);else go(0)
 }
@@ -1436,7 +1440,7 @@ function sendTrip(id){
  if(d.r!==1||t.phase!=='ready'||routeEdit!==null||cargo(t).some(o=>o.s!==10))return
  if(!confirm('Выдать '+titleOf(t)+' водителю '+t.who+'?'))return
  t.plan=t.route.slice();t.phase='sent'
- for(const o of cargo(t)){Stock.ship(o,-1);o.s=2;o.shipDate=stamp();log(titleOf(t)+' · передан водителю · '+t.who,o)}
+ for(const o of cargo(t)){Stock.ship(o,-1);o.s=2;o.shipDate=stamp();Fin.sync(o);log(titleOf(t)+' · передан водителю · '+t.who,o)}
  log(titleOf(t)+' · передан водителю');showTrip(id)
 }
 function editRoute(id){
@@ -1546,33 +1550,9 @@ function newTrip(os,name){
 
 const cashSum=a=>sum(a.map(c=>c.n)),held=(i=d.r===2?d.driver:null)=>d.cash.filter(c=>!c.received&&(i===null||trip(c.run).driver===i))
 function cashLog(a){
- return a.map(c=>'<div class="box"><div class="flex"><b class="grow">'+shops[c.shop]+'</b><b>'+rub(c.n)+'</b></div><small>'+titleOf(trip(c.run))+' · № '+c.order+' · '+clock(c.at)+'</small>'+esc(c.reason)+(c.note?'<p>'+esc(c.note)+'</p>':'')+'<small class="'+(c.received?'done':'')+'">'+(c.received?'Принято на складе · '+clock(c.received):c.sent?'Ожидает подтверждения':'У водителя')+'</small></div>').join('')
+ return a.map(c=>'<div class="box"><div class="flex"><b class="grow">'+shops[c.shop]+'</b><b>'+rub(c.n)+'</b></div><small>'+titleOf(trip(c.run))+' · № '+c.order+' · '+clock(c.at)+'</small>'+esc(c.reason)+(c.note?'<p>'+esc(c.note)+'</p>':'')+'<small class="'+(c.received?'done':'')+'">'+(c.received?'Сдача подтверждена · '+clock(c.received):c.sent?'Ожидает подтверждения':'У водителя')+'</small></div>').join('')
 }
-function cashPanel(receiver=false,i=d.driver){
- const a=held(i),ready=a.filter(c=>receiver?c.sent:!c.sent)
- if(receiver&&!a.length)return ''
- return '<h2>'+(receiver?'У водителя · '+person(d.drivers,i):'Деньги на руках')+' · '+rub(cashSum(a))+'</h2>'+cashLog(a)+
- (ready.length?button((receiver?'Подтвердить получение':'Сдать деньги')+' · '+rub(cashSum(ready)),'handoff('+i+')'):'')+
- (!receiver&&a.length?'<p>Сумма останется на руках до подтверждения заведующим складом.</p>':'')
-}
-function handoff(i=d.driver){
- if(![1,2].includes(d.r))return
- const receive=d.r===1,a=held(i).filter(c=>receive?c.sent:!c.sent)
- if(!a.length||!confirm((receive?'Подтвердить получение ':'Передать на подтверждение складу ')+rub(cashSum(a))+'?'))return
- a.forEach(c=>c[receive?'received':'sent']=stamp());log((receive?'Склад принял от водителя · ':'Водитель сдаёт · ')+d.drivers[i].name+' · '+rub(cashSum(a)));render(true)
-}
-function takeCash(id){
- const o=current(),t=trip(id),n=Number($('#amount').value),reason=$('#purpose').value
- if(d.r!==2||running()!==t||!t.ids.includes(o.id)||![2,3,4].includes(o.s))return
- if(!Number.isSafeInteger(n)||n<=0)return alert('Укажите целую сумму в рублях')
- if(reason==='За этот заказ'&&n+cashSum(d.cash.filter(c=>c.order===o.id&&c.reason===reason))>total(o))return alert('Сумма превышает остаток по заказу')
- if(reason==='Старый долг'&&n>d.debt[o.i])return alert('Сумма превышает долг магазина')
- if(!confirm(shops[o.i]+' · '+reason+' · '+rub(n)+' — деньги получены?'))return
- if(reason==='Старый долг')d.debt[o.i]-=n
- d.cash.unshift({at:stamp(),order:o.id,shop:o.i,run:id,n,reason,note:$('#memo').value.trim().slice(0,160)})
- o.events.unshift(time()+' · Водитель принял '+rub(n)+' · '+reason);closePanel();render()
-}
-function cashFields(t){return '<label>Сумма, ₽<input id="amount" type="number" min="1" inputmode="numeric"></label><label>Назначение<select id="purpose"><option>За этот заказ</option><option>Старый долг</option><option>Другое</option></select></label><label>Комментарий<input id="memo" maxlength="160" placeholder="Необязательно"></label>'+button('Записать оплату','takeCash('+t.id+')')}
+function cashPanel(receiver=false){return receiver?'':Fin.wallet()}
 function runOrder(o){
  const t=trip(o.run)
  if(!t)return ''
@@ -1581,7 +1561,7 @@ function runOrder(o){
  if(running()!==t||d.r!==2)return html
  if(o.s===5)return html+button('Повторить выезд','advance(3)')
  if(o.s!==4)html+=button('Доставлено','advance(4)')
- html+=disclosure('Принять деньги',cashFields(t))
+ html+=secondary('Принять оплату','Fin.pay('+o.i+','+o.id+')')
  if(o.s!==4)html+=secondary('Не удалось доставить','openPanel(5)')
  return html
 }
@@ -1905,18 +1885,13 @@ function monthlyBonus(){
  h('Действующие ставки')+activeRates().map((rate,i)=>rate?wrap(esc(products[i].name)+' · '+rate+'%'):'').join(''))+
  h('Заказы с бонусом')+list(os.filter(o=>orderBonus(o)>0).slice(0,15))
 }
-function markDemoPaid(){
- const o=current()
- if(d.r!==3||o.s!==4||o.paid)return
- o.paid=true;log('Оплата подтверждена в демо',o);render()
-}
 function orderKPI(o){
  if(o.s===12)return ''
  if(![0,3].includes(d.r))return ''
  return wrap('<b>'+ (confirmed(o)?'Подтверждённый бонус':o.s===5?'Возможный бонус при повторной доставке':'Ожидаемый бонус')+' · '+rub(orderBonus(o))+'</b>'+
  '<small>Отгружено за вычетом возвратов '+rub(saleValue(o))+'</small>'+
  (sum(o.returned||[])?'<small>Возвращено '+sum(o.returned)+' шт.</small>':'')+
- (d.r===3&&o.s===4?(o.paid?'<p>Оплата подтверждена</p>':secondary('Подтвердить оплату в демо','markDemoPaid()')):''))
+ (d.r===3&&o.s===4?(o.paid?'<p>Оплата подтверждена</p>':'<p>Ожидается оплата</p>'):''))
 }
 
 
@@ -2174,10 +2149,10 @@ function render(top=false){
  if(themeTag)themeTag.content=d.dark?'#101012':'#f7f7f9'
  const r=d.r
  document.documentElement.dataset.role=String(r)
- const pages=r>=4?[Stock.purchases,Stock.list,Stock.history,settings,Stock.overview]:[[repStores,route,ordersPage,monthlyBonus,repProfile],[workHome,orderSelect,runs,people,workProfile,settings,morePage,Stock.list,Stock.purchases,Stock.history],[driver,tripHistory,driverProfile,settings],[manager,teamPage,leadStores,leadOrders,leadTrips,monthlyBonus,settings,morePage,leadAllOrders]][r]
+ const pages=r>=5?[Stock.purchases,Stock.list,Stock.history,settings,Fin.home,Fin.money,Fin.clients,r===5?Fin.report:Fin.costs,Stock.overview,Fin.costs]:r>=4?[Stock.purchases,Stock.list,Stock.history,settings,Stock.overview]:[[repStores,route,ordersPage,monthlyBonus,repProfile],[workHome,orderSelect,runs,people,workProfile,settings,morePage,Stock.list,Stock.purchases,Stock.history],[driver,tripHistory,driverProfile,settings],[manager,teamPage,leadStores,leadOrders,leadTrips,monthlyBonus,settings,morePage,leadAllOrders]][r]
  const content=detail?button(icon('ArrowLeft')+' Назад','back()','wl-back')+[null,shop,order,compose,()=>tripView(trip(runId)),tripForm,()=>orderSelect(trip(runId)),agentPage,demoStory][detail]():pages[tab]()
- const activeTab=r>=4&&tab===2?3:r===1&&tab>7?0:r===0&&repSubview==='day'?0:r===0&&tab===3?4:r===3&&[2,4,5,7].includes(tab)?6:r===1&&[3,4,6].includes(tab)?5:r===2&&tab===2?3:tab
- const crumb=r>=4&&tab===2?button(icon('ArrowLeft')+' Обзор','go(4)','wl-back'):r===1&&tab>7?button(icon('ArrowLeft')+' Склад','go(0)','wl-back'):!detail&&((r===3&&[2,4,5].includes(tab))||(r===1&&[3,4].includes(tab)))?button(icon('ArrowLeft')+' Профиль','go('+activeTab+')','wl-back'):''
+ const activeTab=r>=5&&[0,1,2,8,9].includes(tab)?4:r>=4&&tab===2?3:r===1&&tab>7?0:r===0&&repSubview==='day'?0:r===0&&tab===3?4:r===3&&[2,4,5,7].includes(tab)?6:r===1&&[3,4,6].includes(tab)?5:r===2&&tab===2?3:tab
+ const crumb=r>=5&&[0,1,2,8,9].includes(tab)?button(icon("ArrowLeft")+" Обзор","go(4)","wl-back"):r>=4&&tab===2?button(icon('ArrowLeft')+' Обзор','go(4)','wl-back'):r===1&&tab>7?button(icon('ArrowLeft')+' Склад','go(0)','wl-back'):!detail&&((r===3&&[2,4,5].includes(tab))||(r===1&&[3,4].includes(tab)))?button(icon('ArrowLeft')+' Профиль','go('+activeTab+')','wl-back'):''
  const header='<header><strong class="grow wl-header-brand"><img class="wl-emblem" src="./team-wl-192.png?v=wl-20261217" alt="" width="32" height="32"><span class="wl-word"><em>W</em>ork<em>L</em>ine</span></strong><span class="badge">Демо</span>'+'<span class="role-button">'+roles[r]+'</span>'+'</header>'
  const body=crumb+
  '<div class="screen">'+content+'</div>'
@@ -2314,10 +2289,11 @@ panel.addEventListener('pointerup',event=>{
 })
 panel.addEventListener('pointercancel',()=>{dragStart=null;panel.style.transform=''})
 
-roles.push('Закупщик','Владелец')
-names.push('Камиль Магомедов','Али Алиев')
-icons.push('Package','ShieldCheck')
-for(let i=0;i<2;i++)navItems.push([[4,'Обзор','House'],[0,'Закупки','Truck'],[1,'Товары','Boxes'],[3,'Профиль','UserRound']])
+roles.push('Закупщик','Владелец','Бухгалтер')
+names.push('Камиль Магомедов','Али Алиев','Патимат Алиева')
+icons.push('Package','ShieldCheck','Coins')
+for(let i=0;i<1;i++)navItems.push([[4,'Обзор','House'],[0,'Закупки','Truck'],[1,'Товары','Boxes'],[3,'Профиль','UserRound']])
+for(let r=5;r<=6;r++)navItems.push([[4,'Обзор','House'],[5,'Деньги','Coins'],[6,'Расчёты','Store'],[7,r===5?'Отчёты':'Расходы','ClipboardList'],[3,'Профиль','UserRound']])
 loadDemo()
 if('serviceWorker' in navigator){
  navigator.serviceWorker.register('./team-sw.js?v=ios4',{scope:'./team.html',updateViaCache:'none'}).catch(console.warn)
