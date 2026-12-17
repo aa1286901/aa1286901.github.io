@@ -263,7 +263,7 @@ document.addEventListener('click',async e=>{
  if(!b)return
  const a=b.dataset.a,id=+b.dataset.id,p=find(id)
  switch(a){
- case 'team':location.href='team.html?v=767#roles';break
+ case 'team':location.href='team.html?v=62004a76#roles';break
  case 'close':dialog.close();break
  case 'back':back();break
  case 'theme':mode=mode==='light'?'dark':'light';write('theme',mode);render();break
