@@ -51,7 +51,7 @@ document.addEventListener('submit',async e=>{
  finally{f.querySelector('button').disabled=false}
 })
 const esc=escapeHTML, icon=n=>'<svg aria-hidden="true" viewBox="0 0 24 24">'+symbols[n]+'</svg>'
-const logo='<div class="logo"><b>W</b>orkLine<small>Профессиональный инструмент</small></div>'
+const logo='<div class="logo"><img class="wl-emblem" src="./team-wl-192.png?v=wl-20261217" alt="" width="32" height="32"><span class="wl-logo-copy"><b>W</b>ork<b>L</b>ine<small>Профессиональный инструмент</small></span></div>'
 const art=n=>'<span class="art" style="background-position:'+n%3*50+'% '+Math.floor(n/3)*50+'%"></span>'
 const btn=(a,html,cls='',id='',label='')=>`<button type="button" class="${cls}" data-a="${a}" data-id="${id}" ${label?'aria-label="'+label+'"':''}>${html}</button>`
 const ib=(a,i,label,id='',cls='')=>btn(a,icon(i),'square '+cls,id,label)

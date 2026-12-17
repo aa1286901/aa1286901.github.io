@@ -334,3 +334,5 @@ body {
   margin-top: 4px;
   font-weight: 500;
 }
+
+.logo{display:flex;align-items:center;gap:8px}.logo .wl-emblem{width:32px;height:32px;object-fit:contain;border-radius:7px;background:#17191b}.logo .red{color:#e52b30}

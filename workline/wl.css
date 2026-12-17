@@ -145,3 +145,6 @@ nav{border:1px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -4px 2
 .tile>span:not(.art){hyphens:auto}
 .large .art{width:min(100%,35svh,78vw);height:auto}
 @media(min-width:740px) and (max-width:950px){.welcome footer{width:44vw;font-size:14px}.enter{padding:14px}}
+
+/* Approved WorkLine emblem */
+.logo{display:flex;align-items:center;gap:8px}.logo .wl-emblem{display:block;width:1.28em;height:1.28em;border-radius:22%;flex:none;object-fit:contain;background:#17191b}.logo .wl-logo-copy{min-width:0;white-space:nowrap}.logo b{color:#e52b30}.logo small{white-space:normal}.welcome .logo{flex-direction:column;gap:7px;font-size:min(11vw,6svh)}.welcome .logo .wl-emblem{width:1.6em;height:1.6em}@media(min-width:740px){.welcome .logo{flex-direction:row;font-size:min(5vw,68px)}}
