@@ -470,5 +470,16 @@ function age(i){
  for(const [at,n] of events.sort((a,b)=>a[0]-b[0])){if(at>=ago(29))peak=Math.max(net,peak);net+=n}
  return [...a,paid.length?Math.round(sum(paid)/paid.length)+' дн.':'—',Math.max(peak,net)/100]
 }
-return {shipmentPayments,supplierPayments,age,term:()=>days,advanceBalance:i=>credit(i)/100,init,sync,refundCustomer,overdue:i=>late(i)/100,filter,printAct,changePeriod,rank,breakdown,cashflow,homeSheet,pickClient,stock,openCosts,hasPayment,providers,vendor,buyDoc,payVendor,expense,undoExpense,payroll,salary,shopInfo,client,statement,pay,collect,detail,decide,reverse,allocate,wallet,submit,hand,resolve,createAcc,accountView,transfer,entry,setTerm,clients,money,home,shortcuts,report,costs}
+const roadPaid=id=>expenses.find(x=>x.runId===id&&!x.void)
+function roadPost(id,value,save){
+ if(!office()||roadPaid(id)||!trip(id)?.end||value!==Road.calc(trip(id)).cost)return
+ const n=c(value),title='Доставка по магазинам',note='Рейс № '+id
+ if(!save)return sheet(note,wrap('<b>'+fmt(n)+'</b><p>Топливо и прочие расходы вместе. Проверьте, что их не учли отдельно.</p>')+select()+button('Провести','Road.post('+id+',true)'))
+ const from=+val('acc')
+ if(!n||!account(from)||balance(from)<n)return alert('Недостаточно средств')
+ if(!confirm(note+' · списать '+fmt(n)+'?'))return
+ const e=add(title+' · '+note,n,from,null,{category:title})
+ expenses.unshift({title,n,at:stamp(),note,entry:e.id,runId:id});done('Расход проведён')
+}
+return {roadPaid,roadPost,shipmentPayments,supplierPayments,age,term:()=>days,advanceBalance:i=>credit(i)/100,init,sync,refundCustomer,overdue:i=>late(i)/100,filter,printAct,changePeriod,rank,breakdown,cashflow,homeSheet,pickClient,stock,openCosts,hasPayment,providers,vendor,buyDoc,payVendor,expense,undoExpense,payroll,salary,shopInfo,client,statement,pay,collect,detail,decide,reverse,allocate,wallet,submit,hand,resolve,createAcc,accountView,transfer,entry,setTerm,clients,money,home,shortcuts,report,costs}
 })()

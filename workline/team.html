@@ -557,7 +557,7 @@ html[data-role="1"] nav button span,html[data-role="3"] nav button span{font-siz
 html[data-role="5"] nav button span,html[data-role="6"] nav button span{font-size:clamp(9px,2.65vw,11px);white-space:nowrap;letter-spacing:-.25px}
 .crm .crm-pair{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}.crm-pair b{text-align:right}.crm progress{width:100%;accent-color:var(--red)}.crm :is(img,video){max-width:100%;border-radius:16px}.crm .box{overflow-wrap:anywhere}.crm a{color:var(--red)}.crm [hidden]{display:none!important}.crm select{max-width:100%}.crm label{display:block;margin:10px 0}
 </style><link rel="stylesheet" href="./team-ui.css?v=crm38b">
-<body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script src="./inventory.js?v=docs1"></script><script src="./finance.js?v=docs1"></script><script src="./crm.js?v=crm38b"></script><script>
+<body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script src="./inventory.js?v=docs1"></script><script src="./finance.js?v=road41"></script><script src="./crm.js?v=crm38b"></script><script src="./logistics.js?v=road41"></script><script>
 symbols.ChevronDown='<path d="m6 9 6 6 6-6"/>'
 symbols.X='<path d="M6 6l12 12M6 18 18 6"/>'
 symbols.Team='<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2M16 3a4 4 0 0 1 0 8m2 3a6 6 0 0 1 4 6v1"/>'
@@ -592,7 +592,7 @@ async function loadDemo(){
   addr=stops.map(point=>point[0])
   d=snapshot.data
   refreshDemo()
-  Stock.init();Fin.init();CRM.seed();CRM.remind()
+  Stock.init();Fin.init();Road.init();CRM.seed();CRM.remind()
   d.dark=document.documentElement.classList?.contains('dark')||document.documentElement.className==='dark'
   welcome()
  }catch(error){
@@ -600,7 +600,7 @@ async function loadDemo(){
   welcome('Не удалось загрузить базу. Проверьте подключение к интернету.',true)
  }finally{clearTimeout(timer)}
 }
-function logout(){
+function logout(){Road.stop();
  signedIn=false
  cart=[]
  clearUI()
@@ -1022,7 +1022,7 @@ function tripSwipe(t,face){
   if(t.end)return swRow(face,swMain('Отчёт',show,'ClipboardList'),swAction('Платежи','tripMoney('+id+')','Coins'))
   const pts=t.route.filter(i=>pending(t).some(o=>o.i===i))
   const next=swMain('Открыть',show,'Truck')
-  return swRow(face,next,swMap(pts))
+  return swRow(face,next,swMap(pts)+swAction('Загрузка','Road.report('+id+')','Truck','sw-change'))
  }
  if(d.r!==1||t.end)return face
  if(t.phase==='open')return swRow(face,swMain('Добавить заказы','clearUI();runId='+id+';detail=6;render(true)','Package'),t.ids.length?swAction('Порядок погрузки','loadSheet('+id+')','ClipboardList'):swAction('Удалить','dropRun('+id+')','X','sw-remove'))
@@ -1440,12 +1440,14 @@ function order(){
  (d.r===2?'':cashLog(d.cash.filter(c=>c.order===o.id)))+
  ([1,3].includes(d.r)&&t?secondary('Открыть рейс','showTrip('+t.id+')'):'')+
  ((d.r===3||d.r===0&&ownerOf(o.i)===d.rep)?secondary('Карточка магазина','openItem(1,'+o.i+')'):'')+
- (o.mode!=null?wrap(['Оплата при получении','Предоплата','Отсрочка · '+o.creditDays+' дн.'][o.mode]+(o.paid?' · оплачено':'')):'')+CRM.orderLink(o)+secondary(d.r===2?'Детали доставки':'История заказа','openPanel(2)')
+ Road.evidence(o)+(o.mode!=null?wrap(['Оплата при получении','Предоплата','Отсрочка · '+o.creditDays+' дн.'][o.mode]+(o.paid?' · оплачено':'')):'')+CRM.orderLink(o)+secondary(d.r===2?'Детали доставки':'История заказа','openPanel(2)')
 }
 function advance(s){
  const o=current(),t=running()
  if(d.r!==2||!t?.ids.includes(o.id)||!(o.s===5?s===3:[2,3].includes(o.s)&&[4,5].includes(s)))return
  if(s===4&&[0,1].includes(o.mode)&&!o.paid)return alert('Сначала подтвердите оплату при получении')
+ if(s===4&&!o.proof)return Road.proof()
+ if(s===5)o.failure=$('#failure').value
  if(s===3&&t.arrivals)delete t.arrivals[o.i]
  o.s=s;Fin.sync(o);log(states[s]+(s===5?' · '+$('#failure').value:''),o)
  if(s===5)closePanel()
@@ -1469,6 +1471,7 @@ function seal(id){
 function sendTrip(id){
  const t=trip(id)
  if(d.r!==1||t.phase!=='ready'||routeEdit!==null||cargo(t).some(o=>o.s!==10))return
+ if(Road.load(t).full)return alert("Перегруз. Проверьте вес, объём и число ящиков в логистике рейса.")
  const why=CRM.gate(cargo(t));if(why)return alert(why)
  if(!confirm('Выдать '+titleOf(t)+' водителю '+t.who+'?'))return
  t.plan=t.route.slice();t.phase='sent'
@@ -1498,7 +1501,7 @@ function routePanel(t){
  const pts=editing?draft:t.route.filter(i=>t.phase==='ready'||pending(t).some(o=>o.i===i))
  if(!pts.length)return ''
  const can=d.r===1&&t.phase==='ready'||d.r===2&&!t.end
- return (editing?wrap('<b>Порядок доставки</b><small>Перетащите строку или нажмите стрелку</small>'+draft.map((i,j)=>'<div class="flex picker" draggable="true" ondragstart="event.dataTransfer.setData(\'text/plain\',\''+j+'\')" ondragover="event.preventDefault()" ondrop="event.preventDefault();shiftStop(Number(event.dataTransfer.getData(\'text/plain\')),'+j+')"><span class="grow">'+(j+1)+'. '+shops[i]+'</span>'+button('↑','shiftStop('+j+','+(j-1)+')','square')+button('↓','shiftStop('+j+','+(j+1)+')','square')+'</div>').join('')+button('Сохранить порядок','saveRoute('+id+')')+secondary('Отмена','routeEdit=null;render()')):'')+
+ return (editing?wrap(secondary('Сократить маршрут','Road.optimize('+id+')')+'<b>Порядок доставки</b><small>Перетащите строку или нажмите стрелку</small>'+draft.map((i,j)=>'<div class="flex picker" draggable="true" ondragstart="event.dataTransfer.setData(\'text/plain\',\''+j+'\')" ondragover="event.preventDefault()" ondrop="event.preventDefault();shiftStop(Number(event.dataTransfer.getData(\'text/plain\')),'+j+')"><span class="grow">'+(j+1)+'. '+shops[i]+'</span>'+button('↑','shiftStop('+j+','+(j-1)+')','square')+button('↓','shiftStop('+j+','+(j+1)+')','square')+'</div>').join('')+button('Сохранить порядок','saveRoute('+id+')')+secondary('Отмена','routeEdit=null;render()')):'')+
  (pts.every(i=>addr[i])?'<a class="btn alt" href="'+directions(pts)+'" target="_blank" rel="noopener noreferrer">'+icon('MapPin')+' Маршрут в Яндекс Картах</a>':'<small>У этого демомаршрута есть точки без координат</small>')+
  (can&&!editing&&pts.length>1?secondary('Изменить порядок','editRoute('+id+')'):'')+
  (d.r===2&&!editing&&pts.join()!==t.plan.filter(i=>pts.includes(i)).join()?secondary('Вернуть маршрут завсклада','saveRoute('+id+',true)'):'')
@@ -1514,7 +1517,7 @@ function tripView(t){
  const nextPoint=driver&&t===running()?t.route.find(i=>left.some(o=>o.i===i)):null
  const nextOrder=nextPoint==null?null:left.find(o=>o.i===nextPoint)
  const nextAction=nextOrder?focusCard(titleOf(t)+' · Следующая точка',shops[nextPoint],addr[nextPoint]+' · '+boxes(left.filter(o=>o.i===nextPoint))+' ящ.','Открыть заказ № '+nextOrder.id,'runId='+id+';openItem(2,'+nextOrder.id+')'):''
- let html=nextAction+(nextOrder?mapLink(nextPoint):'')+hero(titleOf(t)+' · '+phase(t),esc(t.name),[unique(a).length,'Магазинов'],[boxes(a),'Ящиков'])+
+ let html=Road.tile(t)+nextAction+(nextOrder?mapLink(nextPoint):'')+hero(titleOf(t)+' · '+phase(t),esc(t.name),[unique(a).length,'Магазинов'],[boxes(a),'Ящиков'])+
  wrap('<b>'+esc(t.truck)+'</b><p>'+esc(t.who)+' · '+dateLabel(t.date)+(t.start?' · Выезд '+clock(t.start):'')+(t.end?' · Финиш '+clock(t.end):'')+'</p><b>'+a.length+' зак. · '+sum(a.map(o=>sum(o.q)))+' шт. · '+rub(sum(a.map(total)))+'</b>'+
  (open?'<p>Загружено: '+loaded.length+' из '+a.length+' · '+unique(loaded).length+' точ. · '+rub(sum(loaded.map(total)))+'</p>':ready?'<p>Проверьте обратный порядок погрузки перед выдачей</p>':'<progress max="'+a.length+'" value="'+(a.length-left.length)+'"></progress><p>Доставлено: '+a.filter(o=>o.s===4).length+' · Недоставка: '+fail.length+' · Осталось: '+boxes(left)+' ящ.</p>'))
  if(open){
@@ -1609,7 +1612,7 @@ function finish(id){
  if(!t||d.r!==2||running()!==t||pending(t).length)return
  const missed=boxes(cargo(t).filter(o=>o.s===5))
  if(!confirm('Завершить рейс?'+(missed?' Вернуть на склад ящиков: '+missed:' Работа по точкам закончена.')))return
- t.end=stamp();t.archive=structuredClone(cargo(t));log(titleOf(t)+' · завершён');tab=1;historyDay='';showTrip(id)
+ Road.stop();t.end=stamp();t.archive=structuredClone(cargo(t));log(titleOf(t)+' · завершён');tab=1;historyDay='';showTrip(id)
 }
 function driver(){
  const current=running()
@@ -2191,7 +2194,7 @@ function render(top=false){
  const crumb=r>=5&&[0,1,2,8,9].includes(tab)?button(icon("ArrowLeft")+" Обзор","go(4)","wl-back"):r>=4&&tab===2?button(icon('ArrowLeft')+' Обзор','go(4)','wl-back'):r===1&&tab>7?button(icon('ArrowLeft')+' Склад','go(0)','wl-back'):!detail&&((r===3&&[2,4,5].includes(tab))||(r===1&&[3,4].includes(tab)))?button(icon('ArrowLeft')+' Профиль','go('+activeTab+')','wl-back'):''
  const header='<header><strong class="grow wl-header-brand"><img class="wl-emblem" src="./team-wl-192.png?v=wl-20261217" alt="" width="32" height="32"><span class="wl-word"><em>W</em>ork<em>L</em>ine</span></strong><span class="badge">Демо</span>'+'<span class="role-button">'+roles[r]+'</span>'+'</header>'
  const body=crumb+
- '<div class="screen">'+(!detail&&tab===(r===0?1:r>=4?4:0)?CRM.shortcut():'')+content+'</div>'
+ '<div class="screen">'+(!detail&&tab===(r===0?1:r>=4?4:0)?CRM.shortcut()+([1,2,3,5,6].includes(r)?row('Truck','Логистика','Рейсы и доставка','Road.journal()'):''):'')+content+'</div>'
  const nav='<nav aria-label="Разделы">'+navItems[r].map(([n,label,glyph])=>button(icon(glyph)+'<span>'+label+'</span>','switchTab('+n+')',activeTab===n?'active':'').replace('<button','<button'+(activeTab===n?' aria-current="page"':''))).join('')+'</nav>'
  bindSwipeScroll(body.includes('sw-order'))
  displayScreen(header,body,nav,activeTab,top)
