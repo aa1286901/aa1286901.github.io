@@ -231,6 +231,11 @@ function cancel(id){
  const v=record('Отмена','Заказ № '+id);if(!o.s)o.q.forEach((n,i)=>{if(n)move(i,0,'Отмена № '+id,-n,v)})
  o.s=12;log('Заказ отменён · '+names[1],o);done('Заказ отменён')
 }
+function customerReturn(o,i,n){
+ const v=record('Возврат покупателя','Заказ № '+o.id)
+ v.source=journal.find(x=>x.id===o.outbound)
+ move(i,n,'Возврат · № '+o.id,0,v,fifo(o,i)??(price(i)*.57))
+}
 function ship(o,sign){
  const v=record(sign<0?'Отгрузка':'Возврат с рейса','Заказ № '+o.id)
  if(sign>0)v.source=journal.find(x=>x.id===o.outbound)
@@ -545,5 +550,5 @@ function supplierBills(){
 function inventoryValue(){return Math.round(sum(lots.flat().map(x=>x.cost*x.n))*100)}
 function fifo(o,i){return journal.find(v=>v.id===o.outbound)?.lines.find(l=>l.i===i)?.cost??null}
 function writeoffs(start){return journal.filter(v=>v.time>=start&&v.adjust).map(v=>({id:v.id,at:v.time,n:Math.round(-sum(v.lines.map(e=>e.n*e.cost))*100)}))}
-return {supplierBills,inventoryValue,fifo,writeoffs,showBuys,blankReceipt,splitLine,rop,overview,boost,reports,suggest,prices,quick,copyBuy,assemble,timeline,stage,trace,fix,refund,allocate,take,tally,scan,pauseCount,finishCount,filterRows,batch,step,addBatch,recipe,saveRecipe,init,home,list,history,purchases,open,item,events,min,count,hint,post,kit,create,terms,termsSave,edit,delta,saveLine,remove,send,receive,accept,approve,reserve,cancel,ship,free,newItem,addItem}
+return {customerReturn,supplierBills,inventoryValue,fifo,writeoffs,showBuys,blankReceipt,splitLine,rop,overview,boost,reports,suggest,prices,quick,copyBuy,assemble,timeline,stage,trace,fix,refund,allocate,take,tally,scan,pauseCount,finishCount,filterRows,batch,step,addBatch,recipe,saveRecipe,init,home,list,history,purchases,open,item,events,min,count,hint,post,kit,create,terms,termsSave,edit,delta,saveLine,remove,send,receive,accept,approve,reserve,cancel,ship,free,newItem,addItem}
 })()

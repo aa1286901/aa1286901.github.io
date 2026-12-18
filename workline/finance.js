@@ -21,7 +21,7 @@ const select=(id='acc',kind='',v=0)=>selectBox(id,'Счёт',accounts.filter(x=>
 const add=(title,n,from,to,extra={})=>{if(!Number.isSafeInteger(n)||n<0||from===to)throw Error('invalid entry')
  const e={id:++seq,title,n,from,to,at:stamp(),author:who(),...extra};book.unshift(e);return e}
 const billName=b=>b.o?'№ '+b.o.id:'Входящий долг'
-const due=b=>new Date(b.at).setHours(0,0,0,0)+(terms[b.i]??days)*864e5
+const due=b=>new Date(b.at).setHours(0,0,0,0)+(b.o?.creditDays??terms[b.i]??days)*864e5
 const outstanding=i=>bills.filter(b=>b.i===i&&b.left>0)
 const late=i=>sum(outstanding(i).filter(b=>due(b)<today()).map(b=>b.left))
 const payments=i=>pays.filter(p=>p.i===i&&p.status==='ok')
@@ -29,7 +29,7 @@ const credit=i=>sum(payments(i).map(p=>p.rest))
 function settle(i){
  const list=bills.filter(b=>b.i===i).sort((a,b)=>a.at-b.at||a.id-b.id),a=payments(i).reverse()
  for(const b of list)b.left=b.n
- for(const p of a){p.rest=p.n;p.parts={}}
+ for(const p of a){p.rest=p.n-(p.refunded||0);p.parts={}}
  function use(p,b,n){const k=Math.min(b.left,p.rest,n);if(k){b.left-=k;p.rest-=k;p.parts[b.id]=(p.parts[b.id]||0)+k}}
  for(const p of a)if(p.manual)for(const b of list)use(p,b,p.manual[b.id]||0)
  for(const p of a)for(const b of list)use(p,b,p.rest)
@@ -38,6 +38,7 @@ function settle(i){
 }
 function sync(o){
  const old=bills.find(b=>b.o===o)
+ if(shipped(o)&&old)old.n=c(saleValue(o))
  if(shipped(o)&&!old)bills.push({id:++seq,i:o.i,o,n:c(saleValue(o)),at:o.shipDate||stamp()})
  if(!shipped(o)&&old){bills.splice(bills.indexOf(old),1);o.paid=false}
  settle(o.i)
@@ -76,15 +77,34 @@ function shopInfo(i){
 function client(i){
  const list=bills.filter(b=>b.i===i).sort((a,b)=>b.at-a.at)
  sheet(esc(shops[i]),summary(i)+(office()||d.r===0?act('Принять оплату','pay('+i+')'):'')+
- (office()?act('Условия оплаты','setTerm('+i+')',true)+act('Акт сверки','statement('+i+')',true):'')+
+ CRM.card(i)+(office()?act('Условия оплаты','setTerm('+i+')',true)+act('Акт сверки','statement('+i+')',true):'')+
  h('Накладные')+(list.map(b=>wrap(box(billName(b)+' · '+dateLabel(b.at),fmt(b.n))+box(b.left?'До '+dateLabel(due(b)):'Оплачено',fmt(b.left)))).join('')||'<p>Пока нет накладных</p>')+
  h('Платежи')+pays.filter(p=>p.i===i).map(p=>payRow(p)).join(''))
 }
 function statement(i){
  if(!office())return
  let net=0
- const a=[...bills.filter(b=>b.i===i).map(b=>({at:b.at,n:b.n,t:billName(b)})),...payments(i).map(p=>({at:p.at,n:-p.n,t:'Платёж № '+p.id}))].sort((a,b)=>a.at-b.at)
+ const a=[...bills.filter(b=>b.i===i).map(b=>({at:b.at,n:b.n,t:billName(b)})),...payments(i).map(p=>({at:p.at,n:-p.n,t:'Платёж № '+p.id})),...book.filter(e=>e.i===i&&e.customerRefund).map(e=>({at:e.at,n:e.n,t:e.title}))].sort((a,b)=>a.at-b.at)
  sheet('Акт сверки','<div class="fin-statement">'+esc(shops[i])+a.map(x=>{net+=x.n;return wrap(box(x.t+' · '+dateLabel(x.at),fmt(x.n))+box('Сальдо',fmt(net)))}).join('')+box('Итого',fmt(net))+'</div>'+act('Печать или PDF','printAct()')+act('Назад','client('+i+')',true))
+}
+function refundCustomer(i,id,save=false){
+ if(!office())return
+ const x=CRM.profile(i).cases.find(x=>x.id===id&&x.kind==='return'&&x.state==='done')
+ const o=x&&byId(x.order)
+ if(!o||o.i!==i)return
+ const max=Math.min(c(x.qty*orderPrice(o,x.sku))-(x.refunded||0),credit(i))
+ if(max<=0)return alert('У клиента нет доступного аванса для возврата по этой накладной')
+ if(!save)return sheet('Возврат денег · № '+o.id,box('Доступно к возврату',fmt(max))+select()+field('refAmt','Сумма, ₽',max/100)+act('Оформить расход','refundCustomer('+i+','+id+',true)'))
+ const n=amount('refAmt'),from=+val('acc')
+ if(!(n>0&&n<=max)||!account(from)||balance(from)<n)return alert('Проверьте сумму аванса и остаток счёта')
+ if(!confirm('Списать '+fmt(n)+' со счёта «'+label(from)+'»?'))return
+ let left=n
+ for(const p of payments(i)){const part=Math.min(p.rest,left);p.refunded=(p.refunded||0)+part;left-=part;if(!left)break}
+ add('Возврат покупателю · № '+o.id,n,from,null,{i,customerRefund:id})
+ x.refunded=(x.refunded||0)+n
+ settle(i)
+ log('Возврат денег · '+fmt(n),o)
+ return CRM.caseView(i,id)
 }
 function setTerm(i,save=false){
  if(!office())return
@@ -152,13 +172,13 @@ function allocate(id,save=false){
  const locked=sum(payments(p.i).filter(x=>x!==p).map(x=>x.manual?.[b.id]||0))
  if(!(n>=0&&n<=b.n-locked))return alert('Проверьте сумму по '+billName(b)+'. Другие ручные зачёты сохраняются')
  manual[b.id]=n}
- if(sum(Object.values(manual))>p.n)return alert('Сумма превышает платёж')
+ if(sum(Object.values(manual))>p.n-(p.refunded||0))return alert('Сумма превышает платёж')
  p.audit??=[];p.audit.unshift(whenFin()+' · '+who()+' · было '+Object.entries(p.parts).map(([k,n])=>'№ '+(bills.find(b=>b.id===+k)?.o?.id||'нач.')+' '+fmt(n)).join(', '));p.manual=manual;settle(p.i);log('Перераспределён платёж № '+id+' · '+who());render();detail(id)
 }
 function reverse(id){
  const p=pays.find(x=>x.id===id)
  if(!office()||p?.status!=='ok')return
- if(p.bag||balance(p.to)<p.n)return alert('Сумма уже передана или недостаточно средств. Сверьте сдачу с владельцем.')
+ if(p.refunded||p.bag||balance(p.to)<p.n)return alert('Сумма уже передана или недостаточно средств. Сверьте сдачу с владельцем.')
  const reason=prompt('Сторнировать '+fmt(p.n)+'? Укажите основание');if(!reason?.trim())return
  add('Сторно № '+id+' · '+reason,p.n,p.to,null,{i:p.i});p.status='void';p.reason=reason;d.cash=d.cash.filter(x=>x.pid!==id);settle(p.i);done('Платёж сторнирован')
 }
@@ -353,7 +373,7 @@ function model(){
  let cost=0,estimate=false
  o.q.forEach((n,i)=>{
  if(!n)return
- const units=netQuantity(o,i),fifo=Stock.fifo(o,i),base=c(units*(fifo??price(i)*.57)),revenue=c(units*price(i))
+ const units=netQuantity(o,i),fifo=Stock.fifo(o,i),base=c((n-(o.restocked?.[i]||0))*(fifo??price(i)*.57)),revenue=c(units*orderPrice(o,i))
  if(fifo==null)estimate=true
  cost+=base;lines.push({o,i,units,cost:base,revenue})
  })
@@ -418,5 +438,5 @@ function printAct(){
  window.addEventListener('afterprint',()=>paper.remove(),{once:true})
  window.print()
 }
-return {init,sync,filter,printAct,changePeriod,rank,breakdown,cashflow,homeSheet,pickClient,stock,openCosts,hasPayment,providers,vendor,buyDoc,payVendor,expense,undoExpense,payroll,salary,shopInfo,client,statement,pay,collect,detail,decide,reverse,allocate,wallet,submit,hand,resolve,createAcc,accountView,transfer,entry,setTerm,clients,money,home,shortcuts,report,costs}
+return {init,sync,refundCustomer,overdue:i=>late(i)/100,filter,printAct,changePeriod,rank,breakdown,cashflow,homeSheet,pickClient,stock,openCosts,hasPayment,providers,vendor,buyDoc,payVendor,expense,undoExpense,payroll,salary,shopInfo,client,statement,pay,collect,detail,decide,reverse,allocate,wallet,submit,hand,resolve,createAcc,accountView,transfer,entry,setTerm,clients,money,home,shortcuts,report,costs}
 })()
