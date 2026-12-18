@@ -21,7 +21,7 @@ const select=(id='acc',kind='',v=0)=>selectBox(id,'Счёт',accounts.filter(x=>
 const add=(title,n,from,to,extra={})=>{if(!Number.isSafeInteger(n)||n<0||from===to)throw Error('invalid entry')
  const e={id:++seq,title,n,from,to,at:stamp(),author:who(),...extra};book.unshift(e);return e}
 const billName=b=>b.o?'№ '+b.o.id:'Входящий долг'
-const due=b=>new Date(b.at).setHours(0,0,0,0)+(b.o?.creditDays??terms[b.i]??days)*864e5
+const due=b=>new Date(b.at).setHours(0,0,0,0)+(b.o?.creditDays??b.term??14)*864e5
 const outstanding=i=>bills.filter(b=>b.i===i&&b.left>0)
 const late=i=>sum(outstanding(i).filter(b=>due(b)<today()).map(b=>b.left))
 const payments=i=>pays.filter(p=>p.i===i&&p.status==='ok')
@@ -69,7 +69,7 @@ function init(){
 }
 function summary(i){
  const a=outstanding(i),l=late(i),next=a.filter(b=>due(b)>=today()).sort((a,b)=>due(a)-due(b))[0]
- return wrap(box('Долг',rub(d.debt[i]))+box('Аванс',fmt(credit(i)))+(l?box('Просрочено · '+Math.round((today()-Math.min(...a.map(due)))/864e5)+' дн.',fmt(l)):'')+(next?box('Ближайший платёж · '+dateLabel(due(next)),fmt(sum(a.filter(b=>due(b)===due(next)).map(b=>b.left)))):'')+box('Отсрочка',(terms[i]??days)+' дн.'))
+ return wrap(box('Долг',rub(d.debt[i]))+box('Аванс',fmt(credit(i)))+(l?box('Просрочено · '+Math.round((today()-Math.min(...a.map(due)))/864e5)+' дн.',fmt(l)):'')+(next?box('Ближайший платёж · '+dateLabel(due(next)),fmt(sum(a.filter(b=>due(b)===due(next)).map(b=>b.left)))):'')+box('Отсрочка',(CRM.profile(i).days)+' дн.'))
 }
 function shopInfo(i){
  return link('Coins','Взаиморасчёты',credit(i)?'Аванс '+fmt(credit(i)):late(i)?'Просрочено '+fmt(late(i)):'Накладные и платежи','client('+i+')')+(d.r===0?act('Принять оплату','pay('+i+')',true):'')
@@ -107,10 +107,11 @@ function refundCustomer(i,id,save=false){
  return CRM.caseView(i,id)
 }
 function setTerm(i,save=false){
+ if(i>=0)return CRM.edit(i)
  if(!office())return
- if(!save)return sheet('Отсрочка',field('term',i<0?'Общий срок, дней':'Дней · пусто для общего срока',i<0?days:terms[i]??'','numeric')+'<p>Применится и к открытым накладным.</p>'+act('Сохранить','setTerm('+i+',true)'))
+ if(!save)return sheet('Отсрочка',field('term',i<0?'Общий срок, дней':'Дней · пусто для общего срока',i<0?days:terms[i]??'','numeric')+'<p>Для новых клиентов. Срок действующих накладных сохраняется.</p>'+act('Сохранить','setTerm('+i+',true)'))
  if(i>=0&&!val('term'))delete terms[i]
- else{if(!/^\d{1,3}$/.test(val('term')))return alert('От 0 до 999 дней');if(i<0)days=+val('term');else terms[i]=+val('term')}
+ else{if(!/^\d{1,3}$/.test(val('term')))return alert('От 0 до 999 дней');if(i<0){const prev=days;days=+val('term');for(const p of Object.values(d.crm||{}))if(!p.customTerm&&p.days===prev)p.days=days}else terms[i]=+val('term')}
  done('Срок обновлён')
 }
 function clients(){
@@ -139,6 +140,7 @@ function collect(i,order=0){
 }
 function post(p){
  if(p.status!=='wait')return
+ const bill=bills.find(b=>b.o?.id===p.order&&b.i===p.i);if(bill)p.manual={[bill.id]:p.n}
  p.status='ok';p.checked=who();p.entry=add('Платёж № '+p.id,p.n,null,p.to,{payment:p.id,i:p.i}).id
  if(p.order&&p.to>=200)d.cash.unshift({at:p.at,shop:p.i,order:p.order,run:p.run,n:p.n/100,reason:'Наличные',note:p.note,pid:p.id})
  settle(p.i);log('Платёж № '+p.id+' · '+shops[p.i]+' · '+fmt(p.n))
@@ -438,5 +440,18 @@ function printAct(){
  window.addEventListener('afterprint',()=>paper.remove(),{once:true})
  window.print()
 }
-return {init,sync,refundCustomer,overdue:i=>late(i)/100,filter,printAct,changePeriod,rank,breakdown,cashflow,homeSheet,pickClient,stock,openCosts,hasPayment,providers,vendor,buyDoc,payVendor,expense,undoExpense,payroll,salary,shopInfo,client,statement,pay,collect,detail,decide,reverse,allocate,wallet,submit,hand,resolve,createAcc,accountView,transfer,entry,setTerm,clients,money,home,shortcuts,report,costs}
+function age(i){
+ const a=[0,0,0,0,0],paid=[],events=[]
+ for(const b of bills.filter(b=>b.i===i)){
+ const n=Math.round((today()-due(b))/864e5)
+ if(b.left){a[n<=0?0:n<=7?1:n<=30?2:3]+=b.left/100;if(n>0)a[4]++}
+ if(!b.left&&b.n){const dates=payments(i).filter(p=>p.parts?.[b.id]).map(p=>p.at);if(dates.length)paid.push(Math.max(0,Math.round((Math.max(...dates)-b.at)/864e5)))}
+ events.push([b.at,b.n])
+ }
+ for(const p of payments(i))events.push([p.at,-p.n+(p.refunded||0)])
+ let net=0,peak=0
+ for(const [at,n] of events.sort((a,b)=>a[0]-b[0])){if(at>=ago(29))peak=Math.max(net,peak);net+=n}
+ return [...a,paid.length?Math.round(sum(paid)/paid.length)+' дн.':'—',Math.max(peak,net)/100]
+}
+return {age,term:()=>days,advanceBalance:i=>credit(i)/100,init,sync,refundCustomer,overdue:i=>late(i)/100,filter,printAct,changePeriod,rank,breakdown,cashflow,homeSheet,pickClient,stock,openCosts,hasPayment,providers,vendor,buyDoc,payVendor,expense,undoExpense,payroll,salary,shopInfo,client,statement,pay,collect,detail,decide,reverse,allocate,wallet,submit,hand,resolve,createAcc,accountView,transfer,entry,setTerm,clients,money,home,shortcuts,report,costs}
 })()

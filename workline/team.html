@@ -555,8 +555,9 @@ html[data-role="1"] nav button span,html[data-role="3"] nav button span{font-siz
 .fin .metricbar{height:6px;border-radius:4px;background:var(--soft);overflow:hidden}
 .fin .metricbar i{display:block;height:100%;background:var(--red)}
 html[data-role="5"] nav button span,html[data-role="6"] nav button span{font-size:clamp(9px,2.65vw,11px);white-space:nowrap;letter-spacing:-.25px}
-</style><link rel="stylesheet" href="./team-ui.css?v=ui218">
-<body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script src="./inventory.js?v=crm31"></script><script src="./finance.js?v=crm31"></script><script src="./crm.js?v=crm31"></script><script>
+.crm .crm-pair{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}.crm-pair b{text-align:right}.crm progress{width:100%;accent-color:var(--red)}.crm :is(img,video){max-width:100%;border-radius:16px}.crm .box{overflow-wrap:anywhere}.crm a{color:var(--red)}.crm [hidden]{display:none!important}.crm select{max-width:100%}.crm label{display:block;margin:10px 0}
+</style><link rel="stylesheet" href="./team-ui.css?v=crm38b">
+<body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script src="./inventory.js?v=crm38b"></script><script src="./finance.js?v=crm38b"></script><script src="./crm.js?v=crm38b"></script><script>
 symbols.ChevronDown='<path d="m6 9 6 6 6-6"/>'
 symbols.X='<path d="M6 6l12 12M6 18 18 6"/>'
 symbols.Team='<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2M16 3a4 4 0 0 1 0 8m2 3a6 6 0 0 1 4 6v1"/>'
@@ -591,7 +592,7 @@ async function loadDemo(){
   addr=stops.map(point=>point[0])
   d=snapshot.data
   refreshDemo()
-  Stock.init();Fin.init()
+  Stock.init();Fin.init();CRM.seed();CRM.remind()
   d.dark=document.documentElement.classList?.contains('dark')||document.documentElement.className==='dark'
   welcome()
  }catch(error){
@@ -634,8 +635,8 @@ function itinerary(ids){
 const states=['В резерве','Собран','У водителя','В пути','Доставлен','Не доставлен','В рейсе','На сборке','На проверке','На доработке','Загружен','На подтверждении','Отменён']
 const price=i=>+products[i].price.replace(/\D/g,'')
 const orderPrice=(o,i)=>o.prices?.[i]??price(i)
-const draftPrice=i=>CRM.cost(idx,i)
-let creditOrder=false
+const draftPrice=(i,n=cart[i])=>CRM.cost(idx,i,n,CRM.allowedDraft()?approval.rate:0)
+let paymentMode=0,approval=null,creditOrder=false
 const draftOrder=()=>({q:cart,prices:products.map((_,i)=>draftPrice(i))})
 const total=o=>sum(o.q.map((n,i)=>n*orderPrice(o,i)))
 const time=()=>new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})
@@ -710,7 +711,7 @@ function repDayShortcut(progress){
 }
 function shopShortcut(i){
  const face=row('MapPin',esc(addr[i]),'Последний визит · '+esc(last(i)),'storeHistory('+i+')')
- const more=swMap([i])+swAction('Оплата','debtSheet('+i+')','Coins','sw-change')+swAction('История','storeHistory('+i+')','Clock','sw-history')
+ const more=swMap([i])+swAction('Оплата','debtSheet('+i+')','Coins','sw-change')+swAction('Задача','CRM.plan('+i+')','Clock','sw-history')
  return swRow(face,swMain('Новый заказ','startOrder()','Package'),more)
 }
 function repeatLine(id,i){
@@ -807,7 +808,7 @@ function mark(text,redraw=true){
  const recent=d.visits.filter(v=>!v.date&&v.rep===d.rep&&v.i===idx)
  const started=recent.findIndex(v=>v.text==='Начало визита')
  const ordered=text==='Визит завершён'&&started>=0&&recent.slice(0,started).some(v=>v.text.startsWith('Заказ №'))
- d.visits.unshift({rep:d.rep,i:idx,t:time(),text,ordered})
+ d.visits.unshift({rep:d.rep,i:idx,t:time(),at:stamp(),text,ordered,completed:text.startsWith('Без заказа')});CRM.visited(idx,text)
  if(redraw)render(true)
 }
 const mapLink=i=>'<a class="btn alt" target="_blank" rel="noopener" href="'+directions([i])+'">'+icon('MapPin')+' Маршрут в Яндекс Картах</a>'
@@ -821,10 +822,12 @@ function shop(){
  disclosure('Адрес и навигация',mapLink(i))+(d.active===i?secondary('Визит без заказа','openPanel(9)'):'') )+
  CRM.card(i)+disclosure('История визитов',vs.map(v=>'<div class="log">'+v.t+' · '+person(d.reps,v.rep)+' · '+esc(v.text)+'</div>').join('')+(vs.length?'':'<p>Визитов пока нет</p>'))+disclosure('Заказы точки',list(d.orders.filter(o=>o.i===i&&(d.r===3||o.rep===d.rep))))
 }
-function completeTask(){let t=d.tasks[idx];d.tasks[idx]='';mark('Выполнено · '+t)}
-function noOrder(){if(d.active!==idx)return alert('Сначала начните визит');const reason=$('input[name=reason]:checked').value;closePanel();mark('Без заказа · '+reason)}
-function startOrder(q=products.map(()=>0)){if(d.r!==0||ownerOf(idx)!==d.rep)return;creditOrder=false;productQuery='';cart=products.map((p,i)=>q[i]||0);detail=3;render(true)}
-function createOrder(){if(d.r!==0||ownerOf(idx)!==d.rep||!sum(cart))return;const c=creditOrder?CRM.check(idx,cart):null;if(c&&!c.ok)return alert(c.why);if(cart.some((n,i)=>n>Stock.free(i))&&!confirm('Часть позиций превышает доступный остаток. Отправить завскладу на согласование?'))return;let id=Math.max(...d.orders.map(o=>o.id))+1;d.orders.unshift({id,i:idx,rep:d.rep,today:true,created:stamp(),rates:activeRates(),prices:draftOrder().prices,credit:!!c,creditDays:c?.days,q:cart.slice(),picked:[],boxes:0,s:11,events:[time()+' · Ожидает подтверждения склада']});mark('Заказ № '+id,false);openItem(2,id);notifyWL('Заказ № '+id+' отправлен на склад')}
+function completeTask(){const x=CRM.profile(idx).items.find(x=>x.legacy&&!x.done);if(x)CRM.finish(idx,x.id)}
+function noOrder(){if(d.active!==idx)return alert('Сначала начните визит');const reason=$('input[name=reason]:checked').value;agent().active=null;closePanel();mark('Без заказа · '+reason)}
+function startOrder(q=products.map(()=>0)){if(d.r!==0||ownerOf(idx)!==d.rep)return;paymentMode=0;approval=null;creditOrder=false;productQuery='';cart=products.map((p,i)=>q[i]||0);detail=3;render(true)}
+function createOrder(){if(d.r!==0||ownerOf(idx)!==d.rep||!sum(cart))return;if(CRM.profile(idx).contact.status===7)return alert('Магазин заблокирован')
+if(approval&&(!CRM.allowedDraft()||total(draftOrder())>approval.n||approval.type&&!creditOrder))return alert('Изменились условия. Повторно запросите согласование.')
+const c=creditOrder?(approval?.type?{ok:true,days:CRM.profile(idx).days}:CRM.check(idx,cart)):null;if(c&&!c.ok)return alert(c.why);if(cart.some((n,i)=>n>Stock.free(i))&&!confirm('Часть позиций превышает доступный остаток. Отправить завскладу на согласование?'))return;let id=Math.max(...d.orders.map(o=>o.id))+1;d.orders.unshift({id,i:idx,rep:d.rep,today:true,created:stamp(),rates:activeRates(),prices:draftOrder().prices,credit:!!c,mode:paymentMode,exception:approval?.type?approval.n:0,creditDays:c?.days??0,q:cart.slice(),picked:[],boxes:0,s:11,events:[time()+' · Ожидает подтверждения склада']});if(approval)approval.status=3;mark('Заказ № '+id,false);openItem(2,id);notifyWL('Заказ № '+id+' отправлен на склад')}
 const catalogueGroups=[
  ['Сверление и крепёж',['drill','impact']],
  ['Резка и шлифовка',['body','grinder','other']],
@@ -872,7 +875,7 @@ function setAmount(i,value){
  cart[i]=value
  const tile=$('#sku-'+i)
  if(tile){
-  tile.classList.toggle('chosen',value>0)
+  const priceTag=tile.querySelector('.sku-price');if(priceTag?.firstChild)priceTag.firstChild.textContent=rub(draftPrice(i));tile.classList.toggle('chosen',value>0)
   tile.querySelector('output').textContent=value
   animateWL(tile.querySelector('output'),[{scale:1.32},{scale:1}],220)
   tile.querySelector('.counter button').disabled=!value
@@ -894,7 +897,7 @@ function productEditor(i){
  '<small id="skuReward">'+rewardText(i,qty,rate)+'</small><button class="btn" id="skuApply" onclick="applyProduct()">'+applyLabel(i,qty)+'</button></div>'
 }
 function rewardText(i,n,r){return r&&n?'Бонус '+r+'% · '+rub(Math.round(draftPrice(i)*n*r)/100):''}
-function applyLabel(i,n){return n?(cart[i]?'Сохранить':'Добавить')+' · '+rub(n*draftPrice(i)):'Убрать из заказа'}
+function applyLabel(i,n){return n?(cart[i]?'Сохранить':'Добавить')+' · '+rub(n*draftPrice(i,n)):'Убрать из заказа'}
 function draftStep(step){
  const input=$('#skuQty')
  input.value=Math.max(cart[editingProduct]?0:1,(parseInt(input.value,10)||0)+step)
@@ -902,7 +905,7 @@ function draftStep(step){
 }
 function refreshDraft(){
  const i=editingProduct,v=$('#skuQty').value,n=Number(v)
- const valid=/^\d+$/.test(v)&&Number.isSafeInteger(n*draftPrice(i))&&(n>0||cart[i]>0)
+ const valid=/^\d+$/.test(v)&&Number.isSafeInteger(n*draftPrice(i,n))&&(n>0||cart[i]>0)
  $('#skuApply').disabled=!valid
  $('#skuApply').textContent=valid?applyLabel(i,n):'Укажите количество'
  $('#skuReward').textContent=valid?rewardText(i,n,activeRates()[i]):''
@@ -917,7 +920,7 @@ function applyProduct(){
 function compose(){
  const rates=activeRates(),prev=d.orders.find(o=>o.i===idx)
  return pageTitle('Новый заказ',shops[idx])+'<div class="flex total-line"><span class="grow">Задолженность</span><b>'+rub(d.debt[idx])+'</b></div>'+
- (CRM.profile(idx).limit!==null?'<label>Оплата<select aria-label="Условие оплаты" onchange="creditOrder=this.selectedIndex===1"><option value="now" '+(creditOrder?'':'selected')+'>Обычный заказ</option><option value="credit" '+(creditOrder?'selected':'')+'>С отсрочкой · '+CRM.profile(idx).days+' дн.</option></select></label>':'')+searchBar('rep-product-search','Найти товар',productQuery,'product')+
+ CRM.checkout(idx)+searchBar('rep-product-search','Найти товар',productQuery,'product')+
  (prev?button(icon('RotateCcw')+' Повторить № '+prev.id,'repeatOrder('+prev.id+')','btn repeat'):'')+
  catalogue(rates)+orderFooter(rates)
 }
@@ -996,11 +999,11 @@ function repStore(i,face,inDay=false){
  const create='idx='+i+';startOrder()'
  const next=inDay?(!day&&(active||d.active==null&&!doneAt(i))?swMain(active?'Завершить визит':'Начать визит','idx='+i+';toggleVisit()','MapPin'):''):swMain('Новый заказ',create,'Package')
  const more=swMap([i])+(inDay?swAction('Новый заказ',create,'Package','sw-change')+(active&&!day?swAction('Без заказа','idx='+i+';openPanel(9)','X','sw-remove'):''):
- swAction('Оплата','debtSheet('+i+')','Coins','sw-change')+swAction('История','storeHistory('+i+')','Clock','sw-history'))
+ swAction('Оплата','debtSheet('+i+')','Coins','sw-change')+swAction('Задача','CRM.plan('+i+')','Clock','sw-history'))
  return swRow(face,next,more)
 }
 function repOrder(o,face){
- return swRow(face,swMain('Повторить','idx='+o.i+';repeatOrder('+o.id+')','Package'),swAction('История','orderHistory('+o.id+')','Clock')+swAction('Магазин','openItem(1,'+o.i+')','Store','sw-change'))
+ return swRow(face,swMain('Повторить','idx='+o.i+';repeatOrder('+o.id+')','Package'),(o.s===4?swAction('Возврат','CRM.newCase('+o.id+')','Package'):swAction('История','orderHistory('+o.id+')','Clock'))+swAction('Магазин','openItem(1,'+o.i+')','Store','sw-change'))
 }
 function driverCash(id,orderId){
  const t=trip(id),o=byId(orderId)
@@ -1419,11 +1422,12 @@ function order(){
  (d.r===2?'':cashLog(d.cash.filter(c=>c.order===o.id)))+
  ([1,3].includes(d.r)&&t?secondary('Открыть рейс','showTrip('+t.id+')'):'')+
  ((d.r===3||d.r===0&&ownerOf(o.i)===d.rep)?secondary('Карточка магазина','openItem(1,'+o.i+')'):'')+
- CRM.orderLink(o)+secondary(d.r===2?'Детали доставки':'История заказа','openPanel(2)')
+ (o.mode!=null?wrap(['Оплата при получении','Предоплата','Отсрочка · '+o.creditDays+' дн.'][o.mode]+(o.paid?' · оплачено':'')):'')+CRM.orderLink(o)+secondary(d.r===2?'Детали доставки':'История заказа','openPanel(2)')
 }
 function advance(s){
  const o=current(),t=running()
  if(d.r!==2||!t?.ids.includes(o.id)||!(o.s===5?s===3:[2,3].includes(o.s)&&[4,5].includes(s)))return
+ if(s===4&&[0,1].includes(o.mode)&&!o.paid)return alert('Сначала подтвердите оплату при получении')
  if(s===3&&t.arrivals)delete t.arrivals[o.i]
  o.s=s;Fin.sync(o);log(states[s]+(s===5?' · '+$('#failure').value:''),o)
  if(s===5)closePanel()
@@ -1447,6 +1451,7 @@ function seal(id){
 function sendTrip(id){
  const t=trip(id)
  if(d.r!==1||t.phase!=='ready'||routeEdit!==null||cargo(t).some(o=>o.s!==10))return
+ const why=CRM.gate(cargo(t));if(why)return alert(why)
  if(!confirm('Выдать '+titleOf(t)+' водителю '+t.who+'?'))return
  t.plan=t.route.slice();t.phase='sent'
  for(const o of cargo(t)){Stock.ship(o,-1);o.s=2;o.shipDate=stamp();Fin.sync(o);log(titleOf(t)+' · передан водителю · '+t.who,o)}
@@ -1772,7 +1777,8 @@ function assignStore(){
   if(b>=0)d.reps[to].routes[b].push(i)
   note((b<0?'Без даты':'Назначено на '+(b?'завтра':'сегодня'))+' · '+d.reps[to].name)
  }
- if(t!==d.tasks[i]){note(t?'Поручение · '+t:'Поручение снято');d.tasks[i]=t}
+ if(to!==r){for(const route of p.routes){const pos=route.indexOf(i);if(pos!==-1)route.splice(pos,1)}CRM.schedule(i)}
+ if(t!==d.tasks[i]){note(t?'Поручение · '+t:'Поручение снято');CRM.link(i,t)}
  back()
 }
 function leadStores(){
@@ -2167,7 +2173,7 @@ function render(top=false){
  const crumb=r>=5&&[0,1,2,8,9].includes(tab)?button(icon("ArrowLeft")+" Обзор","go(4)","wl-back"):r>=4&&tab===2?button(icon('ArrowLeft')+' Обзор','go(4)','wl-back'):r===1&&tab>7?button(icon('ArrowLeft')+' Склад','go(0)','wl-back'):!detail&&((r===3&&[2,4,5].includes(tab))||(r===1&&[3,4].includes(tab)))?button(icon('ArrowLeft')+' Профиль','go('+activeTab+')','wl-back'):''
  const header='<header><strong class="grow wl-header-brand"><img class="wl-emblem" src="./team-wl-192.png?v=wl-20261217" alt="" width="32" height="32"><span class="wl-word"><em>W</em>ork<em>L</em>ine</span></strong><span class="badge">Демо</span>'+'<span class="role-button">'+roles[r]+'</span>'+'</header>'
  const body=crumb+
- '<div class="screen">'+content+'</div>'
+ '<div class="screen">'+(!detail&&tab===(r===0?1:r>=4?4:0)?CRM.shortcut():'')+content+'</div>'
  const nav='<nav aria-label="Разделы">'+navItems[r].map(([n,label,glyph])=>button(icon(glyph)+'<span>'+label+'</span>','switchTab('+n+')',activeTab===n?'active':'').replace('<button','<button'+(activeTab===n?' aria-current="page"':''))).join('')+'</nav>'
  bindSwipeScroll(body.includes('sw-order'))
  displayScreen(header,body,nav,activeTab,top)
@@ -2240,7 +2246,7 @@ function openPanel(kind){
   content=['Все статусы',...states].map((name,i)=>row('ClipboardList',name,'','closePanel();orderGroup=0;changeFilter('+i+')',filter===i?icon('Check'):'')).join('')
  }else if(kind===9){
   title='Визит без заказа'
-  content=['Остался товар','Нет денег','Закрыто','Цена высокая','Нет владельца'].map((name,i)=>'<label class="picker flex"><input type="radio" class="tick" name="reason" value="'+name+'" '+(i===0?'checked':'')+'>'+name+'</label>').join('')+button('Зафиксировать визит','noOrder()')
+  content=['Остался товар','Нет денег','Закрыто','Цена высокая','Нет владельца','Купили у конкурента','Договорились позже','Другое'].map((name,i)=>'<label class="picker flex"><input type="radio" class="tick" name="reason" value="'+name+'" '+(i===0?'checked':'')+'>'+name+'</label>').join('')+button('Зафиксировать визит','noOrder()')
  }else if(kind===1){
   title='Установить WorkLine'
   content='<p><b>iPhone</b> · Откройте в Safari, нажмите «Поделиться» и выберите «На экран Домой».</p><p><b>Android</b> · В меню Chrome выберите «Установить приложение» или «Добавить на главный экран».</p>'
