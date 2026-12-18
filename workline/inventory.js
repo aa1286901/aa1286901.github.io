@@ -38,10 +38,10 @@ function events(i){
  return ledger.filter(e=>i==null||e.i===i).map(e=>wrap('<small>'+e.at+' · '+esc(e.who)+'</small><b>'+name(e.i)+'</b>'+line(esc(e.reason),e.res?'Резерв '+(e.res>0?'+':'')+e.res:(e.n>0?'+':'')+e.n+' шт.')+'<small>Остаток после операции · '+e.after+'</small>'+alt('Документ № '+e.doc,'trace('+e.doc+')'))).join('')||'<p>Операций пока нет</p>'
 }
 function history(){return '<div class="inventory">'+pageTitle('Документы',site.title)+search('Номер, операция или товар')+journal.map(v=>'<div data-match="0" data-key="'+esc([v.id,v.title,v.ref,v.who,...v.lines.map(l=>products[l.i].name)].join(' '))+'">'+row('ClipboardList','№ '+v.id+' · '+esc(v.title),v.at+' · '+esc(v.who)+' · '+v.lines.length+' поз.','Stock.trace('+v.id+')')+'</div>').join('')+none+'</div>'}
-function home(){
+function home(hideReceipt=false){
  const wait=d.orders.filter(o=>o.s===11),deficit=products.filter((p,i)=>sum(wait.map(o=>o.q[i]))>free(i)).length
- return (deficit?row('ListFilter','Распределить дефицит','Не хватает позиций · '+deficit,'Stock.allocate()'):'')+row('ScanLine',stocktake?'Продолжить пересчёт':'Инвентаризация','Весь склад или категория','Stock.take()')+(wait.length?row('ClipboardList','Подтвердить заказы · '+wait.length,deficit?'Спрос выше остатка · '+deficit+' поз.':'Резерв после подтверждения','ordersAt(11)'):'')+
- row('Truck','Приёмка поставок','В пути · '+docs.filter(b=>b.sent&&!b.done).length,'go(8)')+row('Boxes','Остатки и инвентаризация','Ниже минимума · '+products.filter((_,i)=>free(i)<minimum[i]).length,'go(7)')
+ return (deficit?row('ListFilter','Распределить дефицит','Не хватает позиций · '+deficit,'Stock.allocate()'):'')+row('ScanLine',stocktake?'Продолжить пересчёт':'Инвентаризация','Весь склад или категория','Stock.take()')+(wait.length?row('ClipboardList','Заказы покупателей · '+wait.length,deficit?'Спрос выше остатка · '+deficit+' поз.':'Резерв после подтверждения','ordersAt(11)'):'')+
+ (hideReceipt?'':row('Truck','Приёмка поставок','В пути · '+docs.filter(b=>b.sent&&!b.done).length,'go(8)'))+row('Boxes','Остатки и инвентаризация','Ниже минимума · '+products.filter((_,i)=>free(i)<minimum[i]).length,'go(7)')
 }
 function list(){
  const low=products.filter((_,i)=>free(i)<minimum[i]).length
@@ -141,7 +141,7 @@ function open(id){
  const b=doc(id)
  if(!b||!money()&&!(d.r===1&&b.sent))return
  const c=calc(b),edit=editable(b)
- sheet('Поставка № '+id,wrap('<b>'+esc(b.supplier)+'</b> · '+state(b)+line('Коробок',c.boxes)+line('Вес',num(c.weight)+' кг')+line('Объём',num(c.volume)+' м³')+(c.volume?line('Плотность',num(c.weight/c.volume)+' кг/м³'):'')+
+ sheet('Заказ поставщику № '+id,wrap('<b>'+esc(b.supplier)+'</b> · '+state(b)+line('Коробок',c.boxes)+line('Вес',num(c.weight)+' кг')+line('Объём',num(c.volume)+' м³')+(c.volume?line('Плотность',num(c.weight/c.volume)+' кг/м³'):'')+
  (money()?line('Курс юаня',b.rate+' ₽')+line('Карго и расходы',cash(b.freight+b.extra))+line('Всего',cash(c.cost)):'') )+
  accounting(b,c)+(money()?alt('Повторить закупку','copyBuy('+id+')'):'')+
  (money()&&!b.done&&!b.cancel&&!b.partial?((!b.sent&&b.lines.length?(!b.stage?alt('Заказано','stage('+id+',1)'):((b.stage===1?alt('В производстве','stage('+id+',2)'):'')+action('В пути','send('+id+')'))):'')+alt('Отменить поставку','stage('+id+',-1)')):'')+
@@ -273,12 +273,38 @@ function move(i,n,reason,res=0,v=record(reason),cost){
  const line={key,i,n,res,reason,at:v.at,who:v.who,after:qty(i),cost:cost||0,used,doc:v.id}
  v.lines.push(line);ledger.unshift(line);return line
 }
+function receiptLinks(v){
+ const b=doc(v.buy)
+ if(!b)return ''
+ const receipts=journal.filter(x=>x.buy===b.id&&x.id!==v.id)
+ const delta=b.lines.filter(l=>(l.good||0)+(l.bad||0)!==l.n||l.bad)
+ return disclosure('Связанные документы',alt('Заказ поставщику № '+b.id,'open('+b.id+')')+
+  '<p>Отдельная накладная поставщика не записана.</p>'+
+  (receipts.length?h('Другие приёмки по заказу')+receipts.map(x=>alt('Приёмка № '+x.id,'trace('+x.id+')')).join(''):'')+
+  (delta.length?disclosure('Расхождения по заказу',delta.map(l=>wrap(line(name(l.i),'Заказано '+l.n+' · годных '+(l.good||0)+' · брак '+(l.bad||0)))).join('')):'')+
+  (d.r===5?h('Исходящие платежи по заказу')+Fin.supplierPayments(b.id):''))
+}
+function shipmentOrder(id){
+ if(!manage())return
+ const v=journal.find(x=>x.id===id&&x.title==='Отгрузка')
+ const ref=v?.ref?.match(/^Заказ № (\d+)$/)
+ const o=ref&&byId(+ref[1])
+ if(!o)return
+ closePanel();openItem(2,o.id)
+}
+function shipmentOrderLink(v){
+ if(!manage()||v.title!=='Отгрузка')return ''
+ const ref=v.ref?.match(/^Заказ № (\d+)$/)
+ const o=ref&&byId(+ref[1])
+ return o?disclosure('Связанные документы',alt('Заказ покупателя № '+o.id,'shipmentOrder('+v.id+')')+
+ (o.outbound!==v.id?'<p>Это прежняя отгрузка. Карточка заказа показывает актуальное состояние.</p>':'')):''
+}
 function trace(id){
  const v=journal.find(x=>x.id===id);if(!v||!(manage()||money()))return
- sheet('Документ № '+id,wrap('<b>'+esc(v.title)+'</b>'+line('Проведён',v.at)+line(site.title,esc(v.who))+(v.ref?line('Основание',esc(v.ref)):'')+(v.buy?alt('Поставка № '+v.buy,'open('+v.buy+')'):'')+(v.parent?alt('Исходный № '+v.parent,'trace('+v.parent+')'):'')
+ sheet((v.buy?'Приёмка № ':v.title==='Отгрузка'?'Отгрузка № ':'Документ № ')+id,wrap('<b>'+esc(v.title)+'</b>'+line('Проведён',v.at)+line(site.title,esc(v.who))+(v.ref?line('Основание',esc(v.ref)):'')+(v.parent?alt('Исходный № '+v.parent,'trace('+v.parent+')'):'')
  +journal.filter(x=>x.parent===id).map(x=>alt('Коррекция № '+x.id,'trace('+x.id+')')).join(''))+
  v.lines.map(e=>wrap(line(name(e.i),e.res?'Резерв '+e.res:e.n+' шт.')+'<small>'+esc(e.reason)+' · остаток '+e.after+'</small>'+(money()&&e.n?line('Стоимость',cash(Math.abs(e.n)*e.cost)):'')+e.used.map(a=>alt('Партия № '+a.id+' · '+a.n+' шт.','trace('+a.id+')')).join(''))).join('')+
- (manage()&&v.adjust&&!v.corrected?alt('Исправить документ','fix('+id+')'):''))
+ (v.buy?receiptLinks(v):shipmentOrderLink(v))+(manage()&&v.adjust&&!v.corrected?alt('Исправить документ','fix('+id+')'):''))
 }
 function fix(id,post=false){
  const v=journal.find(x=>x.id===id)
@@ -349,13 +375,26 @@ function accept(id,finish=false){
  b.done=end;if(end)revalue();b.partial=!end;editLog(b,state(b)+' · акт № '+v.id)
  done(state(b))
 }
-function accounting(b,c){
+function shipmentDoc(o){
+ if(!(manage()||money()))return ''
+ const v=journal.find(x=>x.id===o.outbound)
+ return v?alt('Складской документ № '+v.id,'trace('+v.id+')'):''
+}
+function relatedPurchase(b){
  const received=journal.filter(v=>v.buy===b.id)
+ const delta=b.lines.filter(l=>(l.good||0)+(l.bad||0)!==l.n||l.bad)
+ return disclosure('Связанные документы',wrap(line('Заказ поставщику','№ '+b.id)+
+  '<small>Отдельный номер или файл накладной поставщика не записан.</small>')+
+  (received.length?h('Приёмки по заказу')+received.map(x=>alt('Приёмка № '+x.id+' · '+x.at,'trace('+x.id+')')).join(''):'<p>Проведённых приёмок по заказу нет.</p>')+
+  (received.length&&delta.length?disclosure('Расхождения',delta.map(l=>wrap(line(name(l.i),'Заказано '+l.n+' · годных '+(l.good||0)+' · брак '+(l.bad||0)))).join('')):'')+
+  (d.r===5&&(b.sent||b.stage)&&!b.cancel?h('Исходящие платежи')+Fin.supplierPayments(b.id)+button('Расчёты с поставщиком','Fin.vendor('+b.id+')','btn alt'):''))
+}
+function accounting(b,c){
  const losses=sum(c.a.map(t=>(left(t.l)+t.l.bad)*t.cost))
  const good=sum(b.lines.map(l=>l.good||0))
  return (b.eta?line('Ожидается',esc(b.eta)):'')+line('Создал',esc(b.by||'Демо'))+line(site.title,b.date)+
  (money()&&b.done?wrap(line('Недостача и брак по плану',cash(losses))+line('Возмещение',cash(b.refund||0))+line('Фактические затраты',cash(c.cost-(b.refund||0)))+line('Годных',good+' шт.')+field('refund','Возмещение от поставщика, ₽',b.refund||0)+alt('Пересчитать себестоимость','refund('+b.id+')')):'')+
- received.map(x=>alt('Акт № '+x.id+' · '+x.at,'trace('+x.id+')')).join('')+
+ relatedPurchase(b)+
  disclosure('Изменения',(b.history||[]).map(x=>wrap('<small>'+esc(x.who)+' · '+x.at+'</small>'+esc(x.t)+' · '+esc(x.supplier)+(money()&&x.refund!=null?line('Возмещение',cash(x.refund)):'')+(money()?line('Курс / расходы',x.rate+' / '+cash(x.extra+x.freight)):'')+x.lines.map(l=>line(name(l.i),l.n+' шт.'+(money()?' · '+l.yuan+' ¥':''))).join(''))).join('')||'Архивная поставка')
 }
 function refund(id){
@@ -481,7 +520,7 @@ function purchases(){
  const current=money()?buyFilter:''
  buyFilter=''
  
- return '<div class="inventory">'+pageTitle(money()?'Закупки':'Приёмка',site.title)+(money()?action('Новая закупка','create()'):'')+(money()?selectBox('buyFilter','Показать',Object.entries(filters),current,'Stock.filterRows(this)'):'')+search('Номер, статус, товар или поставщик')+a.map(b=>{
+ return '<div class="inventory">'+pageTitle(money()?'Заказы поставщикам':'Приёмка',site.title)+(money()?action('Заказ поставщику','create()'):'')+(money()?selectBox('buyFilter','Показать',Object.entries(filters),current,'Stock.filterRows(this)'):'')+search('Номер, статус, товар или поставщик')+a.map(b=>{
  const id=b.id,face=row('Truck',esc(b.supplier),'№ '+id+' · '+b.date+'<br>'+b.lines.length+' поз.','Stock.open('+id+')','<span class="status '+(b.cancel?'':b.done?state(b)==='Принято'?'success':'danger':b.sent?'moving':'')+'">'+state(b)+'</span>','wl-trip')
  const right=money()?['Повторить','Stock.copyBuy('+id+')','Plus']:['Принять','Stock.receive('+id+')','Check']
  const more=editable(b)?['Условия','Stock.terms('+id+')','Percent']:['Подробнее','Stock.open('+id+')','ClipboardList']
@@ -542,7 +581,7 @@ function suggest(i){quick(i);$('#bn').value=metrics(i).need}
 function rop(){return row('Boxes','Без продаж','30–180 дней · назначить KPI',"Stock.reports('slow')")+row('ClipboardList','Сокращения заказов','Недополученные продажи',"Stock.reports('lost')")}
 function overview(){
  const a=products.map((_,i)=>metrics(i)),open=docs.filter(waiting)
- return '<div class="inventory">'+pageTitle('Обзор',site.title)+wrap('<small class="wl-kicker">'+icon('ShoppingCart')+'Рекомендуем заказать</small><strong>'+a.filter(x=>x.need).length+' поз.</strong>'+action('Посмотреть потребность',"reports('buy')"))+alt('Новая закупка','create()')+h('Требуют внимания')+row('Truck','Ожидается · '+open.length,'Частично принято · '+open.filter(b=>b.partial).length+' · просрочено '+open.filter(b=>b.eta&&b.eta<dayKey(stamp())).length,"Stock.showBuys('wait')")+row('ClipboardList','Черновики · '+docs.filter(editable).length,'Продолжить оформление',"Stock.showBuys('draft')")+row('ListFilter','Расхождения · '+docs.filter(b=>b.done&&state(b)!=='Принято').length,'Недостача или брак',"Stock.showBuys('diff')")+h('Аналитика')+rop().replace('назначить KPI','остатки')+row('Clock','Журнал документов','Приёмка, отгрузка и пересчёты','go(2)')+'</div>'
+ return '<div class="inventory">'+pageTitle('Обзор',site.title)+wrap('<small class="wl-kicker">'+icon('ShoppingCart')+'Рекомендуем заказать</small><strong>'+a.filter(x=>x.need).length+' поз.</strong>'+action('Посмотреть потребность',"reports('buy')"))+alt('Новая закупка','create()')+h('Требуют внимания')+row('Truck','Ожидается · '+open.length,'Частично принято · '+open.filter(b=>b.partial).length+' · просрочено '+open.filter(b=>b.eta&&b.eta<dayKey(stamp())).length,"Stock.showBuys('wait')")+row('ClipboardList','Черновики · '+docs.filter(editable).length,'Продолжить оформление',"Stock.showBuys('draft')")+row('ListFilter','Расхождения · '+docs.filter(b=>b.done&&state(b)!=='Принято').length,'Недостача или брак',"Stock.showBuys('diff')")+disclosure('Ещё: аналитика и документы',rop().replace('назначить KPI','остатки')+row('Clock','Журнал документов','Приёмка, отгрузка и пересчёты','go(2)'))+'</div>'
 }
 function supplierBills(){
  return docs.filter(b=>!b.cancel&&(b.sent||b.stage)).map(b=>({id:b.id,title:b.supplier,date:b.date,rate:b.rate,cn:Math.round(sum(b.lines.map(l=>l.yuan*l.n))*100),shipping:Math.round((b.freight+b.extra)*100),done:b.done}))
@@ -550,5 +589,5 @@ function supplierBills(){
 function inventoryValue(){return Math.round(sum(lots.flat().map(x=>x.cost*x.n))*100)}
 function fifo(o,i){return journal.find(v=>v.id===o.outbound)?.lines.find(l=>l.i===i)?.cost??null}
 function writeoffs(start){return journal.filter(v=>v.time>=start&&v.adjust).map(v=>({id:v.id,at:v.time,n:Math.round(-sum(v.lines.map(e=>e.n*e.cost))*100)}))}
-return {customerReturn,supplierBills,inventoryValue,fifo,writeoffs,showBuys,blankReceipt,splitLine,rop,overview,boost,reports,suggest,prices,quick,copyBuy,assemble,timeline,stage,trace,fix,refund,allocate,take,tally,scan,pauseCount,finishCount,filterRows,batch,step,addBatch,recipe,saveRecipe,init,home,list,history,purchases,open,item,events,min,count,hint,post,kit,create,terms,termsSave,edit,delta,saveLine,remove,send,receive,accept,approve,reserve,cancel,ship,free,newItem,addItem}
+return {shipmentDoc,shipmentOrder,customerReturn,supplierBills,inventoryValue,fifo,writeoffs,showBuys,blankReceipt,splitLine,rop,overview,boost,reports,suggest,prices,quick,copyBuy,assemble,timeline,stage,trace,fix,refund,allocate,take,tally,scan,pauseCount,finishCount,filterRows,batch,step,addBatch,recipe,saveRecipe,init,home,list,history,purchases,open,item,events,min,count,hint,post,kit,create,terms,termsSave,edit,delta,saveLine,remove,send,receive,accept,approve,reserve,cancel,ship,free,newItem,addItem}
 })()

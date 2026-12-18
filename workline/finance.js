@@ -20,7 +20,7 @@ const balance=id=>(account(id)?.start||0)+sum(book.map(e=>(e.to===id?e.n:0)-(e.f
 const select=(id='acc',kind='',v=0)=>selectBox(id,'Счёт',accounts.filter(x=>!kind||x.kind===kind).map(x=>[x.id,x.title+' · '+fmt(balance(x.id))]),v)
 const add=(title,n,from,to,extra={})=>{if(!Number.isSafeInteger(n)||n<0||from===to)throw Error('invalid entry')
  const e={id:++seq,title,n,from,to,at:stamp(),author:who(),...extra};book.unshift(e);return e}
-const billName=b=>b.o?'№ '+b.o.id:'Входящий долг'
+const billName=b=>b.o?'Отгрузка по заказу № '+b.o.id:'Входящий долг'
 const due=b=>new Date(b.at).setHours(0,0,0,0)+(b.o?.creditDays??b.term??14)*864e5
 const outstanding=i=>bills.filter(b=>b.i===i&&b.left>0)
 const late=i=>sum(outstanding(i).filter(b=>due(b)<today()).map(b=>b.left))
@@ -74,12 +74,29 @@ function summary(i){
 function shopInfo(i){
  return link('Coins','Взаиморасчёты',credit(i)?'Аванс '+fmt(credit(i)):late(i)?'Просрочено '+fmt(late(i)):'Накладные и платежи','client('+i+')')+(d.r===0?act('Принять оплату','pay('+i+')',true):'')
 }
+// These cards read accounting links; they never allocate or change a payment.
+function shipmentPayments(o){
+ const allowed=office()||d.r===3||d.r===0&&ownerOf(o.i)===d.rep||d.r===2&&trip(o.run)?.driver===d.driver
+ if(!allowed)return ''
+ const b=bills.find(x=>x.o===o)
+ const linked=b?payments(o.i).filter(p=>(p.parts?.[b.id]||0)>0):[]
+ const pending=pays.filter(p=>p.i===o.i&&p.order===o.id&&p.status==='wait')
+ const item=(p,t,n)=>link('Coins','Входящий платёж № '+p.id,t,'detail('+p.id+')',fmt(n))
+ return wrap((b?box('Сумма отгрузки',fmt(b.n))+box('Статус оплаты',!b.n?'Нет суммы к оплате':!b.left?'Полностью оплачено':b.left===b.n?'Не оплачено':'Оплачено частично')+(b.left?box('Долг по этой отгрузке',fmt(b.left)):''):'<p>Расчёты появятся после проведения отгрузки.</p>')+
+  (linked.length?h('Зачтено в эту отгрузку')+linked.map(p=>item(p,'Зачтённая сумма',p.parts[b.id])).join(''):'<p>Зачтённых платежей нет.</p>')+
+  (pending.length?h('Платежи на проверке')+pending.map(p=>item(p,'Не уменьшает долг',p.n)).join(''):''))
+}
+function supplierPayments(id){
+ if(!office())return ''
+ const rows=book.filter(e=>e.vendor===id)
+ return rows.length?entries(rows):'<p>Связанных исходящих платежей нет.</p>'
+}
 function client(i){
  const list=bills.filter(b=>b.i===i).sort((a,b)=>b.at-a.at)
  sheet(esc(shops[i]),summary(i)+(office()||d.r===0?act('Принять оплату','pay('+i+')'):'')+
  CRM.card(i)+(office()?act('Условия оплаты','setTerm('+i+')',true)+act('Акт сверки','statement('+i+')',true):'')+
- h('Накладные')+(list.map(b=>wrap(box(billName(b)+' · '+dateLabel(b.at),fmt(b.n))+box(b.left?'До '+dateLabel(due(b)):'Оплачено',fmt(b.left)))).join('')||'<p>Пока нет накладных</p>')+
- h('Платежи')+pays.filter(p=>p.i===i).map(p=>payRow(p)).join(''))
+ h('Отгрузки и входящий долг')+(list.map(b=>wrap(box(billName(b)+' · '+dateLabel(b.at),fmt(b.n))+box(b.left?'До '+dateLabel(due(b)):'Оплачено',fmt(b.left)))).join('')||'<p>Пока нет накладных</p>')+
+ h('Входящие платежи')+pays.filter(p=>p.i===i).map(p=>payRow(p)).join(''))
 }
 function statement(i){
  if(!office())return
@@ -153,7 +170,7 @@ function payRow(p){
 function detail(id){
  const p=pays.find(x=>x.id===id)
  if(!p||!office()&&![0,2,3].includes(d.r))return
- sheet('Платёж № '+id,wrap(esc(shops[p.i])+box(status(p),fmt(p.n))+box(label(p.to),dateLabel(p.at)+' '+clock(p.at))+box('Записал',esc(p.author))+(p.checked?box('Проверил',esc(p.checked)):'')+esc(p.note||'')+(p.reason?box('Причина',esc(p.reason)):''))+
+ sheet('Входящий платёж № '+id,wrap(esc(shops[p.i])+box(status(p),fmt(p.n))+box(label(p.to),dateLabel(p.at)+' '+clock(p.at))+box('Записал',esc(p.author))+(p.checked?box('Проверил',esc(p.checked)):'')+esc(p.note||'')+(p.reason?box('Причина',esc(p.reason)):''))+
  (p.audit?disclosure('История изменений',p.audit.map(t=>wrap(esc(t))).join('')):'')+(proofs.has(id)?'<img alt="Чек" style="width:100%" src="'+proofs.get(id)+'">':'')+
  (p.status==='ok'?Object.entries(p.parts).map(([k,v])=>box(billName(bills.find(b=>b.id===+k)),fmt(v))).join('')+box('Аванс',fmt(p.rest)):'')+
  (office()?p.status==='wait'?act('Подтвердить поступление','decide('+id+',true)')+act('Отклонить','decide('+id+',false)',true):p.status==='ok'?act('Распределить вручную','allocate('+id+')')+act('Исправить сторно','reverse('+id+')',true):'':'')+
@@ -245,7 +262,7 @@ function transfer(id,save=false){
 }
 function entry(id){
  const e=book.find(x=>x.id===id);if(!office()||!e)return
- sheet('Операция № '+id,wrap(box(esc(e.title),fmt(e.n))+box('Откуда',label(e.from))+box('Куда',label(e.to))+box(esc(e.author),dateLabel(e.at)+' '+clock(e.at))+(e.i!=null?esc(shops[e.i]):''))+(e.payment?act('Платёж','detail('+e.payment+')'):'')+(e.vendor?act('Поставка','vendor('+e.vendor+')'):'')+(expenses.some(x=>x.entry===id&&!x.void&&categories.includes(x.title))?act('Сторнировать расход','undoExpense('+id+')',true):''))
+ sheet((e.internal?'Перемещение':e.adjust?'Корректировка':e.from===null?'Входящий платёж':e.to===null?'Исходящий платёж':'Операция')+' № '+id,wrap(box(esc(e.title),fmt(e.n))+box('Откуда',label(e.from))+box('Куда',label(e.to))+box(esc(e.author),dateLabel(e.at)+' '+clock(e.at))+(e.i!=null?esc(shops[e.i]):''))+(e.payment?act('Платёж','detail('+e.payment+')'):'')+(e.vendor?act('Заказ поставщику','vendor('+e.vendor+')'):'')+(expenses.some(x=>x.entry===id&&!x.void&&categories.includes(x.title))?act('Сторнировать расход','undoExpense('+id+')',true):''))
 }
 const entries=a=>a.map(e=>'<div data-fin="'+(e.adjust?'adj':e.internal?'move':e.from==null||e.from===900?'in':'out')+'">'+link(e.internal?'ArrowRight':e.adjust?'RotateCcw':e.from==null||e.from===900?'HandCoins':'Wallet',esc(e.title),dateLabel(e.at)+' · '+(e.from==null?label(e.to):e.to==null?label(e.from):label(e.from)+' → '+label(e.to))+(e.i!=null?'<br>'+esc(shops[e.i]):''),'entry('+e.id+')',(e.internal||e.adjust?'':e.from==null||e.from===900?'+':'−')+fmt(e.n))+'</div>').join('')
 function accountView(id){
@@ -286,10 +303,10 @@ function vendor(id,kind=''){
  if(!office())return
  const b=purchases().find(x=>x.id===id);if(!b)return
  const cn=kind==='cn',max=cn?b.cnLeft:b.shipLeft
- sheet('Поставка № '+id,wrap(esc(b.title)+box('Поставщику осталось',(b.cnLeft/100).toLocaleString('ru')+' ¥')+box('Карго и прочие расходы',fmt(b.shipLeft))+(b.opening?'<small>Закрыто до начала учёта</small>':''))+
+ sheet('Расчёты · заказ поставщику № '+id,wrap(esc(b.title)+box('Поставщику осталось',(b.cnLeft/100).toLocaleString('ru')+' ¥')+box('Карго и прочие расходы',fmt(b.shipLeft))+(b.opening?'<small>Закрыто до начала учёта</small>':''))+
  (!kind?((b.cnLeft?act('Оплатить поставщику',"vendor("+id+",'cn')"):'')+(b.shipLeft?act('Оплатить доставку',"vendor("+id+",'ship')",true):'')):
  select() +field('supplierAmt',cn?'Оплата, ¥':'Оплата, ₽',max/100)+(cn?field('fx','Фактический курс, ₽ за 1 ¥',b.rate):'')+act('Сверить и списать',"payVendor("+id+",'"+kind+"')"))+
- entries(book.filter(x=>x.vendor===id))+(owner()?act('Открыть закупку','buyDoc('+id+')',true):''))
+ h('Связанные документы')+supplierPayments(id)+(owner()?act('Открыть заказ поставщику','buyDoc('+id+')',true):''))
 }
 function buyDoc(id){if(owner())Stock.open(id)}
 function payVendor(id,kind){
@@ -366,7 +383,7 @@ function shortcuts(){return owner()?link('Package','Закупки и склад
 function stock(){if(owner())sheet('Склад и закупки',row('House','Обзор закупок','Потребность и аналитика','go(8)')+row('Truck','Закупки','Создание и поставки','go(0)')+row('Boxes','Товары','Остатки и комплекты','go(1)')+row('ClipboardList','Документы','Движение товара','go(2)'))}
 function openCosts(){if(office())go(owner()?9:7)}
 function home(){
- return ui(pageTitle(owner()?'Владелец':'Бухгалтер',dateLabel(stamp()))+wrap('<small class="wl-kicker">'+icon('Wallet')+'На счетах и в кассах</small><strong>'+fmt(sum(accounts.map(a=>balance(a.id))))+'</strong>'+box('У сотрудников',fmt(heldTotal()))+box('Просрочено',fmt(sum(shops.map((_,i)=>late(i)))))+act('Принять оплату','pickClient()'))+queue()+h('Быстрые действия')+link('Coins','Расходы и обязательства','Поставщики, зарплата и прочее','openCosts()')+(owner()?link('Boxes','Склад и закупки','Товары и поставки','stock()'):'')+h('Последние операции')+entries(book.slice(0,4)))
+ return ui(pageTitle(owner()?'Владелец':'Бухгалтер',dateLabel(stamp()))+wrap('<small class="wl-kicker">'+icon('Wallet')+'На счетах и в кассах</small><strong>'+fmt(sum(accounts.map(a=>balance(a.id))))+'</strong>'+box('У сотрудников',fmt(heldTotal()))+box('Просрочено',fmt(sum(shops.map((_,i)=>late(i)))))+act('Принять оплату','pickClient()'))+(owner()?disclosure('Сдачи и платежи на проверке',queue()):queue())+h('Быстрые действия')+link('Coins','Расходы и обязательства','Поставщики, зарплата и прочее','openCosts()')+(owner()?link('Boxes','Склад и закупки','Товары и поставки','stock()'):'')+disclosure('Последние операции',entries(book.slice(0,4))))
 }
 function pickClient(){if(office())sheet('Выберите магазин',search('Магазин или город')+shops.map((s,i)=>'<div data-fin="">'+link('Store',esc(s),esc(addr[i]),'pay('+i+')',rub(d.debt[i]))+'</div>').join('')+empty)}
 function model(){
@@ -453,5 +470,5 @@ function age(i){
  for(const [at,n] of events.sort((a,b)=>a[0]-b[0])){if(at>=ago(29))peak=Math.max(net,peak);net+=n}
  return [...a,paid.length?Math.round(sum(paid)/paid.length)+' дн.':'—',Math.max(peak,net)/100]
 }
-return {age,term:()=>days,advanceBalance:i=>credit(i)/100,init,sync,refundCustomer,overdue:i=>late(i)/100,filter,printAct,changePeriod,rank,breakdown,cashflow,homeSheet,pickClient,stock,openCosts,hasPayment,providers,vendor,buyDoc,payVendor,expense,undoExpense,payroll,salary,shopInfo,client,statement,pay,collect,detail,decide,reverse,allocate,wallet,submit,hand,resolve,createAcc,accountView,transfer,entry,setTerm,clients,money,home,shortcuts,report,costs}
+return {shipmentPayments,supplierPayments,age,term:()=>days,advanceBalance:i=>credit(i)/100,init,sync,refundCustomer,overdue:i=>late(i)/100,filter,printAct,changePeriod,rank,breakdown,cashflow,homeSheet,pickClient,stock,openCosts,hasPayment,providers,vendor,buyDoc,payVendor,expense,undoExpense,payroll,salary,shopInfo,client,statement,pay,collect,detail,decide,reverse,allocate,wallet,submit,hand,resolve,createAcc,accountView,transfer,entry,setTerm,clients,money,home,shortcuts,report,costs}
 })()
