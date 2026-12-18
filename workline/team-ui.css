@@ -1,0 +1,171 @@
+/* Shared visual layer for the team PWA. Leave invoice and reconciliation printing alone. */
+@media screen {
+:root {
+ --bg:#f4f5f8; --fg:#191a1f; --sub:#636671; --card:#fff; --surface:#e9ebf1;
+ --line:#1a203117; --red:#c6252b; --action:#ce232b; --soft:#fce7e9; --ok:#147445;
+ --lift:0 1px 3px #16203607; --blue:#195ebe; --amber:#995409;
+ --glass:rgba(251,252,255,.91); --curve:18px;
+}
+:root.dark {
+ --bg:#101114; --fg:#f6f6f8; --sub:#b0b3bd; --card:#1d1f24; --surface:#2c2e36;
+ --line:#ffffff1a; --red:#ff6968; --soft:#422428; --ok:#61dba1; --blue:#88baff; --amber:#ffc174;
+ --glass:rgba(34,36,42,.94); --lift:none;
+}
+#workline{font-variant-numeric:tabular-nums}
+#workline .screen{line-height:1.35}
+#workline .page-title{margin:4px 0 20px}
+#workline .page-title h1{margin:0;letter-spacing:-.036em;font-size:clamp(29px,8.4vw,36px);line-height:1.14}
+#workline .page-title p{margin:4px 0 0;color:var(--sub);font-size:15px}
+#workline :is(.screen,.inventory,.control-list,.panel-inner)>h2{font-size:20px;line-height:1.23;letter-spacing:-.024em;margin:24px 4px 12px}
+#workline .badge{background:var(--surface);color:var(--sub);border:0;font-size:11px;padding:4px 8px;border-radius:8px}
+#workline .role-button{line-height:1.2;font-size:12px;overflow-wrap:anywhere}
+#workline .btn{border-radius:15px;min-height:48px;line-height:1.24;font-size:16px;font-weight:600;box-shadow:none;padding:12px 16px}
+#workline .btn:not(.alt):not(.repeat){background:var(--action);color:white;box-shadow:inset 0 1px 0 #ffffff24}
+#workline .btn.alt{background:var(--surface);color:var(--fg)}
+#workline .btn:is(.exit,.repeat){color:var(--red);background:var(--soft)}
+#workline .btn:disabled{opacity:.55}
+#workline :is(.focus-card,.hero,.profile-identity,.box,.group){border:0;border-radius:var(--curve);background:var(--card);box-shadow:var(--lift)}
+#workline .box{padding:16px;margin:12px 0}
+#workline .box .box{background:var(--bg);box-shadow:none;border-radius:14px}
+#workline :is(.hero,.focus-card,.box:has(>.wl-kicker)){padding:20px;border-radius:22px;margin:16px 0}
+#workline .wl-kicker{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--sub);font-weight:550;margin:0}
+#workline .wl-kicker svg{width:20px;height:20px;color:var(--red)}
+#workline .wl-kicker+strong,#workline .sales-report .amount{display:block;font-size:clamp(26px,7vw,34px);line-height:1.14;font-weight:700;letter-spacing:-.035em;margin:8px 0 16px}
+#workline :is(.hero h1,.focus-card h2){font-size:22px;letter-spacing:-.027em;margin:10px 0 4px;line-height:1.22}
+#workline .focus-card p{color:var(--sub);font-size:15px;margin:4px 0 0}
+#workline :is(.focus-card,.box:has(>.wl-kicker))>.btn{margin:16px 0 0}
+#workline .sales-report .btn.alt{color:var(--red);background:var(--soft)}
+#workline .hero .flex{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+#workline .hero .flex b{font-size:23px}
+#workline .hero .flex small{font-size:13px;margin:0}
+#workline .wl-pair{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#workline .day-switch .wl-pair{padding:0 4px;font-size:14px}
+#workline .day-switch .wl-pair small{margin:0}
+#workline progress{display:block;width:100%;height:6px;border:none;border-radius:8px;overflow:hidden;accent-color:var(--red);background:var(--surface);margin:8px 0}
+#workline progress::-webkit-progress-bar{background:var(--surface)}
+#workline progress::-webkit-progress-value{background:var(--red);border-radius:8px}
+#workline .tabs{padding:4px;border-radius:15px;background:var(--surface);gap:2px}
+#workline .tabs button{min-height:44px;padding:6px 4px;color:var(--sub)}
+#workline .tabs .on{background:var(--card);color:var(--fg);box-shadow:0 1px 4px #131b3014}
+#workline .lead-chips button{min-height:44px}
+#workline input:not([type=checkbox]):not([type=radio]),#workline select,#workline textarea{font-size:16px;min-height:46px;color:var(--fg);background:var(--surface);border:0;border-radius:13px}
+#workline .search-bar{background:var(--surface);border-radius:13px}
+#workline .search-bar input{background:transparent}
+#workline :is(input,textarea)::placeholder{opacity:1;color:var(--sub)}
+#workline :focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
+#workline :is(.tool-button,.counter button,.stock-step button,.panel-head button){min-width:44px;min-height:44px}
+#workline .panel-head button{width:44px;height:44px}
+#workline .panel-head h2{font-size:22px;line-height:1.2;letter-spacing:-.026em}
+#workline .panel-inner{padding-inline:16px}
+#workline dialog{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+#workline .panel-head{padding:4px 0 12px;margin:0;background:var(--bg)}
+#workline .panel-grip:after{width:38px;height:5px}
+#workline .panel-inner>.row{background:var(--card);padding:12px;border:0}
+#workline .panel-inner>.row:active{background:var(--surface)}
+#workline .row,.wl-live .row{gap:12px;border:0;min-height:64px;box-shadow:none;line-height:1.3}
+#workline .row .grow{min-width:0;overflow-wrap:anywhere}
+#workline .row b{font-size:16px;letter-spacing:-.014em;font-weight:600}
+#workline .row small,#workline .sw-order small{display:block;color:var(--sub);font-size:13px;line-height:1.32;margin:4px 0 0}
+#workline .row small:empty{display:none}
+#workline .row>svg:last-child{width:16px;height:16px;color:var(--sub);opacity:.7;flex:none}
+#workline .row .wl-glyph,#workline .wl-initials{
+ --tone:var(--blue);display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;
+ color:var(--tone);background:color-mix(in srgb,var(--tone) 10%,var(--card));font-size:15px;font-weight:600
+}
+#workline .row :is([data-glyph="Coins"],[data-glyph="HandCoins"],[data-glyph="PackageCheck"],[data-glyph="Check"],[data-glyph="Banknote"]){--tone:var(--ok)}
+#workline .row :is([data-glyph="Store"],[data-glyph="MapPin"],[data-glyph="ListFilter"],[data-glyph="Percent"],[data-glyph="Wallet"]){--tone:var(--red)}
+#workline .row :is([data-glyph="Package"],[data-glyph="Boxes"],[data-glyph="ClipboardList"]){--tone:var(--amber)}
+#workline .row :is([data-glyph="Settings"],[data-glyph="Clock"],[data-glyph="Moon"],[data-glyph="Sun"]){--tone:var(--sub)}
+#workline .row [data-glyph="step"],#workline .wl-initials{border-radius:50%}
+#workline .row .wl-glyph svg{width:20px;height:20px}
+#workline .row .wl-value,#workline .row>.right{font-size:15px;font-weight:600;max-width:42%;text-align:right;letter-spacing:-.015em;overflow-wrap:anywhere}
+#workline .row>.right small{font-weight:400}
+#workline .row :is(.status,.wl-value){font-variant-numeric:tabular-nums}
+#workline .status{font-size:12px;line-height:1.25;font-weight:600;padding:5px 8px;border-radius:9px}
+#workline .status.moving{background:color-mix(in srgb,var(--blue) 10%,var(--card));color:var(--blue)}
+#workline .status.success{color:var(--ok)}
+#workline .status.danger{color:var(--red)}
+#workline .wl-trip>.status{max-width:35%;text-align:center;overflow-wrap:anywhere}
+#workline .wl-person{align-items:flex-start}
+#workline .wl-person .wl-sales{margin-top:6px}
+#workline .wl-sales b{font-size:15px}
+#workline .wl-sales small{margin:0}
+#workline .wl-person progress{height:4px;margin:8px 0}
+#workline .wl-order,#workline .sw-order button.sw-standard.row.wl-order{display:block;text-align:left}
+#workline .wl-order .wl-customer{display:block;margin-top:6px;font-size:15px}
+#workline .wl-order-meta{margin-top:10px}
+#workline .wl-order-meta small{margin:0}
+#workline .cargo-tag{border-radius:12px;padding:8px 12px}
+#workline .stop-title{line-height:1.35;align-items:center}
+#workline .box:has(.stop-title) p{font-size:14px;color:var(--sub)}
+#workline .box:has(.stop-title) .sw-order+.sw-order{border-top:1px solid var(--line);border-radius:0}
+#workline .sw-order button.sw-standard.row{gap:12px;min-height:68px;padding:12px 16px}
+#workline .sw-order button.sw-standard.row:active{background:var(--surface)!important}
+#workline .sw-tools .sw-next{background:#08775c}
+#workline .sw-tools .sw-history{background:#52617c}
+#workline .sw-tools .sw-remove{background:#c5262b}
+#workline .sw-tools .sw-change{background:#92530d}
+#workline .sw-order button.sw-face{transition:transform .23s cubic-bezier(.22,.78,.26,1)}
+/* Inset lists. Use the existing swipe container so gesture hit areas never overlap. */
+#workline :is(.screen,.inventory,.flat-list,.control-list,.panel-inner,.group)>:is(.row,.sw-order,[data-fin],[data-match]:not(.stock-input)){
+ --rad:var(--curve);border-radius:var(--rad);background:var(--card);margin:12px 0;box-shadow:none;position:relative
+}
+#workline :is(.screen,.inventory,.flat-list,.control-list,.panel-inner,.group)>:is(.row,.sw-order,[data-fin],[data-match]:not(.stock-input)):has(+:is(.row,.sw-order,[data-fin],[data-match]:not(.stock-input))){
+ margin-bottom:0;border-bottom-right-radius:0;border-bottom-left-radius:0
+}
+#workline :is(.screen,.inventory,.flat-list,.control-list,.panel-inner,.group)>:is(.row,.sw-order,[data-fin],[data-match]:not(.stock-input))+:is(.row,.sw-order,[data-fin],[data-match]:not(.stock-input)){
+ margin-top:0;border-top-left-radius:0;border-top-right-radius:0
+}
+#workline :is(.screen,.inventory,.flat-list,.control-list,.panel-inner,.group)>:is(.row,.sw-order,[data-fin],[data-match]:not(.stock-input))+:is(.row,.sw-order,[data-fin],[data-match]:not(.stock-input))::after{
+ content:'';position:absolute;inset:0 16px auto 16px;height:1px;background:var(--line);pointer-events:none;z-index:2
+}
+#workline :is([data-fin],[data-match])>:is(.row,.sw-order){margin:0;border-radius:inherit;box-shadow:none}
+#workline :is(.screen,.inventory,.panel-inner,.flat-list,.control-list)>.row,#workline :is([data-match],[data-fin])>.row{padding:12px 16px;min-height:66px}
+#workline :is(.screen,.inventory,.flat-list,.panel-inner)>.row:is(.selected,[aria-pressed=true],.day-card){background:var(--soft)}
+#workline .group>.row{padding:12px}
+#workline :is(.screen,.inventory,.panel-inner,.flat-list)>.row:active{background:var(--surface)}
+#workline .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+#workline .tiles .box{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;padding:14px 12px;margin:0;min-width:0;border-radius:16px}
+#workline .tiles .box b{order:0;margin:0;font-size:23px;line-height:1.12}
+#workline .tiles .box small{font-size:13px;margin:0;color:var(--sub);text-align:left}
+#workline .inv-line{font-size:14px;line-height:1.35;padding:9px 0}
+#workline .inv-line+.inv-line{border-top:1px solid var(--line)}
+#workline .inv-line b{font-weight:600}
+#workline [data-fin=in] .wl-value{color:var(--ok)}
+#workline .fin .row .wl-value{font-size:15px}
+#workline .fin .row:has(.wl-value) .grow{flex:1}
+#workline .stock-thumb,#workline .stock-thumb .photo{border-radius:12px}
+#workline .stock-input{padding-block:12px}
+#workline .stock-input .grow{overflow-wrap:anywhere}
+#workline .stock-step input{min-width:42px}
+#workline .crew button{border-radius:16px}
+#workline .profile-avatar{background:var(--soft);color:var(--red)}
+#workline .row .stock-thumb i{display:none}
+#workline .sku{box-shadow:var(--lift);border:0;border-radius:18px}
+#workline .counter{border-radius:14px}
+#workline .disclosure summary{min-height:44px}
+#workline .box>summary{font-size:16px;line-height:1.32}
+#workline .screen details.box{padding:12px 16px}
+#workline .screen details.box>summary{min-height:28px}
+#workline .sw-order .sw-face:not(.sw-standard) .wl-order-meta .status{display:inline-block}
+@media(min-width:960px){
+ #workline .sheet-body{max-width:920px;margin-inline:auto}
+ #workline .overview .sales-report{margin-top:0}
+ #workline .overview .control-list h2{margin-top:0}
+ #workline .tiles{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #workline .tiles .box small{font-size:12px}
+}
+@media(max-width:380px){
+ #workline .row,#workline .sw-order button.sw-standard.row{gap:8px;padding-inline:12px}
+ #workline .row .wl-glyph{width:32px;height:32px}
+ #workline .store-card>.wl-glyph{display:none}
+ #workline .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #workline .row .wl-value{font-size:14px}
+ #workline .row b{font-size:15px}
+ #workline .role-button{max-width:42%}
+ #workline .stock-step button{min-width:40px}
+}
+@media(prefers-reduced-motion:reduce){
+ #workline .sw-order button.sw-face{transition:none}
+}
+}

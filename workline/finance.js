@@ -225,13 +225,13 @@ function entry(id){
  const e=book.find(x=>x.id===id);if(!office()||!e)return
  sheet('Операция № '+id,wrap(box(esc(e.title),fmt(e.n))+box('Откуда',label(e.from))+box('Куда',label(e.to))+box(esc(e.author),dateLabel(e.at)+' '+clock(e.at))+(e.i!=null?esc(shops[e.i]):''))+(e.payment?act('Платёж','detail('+e.payment+')'):'')+(e.vendor?act('Поставка','vendor('+e.vendor+')'):'')+(expenses.some(x=>x.entry===id&&!x.void&&categories.includes(x.title))?act('Сторнировать расход','undoExpense('+id+')',true):''))
 }
-const entries=a=>a.map(e=>'<div data-fin="'+(e.adjust?'adj':e.internal?'move':e.from==null||e.from===900?'in':'out')+'">'+link(e.internal?'ArrowRight':'Coins',esc(e.title),dateLabel(e.at)+' · '+label(e.from)+' → '+label(e.to)+(e.i!=null?' · '+esc(shops[e.i]):''),'entry('+e.id+')',fmt(e.n))+'</div>').join('')
+const entries=a=>a.map(e=>'<div data-fin="'+(e.adjust?'adj':e.internal?'move':e.from==null||e.from===900?'in':'out')+'">'+link(e.internal?'ArrowRight':e.adjust?'RotateCcw':e.from==null||e.from===900?'HandCoins':'Wallet',esc(e.title),dateLabel(e.at)+' · '+(e.from==null?label(e.to):e.to==null?label(e.from):label(e.from)+' → '+label(e.to))+(e.i!=null?'<br>'+esc(shops[e.i]):''),'entry('+e.id+')',(e.internal||e.adjust?'':e.from==null||e.from===900?'+':'−')+fmt(e.n))+'</div>').join('')
 function accountView(id){
  if(!office())return
  sheet(label(id),box('Сейчас',fmt(balance(id)))+box('Начальный остаток',fmt(account(id).start))+act('Перевести','transfer('+id+')')+entries(book.filter(x=>x.from===id||x.to===id)))
 }
 function money(){
- return ui(pageTitle('Деньги','На счетах · '+fmt(sum(accounts.map(a=>balance(a.id)))))+accounts.map(a=>swipe(link('Coins',esc(a.title),a.kind,'accountView('+a.id+')',fmt(balance(a.id))),['Перевести','transfer('+a.id+')','ArrowRight'],['История','accountView('+a.id+')'])).join('')+act('Добавить счёт','createAcc()',true)+h('Операции')+search('Операция, магазин или счёт')+selectBox('kind','Тип',[['','Все'],['in','Приход'],['out','Расход'],['move','Перемещения'],['adj','Корректировки']],'','Fin.filter(this)')+entries(book)+empty)
+ return ui(pageTitle('Деньги','На счетах · '+fmt(sum(accounts.map(a=>balance(a.id)))))+accounts.map(a=>swipe(link(({'Наличные':'Banknote','Карта':'CreditCard','Банк':'Landmark'})[a.kind]||'Coins',esc(a.title),a.kind,'accountView('+a.id+')',fmt(balance(a.id))),['Перевести','transfer('+a.id+')','ArrowRight'],['История','accountView('+a.id+')'])).join('')+act('Добавить счёт','createAcc()',true)+h('Операции')+search('Операция, магазин или счёт')+selectBox('kind','Тип',[['','Все'],['in','Приход'],['out','Расход'],['move','Перемещения'],['adj','Корректировки']],'','Fin.filter(this)')+entries(book)+empty)
 }
 function queue(){
  const list=pays.filter(p=>p.status==='wait'),waiting=bags.filter(b=>b.state==='wait'),cases=bags.filter(b=>b.state!=='done'&&b.state!=='wait')
@@ -344,7 +344,7 @@ function shortcuts(){return owner()?link('Package','Закупки и склад
 function stock(){if(owner())sheet('Склад и закупки',row('House','Обзор закупок','Потребность и аналитика','go(8)')+row('Truck','Закупки','Создание и поставки','go(0)')+row('Boxes','Товары','Остатки и комплекты','go(1)')+row('ClipboardList','Документы','Движение товара','go(2)'))}
 function openCosts(){if(office())go(owner()?9:7)}
 function home(){
- return ui(pageTitle(owner()?'Владелец':'Бухгалтер',dateLabel(stamp()))+wrap('<small>На счетах и в кассах</small><strong>'+fmt(sum(accounts.map(a=>balance(a.id))))+'</strong>'+box('У сотрудников',fmt(heldTotal()))+box('Просрочено',fmt(sum(shops.map((_,i)=>late(i)))))+act('Принять оплату','pickClient()'))+queue()+h('Быстрые действия')+link('Coins','Расходы и обязательства','Поставщики, зарплата и прочее','openCosts()')+(owner()?link('Boxes','Склад и закупки','Товары и поставки','stock()'):'')+h('Последние операции')+entries(book.slice(0,4)))
+ return ui(pageTitle(owner()?'Владелец':'Бухгалтер',dateLabel(stamp()))+wrap('<small class="wl-kicker">'+icon('Wallet')+'На счетах и в кассах</small><strong>'+fmt(sum(accounts.map(a=>balance(a.id))))+'</strong>'+box('У сотрудников',fmt(heldTotal()))+box('Просрочено',fmt(sum(shops.map((_,i)=>late(i)))))+act('Принять оплату','pickClient()'))+queue()+h('Быстрые действия')+link('Coins','Расходы и обязательства','Поставщики, зарплата и прочее','openCosts()')+(owner()?link('Boxes','Склад и закупки','Товары и поставки','stock()'):'')+h('Последние операции')+entries(book.slice(0,4)))
 }
 function pickClient(){if(office())sheet('Выберите магазин',search('Магазин или город')+shops.map((s,i)=>'<div data-fin="">'+link('Store',esc(s),esc(addr[i]),'pay('+i+')',rub(d.debt[i]))+'</div>').join('')+empty)}
 function model(){
@@ -373,7 +373,7 @@ function report(){
  if(!owner())return ''
  const m=model(),stock=Stock.inventoryValue(),owing=c(sum(d.debt)),adv=sum(shops.map((_,i)=>credit(i))),net=m.closing+m.gaps+stock+owing-adv-liabilities()-wages()
  return ui(pageTitle('Отчёты','Управленческий учёт')+selectBox('period','Период',[1,7,30,90,180].map(n=>[n,n===1?'Сегодня':'Последние '+n+' дней']),period,'Fin.changePeriod(+this.value)')+
- wrap('<small>Чистая прибыль по внесённым данным</small><strong>'+fmt(m.profit)+'</strong>'+box('Рентабельность продаж',margin(m.profit,m.revenue))+box('Выручка',fmt(m.revenue))+box('Себестоимость',fmt(m.cost))+box('Валовая прибыль',fmt(m.gross))+link('ClipboardList','Расходы','По статьям','breakdown()',fmt(m.spent))+
+ wrap('<small class="wl-kicker">'+icon('Percent')+'Чистая прибыль по внесённым данным</small><strong>'+fmt(m.profit)+'</strong>'+box('Рентабельность продаж',margin(m.profit,m.revenue))+box('Выручка',fmt(m.revenue))+box('Себестоимость',fmt(m.cost))+box('Валовая прибыль',fmt(m.gross))+link('ClipboardList','Расходы','По статьям','breakdown()',fmt(m.spent))+
  '<small>По отгрузке, за вычетом возвратов. Для '+m.sales.filter(x=>x.estimate).length+' архивных отгрузок без партии взято 57% от опта. Налоги учитываются только при внесении.</small>')+
  h('Валовая прибыль')+[['sku','Товары','Package'],['store','Магазины','Store'],['rep','Торговые','UserRound']].map(([k,t,g])=>link(g,t,'Выручка, прибыль и маржа',"rank('"+k+"')")).join('')+
  h('Движение денег')+wrap(box('Деньги на начало',fmt(m.opening))+box('Поступления',fmt(m.income))+box('Выплаты',fmt(m.out))+box('Чистый поток',fmt(m.income-m.out))+box('Деньги на конец',fmt(m.closing))+act('По статьям и счетам','cashflow()',true))+

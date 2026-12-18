@@ -40,7 +40,7 @@ function events(i){
 function history(){return '<div class="inventory">'+pageTitle('Документы',site.title)+search('Номер, операция или товар')+journal.map(v=>'<div data-match="0" data-key="'+esc([v.id,v.title,v.ref,v.who,...v.lines.map(l=>products[l.i].name)].join(' '))+'">'+row('ClipboardList','№ '+v.id+' · '+esc(v.title),v.at+' · '+esc(v.who)+' · '+v.lines.length+' поз.','Stock.trace('+v.id+')')+'</div>').join('')+none+'</div>'}
 function home(){
  const wait=d.orders.filter(o=>o.s===11),deficit=products.filter((p,i)=>sum(wait.map(o=>o.q[i]))>free(i)).length
- return (deficit?action('Распределить дефицит · '+deficit,'allocate()'):'')+row('Boxes',stocktake?'Продолжить пересчёт':'Инвентаризация','Весь склад или категория','Stock.take()')+(wait.length?row('ClipboardList','Подтвердить заказы · '+wait.length,deficit?'Спрос выше остатка · '+deficit+' поз.':'Резерв после подтверждения','ordersAt(11)'):'')+
+ return (deficit?row('ListFilter','Распределить дефицит','Не хватает позиций · '+deficit,'Stock.allocate()'):'')+row('ScanLine',stocktake?'Продолжить пересчёт':'Инвентаризация','Весь склад или категория','Stock.take()')+(wait.length?row('ClipboardList','Подтвердить заказы · '+wait.length,deficit?'Спрос выше остатка · '+deficit+' поз.':'Резерв после подтверждения','ordersAt(11)'):'')+
  row('Truck','Приёмка поставок','В пути · '+docs.filter(b=>b.sent&&!b.done).length,'go(8)')+row('Boxes','Остатки и инвентаризация','Ниже минимума · '+products.filter((_,i)=>free(i)<minimum[i]).length,'go(7)')
 }
 function list(){
@@ -477,7 +477,7 @@ function purchases(){
  buyFilter=''
  
  return '<div class="inventory">'+pageTitle(money()?'Закупки':'Приёмка',site.title)+(money()?action('Новая закупка','create()'):'')+(money()?selectBox('buyFilter','Показать',Object.entries(filters),current,'Stock.filterRows(this)'):'')+search('Номер, статус, товар или поставщик')+a.map(b=>{
- const id=b.id,face=row('Truck','№ '+id+' · '+esc(b.supplier),state(b)+' · '+b.date+' · '+b.lines.length+' поз.','Stock.open('+id+')')
+ const id=b.id,face=row('Truck',esc(b.supplier),'№ '+id+' · '+b.date+'<br>'+b.lines.length+' поз.','Stock.open('+id+')','<span class="status '+(b.cancel?'':b.done?state(b)==='Принято'?'success':'danger':b.sent?'moving':'')+'">'+state(b)+'</span>','wl-trip')
  const right=money()?['Повторить','Stock.copyBuy('+id+')','Plus']:['Принять','Stock.receive('+id+')','Check']
  const more=editable(b)?['Условия','Stock.terms('+id+')','Percent']:['Подробнее','Stock.open('+id+')','ClipboardList']
  const group=waiting(b)?'wait':editable(b)?'draft':state(b)==='Закрыто с расхождениями'?'diff':'other'
@@ -537,7 +537,7 @@ function suggest(i){quick(i);$('#bn').value=metrics(i).need}
 function rop(){return row('Boxes','Без продаж','30–180 дней · назначить KPI',"Stock.reports('slow')")+row('ClipboardList','Сокращения заказов','Недополученные продажи',"Stock.reports('lost')")}
 function overview(){
  const a=products.map((_,i)=>metrics(i)),open=docs.filter(waiting)
- return '<div class="inventory">'+pageTitle('Обзор',site.title)+wrap('<small>Рекомендуем заказать</small><strong>'+a.filter(x=>x.need).length+' поз.</strong>'+action('Посмотреть потребность',"reports('buy')"))+alt('Новая закупка','create()')+h('Требуют внимания')+row('Truck','Ожидается · '+open.length,'Частично принято · '+open.filter(b=>b.partial).length+' · просрочено '+open.filter(b=>b.eta&&b.eta<dayKey(stamp())).length,"Stock.showBuys('wait')")+row('ClipboardList','Черновики · '+docs.filter(editable).length,'Продолжить оформление',"Stock.showBuys('draft')")+row('Boxes','Расхождения · '+docs.filter(b=>b.done&&state(b)!=='Принято').length,'Недостача или брак',"Stock.showBuys('diff')")+h('Аналитика')+rop().replace('назначить KPI','остатки')+row('Clock','Журнал документов','Приёмка, отгрузка и пересчёты','go(2)')+'</div>'
+ return '<div class="inventory">'+pageTitle('Обзор',site.title)+wrap('<small class="wl-kicker">'+icon('ShoppingCart')+'Рекомендуем заказать</small><strong>'+a.filter(x=>x.need).length+' поз.</strong>'+action('Посмотреть потребность',"reports('buy')"))+alt('Новая закупка','create()')+h('Требуют внимания')+row('Truck','Ожидается · '+open.length,'Частично принято · '+open.filter(b=>b.partial).length+' · просрочено '+open.filter(b=>b.eta&&b.eta<dayKey(stamp())).length,"Stock.showBuys('wait')")+row('ClipboardList','Черновики · '+docs.filter(editable).length,'Продолжить оформление',"Stock.showBuys('draft')")+row('ListFilter','Расхождения · '+docs.filter(b=>b.done&&state(b)!=='Принято').length,'Недостача или брак',"Stock.showBuys('diff')")+h('Аналитика')+rop().replace('назначить KPI','остатки')+row('Clock','Журнал документов','Приёмка, отгрузка и пересчёты','go(2)')+'</div>'
 }
 function supplierBills(){
  return docs.filter(b=>!b.cancel&&(b.sent||b.stage)).map(b=>({id:b.id,title:b.supplier,date:b.date,rate:b.rate,cn:Math.round(sum(b.lines.map(l=>l.yuan*l.n))*100),shipping:Math.round((b.freight+b.extra)*100),done:b.done}))
