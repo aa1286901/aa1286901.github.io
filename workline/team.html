@@ -557,7 +557,35 @@ html[data-role="1"] nav button span,html[data-role="3"] nav button span{font-siz
 html[data-role="5"] nav button span,html[data-role="6"] nav button span{font-size:clamp(9px,2.65vw,11px);white-space:nowrap;letter-spacing:-.25px}
 .crm .crm-pair{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}.crm-pair b{text-align:right}.crm progress{width:100%;accent-color:var(--red)}.crm :is(img,video){max-width:100%;border-radius:16px}.crm .box{overflow-wrap:anywhere}.crm a{color:var(--red)}.crm [hidden]{display:none!important}.crm select{max-width:100%}.crm label{display:block;margin:10px 0}
 </style><link rel="stylesheet" href="./team-ui.css?v=crm38b">
-<body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script src="./inventory.js?v=docs1"></script><script src="./finance.js?v=road41"></script><script src="./crm.js?v=crm38b"></script><script src="./logistics.js?v=road41"></script><script>
+<style>@media screen{
+html[data-role="0"] #workline{--dock:calc(10px + env(safe-area-inset-bottom));--rail:0px}
+html.dark[data-role="0"] #workline{--bg:#201b20;--card:#2c242b;--surface:#382d35;--line:#ffffff16;--sub:#c8b9c1;--red:#ff8c99;--soft:#492934;--action:#bc2038;--glass:#2b2229f5}
+html[data-role="0"] #workline nav{display:none!important}
+html[data-role="0"] #workline header{position:relative;inset:auto;display:flex;flex-direction:row;align-items:center;width:100%;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;height:auto;min-height:54px;border:0;border-bottom:1px solid var(--line);background:var(--card);max-width:760px;flex:none}
+html[data-role="0"] #workline header>*{opacity:1;translate:none}
+html[data-role="0"] #workline header :is(.role-button,.wl-caption,.badge){display:none}
+html[data-role="0"] #workline .sheet-body{max-width:760px;padding:20px clamp(12px,4vw,25px) calc(34px + env(safe-area-inset-bottom))}
+html[data-role="0"] #workline .view{margin-left:0}
+.repstart{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--red);font-size:14px;font-weight:600;min-height:40px;padding:0 6px}
+.repstart svg{width:18px;height:18px}
+.repdesk>small{display:block;color:var(--sub);font-size:11px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;margin:4px 0 10px}
+.repdesk>small:first-child{color:var(--red)}
+.repgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,2.4vw,14px)}
+.reptile,.repnext{background:var(--card);border:1px solid var(--line);border-radius:17px;text-align:left;display:flex;transition:transform .16s;color:var(--fg)}
+.reptile{position:relative;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:clamp(113px,30vw,154px);padding:clamp(9px,2.8vw,16px);gap:3px}
+.reptile:nth-child(-n+3),.repnext{background:color-mix(in srgb,var(--card),var(--soft) 48%);border-color:color-mix(in srgb,var(--red) 28%,transparent)}
+.reptile span{display:grid;place-items:center;width:36px;height:36px;background:var(--soft);color:var(--red);border-radius:12px;margin-bottom:auto}
+.reptile svg,.repnext svg{width:21px;height:21px;color:var(--red)}
+.reptile em{position:absolute;right:11px;top:14px;color:var(--red);font-size:13px;font-weight:650;font-style:normal}
+.reptile b{margin-top:10px;font-size:clamp(13px,3.55vw,18px);letter-spacing:-.03em;line-height:1.15}
+.reptile small{font-size:clamp(11px,2.9vw,14px);color:var(--sub);line-height:1.22}
+.repnext{padding:14px 16px;width:100%;align-items:center;margin-bottom:24px}
+.repnext small,.repnext b{display:block}
+.repnext b{margin-top:4px;font-size:17px}
+.reptile:active,.repnext:active{transform:scale(.96)}
+@media(max-width:350px){.repgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+}
+</style><body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script src="./inventory.js?v=docs1"></script><script src="./finance.js?v=road41"></script><script src="./crm.js?v=crm38b"></script><script src="./logistics.js?v=road41"></script><script>
 symbols.ChevronDown='<path d="m6 9 6 6 6-6"/>'
 symbols.X='<path d="M6 6l12 12M6 18 18 6"/>'
 symbols.Team='<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2M16 3a4 4 0 0 1 0 8m2 3a6 6 0 0 1 4 6v1"/>'
@@ -650,7 +678,7 @@ const row=(k,title,sub,act,end=icon('ChevronRight'),cl='')=>{
 const tabs=(a,v,fn)=>'<div class="tabs">'+a.map((t,i)=>button(t,fn+'('+i+')',v===i?'on':'')).join('')+'</div>'
 const hero=(label,title,a,b)=>'<section class="hero"><small class="wl-kicker">'+label+'</small><h1>'+title+'</h1><div class="flex">'+[a,b].map(([n,t])=>'<div><b>'+n+'</b><small>'+t+'</small></div>').join('')+'</div></section>'
 function go(n){reportDays=30;leadGroup=0;leadWorker=leadProduct=-1;closePanel();storeGroup=0;searchVisible=false;repSubview='';storeQuery=orderQuery='';orderGroup=0;routeSelection=false;selectedStores=[];saleStore='';trail=[];repFilter=tripFilter=brandFilter='';clearUI();runId=null;historyDay="";tab=n;detail='';filter=0;day=0;render(true)}
-function selectTeamUser(n){signedIn=true;d.r=n;go(n===0?1:n>=4?4:0)}
+function selectTeamUser(n){signedIn=true;d.r=n;go(n===0?5:n>=4?4:0)}
 function openItem(type,n){if(d.r===3){trail.push([detail,idx,runId,day]);if(detail!==4)runId=null}detail=type;idx=n;render(true)}
 function changeDay(n){day=n;render()}
 function changeFilter(n){filter=n;render()}
@@ -733,6 +761,43 @@ function lineInfo(id,i){
  infoSheet(esc(p.name),wrap(esc(p.desc||'')+'<p>Заказ № '+id+' · '+o.q[i]+' шт. × '+rub(orderPrice(o,i))+'</p><b>'+rub(orderPrice(o,i)*o.q[i])+'</b>')+
  (ownerOf(o.i)===d.rep?button('В новый заказ','closePanel();repeatLine('+id+','+i+')'):''))
 }
+const myPoints=()=>shops.flatMap((_,i)=>ownerOf(i)===d.rep?[i]:[])
+function myTasks(){
+ return myPoints().flatMap(i=>CRM.profile(i).items.filter(x=>!x.done&&['visit','task','promise'].includes(x.kind)).map(x=>({i,x}))).sort((a,b)=>a.x.due.localeCompare(b.x.due)||b.x.priority-a.x.priority)
+}
+function repHome(){
+ const pts=d.routes[0],left=pts.filter(i=>!doneAt(i)),next=d.active??left[0],os=repOrders(d.rep).filter(o=>![4,5,12].includes(o.s)),tasks=myTasks()
+ const tiles=[
+ [1,'MapPin','Маршрут','Сегодня и завтра',left.length],
+ [0,'Store','Магазины','Поиск и долг',myPoints().length],
+ [2,'ShoppingCart','Заказы','В работе',os.length],
+ [6,'Wallet','Мои деньги','Оплаты и сдача'],
+ [7,'ClipboardList','Задачи','Поручения',tasks.length],
+ [8,'Clock','Визиты','История точек'],
+ [3,'Gift','Бонусы','Начисления'],
+ [9,'Percent','План продаж','Цели месяца'],
+ [4,'UserRound','Профиль','Тема и настройки']]
+ return '<section class="repdesk"><small>Кабинет торгового</small>'+pageTitle('Главная',esc(agent().name)+' · '+dateLabel(stamp()))+
+ button('<span class="grow"><small>'+(next==null?'Маршрут на сегодня':d.active!=null?'Продолжить визит':'Следующая точка')+'</small><b>'+(next==null?'Посмотреть план на завтра':esc(shops[next]+' · '+zone({i:next})))+'</b></span>'+icon('ChevronRight'),next==null?'go(1);changeDay(1)':'openItem(1,'+next+')','repnext')+
+ '<small>Разделы</small><div class="repgrid">'+tiles.map(([n,k,s,sub,v])=>button('<span>'+icon(k)+'</span>'+(v?'<em>'+v+'</em>':'')+'<b>'+s+'</b><small>'+sub+'</small>','go('+n+')','reptile')).join('')+'</div></section>'
+}
+function repChoose(mode){
+ infoSheet('Выберите магазин','<div class="inventory crm"><input type="search" placeholder="Магазин или город" oninput="CRM.filterStores(this)">'+myPoints().map(i=>'<div data-client>'+row('Store',esc(shops[i]),esc(addr[i]),mode===0?'Fin.pay('+i+')':"CRM.plan("+i+",0,false,'"+(mode===1?'task':'visit')+"')")+'</div>').join('')+'</div>')
+}
+function repFunds(){
+ return pageTitle('Мои деньги','Оплаты и сдача наличных')+button('Принять оплату','repChoose(0)')+Fin.wallet()+h('Долги магазинов')+myPoints().filter(i=>d.debt[i]>0).sort((a,b)=>d.debt[b]-d.debt[a]).map(i=>swRow(row('Store',esc(shops[i]),esc(zone({i})),'openItem(1,'+i+')',rub(d.debt[i])),swMain('Оплата','Fin.pay('+i+')','Coins'),swAction('Обещание',"CRM.plan("+i+",0,false,'promise')",'Clock','sw-change'))).join('')
+}
+function repTasks(){
+ const tasks=myTasks()
+ return pageTitle('Задачи','Открыто · '+tasks.length)+button('Добавить задачу','repChoose(1)')+tasks.map(({i,x})=>{
+ const k=i+','+x.id
+ return swRow(row('ClipboardList',esc(shops[i]),esc(x.text)+'<br>'+x.due+' '+(x.clock||'')+(x.due<dayKey(stamp())?' · Просрочено':''),'CRM.finish('+k+')'),swMain('Готово','CRM.finish('+k+')','Check'),swAction('Перенести','CRM.plan('+k+')','Clock','sw-change'))
+ }).join('')+CRM.shortcut()
+}
+function repVisits(){
+ return pageTitle('Визиты','Планирование и история')+button('Запланировать визит','repChoose(2)')+CRM.upcoming()+h('Журнал')+d.visits.filter(v=>v.rep===d.rep&&ownerOf(v.i)===d.rep).map(v=>swRow(row('Clock',esc(shops[v.i]),esc(v.t+' · '+v.text),'openItem(1,'+v.i+')'),swMain('Запланировать',"CRM.plan("+v.i+",0,false,'visit')",'MapPin'),swAction('История','storeHistory('+v.i+')','Clock','sw-history'))).join('')
+}
+
 function repStores(){
  const ids=shops.flatMap((_,i)=>ownerOf(i)===d.rep?[i]:[])
  const byName=(a,b)=>shops[a].localeCompare(shops[b],'ru')
@@ -748,7 +813,7 @@ function repStores(){
  return '<div class="flex"><h1 class="grow">Магазины</h1>'+controls+'</div>'+
  (searchVisible?searchBar('rep-store-search','Название или адрес',storeQuery,'store'):'')+
  tabs(['Все','С долгом','Без визита'].map((label,i)=>label+' '+groups[i].length),storeGroup,'chooseGroup')+
- (routeSelection?'':repDayShortcut(progress))+
+
  '<div class="store-tools"><small>'+ (routeSelection?'Выбрано: '+selectedStores.length:'Мои магазины')+'</small>'+
  button(routeSelection?'Отмена':'Выбрать для маршрута','selectRouteMode()','tool-button accent')+'</div>'+
  '<div class="flat-list store-list">'+(matches.map(i=>{
@@ -777,7 +842,7 @@ function route(){
  const points=d.routes[day],visited=day?0:points.filter(doneAt).length
  const next=day?null:d.active??points.find(i=>!doneAt(i))
  const action=next==null?'':focusCard(d.active===next?'Визит продолжается':'Следующая точка',shops[next],addr[next],d.active===next?'Вернуться к визиту':'Открыть магазин','openItem(1,'+next+')')
- return CRM.upcoming()+pageTitle(day?'План на завтра':'Мой день',esc(agent().name))+
+ return pageTitle(day?'Завтра':'Сегодня',esc(agent().name))+
  '<div class="day-switch" data-day-swipe>'+tabs(['Сегодня','Завтра'],day,'changeDay')+
  (day?'<p>'+points.length+' точек в плане</p>':'<div class="wl-pair"><b>'+visited+' из '+points.length+' визитов</b><small>'+Math.round(100*visited/(points.length||1))+'%</small></div><progress max="'+(points.length||1)+'" value="'+visited+'"></progress>')+
  '</div>'+action+(points.length?'<h2>Точки маршрута</h2>'+points.map((i,j)=>repStore(i,shopRow(i,j),true)).join(''):'<p class="box">Точек в плане пока нет</p>')+
@@ -2128,13 +2193,17 @@ function displayScreen(header,body,nav,activeTab,top){
  if(!$('.view-main'))mountShell(header,nav)
  const head=$('header')
  head.querySelector('.wl-back')?.remove()
+ if(d.r===0){
+ head.querySelector('.repstart')?.remove()
+ head.insertAdjacentHTML('beforeend',tab===5&&!detail?button(icon('UserRound')+' Профиль','go(4)','repstart'):button(icon('House')+' Главная','go(5)','repstart'))
+ }
  body=body.replace(/<button class="wl-back"[^>]*>.*?<\/button>/,markup=>{
   head.insertAdjacentHTML('afterbegin',markup)
   return ''
  })
  head.classList.toggle('has-back',!!head.querySelector('.wl-back'))
  const key=[tab,repSubview,detail,detail===4||detail===6?runId:detail?idx:''].join('/')
- const root=!detail&&!repSubview&&navItems[d.r].some(x=>x[0]===tab)
+ const root=!detail&&!repSubview&&(d.r===0?tab===5:navItems[d.r].some(x=>x[0]===tab))
  const last=stack.at(-1)
  const record={html:body,key,id:++serial,y:0,restore:remember(),root}
  let current=record
@@ -2188,13 +2257,13 @@ function render(top=false){
  if(themeTag)themeTag.content=d.dark?'#101012':'#f7f7f9'
  const r=d.r
  document.documentElement.dataset.role=String(r)
- const pages=r>=5?[Stock.purchases,Stock.list,Stock.history,settings,Fin.home,Fin.money,Fin.clients,r===5?Fin.report:Fin.costs,Stock.overview,Fin.costs]:r>=4?[Stock.purchases,Stock.list,Stock.history,settings,Stock.overview]:[[repStores,route,ordersPage,monthlyBonus,repProfile],[workHome,orderSelect,runs,people,workProfile,settings,morePage,Stock.list,Stock.purchases,Stock.history],[driver,tripHistory,driverProfile,settings],[manager,teamPage,leadStores,leadOrders,leadTrips,monthlyBonus,settings,morePage,leadAllOrders]][r]
+ const pages=r>=5?[Stock.purchases,Stock.list,Stock.history,settings,Fin.home,Fin.money,Fin.clients,r===5?Fin.report:Fin.costs,Stock.overview,Fin.costs]:r>=4?[Stock.purchases,Stock.list,Stock.history,settings,Stock.overview]:[[repStores,route,ordersPage,monthlyBonus,repProfile,repHome,repFunds,repTasks,repVisits,()=>pageTitle("План продаж",demoMonth)+monthKPIs(repOrders(d.rep),agent().monthPlan)],[workHome,orderSelect,runs,people,workProfile,settings,morePage,Stock.list,Stock.purchases,Stock.history],[driver,tripHistory,driverProfile,settings],[manager,teamPage,leadStores,leadOrders,leadTrips,monthlyBonus,settings,morePage,leadAllOrders]][r]
  const content=detail?button(icon('ArrowLeft')+' Назад','back()','wl-back')+[null,shop,order,compose,()=>tripView(trip(runId)),tripForm,()=>orderSelect(trip(runId)),agentPage,demoStory][detail]():pages[tab]()
  const activeTab=r>=5&&[0,1,2,8,9].includes(tab)?4:r>=4&&tab===2?3:r===1&&tab>7?0:r===0&&repSubview==='day'?0:r===0&&tab===3?4:r===3&&[2,4,5,7].includes(tab)?6:r===1&&[3,4,6].includes(tab)?5:r===2&&tab===2?3:tab
  const crumb=r>=5&&[0,1,2,8,9].includes(tab)?button(icon("ArrowLeft")+" Обзор","go(4)","wl-back"):r>=4&&tab===2?button(icon('ArrowLeft')+' Обзор','go(4)','wl-back'):r===1&&tab>7?button(icon('ArrowLeft')+' Склад','go(0)','wl-back'):!detail&&((r===3&&[2,4,5].includes(tab))||(r===1&&[3,4].includes(tab)))?button(icon('ArrowLeft')+' Профиль','go('+activeTab+')','wl-back'):''
  const header='<header><strong class="grow wl-header-brand"><img class="wl-emblem" src="./team-wl-192.png?v=wl-20261217" alt="" width="32" height="32"><span class="wl-word"><em>W</em>ork<em>L</em>ine</span></strong><span class="badge">Демо</span>'+'<span class="role-button">'+roles[r]+'</span>'+'</header>'
- const body=crumb+
- '<div class="screen">'+(!detail&&tab===(r===0?1:r>=4?4:0)?CRM.shortcut()+([1,2,3,5,6].includes(r)?row('Truck','Логистика','Рейсы и доставка','Road.journal()'):''):'')+content+'</div>'
+ const body=(r===0&&!detail&&tab!==5&&!repSubview?button(icon('ArrowLeft')+' Назад','stack.length>1?back():go(5)','wl-back'):crumb)+
+ '<div class="screen">'+(!detail&&r!==0&&tab===(r>=4?4:0)?CRM.shortcut()+([1,2,3,5,6].includes(r)?row('Truck','Логистика','Рейсы и доставка','Road.journal()'):''):'')+content+'</div>'
  const nav='<nav aria-label="Разделы">'+navItems[r].map(([n,label,glyph])=>button(icon(glyph)+'<span>'+label+'</span>','switchTab('+n+')',activeTab===n?'active':'').replace('<button','<button'+(activeTab===n?' aria-current="page"':''))).join('')+'</nav>'
  bindSwipeScroll(body.includes('sw-order'))
  displayScreen(header,body,nav,activeTab,top)
