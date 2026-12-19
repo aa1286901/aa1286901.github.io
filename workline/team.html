@@ -559,7 +559,8 @@ html[data-role="5"] nav button span,html[data-role="6"] nav button span{font-siz
 </style><link rel="stylesheet" href="./team-ui.css?v=crm38b">
 <style>@media screen{
 html[data-role="0"] #workline{--dock:calc(10px + env(safe-area-inset-bottom));--rail:0px}
-html.dark[data-role="0"] #workline{--bg:#201b20;--card:#2c242b;--surface:#382d35;--line:#ffffff16;--sub:#c8b9c1;--red:#ff8c99;--soft:#492934;--action:#bc2038;--glass:#2b2229f5}
+html[data-role="0"] #workline{--wl-brand:#e52b30}
+html.dark[data-role="0"] #workline{--bg:#17191b;--card:#222428;--surface:#2b2e33;--line:#ffffff1a;--sub:#c6c9cb;--red:#ff666a;--soft:#362528;--action:#ca2027;--glass:#222428f5}
 html[data-role="0"] #workline nav{display:none!important}
 html[data-role="0"] #workline header{position:relative;inset:auto;display:flex;flex-direction:row;align-items:center;width:100%;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;height:auto;min-height:54px;border:0;border-bottom:1px solid var(--line);background:var(--card);max-width:760px;flex:none}
 html[data-role="0"] #workline header>*{opacity:1;translate:none}
@@ -568,22 +569,30 @@ html[data-role="0"] #workline .sheet-body{max-width:760px;padding:20px clamp(12p
 html[data-role="0"] #workline .view{margin-left:0}
 .repstart{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--red);font-size:14px;font-weight:600;min-height:40px;padding:0 6px}
 .repstart svg{width:18px;height:18px}
-.repdesk>small{display:block;color:var(--sub);font-size:11px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;margin:4px 0 10px}
-.repdesk>small:first-child{color:var(--red)}
-.repgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,2.4vw,14px)}
-.reptile,.repnext{background:var(--card);border:1px solid var(--line);border-radius:17px;text-align:left;display:flex;transition:transform .16s;color:var(--fg)}
-.reptile{position:relative;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:clamp(113px,30vw,154px);padding:clamp(9px,2.8vw,16px);gap:3px}
-.reptile:nth-child(-n+3),.repnext{background:color-mix(in srgb,var(--card),var(--soft) 48%);border-color:color-mix(in srgb,var(--red) 28%,transparent)}
-.reptile span{display:grid;place-items:center;width:36px;height:36px;background:var(--soft);color:var(--red);border-radius:12px;margin-bottom:auto}
-.reptile svg,.repnext svg{width:21px;height:21px;color:var(--red)}
-.reptile em{position:absolute;right:11px;top:14px;color:var(--red);font-size:13px;font-weight:650;font-style:normal}
-.reptile b{margin-top:10px;font-size:clamp(13px,3.55vw,18px);letter-spacing:-.03em;line-height:1.15}
-.reptile small{font-size:clamp(11px,2.9vw,14px);color:var(--sub);line-height:1.22}
-.repnext{padding:14px 16px;width:100%;align-items:center;margin-bottom:24px}
-.repnext small,.repnext b{display:block}
-.repnext b{margin-top:4px;font-size:17px}
-.reptile:active,.repnext:active{transform:scale(.96)}
-@media(max-width:350px){.repgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+html[data-role="0"] #workline .repdesk>small{display:block;color:var(--sub);font-size:11px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;margin:4px 0 10px}
+html[data-role="0"] #workline .repgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(7px,2.4vw,14px)}
+html[data-role="0"] #workline :is(.reptile,.repnext,.represult){background:var(--card);border:1px solid var(--line);border-radius:16px;text-align:left;display:flex;color:var(--fg);transition:transform .16s}
+html[data-role="0"] #workline .reptile{grid-column:span 2;position:relative;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:110px;padding:clamp(8px,2.6vw,15px);gap:3px}
+html[data-role="0"] #workline .reptile:nth-child(n+4){grid-column:span 3;min-height:100px}
+html[data-role="0"] #workline :is(.reptile span,.represult-icon){display:grid;place-items:center;width:34px;height:34px;background:var(--surface);color:var(--red);border-radius:10px}
+html[data-role="0"] #workline .reptile span{margin-bottom:auto}
+html[data-role="0"] #workline :is(.reptile,.represult) svg{width:19px;height:19px}
+html[data-role="0"] #workline .reptile em{position:absolute;right:9px;top:11px;color:var(--sub);font-size:12px;font-weight:700;font-style:normal}
+html[data-role="0"] #workline .reptile b{margin-top:8px;font-size:clamp(12px,3.55vw,17px);letter-spacing:-.03em;line-height:1.15}
+html[data-role="0"] #workline .reptile small{font-size:clamp(10px,2.9vw,13px);color:var(--sub);line-height:1.2}
+html[data-role="0"] #workline .repnext{padding:13px 15px;width:100%;align-items:center;margin-bottom:19px;background:var(--wl-brand);border-color:transparent;color:#000}
+html[data-role="0"] #workline .repnext :is(small,b){display:block;color:inherit}
+html[data-role="0"] #workline .repnext b{margin-top:4px;font-size:17px}
+html[data-role="0"] #workline .repnext svg{color:inherit;width:21px;height:21px}
+html[data-role="0"] #workline .represult{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;margin-top:12px}
+html[data-role="0"] #workline .represult :is(b,small){display:block}
+html[data-role="0"] #workline .represult small{color:var(--sub);margin-top:3px}
+html[data-role="0"] #workline :is(.reptile,.repnext,.represult):active{transform:scale(.97)}
+html[data-role="0"] #workline .rep-avatar{display:grid;place-items:center;width:37px;height:37px;border-radius:50%;background:var(--surface);border:1px solid var(--line);color:var(--fg);font-size:13px;font-weight:750}
+html[data-role="0"] #workline .rep-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[data-role="0"] #workline .brand-rate{color:var(--red)}
+
+
 }
 </style><body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script src="./inventory.js?v=docs1"></script><script src="./finance.js?v=road41"></script><script src="./crm.js?v=crm38b"></script><script src="./logistics.js?v=road41"></script><script>
 symbols.ChevronDown='<path d="m6 9 6 6 6-6"/>'
@@ -768,18 +777,24 @@ function myTasks(){
 function repHome(){
  const pts=d.routes[0],left=pts.filter(i=>!doneAt(i)),next=d.active??left[0],os=repOrders(d.rep).filter(o=>![4,5,12].includes(o.s)),tasks=myTasks()
  const tiles=[
- [1,'MapPin','Маршрут','Сегодня и завтра',left.length],
- [0,'Store','Магазины','Поиск и долг',myPoints().length],
+ [1,'MapPin','Маршрут','Точки и визиты',left.length],
+ [0,'Store','Магазины','Поиск и условия',myPoints().length],
  [2,'ShoppingCart','Заказы','В работе',os.length],
- [6,'Wallet','Мои деньги','Оплаты и сдача'],
- [7,'ClipboardList','Задачи','Поручения',tasks.length],
- [8,'Clock','Визиты','История точек'],
- [3,'Gift','Бонусы','Начисления'],
- [9,'Percent','План продаж','Цели месяца'],
- [4,'UserRound','Профиль','Тема и настройки']]
+ [6,'Wallet','Деньги','Оплаты и сдача'],
+ [7,'ClipboardList','Задачи','Что нужно сделать',tasks.length]]
+ const own=repOrders(d.rep),plan=agent().monthPlan,actual=sum(own.map(saleValue)),bonus=sum(own.filter(confirmed).map(orderBonus))
  return '<section class="repdesk"><small>Кабинет торгового</small>'+pageTitle('Главная',esc(agent().name)+' · '+dateLabel(stamp()))+
  button('<span class="grow"><small>'+(next==null?'Маршрут на сегодня':d.active!=null?'Продолжить визит':'Следующая точка')+'</small><b>'+(next==null?'Посмотреть план на завтра':esc(shops[next]+' · '+zone({i:next})))+'</b></span>'+icon('ChevronRight'),next==null?'go(1);changeDay(1)':'openItem(1,'+next+')','repnext')+
- '<small>Разделы</small><div class="repgrid">'+tiles.map(([n,k,s,sub,v])=>button('<span>'+icon(k)+'</span>'+(v?'<em>'+v+'</em>':'')+'<b>'+s+'</b><small>'+sub+'</small>','go('+n+')','reptile')).join('')+'</div></section>'
+ '<small>Разделы</small><div class="repgrid">'+tiles.map(([n,k,s,sub,v])=>button('<span>'+icon(k)+'</span>'+(v?'<em>'+v+'</em>':'')+'<b>'+s+'</b><small>'+sub+'</small>','go('+n+')','reptile')).join('')+'</div>'+
+ button('<span class="represult-icon">'+icon('Gift')+'</span><span class="grow"><b>Мои результаты</b><small>'+planPercent(actual,plan)+' плана · бонус '+rub(bonus)+'</small></span>'+icon('ChevronRight'),'go(9)','represult')+'</section>'
+}
+function repResults(){
+ const own=repOrders(d.rep),rates=activeRates(),priority=products.flatMap((p,i)=>rates[i]?[{p,rate:rates[i]}]:[])
+ const pending=own.filter(o=>!confirmed(o)&&o.s!==5&&orderBonus(o)>0),awarded=own.filter(o=>confirmed(o)&&orderBonus(o)>0)
+ const cards=xs=>xs.length?xs.map(o=>row('ShoppingCart','Заказ № '+o.id,esc(shops[o.i])+' · '+esc(stage(o)),'openItem(2,'+o.id+')','+'+rub(orderBonus(o)))).join(''):'<p class="empty-note">Пока нет заказов</p>'
+ return pageTitle('Мои результаты',demoMonth)+monthKPIs(own,agent().monthPlan)+h('Что продвигать')+
+ (priority.length?'<div class="flat-list">'+priority.map(({p,rate})=>'<div class="row"><span class="grow"><b>'+esc(p.name)+'</b><small>Ставка для новых заказов</small></span><b class="brand-rate">+'+rate+'%</b></div>').join('')+'</div>':'<p class="empty-note">Активных бонусных позиций нет</p>')+
+ bonusPanel(own)+disclosure('Ожидают начисления · '+pending.length,cards(pending))+disclosure('Подтверждённые · '+awarded.length,cards(awarded))
 }
 function repChoose(mode){
  infoSheet('Выберите магазин','<div class="inventory crm"><input type="search" placeholder="Магазин или город" oninput="CRM.filterStores(this)">'+myPoints().map(i=>'<div data-client>'+row('Store',esc(shops[i]),esc(addr[i]),mode===0?'Fin.pay('+i+')':"CRM.plan("+i+",0,false,'"+(mode===1?'task':'visit')+"')")+'</div>').join('')+'</div>')
@@ -846,7 +861,7 @@ function route(){
  '<div class="day-switch" data-day-swipe>'+tabs(['Сегодня','Завтра'],day,'changeDay')+
  (day?'<p>'+points.length+' точек в плане</p>':'<div class="wl-pair"><b>'+visited+' из '+points.length+' визитов</b><small>'+Math.round(100*visited/(points.length||1))+'%</small></div><progress max="'+(points.length||1)+'" value="'+visited+'"></progress>')+
  '</div>'+action+(points.length?'<h2>Точки маршрута</h2>'+points.map((i,j)=>repStore(i,shopRow(i,j),true)).join(''):'<p class="box">Точек в плане пока нет</p>')+
- (points.length?disclosure('Маршрут и долги',itinerary(points)+'<p>Долг точек маршрута · '+rub(sum(points.map(i=>d.debt[i])))+'</p>'):'')
+ (points.length?disclosure('Маршрут и долги',itinerary(points)+'<p>Долг точек маршрута · '+rub(sum(points.map(i=>d.debt[i])))+'</p>'):'')+(d.r===0?row('Clock','Планирование и история визитов','Будущие визиты и журнал','go(8)'):'')
 }
 function settings(){
  const shortcuts=d.r>=5?Fin.shortcuts():d.r>=4?row('Clock','Документы','Заказы поставщикам и движение товара','go(2)'):d.r===3||d.r===1?morePage(false):d.r===2?driverProfile():d.r===0?row('Percent','Бонусы','Начисления и приоритетные товары','showRepSubview(&quot;bonus&quot;)')+row('ClipboardList','План продаж',demoMonth,'showRepSubview(&quot;plan&quot;)')+row('MapPin','План визитов','Сегодня и завтра','go(1)'):''
@@ -2195,7 +2210,7 @@ function displayScreen(header,body,nav,activeTab,top){
  head.querySelector('.wl-back')?.remove()
  if(d.r===0){
  head.querySelector('.repstart')?.remove()
- head.insertAdjacentHTML('beforeend',tab===5&&!detail?button(icon('UserRound')+' Профиль','go(4)','repstart'):button(icon('House')+' Главная','go(5)','repstart'))
+ head.insertAdjacentHTML('beforeend',tab===5&&!detail?button('<span class="rep-avatar" aria-hidden="true">'+esc(agent().name.trim().split(/\s+/).slice(0,2).map(n=>n[0]).join(''))+'</span><span class="rep-sr">Профиль</span>','go(4)','repstart rep-profile-open'):button(icon('House')+' Главная','go(5)','repstart'))
  }
  body=body.replace(/<button class="wl-back"[^>]*>.*?<\/button>/,markup=>{
   head.insertAdjacentHTML('afterbegin',markup)
@@ -2257,7 +2272,7 @@ function render(top=false){
  if(themeTag)themeTag.content=d.dark?'#101012':'#f7f7f9'
  const r=d.r
  document.documentElement.dataset.role=String(r)
- const pages=r>=5?[Stock.purchases,Stock.list,Stock.history,settings,Fin.home,Fin.money,Fin.clients,r===5?Fin.report:Fin.costs,Stock.overview,Fin.costs]:r>=4?[Stock.purchases,Stock.list,Stock.history,settings,Stock.overview]:[[repStores,route,ordersPage,monthlyBonus,repProfile,repHome,repFunds,repTasks,repVisits,()=>pageTitle("План продаж",demoMonth)+monthKPIs(repOrders(d.rep),agent().monthPlan)],[workHome,orderSelect,runs,people,workProfile,settings,morePage,Stock.list,Stock.purchases,Stock.history],[driver,tripHistory,driverProfile,settings],[manager,teamPage,leadStores,leadOrders,leadTrips,monthlyBonus,settings,morePage,leadAllOrders]][r]
+ const pages=r>=5?[Stock.purchases,Stock.list,Stock.history,settings,Fin.home,Fin.money,Fin.clients,r===5?Fin.report:Fin.costs,Stock.overview,Fin.costs]:r>=4?[Stock.purchases,Stock.list,Stock.history,settings,Stock.overview]:[[repStores,route,ordersPage,monthlyBonus,repProfile,repHome,repFunds,repTasks,repVisits,repResults],[workHome,orderSelect,runs,people,workProfile,settings,morePage,Stock.list,Stock.purchases,Stock.history],[driver,tripHistory,driverProfile,settings],[manager,teamPage,leadStores,leadOrders,leadTrips,monthlyBonus,settings,morePage,leadAllOrders]][r]
  const content=detail?button(icon('ArrowLeft')+' Назад','back()','wl-back')+[null,shop,order,compose,()=>tripView(trip(runId)),tripForm,()=>orderSelect(trip(runId)),agentPage,demoStory][detail]():pages[tab]()
  const activeTab=r>=5&&[0,1,2,8,9].includes(tab)?4:r>=4&&tab===2?3:r===1&&tab>7?0:r===0&&repSubview==='day'?0:r===0&&tab===3?4:r===3&&[2,4,5,7].includes(tab)?6:r===1&&[3,4,6].includes(tab)?5:r===2&&tab===2?3:tab
  const crumb=r>=5&&[0,1,2,8,9].includes(tab)?button(icon("ArrowLeft")+" Обзор","go(4)","wl-back"):r>=4&&tab===2?button(icon('ArrowLeft')+' Обзор','go(4)','wl-back'):r===1&&tab>7?button(icon('ArrowLeft')+' Склад','go(0)','wl-back'):!detail&&((r===3&&[2,4,5].includes(tab))||(r===1&&[3,4].includes(tab)))?button(icon('ArrowLeft')+' Профиль','go('+activeTab+')','wl-back'):''
