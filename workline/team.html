@@ -558,39 +558,44 @@ html[data-role="5"] nav button span,html[data-role="6"] nav button span{font-siz
 .crm .crm-pair{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}.crm-pair b{text-align:right}.crm progress{width:100%;accent-color:var(--red)}.crm :is(img,video){max-width:100%;border-radius:16px}.crm .box{overflow-wrap:anywhere}.crm a{color:var(--red)}.crm [hidden]{display:none!important}.crm select{max-width:100%}.crm label{display:block;margin:10px 0}
 </style><link rel="stylesheet" href="./team-ui.css?v=crm38b">
 <style>@media screen{
-html[data-role="0"] #workline{--dock:calc(10px + env(safe-area-inset-bottom));--rail:0px}
-html[data-role="0"] #workline{--wl-brand:#e52b30}
-html.dark[data-role="0"] #workline{--bg:#17191b;--card:#222428;--surface:#2b2e33;--line:#ffffff1a;--sub:#c6c9cb;--red:#ff666a;--soft:#362528;--action:#ca2027;--glass:#222428f5}
-html[data-role="0"] #workline nav{display:none!important}
-html[data-role="0"] #workline header{position:relative;inset:auto;display:flex;flex-direction:row;align-items:center;width:100%;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;height:auto;min-height:54px;border:0;border-bottom:1px solid var(--line);background:var(--card);max-width:760px;flex:none}
-html[data-role="0"] #workline header>*{opacity:1;translate:none}
-html[data-role="0"] #workline header :is(.role-button,.wl-caption,.badge){display:none}
-html[data-role="0"] #workline .sheet-body{max-width:760px;padding:20px clamp(12px,4vw,25px) calc(34px + env(safe-area-inset-bottom))}
-html[data-role="0"] #workline .view{margin-left:0}
+html[data-role] #workline{--dock:calc(10px + env(safe-area-inset-bottom));--rail:0px}
+html[data-role] #workline{--wl-brand:#e52b30}
+html.dark[data-role] #workline{--bg:#17191b;--card:#222428;--surface:#2b2e33;--line:#ffffff1a;--sub:#c6c9cb;--red:#ff666a;--soft:#362528;--action:#ca2027;--glass:#222428f5}
+html[data-role] #workline nav{display:none!important}
+html[data-role] #workline header{position:relative;inset:auto;display:flex;flex-direction:row;align-items:center;width:100%;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;height:auto;min-height:54px;border:0;border-bottom:1px solid var(--line);background:var(--card);max-width:760px;flex:none}
+html[data-role] #workline header>*{opacity:1;translate:none}
+html[data-role] #workline header :is(.role-button,.wl-caption,.badge){display:none}
+html[data-role] #workline .sheet-body{max-width:760px;padding:20px clamp(12px,4vw,25px) calc(34px + env(safe-area-inset-bottom))}
+html[data-role] #workline .view{margin-left:0}
 .repstart{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--red);font-size:14px;font-weight:600;min-height:40px;padding:0 6px}
 .repstart svg{width:18px;height:18px}
-html[data-role="0"] #workline .repdesk>small{display:block;color:var(--sub);font-size:11px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;margin:4px 0 10px}
-html[data-role="0"] #workline .repgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(7px,2.4vw,14px)}
-html[data-role="0"] #workline :is(.reptile,.repnext,.represult){background:var(--card);border:1px solid var(--line);border-radius:16px;text-align:left;display:flex;color:var(--fg);transition:transform .16s}
-html[data-role="0"] #workline .reptile{grid-column:span 2;position:relative;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:110px;padding:clamp(8px,2.6vw,15px);gap:3px}
-html[data-role="0"] #workline .reptile:nth-child(n+4){grid-column:span 3;min-height:100px}
-html[data-role="0"] #workline :is(.reptile span,.represult-icon){display:grid;place-items:center;width:34px;height:34px;background:var(--surface);color:var(--red);border-radius:10px}
-html[data-role="0"] #workline .reptile span{margin-bottom:auto}
-html[data-role="0"] #workline :is(.reptile,.represult) svg{width:19px;height:19px}
-html[data-role="0"] #workline .reptile em{position:absolute;right:9px;top:11px;color:var(--sub);font-size:12px;font-weight:700;font-style:normal}
-html[data-role="0"] #workline .reptile b{margin-top:8px;font-size:clamp(12px,3.55vw,17px);letter-spacing:-.03em;line-height:1.15}
-html[data-role="0"] #workline .reptile small{font-size:clamp(10px,2.9vw,13px);color:var(--sub);line-height:1.2}
-html[data-role="0"] #workline .repnext{padding:13px 15px;width:100%;align-items:center;margin-bottom:19px;background:var(--wl-brand);border-color:transparent;color:#000}
-html[data-role="0"] #workline .repnext :is(small,b){display:block;color:inherit}
-html[data-role="0"] #workline .repnext b{margin-top:4px;font-size:17px}
-html[data-role="0"] #workline .repnext svg{color:inherit;width:21px;height:21px}
-html[data-role="0"] #workline .represult{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;margin-top:12px}
-html[data-role="0"] #workline .represult :is(b,small){display:block}
-html[data-role="0"] #workline .represult small{color:var(--sub);margin-top:3px}
-html[data-role="0"] #workline :is(.reptile,.repnext,.represult):active{transform:scale(.97)}
-html[data-role="0"] #workline .rep-avatar{display:grid;place-items:center;width:37px;height:37px;border-radius:50%;background:var(--surface);border:1px solid var(--line);color:var(--fg);font-size:13px;font-weight:750}
-html[data-role="0"] #workline .rep-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-html[data-role="0"] #workline .brand-rate{color:var(--red)}
+html[data-role] #workline .repdesk>small{display:block;color:var(--sub);font-size:11px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;margin:4px 0 10px}
+html[data-role] #workline .repgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(7px,2.4vw,14px)}
+html[data-role] #workline :is(.reptile,.repnext,.represult){background:var(--card);border:1px solid var(--line);border-radius:16px;text-align:left;display:flex;color:var(--fg);transition:transform .16s}
+html[data-role] #workline .reptile{grid-column:span 2;position:relative;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:110px;padding:clamp(8px,2.6vw,15px);gap:3px}
+html[data-role] #workline .reptile:nth-child(n+4){grid-column:span 3;min-height:100px}
+html[data-role] #workline :is(.reptile span,.represult-icon){display:grid;place-items:center;width:34px;height:34px;background:var(--surface);color:var(--red);border-radius:10px}
+html[data-role] #workline .reptile span{margin-bottom:auto}
+html[data-role] #workline :is(.reptile,.represult) svg{width:19px;height:19px}
+html[data-role] #workline .reptile em{position:absolute;right:9px;top:11px;color:var(--sub);font-size:12px;font-weight:700;font-style:normal}
+html[data-role] #workline .reptile b{margin-top:8px;font-size:clamp(12px,3.55vw,17px);letter-spacing:-.03em;line-height:1.15}
+html[data-role] #workline .reptile small{font-size:clamp(10px,2.9vw,13px);color:var(--sub);line-height:1.2}
+html[data-role] #workline .repnext{padding:13px 15px;width:100%;align-items:center;margin-bottom:19px;background:var(--wl-brand);border-color:transparent;color:#000}
+html[data-role] #workline .repnext :is(small,b){display:block;color:inherit}
+html[data-role] #workline .repnext b{margin-top:4px;font-size:17px}
+html[data-role] #workline .repnext svg{color:inherit;width:21px;height:21px}
+html[data-role] #workline .represult{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;margin-top:12px}
+html[data-role] #workline .represult :is(b,small){display:block}
+html[data-role] #workline .represult small{color:var(--sub);margin-top:3px}
+html[data-role] #workline :is(.reptile,.repnext,.represult):active{transform:scale(.97)}
+html[data-role] #workline .rep-avatar{display:grid;place-items:center;width:37px;height:37px;border-radius:50%;background:var(--surface);border:1px solid var(--line);color:var(--fg);font-size:13px;font-weight:750}
+html[data-role] #workline .rep-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[data-role] #workline .repgrid:has(>:nth-child(4):last-child) .reptile{grid-column:span 3}
+html[data-role] #workline .desk-links .wl-glyph{color:var(--red);background:var(--surface)}
+html[data-role] #workline .desk-links .row{margin-top:10px;border:1px solid var(--line);border-radius:16px}
+html[data-role] #workline .reptile :is(b,small){max-width:100%;overflow-wrap:anywhere}
+@media(max-width:345px){html[data-role] #workline .repgrid .reptile{grid-column:span 3}html[data-role] #workline .repgrid .reptile:nth-child(5){grid-column:span 6}}
+html[data-role] #workline .brand-rate{color:var(--red)}
 
 
 }
@@ -687,7 +692,7 @@ const row=(k,title,sub,act,end=icon('ChevronRight'),cl='')=>{
 const tabs=(a,v,fn)=>'<div class="tabs">'+a.map((t,i)=>button(t,fn+'('+i+')',v===i?'on':'')).join('')+'</div>'
 const hero=(label,title,a,b)=>'<section class="hero"><small class="wl-kicker">'+label+'</small><h1>'+title+'</h1><div class="flex">'+[a,b].map(([n,t])=>'<div><b>'+n+'</b><small>'+t+'</small></div>').join('')+'</div></section>'
 function go(n){reportDays=30;leadGroup=0;leadWorker=leadProduct=-1;closePanel();storeGroup=0;searchVisible=false;repSubview='';storeQuery=orderQuery='';orderGroup=0;routeSelection=false;selectedStores=[];saleStore='';trail=[];repFilter=tripFilter=brandFilter='';clearUI();runId=null;historyDay="";tab=n;detail='';filter=0;day=0;render(true)}
-function selectTeamUser(n){signedIn=true;d.r=n;go(n===0?5:n>=4?4:0)}
+function selectTeamUser(n){signedIn=true;d.r=n;go(homeTab(n))}
 function openItem(type,n){if(d.r===3){trail.push([detail,idx,runId,day]);if(detail!==4)runId=null}detail=type;idx=n;render(true)}
 function changeDay(n){day=n;render()}
 function changeFilter(n){filter=n;render()}
@@ -775,7 +780,7 @@ function myTasks(){
  return myPoints().flatMap(i=>CRM.profile(i).items.filter(x=>!x.done&&['visit','task','promise'].includes(x.kind)).map(x=>({i,x}))).sort((a,b)=>a.x.due.localeCompare(b.x.due)||b.x.priority-a.x.priority)
 }
 function repHome(){
- const pts=d.routes[0],left=pts.filter(i=>!doneAt(i)),next=d.active??left[0],os=repOrders(d.rep).filter(o=>![4,5,12].includes(o.s)),tasks=myTasks()
+ const pts=d.routes[0],left=pts.filter(i=>!doneAt(i)),os=repOrders(d.rep).filter(o=>![4,5,12].includes(o.s)),tasks=myTasks()
  const tiles=[
  [1,'MapPin','Маршрут','Точки и визиты',left.length],
  [0,'Store','Магазины','Поиск и условия',myPoints().length],
@@ -784,9 +789,8 @@ function repHome(){
  [7,'ClipboardList','Задачи','Что нужно сделать',tasks.length]]
  const own=repOrders(d.rep),plan=agent().monthPlan,actual=sum(own.map(saleValue)),bonus=sum(own.filter(confirmed).map(orderBonus))
  return '<section class="repdesk"><small>Кабинет торгового</small>'+pageTitle('Главная',esc(agent().name)+' · '+dateLabel(stamp()))+
- button('<span class="grow"><small>'+(next==null?'Маршрут на сегодня':d.active!=null?'Продолжить визит':'Следующая точка')+'</small><b>'+(next==null?'Посмотреть план на завтра':esc(shops[next]+' · '+zone({i:next})))+'</b></span>'+icon('ChevronRight'),next==null?'go(1);changeDay(1)':'openItem(1,'+next+')','repnext')+
- '<small>Разделы</small><div class="repgrid">'+tiles.map(([n,k,s,sub,v])=>button('<span>'+icon(k)+'</span>'+(v?'<em>'+v+'</em>':'')+'<b>'+s+'</b><small>'+sub+'</small>','go('+n+')','reptile')).join('')+'</div>'+
- button('<span class="represult-icon">'+icon('Gift')+'</span><span class="grow"><b>Мои результаты</b><small>'+planPercent(actual,plan)+' плана · бонус '+rub(bonus)+'</small></span>'+icon('ChevronRight'),'go(9)','represult')+row('Clock','История визитов','Посещения магазинов','go(8)')+'</section>'
+ deskGrid(tiles)+
+ button('<span class="represult-icon">'+icon('Gift')+'</span><span class="grow"><b>Мои результаты</b><small>'+planPercent(actual,plan)+' плана · бонус '+rub(bonus)+'</small></span>'+icon('ChevronRight'),'go(9)','represult')+deskLink('Clock','История визитов','Посещения магазинов','go(8)')+'</section>'
 }
 function repResults(){
  const own=repOrders(d.rep),rates=activeRates(),priority=products.flatMap((p,i)=>rates[i]?[{p,rate:rates[i]}]:[])
@@ -863,18 +867,40 @@ function route(){
  '</div>'+action+(points.length?'<h2>Точки маршрута</h2>'+points.map((i,j)=>repStore(i,shopRow(i,j),true)).join(''):'<p class="box">Точек в плане пока нет</p>')+
  (points.length?disclosure('Маршрут и долги',itinerary(points)+'<p>Долг точек маршрута · '+rub(sum(points.map(i=>d.debt[i])))+'</p>'):'')+(d.r===0?row('Clock','Планирование и история визитов','Будущие визиты и журнал','go(8)'):'')
 }
+const homeTab=r=>r===0?5:10
+const profileTab=r=>navItems[r].at(-1)[0]
+function deskGrid(tiles){
+ return '<small>Разделы</small><div class="repgrid">'+tiles.map(([n,k,s,sub,v])=>button('<span>'+icon(k)+'</span>'+(v?'<em>'+v+'</em>':'')+'<b>'+s+'</b><small>'+sub+'</small>',typeof n==='number'?'go('+n+')':n,'reptile')).join('')+'</div>'
+}
+function deskLink(k,title,sub,act){
+ return button('<span class="represult-icon">'+icon(k)+'</span><span class="grow"><b>'+title+'</b><small>'+sub+'</small></span>'+icon('ChevronRight'),act,'represult')
+}
+function teamDesk(){
+ const r=d.r
+ const logistics=['Road.journal()','MapPin','Логистика','Рейсы и доставка']
+ const finance=[[4,'House','Обзор','Показатели'],[5,'Wallet','Деньги','Счета и касса'],[6,'Landmark','Расчёты','Долги и оплаты']]
+ const tiles={
+  1:[[1,'ClipboardList','Заказы','Сборка и контроль'],[2,'Truck','Рейсы','Загрузка'],[7,'Package','Товары','Остатки'],[0,'Boxes','Склад','Сводка и операции'],[8,'Truck','Приёмка','Поставки']],
+  2:[[0,'Truck','Мои рейсы','Маршрут и точки',d.trips.filter(t=>t.driver===d.driver&&t.phase==='sent'&&!t.end).length],[1,'Clock','История','Завершённые рейсы'],[2,'Wallet','Итоги и деньги','Сдача наличных'],logistics],
+  3:[[0,'House','Сводка','Контроль'],[1,'Team','Команда','Сотрудники'],[8,'ClipboardList','Заказы','Статусы'],[3,'ShoppingCart','Продажи','Показатели'],[2,'Store','Магазины','Визиты и задачи']],
+  4:[[4,'House','Обзор','Потребность в товаре'],[0,'Truck','Закупки','Заказы поставщикам'],[1,'Package','Товары','Остатки'],[2,'Clock','Документы','Движение товара']],
+  5:[...finance,[7,'ClipboardList','Отчёты','Результаты'],logistics],
+  6:[...finance,[7,'Coins','Расходы','Обязательства'],logistics]
+ }[r]
+ const more=r===1?morePage(false)+row('Clock','Документы','Движение товара','go(9)'):
+ r===3?row('Truck','Рейсы','Доставка по магазинам','go(4)')+row('Percent','Бонусы','Цели, ставки и начисления','go(5)'):r>=5?Fin.shortcuts():''
+ return '<section class="repdesk"><small>'+roles[r]+'</small>'+pageTitle('Главная',esc(names[r])+' · '+dateLabel(stamp()))+deskGrid(tiles)+
+ '<div class="desk-links">'+more+CRM.shortcut()+([1,3].includes(r)?row('MapPin','Логистика','Рейсы и доставка','Road.journal()'):'')+'</div></section>'
+}
 function homeTools(){
- const shortcuts=d.r>=5?Fin.shortcuts():d.r>=4?row('Clock','Документы','Заказы поставщикам и движение товара','go(2)'):d.r===3||d.r===1?morePage(false):d.r===2?driverProfile():''
- return (d.r===2?disclosure('Итоги работы',shortcuts):d.r===3||d.r===1?disclosure('Ещё разделы',shortcuts):shortcuts)+
- (standalone()?'':row('Plus','Установить WorkLine','Добавить на главный экран','installApp()'))+
- button(icon('LogOut')+' Выйти из аккаунта','logout()','btn alt exit')
+ return standalone()?'':row('Plus','Установить WorkLine','Добавить на главный экран','installApp()')
 }
 function settings(){
  return pageTitle('Профиль','')+'<div class="profile-identity"><span class="profile-avatar">'+esc(names[d.r].split(' ').slice(0,2).map(n=>n[0]).join(''))+'</span><div class="grow"><b>'+esc(names[d.r])+'</b><small>'+roles[d.r]+'</small></div></div>'+
  row(d.dark?'Moon':'Sun','Тема',d.dark?'Тёмная':'Светлая','openPanel(4)')+
  disclosure('О демо',(d.r===3?secondary('Показать рабочий день','openItem(8,2004)'):'')+
  '<p>База загружается с GitHub Pages при каждом открытии. Изменения действуют до перезагрузки вкладки. Адреса демонстрационные.</p>'+
- '<a class="btn alt" href="./">Открыть каталог WorkLine</a>'+secondary('Сбросить демоданные','resetDemo()'))
+ '<a class="btn alt" href="./">Открыть каталог WorkLine</a>'+secondary('Сбросить демоданные','resetDemo()'))+button(icon('LogOut')+' Выйти из аккаунта','logout()','btn alt exit')
 }
 
 function resetDemo(){if(confirm('Вернуть исходные заказы, визиты и долги?')){loadDemo()}}
@@ -2235,9 +2261,9 @@ function displayScreen(header,body,nav,activeTab,top){
  if(!$('.view-main')){mountShell(header,nav);bindEdgeReturn($('.view-main'))}
  const head=$('header')
  head.querySelector('.wl-back')?.remove()
- if(d.r===0){
+ {
  head.querySelector('.repstart')?.remove()
- head.insertAdjacentHTML('beforeend',tab===5&&!detail?button('<span class="rep-avatar" aria-hidden="true">'+esc(agent().name.trim().split(/\s+/).slice(0,2).map(n=>n[0]).join(''))+'</span><span class="rep-sr">Профиль</span>','go(4)','repstart rep-profile-open'):button(icon('House')+' Главная','go(5)','repstart'))
+ head.insertAdjacentHTML('beforeend',tab===homeTab(d.r)&&!detail?button('<span class="rep-avatar" aria-hidden="true">'+esc(names[d.r].trim().split(/\s+/).slice(0,2).map(n=>n[0]).join(''))+'</span><span class="rep-sr">Профиль</span>','go('+profileTab(d.r)+')','repstart rep-profile-open'):button(icon('House')+' Главная','go('+homeTab(d.r)+')','repstart'))
  }
  body=body.replace(/<button class="wl-back"[^>]*>.*?<\/button>/,markup=>{
   head.insertAdjacentHTML('afterbegin',markup)
@@ -2245,7 +2271,7 @@ function displayScreen(header,body,nav,activeTab,top){
  })
  head.classList.toggle('has-back',!!head.querySelector('.wl-back'))
  const key=[tab,repSubview,detail,detail===4||detail===6?runId:detail?idx:''].join('/')
- const root=!detail&&!repSubview&&(d.r===0?tab===5:tab!==navItems[d.r].at(-1)[0]&&navItems[d.r].some(x=>x[0]===tab))
+ const root=!detail&&!repSubview&&tab===homeTab(d.r)
  const last=stack.at(-1)
  const record={html:body,key,id:++serial,y:0,restore:remember(),root}
  let current=record
@@ -2259,7 +2285,7 @@ function displayScreen(header,body,nav,activeTab,top){
   area.querySelector('.sheet-body').innerHTML=body
   if(!top&&!resuming)area.querySelectorAll('details').forEach((el,i)=>{if(visible[i])el.open=true})
   last.y=area.scrollTop=y
- }else if(!last||root||last.root&&detail&&tab!==Number(last.key.split('/')[0])&&!repSubview){
+ }else if(!last||root){
   if(root&&tabMemory.has(tab)&&last?.key!==key)record.y=tabMemory.get(tab).y
   rootPage(record,top)
  }else if(stack.at(-2)?.key===key){
@@ -2300,12 +2326,12 @@ function render(top=false){
  const r=d.r
  document.documentElement.dataset.role=String(r)
  const pages=r>=5?[Stock.purchases,Stock.list,Stock.history,settings,Fin.home,Fin.money,Fin.clients,r===5?Fin.report:Fin.costs,Stock.overview,Fin.costs]:r>=4?[Stock.purchases,Stock.list,Stock.history,settings,Stock.overview]:[[repStores,route,ordersPage,monthlyBonus,repProfile,repHome,repFunds,repTasks,repVisits,repResults],[workHome,orderSelect,runs,people,workProfile,settings,morePage,Stock.list,Stock.purchases,Stock.history],[driver,tripHistory,driverProfile,settings],[manager,teamPage,leadStores,leadOrders,leadTrips,monthlyBonus,settings,morePage,leadAllOrders]][r]
- const content=detail?button(icon('ArrowLeft')+' Назад','back()','wl-back')+[null,shop,order,compose,()=>tripView(trip(runId)),tripForm,()=>orderSelect(trip(runId)),agentPage,demoStory][detail]():pages[tab]()
+ const content=tab===10&&!detail?teamDesk():detail?button(icon('ArrowLeft')+' Назад','back()','wl-back')+[null,shop,order,compose,()=>tripView(trip(runId)),tripForm,()=>orderSelect(trip(runId)),agentPage,demoStory][detail]():pages[tab]()
  const activeTab=r>=5&&[0,1,2,8,9].includes(tab)?4:r>=4&&tab===2?3:r===1&&tab>7?0:r===0&&repSubview==='day'?0:r===0&&tab===3?4:r===3&&[2,4,5,7].includes(tab)?6:r===1&&[3,4,6].includes(tab)?5:r===2&&tab===2?3:tab
- const crumb=r>=5&&[0,1,2,8,9].includes(tab)?button(icon("ArrowLeft")+" Обзор","go(4)","wl-back"):r>=4&&tab===2?button(icon('ArrowLeft')+' Обзор','go(4)','wl-back'):r===1&&tab>7?button(icon('ArrowLeft')+' Склад','go(0)','wl-back'):!detail&&((r===3&&[2,4,5].includes(tab))||(r===1&&[3,4].includes(tab)))?button(icon('ArrowLeft')+' Назад','back()','wl-back'):''
  const header='<header><strong class="grow wl-header-brand"><img class="wl-emblem" src="./team-wl-192.png?v=wl-20261217" alt="" width="32" height="32"><span class="wl-word"><em>W</em>ork<em>L</em>ine</span></strong><span class="badge">Демо</span>'+'<span class="role-button">'+roles[r]+'</span>'+'</header>'
- const body=(r===0&&!detail&&tab!==5&&!repSubview?button(icon('ArrowLeft')+' Назад','stack.length>1?back():go(5)','wl-back'):crumb)+
- '<div class="screen">'+(!detail&&r!==0&&tab===(r>=4?4:0)?CRM.shortcut()+([1,2,3,5,6].includes(r)?row('Truck','Логистика','Рейсы и доставка','Road.journal()'):''):'')+content+(!detail&&!repSubview&&tab===(r===0?5:r>=4?4:0)?homeTools():'')+'</div>'
+ const home=!detail&&!repSubview&&tab===homeTab(r)
+ const body=(!home&&!detail&&!repSubview?button(icon('ArrowLeft')+' Назад','stack.length>1?back():go('+homeTab(r)+')','wl-back'):'')+
+ '<div class="screen">'+content+(home?homeTools():'')+'</div>'
  const nav='<nav aria-label="Разделы">'+navItems[r].map(([n,label,glyph])=>button(icon(glyph)+'<span>'+label+'</span>','switchTab('+n+')',activeTab===n?'active':'').replace('<button','<button'+(activeTab===n?' aria-current="page"':''))).join('')+'</nav>'
  bindSwipeScroll(body.includes('sw-order'))
  displayScreen(header,body,nav,activeTab,top)
