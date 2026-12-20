@@ -379,7 +379,7 @@ function hub(filter=0){
 }
 function directory(){
  if(!writable())return
- sheet('Магазины','<input type=search placeholder="Магазин или город" oninput="CRM.filterStores(this)">'+shops.map((s,i)=>'<div data-client>'+row('Store',esc(s),esc(addr[i]),'CRM.open('+i+')')+'</div>').join(''))
+ sheet('Магазины','<input type=search placeholder="Магазин или город" oninput="CRM.filterStores(this)">'+shops.map((s,i)=>'<div data-client>'+swRow(row('Store',esc(s),esc(addr[i]),'CRM.open('+i+')'),swMain('План','CRM.plan('+i+')','Clock'),swAction('Контакты','CRM.contacts('+i+')','UserRound','sw-change'),true)+'</div>').join(''))
 }
 function filterStores(el){for(const node of el.parentNode.querySelectorAll('[data-client]'))node.hidden=!node.textContent.toLowerCase().includes(el.value.toLowerCase())}
 function promiseRow(i){

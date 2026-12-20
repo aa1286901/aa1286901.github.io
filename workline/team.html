@@ -2,7 +2,7 @@
 <link rel="manifest" href="./team.webmanifest?v=wl-20261217">
 <link rel="apple-touch-icon" sizes="180x180" href="./team-wl-180.png?v=wl-20261217">
 <link rel="icon" type="image/png" sizes="32x32" href="./team-wl-32.png?v=wl-20261217">
-<meta name="theme-color" content="#f4f4f6"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Команда · WorkLine</title>
+<meta name="theme-color" content="#f7f7f9"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Команда · WorkLine</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;--bg:#fff;--fg:#1a1b1e;--sub:#606369;--line:#e4e5e7;--card:#fff;--surface:#f5f6f7;--red:#cb1010;--action:#cb1010;--ok:#156448;--soft:#fff0f2;--edge:20px;--rail:248px}
@@ -599,7 +599,18 @@ html[data-role] #workline .brand-rate{color:var(--red)}
 
 
 }
-</style><body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script src="./inventory.js?v=docs1"></script><script src="./finance.js?v=road41"></script><script src="./crm.js?v=crm38b"></script><script src="./logistics.js?v=road41"></script><script>
+
+html[data-role] #workline .repgrid.even .reptile{grid-column:span 3;min-height:104px}
+html[data-role] #workline .repgrid+.repdesk-label,html[data-role] #workline .repgrid+small{margin-top:22px}
+html[data-role] #workline .repgrid .reptile{min-width:0}
+html[data-role] #workline .repgrid .reptile b{font-size:clamp(14px,3.8vw,17px)}
+html[data-role] #workline .repgrid.odd .reptile:nth-child(-n+3) b{font-size:clamp(12px,3.5vw,16px)}
+@media(max-width:345px){html[data-role] #workline .repgrid.odd .reptile:last-child{grid-column:span 6}}
+html[data-role="guest"],html[data-role="guest"] #workline{background:var(--bg);width:100%;margin:0;min-height:100vh;min-height:100dvh;padding:0;max-width:none}
+html[data-role="guest"] #workline main{display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box}
+html[data-role="guest"] #workline .welcome{width:100%;min-height:0;margin:auto}
+html.dark[data-role="guest"]{--bg:#17191b}
+</style><body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script src="./inventory.js?v=desk1220"></script><script src="./finance.js?v=desk1220"></script><script src="./crm.js?v=desk1220"></script><script src="./logistics.js?v=road41"></script><script>
 symbols.ChevronDown='<path d="m6 9 6 6 6-6"/>'
 symbols.X='<path d="M6 6l12 12M6 18 18 6"/>'
 symbols.Team='<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2M16 3a4 4 0 0 1 0 8m2 3a6 6 0 0 1 4 6v1"/>'
@@ -613,6 +624,8 @@ function welcome(message='',retry=false){
  releaseView()
  closePanel()
  document.documentElement.dataset.role='guest'
+ const meta=document.querySelector('meta[name="theme-color"]')
+ if(meta)meta.content=document.documentElement.classList?.contains('dark')?'#17191b':'#f7f7f9'
  $('main').innerHTML='<section class="welcome"><div class="brand"><img class="wl-emblem" src="./team-wl-192.png?v=wl-20261217" alt="" width="32" height="32"><span class="wl-word"><em>W</em>ork<em>L</em>ine</span></div>'+
  '<h1>Команда</h1><p>'+ (message||'Демонстрационная версия')+'</p>'+
  (retry?button('Повторить загрузку','loadDemo()'):message?'':button('Войти','openPanel(0)'))+'</section>'
@@ -790,7 +803,7 @@ function repHome(){
  const own=repOrders(d.rep),plan=agent().monthPlan,actual=sum(own.map(saleValue)),bonus=sum(own.filter(confirmed).map(orderBonus))
  return '<section class="repdesk"><small>Кабинет торгового</small>'+pageTitle('Главная',esc(agent().name)+' · '+dateLabel(stamp()))+
  deskGrid(tiles)+
- button('<span class="represult-icon">'+icon('Gift')+'</span><span class="grow"><b>Мои результаты</b><small>'+planPercent(actual,plan)+' плана · бонус '+rub(bonus)+'</small></span>'+icon('ChevronRight'),'go(9)','represult')+deskLink('Clock','История визитов','Посещения магазинов','go(8)')+'</section>'
+ deskGrid([[9,'Gift','Мои результаты',planPercent(actual,plan)+' плана · '+rub(bonus)],[8,'Clock','История визитов','Посещения магазинов']],'Результаты и визиты')+'</section>'
 }
 function repResults(){
  const own=repOrders(d.rep),rates=activeRates(),priority=products.flatMap((p,i)=>rates[i]?[{p,rate:rates[i]}]:[])
@@ -869,28 +882,69 @@ function route(){
 }
 const homeTab=r=>r===0?5:10
 const profileTab=r=>navItems[r].at(-1)[0]
-function deskGrid(tiles){
- return '<small>Разделы</small><div class="repgrid">'+tiles.map(([n,k,s,sub,v])=>button('<span>'+icon(k)+'</span>'+(v?'<em>'+v+'</em>':'')+'<b>'+s+'</b><small>'+sub+'</small>',typeof n==='number'?'go('+n+')':n,'reptile')).join('')+'</div>'
-}
-function deskLink(k,title,sub,act){
- return button('<span class="represult-icon">'+icon(k)+'</span><span class="grow"><b>'+title+'</b><small>'+sub+'</small></span>'+icon('ChevronRight'),act,'represult')
+function deskGrid(tiles,title='Разделы'){
+ return '<small>'+title+'</small><div class="repgrid '+(tiles.length%2?'odd':'even')+'">'+tiles.map(([n,k,s,sub,v])=>button('<span>'+icon(k)+'</span>'+(v?'<em>'+v+'</em>':'')+'<b>'+s+'</b><small>'+sub+'</small>',typeof n==='number'?'go('+n+')':n,'reptile')).join('')+'</div>'
 }
 function teamDesk(){
  const r=d.r
- const logistics=['Road.journal()','MapPin','Логистика','Рейсы и доставка']
- const finance=[[4,'House','Обзор','Показатели'],[5,'Wallet','Деньги','Счета и касса'],[6,'Landmark','Расчёты','Долги и оплаты']]
- const tiles={
-  1:[[1,'ClipboardList','Заказы','Сборка и контроль'],[2,'Truck','Рейсы','Загрузка'],[7,'Package','Товары','Остатки'],[0,'Boxes','Склад','Сводка и операции'],[8,'Truck','Приёмка','Поставки']],
-  2:[[0,'Truck','Мои рейсы','Маршрут и точки',d.trips.filter(t=>t.driver===d.driver&&t.phase==='sent'&&!t.end).length],[1,'Clock','История','Завершённые рейсы'],[2,'Wallet','Итоги и деньги','Сдача наличных'],logistics],
-  3:[[0,'House','Сводка','Контроль'],[1,'Team','Команда','Сотрудники'],[8,'ClipboardList','Заказы','Статусы'],[3,'ShoppingCart','Продажи','Показатели'],[2,'Store','Магазины','Визиты и задачи']],
-  4:[[4,'House','Обзор','Потребность в товаре'],[0,'Truck','Закупки','Заказы поставщикам'],[1,'Package','Товары','Остатки'],[2,'Clock','Документы','Движение товара']],
-  5:[...finance,[7,'ClipboardList','Отчёты','Результаты'],logistics],
-  6:[...finance,[7,'Coins','Расходы','Обязательства'],logistics]
+ const logistics=['Road.journal()','MapPin','Логистика','Маршруты и отчёты']
+ const service=['CRM.hub()','RotateCcw',r===1||r===2?'Возвраты':'Сервис',r===1||r===2?'Обмен и брак':'Обращения и задачи']
+ const docs=[2,'ClipboardList','Документы','Движение товара']
+ const trips=[2,'Truck','Рейсы','Сборка и загрузка']
+ const stock=[1,'Boxes','Товары','Остатки и комплекты']
+ const purchase=[0,'Truck','Закупки','Заказы поставщикам']
+ const supply=['Fin.providers()','Package','Поставщики','Оплата и доставка']
+ const pay=['Fin.payroll()','Banknote','Зарплата','Начисления и авансы']
+ const money=[[4,'House','Обзор','Показатели'],[5,'Wallet','Деньги','Касса и счета'],[6,'Landmark','Расчёты','Долги и оплаты'],['Fin.homeSheet()','HandCoins','Сдачи','Проверка платежей']]
+ const contacts=['CRM.directory()','Store','Магазины','Условия и контакты']
+ const sales=['CRM.funnel()','Percent','Повторные продажи','За 30 дней']
+ const sections={
+  1:[['Операции',[[1,'ClipboardList','Заказы','Сборка и проверка'],trips,[8,'PackageCheck','Приёмка','Поставки'],[7,'Boxes','Товары','Остатки и комплекты']]],
+     ['Склад',[[0,'House','Сводка','Резервы и пересчёт'],[9,...docs.slice(1)],[3,'Truck','Водители','Грузы и деньги'],[4,'Settings','Справочники','Команда и машины'],service,logistics]]],
+  2:[['Работа',[[0,'Truck','Рейсы','Маршрут и точки',d.trips.filter(t=>t.driver===d.driver&&t.phase==='sent'&&!t.end).length],[1,'Clock','История','Завершённые рейсы'],[2,'Wallet','Деньги','Итоги и сдача'],logistics,service]]],
+  3:[['Продажи',[[0,'House','Сводка','Контроль'],[1,'Team','Команда','Сотрудники'],[8,'ClipboardList','Заказы','Статусы'],[3,'ShoppingCart','Продажи','Показатели'],[2,'Store','Магазины','Визиты и задачи'],[5,'Gift','Бонусы','Планы и KPI']]],
+     ['Контроль',[[4,'Truck','Рейсы','Доставка по точкам'],logistics,service,sales]]],
+  4:[['Закупки',[[4,'House','Обзор','Потребность в товаре'],purchase,stock,docs]],['Аналитика',[['Stock.reports()','ShoppingCart','К закупке','Рекомендации'],["Stock.reports('slow')",'Clock','Без продаж','От 30 дней']]]],
+  5:[['Финансы',[...money,[7,'Percent','Отчёты','Прибыль и расходы'],[9,'Coins','Расходы','Обязательства'],supply,pay]],
+     ['Склад и закупки',[[8,'LayoutGrid','Обзор закупок','Потребность в товаре'],purchase,stock,docs]],['Клиенты и доставка',[contacts,sales,service,logistics]]],
+  6:[['Финансы',[...money,[7,'Coins','Расходы','Обязательства'],pay]],['Контрагенты',[supply,contacts,service,logistics]]]
  }[r]
- const more=r===1?morePage(false)+row('Clock','Документы','Движение товара','go(9)'):
- r===3?row('Truck','Рейсы','Доставка по магазинам','go(4)')+row('Percent','Бонусы','Цели, ставки и начисления','go(5)'):r>=5?Fin.shortcuts():''
- return '<section class="repdesk"><small>'+roles[r]+'</small>'+pageTitle('Главная',esc(names[r])+' · '+dateLabel(stamp()))+deskGrid(tiles)+
- '<div class="desk-links">'+more+CRM.shortcut()+([1,3].includes(r)?row('MapPin','Логистика','Рейсы и доставка','Road.journal()'):'')+'</div></section>'
+ return '<section class="repdesk"><small>'+roles[r]+'</small>'+pageTitle('Главная',esc(names[r])+' · '+dateLabel(stamp()))+sections.map(([title,items])=>deskGrid(items,title)).join('')+'</section>'
+}
+// Section renderers reuse the domain modules' markup. Only short forms stay in the dialog.
+let sectionArgs=[],sectionOutput=null
+const sectionRoutes=new Map()
+function registerSection(n,module,key,roles){
+ const draw=module[key]
+ sectionRoutes.set(n,draw)
+ module[key]=(...args)=>{
+  if(!signedIn||!roles.includes(d.r))return
+  sectionArgs=args
+  go(n)
+ }
+}
+registerSection(11,Road,'journal',[1,2,3,5,6])
+registerSection(12,CRM,'hub',[0,1,2,3,5,6])
+registerSection(13,CRM,'directory',[3,5,6])
+registerSection(14,CRM,'funnel',[3,5])
+registerSection(15,Fin,'homeSheet',[5,6])
+registerSection(16,Fin,'providers',[5,6])
+registerSection(17,Fin,'payroll',[5,6])
+registerSection(18,Fin,'breakdown',[5])
+registerSection(19,Fin,'cashflow',[5])
+registerSection(20,Stock,'reports',[3,4,5])
+registerSection(21,Fin,'rank',[5])
+registerSection(22,Stock,'trace',[1,4,5])
+registerSection(23,Stock,'timeline',[1,4,5])
+registerSection(24,Stock,'prices',[4,5])
+registerSection(25,Road,'report',[1,2,3,5,6])
+registerSection(26,Stock,'item',[1,4,5])
+function sectionContent(){
+ sectionOutput=''
+ try{
+  sectionRoutes.get(tab)(...sectionArgs)
+  return sectionOutput||'<p>Нет данных</p>'
+ }finally{sectionOutput=null}
 }
 function homeTools(){
  return standalone()?'':row('Plus','Установить WorkLine','Добавить на главный экран','installApp()')
@@ -898,7 +952,7 @@ function homeTools(){
 function settings(){
  return pageTitle('Профиль','')+'<div class="profile-identity"><span class="profile-avatar">'+esc(names[d.r].split(' ').slice(0,2).map(n=>n[0]).join(''))+'</span><div class="grow"><b>'+esc(names[d.r])+'</b><small>'+roles[d.r]+'</small></div></div>'+
  row(d.dark?'Moon':'Sun','Тема',d.dark?'Тёмная':'Светлая','openPanel(4)')+
- disclosure('О демо',(d.r===3?secondary('Показать рабочий день','openItem(8,2004)'):'')+
+ disclosure('О демо',homeTools()+(d.r===3?secondary('Показать рабочий день','openItem(8,2004)'):'')+
  '<p>База загружается с GitHub Pages при каждом открытии. Изменения действуют до перезагрузки вкладки. Адреса демонстрационные.</p>'+
  '<a class="btn alt" href="./">Открыть каталог WorkLine</a>'+secondary('Сбросить демоданные','resetDemo()'))+button(icon('LogOut')+' Выйти из аккаунта','logout()','btn alt exit')
 }
@@ -1092,6 +1146,10 @@ const swMain=(label,fn,key)=>swAction(label,fn,key,'sw-next')
 const swMap=ids=>ids.length?'<a target="_blank" rel="noopener noreferrer" href="'+directions(ids)+'">'+icon('MapPin')+'Маршрут</a>':''
 let sheetTitle='',sheetContent=''
 function infoSheet(title,content){
+ if(sectionOutput!==null){
+  sectionOutput=pageTitle(title,'')+(content||'<p>Записей пока нет</p>')
+  return
+ }
  sheetTitle=title;sheetContent=content||'<p>Записей пока нет</p>';openPanel(24)
 }
 function orderHistory(id){
@@ -1174,7 +1232,10 @@ function driverLedger(i){
  if(d.r!==1)return
  infoSheet(person(d.drivers,i),cashLog(d.cash.filter(c=>trip(c.run)?.driver===i)))
 }
-function driverBalance(i,face){return button(face,'driverLedger('+i+')','sw-point')
+function driverBalance(i,face){
+ const t=d.trips.find(t=>t.driver===i&&t.start&&!t.end)||d.trips.find(t=>t.driver===i&&!t.end)
+ const tel=String(d.drivers[i].phone||'').replace(/[^+0-9]/g,'')
+ return swRow(button(face,'driverLedger('+i+')','sw-point'),t?swMain('Рейс','showTrip('+t.id+')','Truck'):'',tel?'<a href="tel:'+tel+'">'+icon('Smartphone')+'Позвонить</a>':'')
 }
 let bulkMode=false
 function toggleBulk(){
@@ -1669,7 +1730,7 @@ function people(){
 const directories=['Сборщики','Водители','Автомобили']
 function workProfile(){
  const a=[d.team,d.drivers,d.cars][book]
- return '<h1>Профиль</h1>'+row('Settings',names[1],'Настройки','go(5)')+h('Справочники')+tabs(directories,book,'changeBook')+
+ return '<h1>Справочники</h1>'+tabs(directories,book,'changeBook')+
  a.concat([{name:'',phone:'',driver:0}]).map((p,i)=>'<details class="box"><summary>'+esc(p.name||'+ Добавить')+'</summary><label>'+(book===2?'Модель и госномер':'Имя')+'<input maxlength="55" id="entry'+i+'" value="'+esc(p.name)+'"></label>'+(book===1?'<label>Телефон<input type="tel" id="extra'+i+'" value="'+esc(p.phone)+'"></label>':book===2?selectBox('extra'+i,'Водитель',optPeople(d.drivers),p.driver):'')+button('Сохранить','saveEntry('+i+')')+'</details>').join('')+
  disclosure('История действий',logList(d.audit)||'<p>Пока нет записей</p>')
 }
@@ -2132,8 +2193,8 @@ function releaseView(){
  document.documentElement.classList?.remove('wl-live')
 }
 function remember(){
- const values=[reportDays,tab,detail,idx,runId,day,repSubview,storeGroup,searchVisible,storeQuery,orderQuery,orderGroup,filter,historyDay,repFilter,tripFilter,brandFilter,search,area,when,sales,subset,saleStore,leadGroup,leadWorker,leadProduct,book,routeSelection,selectedStores.slice(),trail.slice()]
- return ()=>{[reportDays,tab,detail,idx,runId,day,repSubview,storeGroup,searchVisible,storeQuery,orderQuery,orderGroup,filter,historyDay,repFilter,tripFilter,brandFilter,search,area,when,sales,subset,saleStore,leadGroup,leadWorker,leadProduct,book,routeSelection,selectedStores,trail]=values;routeEdit=null}
+ const values=[sectionArgs,reportDays,tab,detail,idx,runId,day,repSubview,storeGroup,searchVisible,storeQuery,orderQuery,orderGroup,filter,historyDay,repFilter,tripFilter,brandFilter,search,area,when,sales,subset,saleStore,leadGroup,leadWorker,leadProduct,book,routeSelection,selectedStores.slice(),trail.slice()]
+ return ()=>{[sectionArgs,reportDays,tab,detail,idx,runId,day,repSubview,storeGroup,searchVisible,storeQuery,orderQuery,orderGroup,filter,historyDay,repFilter,tripFilter,brandFilter,search,area,when,sales,subset,saleStore,leadGroup,leadWorker,leadProduct,book,routeSelection,selectedStores,trail]=values;routeEdit=null}
 }
 function switchTab(n){
  const saved=tabMemory.get(n)
@@ -2270,7 +2331,7 @@ function displayScreen(header,body,nav,activeTab,top){
   return ''
  })
  head.classList.toggle('has-back',!!head.querySelector('.wl-back'))
- const key=[tab,repSubview,detail,detail===4||detail===6?runId:detail?idx:''].join('/')
+ const key=[tab,repSubview,detail,sectionRoutes.has(tab)&&![12,20].includes(tab)?JSON.stringify(sectionArgs):'',detail===4||detail===6?runId:detail?idx:''].join('/')
  const root=!detail&&!repSubview&&tab===homeTab(d.r)
  const last=stack.at(-1)
  const record={html:body,key,id:++serial,y:0,restore:remember(),root}
@@ -2322,16 +2383,16 @@ function render(top=false){
  d.active=agent().active
  if(document.documentElement.classList)document.documentElement.classList.toggle('dark',d.dark);else document.documentElement.className=d.dark?'dark':''
  const themeTag=document.querySelector('meta[name="theme-color"]')
- if(themeTag)themeTag.content=d.dark?'#101012':'#f7f7f9'
+ if(themeTag)themeTag.content=d.dark?'#17191b':'#f7f7f9'
  const r=d.r
  document.documentElement.dataset.role=String(r)
  const pages=r>=5?[Stock.purchases,Stock.list,Stock.history,settings,Fin.home,Fin.money,Fin.clients,r===5?Fin.report:Fin.costs,Stock.overview,Fin.costs]:r>=4?[Stock.purchases,Stock.list,Stock.history,settings,Stock.overview]:[[repStores,route,ordersPage,monthlyBonus,repProfile,repHome,repFunds,repTasks,repVisits,repResults],[workHome,orderSelect,runs,people,workProfile,settings,morePage,Stock.list,Stock.purchases,Stock.history],[driver,tripHistory,driverProfile,settings],[manager,teamPage,leadStores,leadOrders,leadTrips,monthlyBonus,settings,morePage,leadAllOrders]][r]
- const content=tab===10&&!detail?teamDesk():detail?button(icon('ArrowLeft')+' Назад','back()','wl-back')+[null,shop,order,compose,()=>tripView(trip(runId)),tripForm,()=>orderSelect(trip(runId)),agentPage,demoStory][detail]():pages[tab]()
+ const content=!detail&&sectionRoutes.has(tab)?sectionContent():tab===10&&!detail?teamDesk():detail?button(icon('ArrowLeft')+' Назад','back()','wl-back')+[null,shop,order,compose,()=>tripView(trip(runId)),tripForm,()=>orderSelect(trip(runId)),agentPage,demoStory][detail]():pages[tab]()
  const activeTab=r>=5&&[0,1,2,8,9].includes(tab)?4:r>=4&&tab===2?3:r===1&&tab>7?0:r===0&&repSubview==='day'?0:r===0&&tab===3?4:r===3&&[2,4,5,7].includes(tab)?6:r===1&&[3,4,6].includes(tab)?5:r===2&&tab===2?3:tab
  const header='<header><strong class="grow wl-header-brand"><img class="wl-emblem" src="./team-wl-192.png?v=wl-20261217" alt="" width="32" height="32"><span class="wl-word"><em>W</em>ork<em>L</em>ine</span></strong><span class="badge">Демо</span>'+'<span class="role-button">'+roles[r]+'</span>'+'</header>'
  const home=!detail&&!repSubview&&tab===homeTab(r)
  const body=(!home&&!detail&&!repSubview?button(icon('ArrowLeft')+' Назад','stack.length>1?back():go('+homeTab(r)+')','wl-back'):'')+
- '<div class="screen">'+content+(home?homeTools():'')+'</div>'
+ '<div class="screen">'+content+'</div>'
  const nav='<nav aria-label="Разделы">'+navItems[r].map(([n,label,glyph])=>button(icon(glyph)+'<span>'+label+'</span>','switchTab('+n+')',activeTab===n?'active':'').replace('<button','<button'+(activeTab===n?' aria-current="page"':''))).join('')+'</nav>'
  bindSwipeScroll(body.includes('sw-order'))
  displayScreen(header,body,nav,activeTab,top)

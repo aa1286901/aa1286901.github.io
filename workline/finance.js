@@ -297,7 +297,7 @@ function purchases(){
 function hasPayment(id){return dues.some(x=>x.id===id&&(x.paid||x.shipping))}
 function providers(){
  if(!office())return
- sheet('Поставщики',search('Поставщик или номер')+purchases().map(b=>'<div data-fin="">'+link('Truck','№ '+b.id+' · '+esc(b.title),b.date+' · логистика '+fmt(b.shipLeft),'vendor('+b.id+')',b.cnLeft?(b.cnLeft/100).toLocaleString('ru')+' ¥':'Оплачено')+'</div>').join('')+empty)
+ sheet('Поставщики',search('Поставщик или номер')+purchases().map(b=>'<div data-fin="">'+swRow(link('Truck','№ '+b.id+' · '+esc(b.title),b.date+' · логистика '+fmt(b.shipLeft),'vendor('+b.id+')',b.cnLeft?(b.cnLeft/100).toLocaleString('ru')+' ¥':'Оплачено'),b.cnLeft?swMain('Поставщик',"Fin.vendor("+b.id+",'cn')",'Coins'):'',b.shipLeft?swAction('Доставка',"Fin.vendor("+b.id+",'ship')",'Truck','sw-change'):'')+'</div>').join('')+empty)
 }
 function vendor(id,kind=''){
  if(!office())return
@@ -346,7 +346,7 @@ function payroll(){
  if(!office())return
  sheet('Зарплата · '+month(),'<p>Сначала начислите оклад и премии. Аванс уменьшает остаток к выдаче.</p>'+search('Сотрудник')+staff.map(x=>{
  const s=slips.find(s=>s.worker===x.id&&s.month===month())
- return '<div data-fin="">'+link('UserRound',esc(x.name),s?'Выдано '+fmt(s.paid):'Начислить за месяц','salary('+x.id+')',s?fmt(earned(s)-s.paid):icon('ChevronRight'))+'</div>'
+ return '<div data-fin="">'+swRow(link('UserRound',esc(x.name),s?'Выдано '+fmt(s.paid):'Начислить за месяц','salary('+x.id+')',s?fmt(earned(s)-s.paid):icon('ChevronRight')),s?swMain('Изменить',"Fin.salary("+x.id+",'edit')",'Pencil'):'',s&&earned(s)>s.paid?swAction('К выдаче','Fin.salary('+x.id+')','Coins','sw-change'):'')+'</div>'
  }).join('')+empty)
 }
 function salary(id,mode=''){
