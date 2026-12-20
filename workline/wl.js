@@ -51,7 +51,7 @@ document.addEventListener('submit',async e=>{
  finally{f.querySelector('button').disabled=false}
 })
 const esc=escapeHTML, icon=n=>'<svg aria-hidden="true" viewBox="0 0 24 24">'+symbols[n]+'</svg>'
-const logo='<div class="logo"><img class="wl-emblem" src="./team-wl-192.png?v=wl-20261217" alt="" width="32" height="32"><span class="wl-logo-copy"><b>W</b>ork<b>L</b>ine<small>Профессиональный инструмент</small></span></div>'
+const logo='<div class="logo"><img class="brand-art ink-light" src="./bar-light.svg" alt="WorkLine" width="584" height="90"><img class="brand-art ink-dark" src="./bar-dark.svg" alt="WorkLine" width="584" height="90"></div>'
 const art=n=>'<span class="art" style="background-position:'+n%3*50+'% '+Math.floor(n/3)*50+'%"></span>'
 const btn=(a,html,cls='',id='',label='')=>`<button type="button" class="${cls}" data-a="${a}" data-id="${id}" ${label?'aria-label="'+label+'"':''}>${html}</button>`
 const ib=(a,i,label,id='',cls='')=>btn(a,icon(i),'square '+cls,id,label)
@@ -80,7 +80,7 @@ function nav(){
  return '<nav>'+['home','catalog','cart','orders','profile'].map((a,i)=>btn(a,icon(['House','LayoutGrid','ShoppingCart','ClipboardList','UserRound'][i])+(i===2&&count()?'<b>'+count()+'</b>':'')+['Главная','Каталог','Корзина','Заказы','Профиль'][i],(a===page||i===1&&['group','list','detail'].includes(page)||i===4&&['bonus','settings'].includes(page)||i===3&&page==='payment')?'active':'')).join('')+'</nav>'
 }
 function welcome(){
- return `<section class="welcome"><div class="hero"></div>${logo}<h1>Надёжные<br>решения<br>для больших дел</h1><footer>${btn('home','Начать '+icon('ArrowRight'),'enter')}${btn('login','Войти','outline')}${btn('register','Регистрация','plain')}</footer></section>`
+ return `<section class="welcome"><div class="hero"></div><div class="logo"><img class="brand-art" src="./brand-dark.svg" width="404" height="200" alt="WorkLine — профессиональный инструмент"></div><h1>Надёжные<br>решения<br>для больших дел</h1><footer>${btn('home','Начать '+icon('ArrowRight'),'enter')}${btn('login','Войти','outline')}${btn('register','Регистрация','plain')}</footer></section>`
 }
 const searchBox=()=>`<label class="search">${icon('Search')}<input type="search" aria-label="Поиск" placeholder="Поиск по товарам, брендам..." value="${esc(query)}"></label>`
 const promos=[['Новые поступления','В каталоге WorkLine',0,'new'],['Наборы инструментов','Всё в одном кейсе',6,'group',5],['Аккумуляторы','Подберите ёмкость',2,'group',2]]

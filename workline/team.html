@@ -1,7 +1,7 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
-<link rel="manifest" href="./team.webmanifest?v=wl-20261217">
-<link rel="apple-touch-icon" sizes="180x180" href="./team-wl-180.png?v=wl-20261217">
-<link rel="icon" type="image/png" sizes="32x32" href="./team-wl-32.png?v=wl-20261217">
+<link rel="manifest" href="./team.webmanifest?v=brand-1220">
+<link rel="apple-touch-icon" sizes="180x180" href="./team-wl-180.png?v=brand-1220">
+<link rel="icon" type="image/png" sizes="32x32" href="./team-wl-32.png?v=brand-1220">
 <meta name="theme-color" content="#f7f7f9"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Команда · WorkLine</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -610,6 +610,13 @@ html[data-role="guest"],html[data-role="guest"] #workline{background:var(--bg);w
 html[data-role="guest"] #workline main{display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box}
 html[data-role="guest"] #workline .welcome{width:100%;min-height:0;margin:auto}
 html.dark[data-role="guest"]{--bg:#17191b}
+
+#workline .brand-art{display:block;max-width:100%;height:auto;object-fit:contain}
+#workline header .brand-art{width:clamp(128px,38vw,168px)}
+#workline .welcome .brand-art{width:min(72vw,316px,57vh)}
+#workline .welcome .brand{margin-bottom:clamp(24px,5vh,48px)}
+#workline .ink-dark,html.dark #workline .ink-light{display:none}
+html.dark #workline .ink-dark{display:block}
 </style><body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script src="./inventory.js?v=desk1220"></script><script src="./finance.js?v=desk1220"></script><script src="./crm.js?v=desk1220"></script><script src="./logistics.js?v=road41"></script><script>
 symbols.ChevronDown='<path d="m6 9 6 6 6-6"/>'
 symbols.X='<path d="M6 6l12 12M6 18 18 6"/>'
@@ -626,7 +633,7 @@ function welcome(message='',retry=false){
  document.documentElement.dataset.role='guest'
  const meta=document.querySelector('meta[name="theme-color"]')
  if(meta)meta.content=document.documentElement.classList?.contains('dark')?'#17191b':'#f7f7f9'
- $('main').innerHTML='<section class="welcome"><div class="brand"><img class="wl-emblem" src="./team-wl-192.png?v=wl-20261217" alt="" width="32" height="32"><span class="wl-word"><em>W</em>ork<em>L</em>ine</span></div>'+
+ $('main').innerHTML='<section class="welcome"><div class="brand"><img class="brand-art ink-light" src="./brand-light.svg" alt="WorkLine — профессиональный инструмент" width="404" height="200"><img class="brand-art ink-dark" src="./brand-dark.svg" alt="WorkLine — профессиональный инструмент" width="404" height="200"></div>'+
  '<h1>Команда</h1><p>'+ (message||'Демонстрационная версия')+'</p>'+
  (retry?button('Повторить загрузку','loadDemo()'):message?'':button('Войти','openPanel(0)'))+'</section>'
 }
@@ -2389,7 +2396,7 @@ function render(top=false){
  const pages=r>=5?[Stock.purchases,Stock.list,Stock.history,settings,Fin.home,Fin.money,Fin.clients,r===5?Fin.report:Fin.costs,Stock.overview,Fin.costs]:r>=4?[Stock.purchases,Stock.list,Stock.history,settings,Stock.overview]:[[repStores,route,ordersPage,monthlyBonus,repProfile,repHome,repFunds,repTasks,repVisits,repResults],[workHome,orderSelect,runs,people,workProfile,settings,morePage,Stock.list,Stock.purchases,Stock.history],[driver,tripHistory,driverProfile,settings],[manager,teamPage,leadStores,leadOrders,leadTrips,monthlyBonus,settings,morePage,leadAllOrders]][r]
  const content=!detail&&sectionRoutes.has(tab)?sectionContent():tab===10&&!detail?teamDesk():detail?button(icon('ArrowLeft')+' Назад','back()','wl-back')+[null,shop,order,compose,()=>tripView(trip(runId)),tripForm,()=>orderSelect(trip(runId)),agentPage,demoStory][detail]():pages[tab]()
  const activeTab=r>=5&&[0,1,2,8,9].includes(tab)?4:r>=4&&tab===2?3:r===1&&tab>7?0:r===0&&repSubview==='day'?0:r===0&&tab===3?4:r===3&&[2,4,5,7].includes(tab)?6:r===1&&[3,4,6].includes(tab)?5:r===2&&tab===2?3:tab
- const header='<header><strong class="grow wl-header-brand"><img class="wl-emblem" src="./team-wl-192.png?v=wl-20261217" alt="" width="32" height="32"><span class="wl-word"><em>W</em>ork<em>L</em>ine</span></strong><span class="badge">Демо</span>'+'<span class="role-button">'+roles[r]+'</span>'+'</header>'
+ const header='<header><strong class="grow wl-header-brand"><img class="brand-art ink-light" src="./bar-light.svg" alt="WorkLine" width="584" height="90"><img class="brand-art ink-dark" src="./bar-dark.svg" alt="WorkLine" width="584" height="90"></strong><span class="badge">Демо</span>'+'<span class="role-button">'+roles[r]+'</span>'+'</header>'
  const home=!detail&&!repSubview&&tab===homeTab(r)
  const body=(!home&&!detail&&!repSubview?button(icon('ArrowLeft')+' Назад','stack.length>1?back():go('+homeTab(r)+')','wl-back'):'')+
  '<div class="screen">'+content+'</div>'
