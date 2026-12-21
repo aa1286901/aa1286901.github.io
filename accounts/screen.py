@@ -1,0 +1,51 @@
+"""Render the published application with sanitized CI-only HTTP fixtures."""
+import json,re,subprocess,tempfile,pathlib,shutil
+root=pathlib.Path('build').resolve()
+page=re.sub(r'<\?php.*?\?>','',(root/'team.php').read_text(),flags=re.S)
+chrome=shutil.which('google-chrome') or shutil.which('chromium')
+assert chrome
+for role in [0,1,2,3,5,6]:
+    fixture=pathlib.Path('/tmp/screen-'+str(role)+'.json').read_text()
+    script="""
+    const fixture=FIXTURE
+    window.fetch=async (url)=>({ok:true,status:200,json:async()=>url.endsWith('load')?fixture:url.endsWith('users')?[]:url.endsWith('map')?[]:{on:false,version:fixture.version}})
+    window.alert=m=>{throw Error(m)}
+    window.addEventListener('error',e=>document.body.setAttribute('data-error',e.message))
+    async function smoke(){
+      await startLive()
+      if(!signedIn||!document.querySelector('.account-link'))throw Error(document.querySelector('main').textContent)
+      const word=document.querySelector('.center-word').getBoundingClientRect()
+      if(Math.abs(word.x+word.width/2-innerWidth/2)>3)throw Error('wordmark')
+      const grids=[...document.querySelectorAll('.page-current .repgrid')]
+      if(!grids.length)throw Error('No tiles')
+      if([1,3,5].includes(myRole))for(const g of grids){
+       let rows={}
+       for(const el of g.children)rows[el.offsetTop]=(rows[el.offsetTop]||0)+1
+       let counts=Object.values(rows)
+       if(g.dataset.section==='Финансы'&&counts.join()!= '3,3,2')throw Error('Finance '+counts)
+       if(g.dataset.section==='Операции'&&counts.join()!= '2,2')throw Error('Operations '+counts)
+      }
+      const acts=grids.flatMap(g=>Array.from(g.children,b=>b.getAttribute('onclick')))
+      for(const act of acts){
+       if(!act||act.includes('shift'))continue
+       await eval(act)
+       closePanel();go(homeTab(myRole))
+      }
+      if(myRole===0){idx=1;openItem(1,1);go(2);openItem(2,1);go(5)}
+      if(myRole===2){Office.trip(1);closePanel()}
+      if(myRole===5){await accessList();codeForm(-1);closePanel()}
+      document.querySelector('.account-link').click()
+      if(!document.body.textContent.includes('Выйти из аккаунта'))throw Error('Profile')
+      document.body.setAttribute('data-pass','yes')
+    }
+    smoke().catch(e=>document.body.setAttribute('data-error',e.stack))
+    """.replace('FIXTURE',fixture)
+    with tempfile.TemporaryDirectory() as tmp:
+        f=pathlib.Path(tmp)/'smoke.html'
+        f.write_text(page.replace('<html lang="ru">','<html lang="ru"><base href="'+root.as_uri()+'/">').replace('<script>startLive()</script>','<script>'+script+'</script>'))
+        cmd=[chrome,'--headless','--disable-gpu','--disable-dev-shm-usage','--no-sandbox','--disable-background-networking','--user-data-dir='+tmp+'/user','--window-size=390,844','--virtual-time-budget=1700','--dump-dom',f.as_uri()]
+        result=subprocess.run(cmd,capture_output=True,text=True,timeout=35)
+        body=re.search('<body[^>]*>',result.stdout)
+        print('Screen',role,body[0][:650] if body else result.stderr[-350:],flush=True)
+        assert body and 'data-error' not in body[0] and 'data-pass="yes"' in body[0]
+

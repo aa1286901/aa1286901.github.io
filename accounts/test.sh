@@ -115,6 +115,9 @@ assert len(lead('map'))==1
 driver('map',403)
 rep('geo',on=False)
 rep('geo',403,lat=42,lon=48)
+for u in [owner,rep,driver,books,lead,wh]:
+    a=u('load')
+    with open('/tmp/screen-'+str(a['role'])+'.json','w') as f:json.dump(a,f)
 owner('access',id=1,version=owner('status')['version'],disable=True)
 rep('load',401)
 login('123456789')('load',401)
@@ -125,3 +128,4 @@ new_owner.logout()
 new_owner('load',401)
 print('Authentication, permissions, revocation and order checks passed')
 PY
+python3 accounts/screen.py

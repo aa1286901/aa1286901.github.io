@@ -50,6 +50,8 @@ function reserveWL($d,$skip=-1){
 function viewWL($a,$role,$index,$uid){
  $d=$a->data;
  $d->reserved=(object)reserveWL($d);
+ foreach($d->reps as $person)if(isset($person->routeDay)&&$person->routeDay!==gmdate('Y-m-d',time()+10800))$person->routes[0]=[];
+ foreach($a->products as $k=>$product)if(in_array($role,[1,3,5]))$product->fifo=$a->stock->lots[$k][0]->cost??null;
  if(in_array($role,[5,6]))return $a;
  unset($d->workers,$d->audit,$d->changes);
  $d->audit=[];
@@ -58,7 +60,7 @@ function viewWL($a,$role,$index,$uid){
   $d->collections=subset($d->collections??[],fn($x)=>$x->uid===$uid||($d->owners[$x->i]??-1)===$index);
   $d->sales->history=[];$d->sales->requests=[];$d->sales->returns=[];$d->sales->exceptions=[];
   foreach($d->orders as $o)unset($o->costs);
-  foreach($a->products as $p)unset($p->buy);
+  foreach($a->products as $p)unset($p->buy,$p->fifo);
   foreach($a->fin->bills as $x)if(isset($x->o))$x->o=(object)['id'=>$x->o->id];
   unset($d->adjustments,$d->receipts);
   return $a;
@@ -81,7 +83,7 @@ function viewWL($a,$role,$index,$uid){
   }
   $d->drivers=[$index=>$d->drivers[$index]];$d->tripHistory=[];$d->reserved=(object)[];
   $a->stock->site->on=$a->stock->site->bad=[];
-  foreach($a->products as $p)unset($p->buy);
+  foreach($a->products as $p)unset($p->buy,$p->fifo);
   foreach($d->orders as $o)unset($o->costs);
   $d->collections=subset($d->collections??[],fn($x)=>$x->uid===$uid||($x->state==='wait'&&in_array($x->i,$visible,true)));
  }
@@ -217,6 +219,10 @@ function executeWL($a,$x,$uid,$r,$index,$who){
    stockWL($a,$j,$n,$a->products[$j]->buy??0,$z->kind,$who,$z->why);$s->journal[0]->adjust=true;
    if($z->kind==='Брак')$s->site->bad[$j]+=$z->n;
   }
+ }elseif($op==='targets'){
+  checkWL($lead&&$id>0&&isset($d->reps[$id]));
+  $d->reps[$id]->target=numWL($x['target']);$d->reps[$id]->monthPlan=numWL($x['plan'],0,10000000000);
+  $details=$d->reps[$id]->name.' · '.$x['plan'].' ₽';
  }elseif($op==='route'){
   checkWL($r===0);$ids=$x['ids'];checkWL(is_array($ids)&&count(array_unique($ids))===count($ids));
   foreach($ids as $j)checkWL(is_int($j)&&($d->owners[$j]??-1)===$index);
@@ -240,7 +246,7 @@ function executeWL($a,$x,$uid,$r,$index,$who){
   }else $o=getWL($d->orders,$id);
   $i=$o->i;
   if($op==='order'||$op==='cancel'){
-   checkWL(in_array($o->s,[0,11,7,1,6,8,9])&&($dispatch||$r===0&&$o->rep===$index&&$d->owners[$i]===$index&&in_array($o->s,[0,11])));
+   checkWL(in_array($o->s,[0,11,7,1,6,8,9])&&(in_array($r,[1,3])||$admin&&in_array($o->s,[0,11])||$r===0&&$o->rep===$index&&$d->owners[$i]===$index&&in_array($o->s,[0,11])));
    if($op==='cancel'){
     $o->s=12;foreach($d->trips as $t)$t->ids=subset($t->ids,fn($v)=>$v!==$id);
    }else{
@@ -332,5 +338,5 @@ function executeWL($a,$x,$uid,$r,$index,$who){
  array_unshift($d->changes,(object)['at'=>$before,'by'=>$who,'op'=>operationName($op),'id'=>$id,'shop'=>$i,'details'=>$details]);
 }
 function operationName($op){
- return ['employee'=>'Добавлен сотрудник','shop'=>'Карточка магазина','district'=>'Назначение района','product'=>'Карточка товара','receive'=>'Приёмка','adjust'=>'Расхождение','adjustDecision'=>'Решение по расхождению','visit'=>'Визит','route'=>'План дня','order'=>'Заказ','cancel'=>'Отмена','pick'=>'Сборка','pack'=>'Собрано','load'=>'Погрузка','deliver'=>'Доставка','decision'=>'Решение по отказу','back'=>'Возврат на склад','trip'=>'Рейс','move'=>'Изменён маршрут','cash'=>'Получены деньги','confirmCash'=>'Проверка сдачи','account'=>'Новая касса','income'=>'Доход'][$op]??$op;
+ return ['targets'=>'План продаж','employee'=>'Добавлен сотрудник','shop'=>'Карточка магазина','district'=>'Назначение района','product'=>'Карточка товара','receive'=>'Приёмка','adjust'=>'Расхождение','adjustDecision'=>'Решение по расхождению','visit'=>'Визит','route'=>'План дня','order'=>'Заказ','cancel'=>'Отмена','pick'=>'Сборка','pack'=>'Собрано','load'=>'Погрузка','deliver'=>'Доставка','decision'=>'Решение по отказу','back'=>'Возврат на склад','trip'=>'Рейс','move'=>'Изменён маршрут','cash'=>'Получены деньги','confirmCash'=>'Проверка сдачи','account'=>'Новая касса','income'=>'Доход'][$op]??$op;
 }

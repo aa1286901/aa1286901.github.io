@@ -35,3 +35,11 @@ f=f.replace('if(!owner())return','if(!office())return').replace('go(owner()?9:7)
 f=f.replace('fifo=Stock.fifo(o,i),base=c((n-(o.restocked?.[i]||0))','fifo=o.costs?.[i]??Stock.fifo(o,i),base=c(units')
 f=f.replace('function homeSheet(){sheet(\'Сдачи\',queue())}', 'function homeSheet(){Office.wallet()}')
 p.write_text(f)
+for part in ['breakdown','cashflow','rank']:
+    s=s.replace("Fin,'"+part+"',[5]","Fin,'"+part+"',[5,6]")
+s=s.replace("const visit=i=>d.visits.find(v=>!v.date&&","const visit=i=>d.visits.find(v=>!v.date&&v.at&&Office.todayKey(v.at)===Office.todayKey(Date.now())&&")
+s=s.replace("v.date)?.t||'Визитов пока нет'","v.at)?.at?new Date(d.visits.find(v=>v.i===i&&v.at).at).toLocaleDateString('ru'):'Визитов пока нет'")
+s=s.replace('const stage=o=>states[o.s]',"const stage=o=>o.request?'Ждёт согласования':o.s===4&&o.returned?.some(Boolean)?'Принято частично':states[o.s]")
+p=out/'crm.js'
+crm=p.read_text().replace("nav('Контакты и адрес','contacts('+i+')')","(d.r===0?Office.contact(i):nav('Контакты и адрес','contacts('+i+')'))").replace('function contacts(i,save=false){','function contacts(i,save=false){if(![3,5].includes(d.r))return;')
+p.write_text(crm)
