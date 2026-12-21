@@ -19,6 +19,11 @@ jobs:
       - run: |
           for f in public/*.php; do php -l "$f"; done
           if test -f tests/check.php; then php tests/check.php; fi
+      - name: Check hosting certificate chain
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        run: |
+          openssl s_client -connect "$FTP_SERVER:21" -starttls ftp -servername "$FTP_SERVER" -showcerts </dev/null 2>/dev/null | openssl x509 -noout -issuer -dates
       - name: Publish only WorkLine
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
