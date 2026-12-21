@@ -62,6 +62,19 @@ old('status',401)
 old('save',401,version=2,body=open('/tmp/rep.json').read())
 assert owner('status')['version']==2
 assert rep('status')['version']==2
+# Preview is owner-only and never writes, even for roles without employees.
+for role in [0,1,2,3,6]:
+    view=owner('load',_previewRole=role)
+    assert view['preview'] is True and view['role']==role and view['rep']!=0
+    assert owner('status',_previewRole=role)['version']==2
+    owner('save',403,_previewRole=role,version=2,body=view['body'])
+    owner('operate',403,_previewRole=role,version=2,op='employee')
+    owner('geo',403,_previewRole=role,on=True)
+    rep('load',403,_previewRole=role)
+assert owner('load')['role']==5 and owner('status')['version']==2
+assert 'Private' not in owner('load',_previewRole=0,_previewUid=1)['body']
+owner('load',404,_previewRole=2,_previewUid=1)
+owner('load',400,_previewRole=5)
 rep('users',403)
 rep('access',403,id=0,version=2,disable=True)
 state=rep('load')
@@ -78,6 +91,12 @@ for role in [1,2,3,6]:
     act(owner,'employee',name='User'+str(role),role=role,code='51234567'+str(role))
 wh,driver,lead,books=[login('51234567'+str(role)) for role in [1,2,3,6]]
 assert [x('load')['role'] for x in [wh,driver,lead,books]]==[1,2,3,6]
+for u in [rep,wh,driver,lead,books]:
+    real=u('load')
+    preview=owner('load',_previewRole=real['role'],_previewUid=real['rep'])
+    assert preview['preview'] and preview['rep']==real['rep'] and preview['body']==real['body']
+    u('load',403,_previewRole=0)
+assert owner('load')['role']==5
 act(owner,'employee',403,name='Second',role=3,code='812345678')
 act(lead,'employee',403,name='No',role=1,code='812345678')
 act(lead,'shop',title='North',district='Town',town='City',address='Main',to=1,photo='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAADAAMDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAABgf/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCLAGVxf//Z',opening=0)

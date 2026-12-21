@@ -24,8 +24,8 @@ shutil.copy('public/portal.css',assets/'css/login.css')
 s=Path('public/work.js').read_text()
 a=s.index("['leave()','LayoutGrid'")
 b=s.index("],'Управление'",a)
-s=s[:a]+"""['accessList()','Team','Сотрудники','Коды и доступ'],['newShop()','Store','Магазин','Добавить и назначить'],['chooseRole(3)','ClipboardList','Продажи','Команда и заказы']"""+s[b:]
-s=s.replace('function selectTeamUser(n){','function selectTeamUser(n){if(!isOwner&&n!==myRole)return;').replace('function openPanel(kind){','function openPanel(kind){if(!isOwner&&[0,6,7].includes(kind))return;')
+s=s[:a]+"""['accessList()','Team','Сотрудники','Коды и доступ'],['newShop()','Store','Магазин','Добавить и назначить'],['previewRole(3)','ClipboardList','Продажи','Команда и заказы']"""+s[b:]
+s=s.replace('function selectTeamUser(n){','function selectTeamUser(n){if(n!==myRole)return;').replace('function openPanel(kind){','function openPanel(kind){if(!isOwner&&[0,6,7].includes(kind))return;')
 s=s.replace('Math.max(0,...d.orders.map(o=>o.id))+1','Math.max(orderFloor,...d.orders.map(o=>o.id))+1')
 s=s.replace("function addRep(){","function addRep(){").replace('target:5,monthPlan:360000','target:0,monthPlan:0')
 assert 'selectSource(' not in s
@@ -46,6 +46,9 @@ b=s.index(' const key=[tab',a)
 s=s[:a]+""" head.insertAdjacentHTML('beforeend',button(icon('UserRound'),'go('+profileTab(d.r)+')','repstart account-link').replace('<button','<button aria-label="Профиль"'))
  }
 """+s[b:]
+s=s.replace("function chooseRole(role){","function chooseRole(role){if(isOwner)return previewRole(role);return;")
+s=s.replace("function enterAs(role,index){","function enterAs(role,index){return;")
+s=s.replace("'<div class=\"screen\">'+content+'</div>'","previewBanner()+'<div class=\"screen\">'+content+'</div>'")
 s=s.replace("""<div class="repgrid ""","""<div data-section="'+esc(title)+'" class="repgrid """)
 exec(Path('accounts/ui.py').read_text())
 (out/'work.js').write_text(s)

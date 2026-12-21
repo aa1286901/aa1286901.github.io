@@ -3,6 +3,11 @@ const backend=(()=>{
  let ticket=document.querySelector('[name=api-ticket]')?.content||'',renewing
  async function request(op,body,retry=true){
   const headers={'Content-Type':'application/json','X-CSRF':csrf}
+  const view=new URLSearchParams(location.search)
+  if(view.has('preview')){
+   if(!['ticket','load','status','map'].includes(op))throw Error('Режим просмотра: изменения не сохраняются.')
+   if(op!=='ticket')body={...body,_previewRole:Number(view.get('preview')),...(view.has('employee')?{_previewUid:Number(view.get('employee'))}:{})}
+  }
   if(op!=='ticket'){
    const auth='Bearer '+ticket
    headers.Authorization=auth

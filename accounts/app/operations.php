@@ -43,6 +43,32 @@ function profileWL($d,$uid){
  if($uid<10000&&isset($d->reps[$uid]))return [0,$uid,$d->reps[$uid]->name];
  $p=$d->workers->{$uid}??null;checkWL($p);return [$p->role,$p->index,$p->name];
 }
+// Resolve an owner-only, read-only view. Missing employees get an empty temporary
+// identity in the decoded response, never in the stored workspace.
+function previewWL($d,int $role,$requested){
+ $labels=[0=>'Торговый представитель',1=>'Заведующий складом',2=>'Водитель',3=>'РОП',6=>'Бухгалтер'];
+ $choices=[];
+ if($role===0){
+  foreach($d->reps as $uid=>$p)if($uid>0)$choices[$uid]=[$role,$uid,$p->name,$uid];
+ }else{
+  foreach(($d->workers??[]) as $uid=>$p)if($p->role===$role)$choices[(int)$uid]=[$role,$p->index,$p->name,(int)$uid];
+ }
+ if($requested!==null){
+  if(!is_int($requested)||!isset($choices[$requested]))reject('Сотрудник не найден.',404);
+  return $choices[$requested];
+ }
+ if($choices)return reset($choices);
+ $name=$labels[$role];$index=0;$uid=-1;
+ if($role===0){
+  $index=count($d->reps);$uid=$index;
+  $d->reps[]=(object)['name'=>$name,'routes'=>[[],[]],'target'=>0,'active'=>null,'monthPlan'=>0];
+ }
+ if($role===2){
+  $index=count($d->drivers);
+  $d->drivers[]=(object)['name'=>$name,'phone'=>''];
+ }
+ return [$role,$index,$name,$uid];
+}
 function geoWL($action,$in,$uid,$role,$name){
  db()->exec("CREATE TABLE IF NOT EXISTS wla_geo (uid INT PRIMARY KEY, label VARCHAR(100), active TINYINT, daykey CHAR(10), points LONGTEXT) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
  $day=gmdate('Y-m-d',time()+10800);

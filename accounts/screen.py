@@ -4,8 +4,10 @@ root=pathlib.Path('build').resolve()
 page=re.sub(r'<\?php.*?\?>','',(root/'views/team.php').read_text(),flags=re.S)
 chrome=shutil.which('google-chrome') or shutil.which('chromium')
 assert chrome
-for role in [0,1,2,3,5,6]:
-    fixture=pathlib.Path('/tmp/screen-'+str(role)+'.json').read_text()
+for role,preview in [(r,False) for r in [0,1,2,3,5,6]]+[(r,True) for r in [0,1,2,3,6]]:
+    data=json.loads(pathlib.Path('/tmp/screen-'+str(role)+'.json').read_text())
+    data['preview']=preview
+    fixture=json.dumps(data)
     script="""
     const fixture=FIXTURE
     window.fetch=async (url)=>({ok:true,status:200,json:async()=>url.endsWith('load')?fixture:url.endsWith('users')?[]:url.endsWith('map')?[]:{on:false,version:fixture.version}})
@@ -46,6 +48,15 @@ for role in [0,1,2,3,5,6]:
       const viewport=profile.closest('.page-content')
       if(exit.getBoundingClientRect().top<rows.at(-1).getBoundingClientRect().bottom||exit.getBoundingClientRect().bottom<viewport.getBoundingClientRect().bottom-45)throw Error('Logout spacing')
       if(!document.body.textContent.includes('Выйти из аккаунта'))throw Error('Profile')
+      if(fixture.preview){
+       if(!document.querySelector('.page-current .role-preview-return')||isOwner||unsafe())throw Error('Preview mode')
+       if(!rows.some(r=>r.textContent.includes('Кабинет владельца')))throw Error('No return in profile')
+      }else if(myRole===5){
+       if(!rows.some(r=>r.textContent.includes('Просмотр от лица роли')))throw Error('No preview menu')
+       roleMenu()
+       if(!document.querySelector('.page-current').textContent.includes('Просмотр от лица роли'))throw Error('Preview screen')
+       if(!document.querySelector('.page-current').textContent.includes('Бухгалтер'))throw Error('Role missing')
+      }else if(rows.some(r=>r.textContent.includes('Просмотр от лица роли')))throw Error('Staff preview access')
       document.body.setAttribute('data-pass','yes')
     }
     smoke().catch(e=>document.body.setAttribute('data-error',e.stack))

@@ -46,6 +46,7 @@ const Office=(()=>{
   if(tab===30&&!$('#workline-panel').open)livePage=['orders','trips','refusals','returns','team','goods','receipts','history','journal','shopsList'].includes(sectionArgs[0])?sectionArgs[0]:''
   if(!livePage)return false;sessionStorage.setItem('wl.view.'+myUid,livePage);return true}
  async function send(op,args={},next=''){
+  if(previewMode)return alert('Режим просмотра: изменения не сохраняются.')
   if(busy)return
   busy=true
   try{
@@ -306,7 +307,7 @@ const Office=(()=>{
  }
  function recalc(){repeat(()=>stats(num('days'),val('group')))}
  function track(){
-  if(!active||watch!==null||!navigator.geolocation)return
+  if(previewMode||!active||watch!==null||!navigator.geolocation)return
   watch=navigator.geolocation.watchPosition(pos=>{
    if(active&&Date.now()-lastFix>60000){lastFix=Date.now();point(pos,'')}
   },()=>syncText('Геопозиция недоступна'),{maximumAge:30000,enableHighAccuracy:true})
@@ -322,6 +323,7 @@ const Office=(()=>{
   return new Promise(resolve=>navigator.geolocation.getCurrentPosition(p=>point(p,note).finally(resolve),()=>resolve(),{timeout:4000,maximumAge:25000}))
  }
  async function shift(){
+  if(previewMode)return alert('Режим просмотра: изменения не сохраняются.')
   if(!confirm(active?'Завершить день и остановить передачу геопозиции?':'Начать день? Пока смена открыта, вашу геопозицию и маршрут видят владелец и РОП.'))return
   try{
    const r=await backend('geo',{on:!active});active=r.on
@@ -358,7 +360,7 @@ const Office=(()=>{
  }
  async function boot(){
   if(typeof sessionStorage==='undefined')return
-  if([0,2].includes(myRole)){
+  if(!previewMode&&[0,2].includes(myRole)){
    try{active=(await backend('geo')).on;track();render()}catch{}
   }
   const saved=sessionStorage.getItem('wl.view.'+myUid);sessionStorage.removeItem('wl.view.'+myUid)

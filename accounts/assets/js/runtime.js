@@ -5,7 +5,7 @@ function snapshot(){
 }
 function syncText(t){document.getElementById('save-status').textContent=t}
 async function persist(){
- if(isLoading||broken||writing||![0,5,6].includes(myRole))return
+ if(previewMode||isLoading||broken||writing||![0,5,6].includes(myRole))return
  writing=true
  try{
   let body=snapshot()
@@ -18,7 +18,7 @@ async function persist(){
  }catch(e){broken=true;syncText('Ошибка сохранения');alert(e.message+' Последние изменения не записаны.')}
  finally{writing=false}
 }
-function unsafe(){return [0,5,6].includes(myRole)&&!isLoading&&(writing||broken||snapshot()!==previous)}
+function unsafe(){return !previewMode&&[0,5,6].includes(myRole)&&!isLoading&&(writing||broken||snapshot()!==previous)}
 window.addEventListener('beforeunload',event=>{if(unsafe()){event.preventDefault();event.returnValue=''}})
 async function leave(out=false){
  await persist()
@@ -27,10 +27,35 @@ async function leave(out=false){
  else location.assign('./')
 }
 
-let myRole=5,myUid=0,myName='',isOwner=false,orderFloor=0
+let myRole=5,myUid=0,myName='',isOwner=false,previewMode=false,orderFloor=0
 function settingsList(){
- return isOwner?row('Team','Сотрудники и коды','Роли и доступ','accessList()')+row('Store','Добавить магазин','Карточка и ответственный торговый','Office.shop()'):''
+ if(previewMode)return row('ArrowLeft','Кабинет владельца','Завершить просмотр','leavePreview()')
+ return isOwner?row('Team','Сотрудники и коды','Роли и доступ','accessList()')+row('Store','Добавить магазин','Карточка и ответственный торговый','Office.shop()')+row('UserRound','Просмотр от лица роли','Выбрать рабочий кабинет','roleMenu()'):''
 }
+function roleMenu(){if(isOwner)go(31)}
+sectionRoutes.set(31,()=>{
+ if(!isOwner)return
+ const people=[...d.reps.map((p,id)=>({id,name:p.name,role:0})).filter(p=>p.id>0),...Object.entries(d.workers||{}).map(([id,p])=>({...p,id:Number(id)}))]
+ infoSheet('Просмотр от лица роли','<p>Просмотр кабинетов без изменения рабочих данных.</p>'+[5,0,1,2,3,6].map(r=>{
+  if(r===5)return row(icons[r],roles[r],'Текущий кабинет','go(homeTab(5))',icon('Check'))
+  const staff=people.filter(p=>p.role===r)
+  return row(icons[r],roles[r],staff.length>1?'Выбрать сотрудника':staff.length?esc(staff[0].name):'Без назначенного сотрудника',staff.length>1?'rolePeople('+r+')':'previewRole('+r+')')
+ }).join(''))
+})
+function rolePeople(role){
+ if(!isOwner)return
+ const people=role===0?d.reps.map((p,id)=>({id,name:p.name})).slice(1):Object.entries(d.workers||{}).filter(([,p])=>p.role===role).map(([id,p])=>({id:Number(id),name:p.name}))
+ infoSheet(roles[role],people.map(p=>row('UserRound',esc(p.name),'Открыть кабинет','previewRole('+role+','+p.id+')')).join(''))
+}
+async function previewRole(role,uid){
+ if(!isOwner||![0,1,2,3,6].includes(role))return
+ await persist()
+ if(unsafe())return alert('Дождитесь сохранения изменений.')
+ isLoading=true
+ location.assign('./?preview='+role+(uid===undefined?'':'&employee='+uid))
+}
+function leavePreview(){if(previewMode){isLoading=true;location.assign('./')}}
+function previewBanner(){return previewMode?'<div class="role-preview"><span>Просмотр · '+esc(roles[myRole])+'</span>'+button('В кабинет владельца','leavePreview()','role-preview-return')+'</div>':''}
 function safeName(v){return v.trim().replace(/[<>"'&]/g,'').trim()}
 async function accessList(target){
  if(!isOwner)return
@@ -82,13 +107,13 @@ async function startLive(){
   const a=state.body?JSON.parse(state.body):null
   version=Number(state.version)
   d=a?.data||{debt:[],tasks:[],visits:[],payments:[],orders:[],cash:[],trips:[],team:[],drivers:[],cars:[],audit:[],reps:[{name:names[5],routes:[[],[]],target:0,active:null,monthPlan:0}],rates:[],unitGoal:0,owners:[],sourceIds:[]}
-  myUid=state.rep;isOwner=myUid===0;myRole=state.role??(isOwner?5:0);myName=state.name||roles[myRole];names[myRole]=myName
+  myUid=state.rep;previewMode=state.preview===true;isOwner=!previewMode&&myUid===0;myRole=state.role??(isOwner?5:0);myName=state.name||roles[myRole];names[myRole]=myName
   orderFloor=state.floor;d.r=myRole;d.rep=myRole===0?myUid:0;d.driver=myRole===2?state.index:0;d.dark=localStorage.getItem(themeKey)==='dark'
   shops=a?.shops||[];addr=a?.addr||[];stops=a?.stops||[];products=a?.products||[]
   Stock.init();Fin.init();Road.init()
   if(a){if(a.stock.docs)Stock.restore(a.stock);else Object.assign(Stock.snapshot().site,a.stock.site);if(a.fin)Fin.restore(a.fin)}else CRM.seed()
   previous=a?snapshot():'';isLoading=false;selectTeamUser(d.r)
-  if(!a)await persist()
+  if(!a&&!previewMode)await persist()
   Office.boot()
   async function checkSession(){
    if(document.hidden||isLoading)return

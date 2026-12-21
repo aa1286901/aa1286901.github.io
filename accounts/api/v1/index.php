@@ -13,6 +13,13 @@ if(!str_starts_with(strtolower($_SERVER['CONTENT_TYPE']??''),'application/json')
  if($rep!==0&&!in_array($action,['load','save','status','operate','geo','map'],true))reject('Только для владельца.',403);
  $in=json_decode(file_get_contents('php://input'),true);
  if(!is_array($in))reject('Проверьте JSON.');
+ $preview=array_key_exists('_previewRole',$in);
+ if($preview){
+  if($rep!==0)reject('Только для владельца.',403);
+  if(!in_array($in['_previewRole'],[0,1,2,3,6],true))reject('Неизвестная роль.');
+  if(!in_array($action,['load','status','map'],true))reject('Режим просмотра: изменения не сохраняются.',403);
+  if($action==='map'&&$in['_previewRole']!==3)reject('Нет доступа.',403);
+ }
  if($action==='operate'&&!empty($in['photo'])){
   db()->exec("CREATE TABLE IF NOT EXISTS wla_photos(kind VARCHAR(12),idx INT,photo_id CHAR(32) UNIQUE,jpeg MEDIUMBLOB,PRIMARY KEY(kind,idx)) ENGINE=InnoDB");
  }
@@ -34,9 +41,14 @@ if(!str_starts_with(strtolower($_SERVER['CONTENT_TYPE']??''),'application/json')
  [$role,$index,$who]=profileWL($a->data??null,$rep);
  if($action==='load'){
   $floor=max([0,...array_column($a->data->orders??[],'id')]);
-  if($a)$a=viewWL($a,$role,$index,$rep);
+  $viewUid=$rep;
+  if($preview){
+   if(!$a)reject('Сначала откройте кабинет владельца.');
+   [$role,$index,$who,$viewUid]=previewWL($a->data,$in['_previewRole'],$in['_previewUid']??null);
+  }
+  if($a)$a=viewWL($a,$role,$index,$viewUid);
   db()->commit();
-  jsonOut(['rep'=>$rep,'role'=>$role,'index'=>$index,'name'=>$who,'version'=>$v,'floor'=>$floor,'body'=>$a?json_encode($a,JSON_UNESCAPED_UNICODE):null]);
+  jsonOut(['rep'=>$viewUid,'role'=>$role,'index'=>$index,'name'=>$who,'preview'=>$preview,'version'=>$v,'floor'=>$floor,'body'=>$a?json_encode($a,JSON_UNESCAPED_UNICODE):null]);
  }
  if($action==='users'){
   $rows=query('SELECT rep,enabled FROM wla_users ORDER BY rep')->fetchAll(PDO::FETCH_ASSOC);
