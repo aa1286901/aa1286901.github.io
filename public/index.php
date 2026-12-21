@@ -17,7 +17,7 @@ $config=is_readable($file)?require $file:[];
 $ready=!empty($config['hash'])&&!empty($config['database'])&&!empty($config['user']);
 session_name('WORKLINEID');
 ini_set('session.use_strict_mode','1');
-session_set_cookie_params(['path'=>'/WorkLine/','secure'=>PHP_SAPI!=='cli-server','httponly'=>true,'samesite'=>'Strict']);
+session_set_cookie_params(['path'=>PHP_SAPI==='cli-server'?'/':'/WorkLine/','secure'=>PHP_SAPI!=='cli-server','httponly'=>true,'samesite'=>'Strict']);
 session_start();
 if(($_SESSION['until']??0)<time())$_SESSION=[];
 $_SESSION['until']=time()+1800;
