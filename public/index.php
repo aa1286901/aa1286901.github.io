@@ -47,7 +47,30 @@ if($action!==''){
     session_write_close();
     route($action,json_decode(file_get_contents('php://input'),true,512,JSON_THROW_ON_ERROR));
 }
-if($logged)schema();
+if($logged){
+    // Temporary owner-only startup diagnostics. Never expose exception messages or DSNs.
+    $stage='подключение к MariaDB';
+    try {
+        if(!extension_loaded('pdo_mysql')) reject('WorkLine: в PHP сайта не включён pdo_mysql.',500);
+        db();
+        $stage='создание таблиц WorkLine';
+        schema();
+    } catch(Throwable $e){
+        $code=$e instanceof PDOException ? (int)($e->errorInfo[1]??0) : 0;
+        $reason=match($code){
+            1045,1698=>'Сервер отклонил вход. Проверьте пользователя, пароль базы и разрешённый хост.',
+            1044=>'У пользователя нет доступа к выбранной базе.',
+            1049=>'База не найдена. Проверьте её полное имя с префиксом.',
+            1142,1143,1227=>'Недостаточно прав для операции. Проверьте права пользователя на эту базу.',
+            2002,2003,2005=>'Нет соединения. Проверьте адрес и порт MariaDB для подключения с сайта.',
+            1040,1203=>'Достигнут лимит подключений к базе.',
+            1130=>'MariaDB не разрешает подключение с хоста сайта.',
+            1064=>'Сервер отклонил синтаксис SQL.',
+            default=>'Проверьте настройки PHP и MariaDB на хостинге.'
+        };
+        reject('WorkLine: '.$stage.' ('.($code ? 'MariaDB '.$code : ($e instanceof PDOException ? 'PDO' : 'PHP')).'). '.$reason,500);
+    }
+}
 if($logged&&isset($_GET['app'])){require __DIR__.'/team.php';exit;}
 ?>
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
