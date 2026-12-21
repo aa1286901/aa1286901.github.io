@@ -33,5 +33,18 @@ eval(source+`
  await persist();assert(!broken)
  await startLive()
  assert.equal(products.length,1);assert.equal(shops.length,1);assert.equal(d.orders.length,1);assert.equal(price(0),100)
+ const m={organization:[{id:'org',name:'Org'}],store:[{id:'store',name:'Warehouse'}],employee:[{id:'staff',name:'Employee'}],productfolder:[{id:'group',name:'Tools'}],currency:[{id:'rub',isoCode:'643'},{id:'usd',isoCode:'840'}],product:[
+ {id:'one',name:'Already linked',salePrices:[]},
+ {id:'new',name:'New drill',productFolder:{meta:{href:'https://api.moysklad.ru/api/remap/1.2/entity/productfolder/group'}},salePrices:[{priceType:{id:'wholesale'},currency:{meta:{href:'https://api.moysklad.ru/api/remap/1.2/entity/currency/rub'}},value:12345}]},
+ {id:'foreign',name:'Foreign',salePrices:[{priceType:{id:'wholesale'},currency:{meta:{href:'https://api.moysklad.ru/api/remap/1.2/entity/currency/usd'}},value:100}]}
+ ],counterparty:[{id:'buyer',name:'Buyer',actualAddress:'Town'},{id:'supplier',name:'Supplier',actualAddress:'Town'}],buyerIds:['buyer']}
+ const plan=migrationPlan(m,'wholesale','buyers',0)
+ assert.equal(plan.newProducts.length,1);assert.equal(plan.noPrice,1);assert.equal(plan.newClients.length,1)
+ applyMigrationPlan(plan)
+ assert.equal(price(1),123.45);assert.equal(products[1].cat,'ms:group');assert.equal(shops[1],'Buyer');assert.equal(d.orders[0].q.length,2)
+ const repeat=migrationPlan(m,'wholesale','buyers',0);assert.equal(repeat.newProducts.length,0);assert.equal(repeat.newClients.length,0)
+ while(writing)await new Promise(r=>setTimeout(r,5))
+ await persist();await startLive()
+ assert.equal(products.length,2);assert.equal(shops.length,2);assert.equal(d.msRefs.organization[0].name,'Org');assert(catalogueGroups.some(x=>x[1].includes('ms:group')))
  console.log('WorkLine checks completed')
 })()`)
