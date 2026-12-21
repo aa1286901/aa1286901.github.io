@@ -4,7 +4,18 @@ server=env['FTP_SERVER'].removeprefix('ftp://').rstrip('/')
 ctx=ssl.create_default_context()
 ctx.load_verify_locations('/tmp/ca.pem')
 ftp=ftplib.FTP_TLS(context=ctx, timeout=40)
+import ipaddress,socket
+try:
+    ipaddress.ip_address(server)
+except ValueError:
+    hostname=server
+else:
+    hostname=socket.gethostbyaddr(server)[0].lower().rstrip('.')
+    if not hostname.endswith(('.handyhost.ru','.handyhost.com')) or server not in socket.gethostbyname_ex(hostname)[2]:
+        raise RuntimeError('Hosting hostname needs confirmation')
 ftp.connect(server,21)
+# Connect to the configured IP. Verify the hosting DNS name in TLS.
+ftp.host=hostname
 ftp.login(env['FTP_USERNAME'],env['FTP_PASSWORD'])
 ftp.prot_p()
 ftp.cwd('/ahmedov.online')
