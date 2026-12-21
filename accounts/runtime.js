@@ -3,7 +3,7 @@ const csrf=document.querySelector('[name=csrf]').content
 async function backend(op,body={}){
  const res=await fetch('./?api='+op,{method:'POST',headers:{'X-CSRF':csrf,'Content-Type':'application/json'},body:JSON.stringify(body)})
  const val=await res.json()
- if(res.status===401){isLoading=true;location.replace('./');throw Error('Сеанс завершён.')}
+ if(res.status===401||res.status===403&&val.error?.startsWith("Обновите страницу")){isLoading=true;location.replace('./');throw Error('Сеанс завершён.')}
  if(!res.ok)throw Error(val.error||'Ошибка сервера')
  return val
 }
@@ -110,8 +110,8 @@ async function startLive(){
   if(a){Stock.restore(a.stock);Fin.restore(a.fin)}else CRM.seed()
   previous=a?snapshot():'';isLoading=false;selectTeamUser(d.r)
   if(!a)await persist()
-  setInterval(async()=>{
-   if(writing||broken||managing||unsafe()||document.hidden)return
+  async function checkSession(){
+   if(document.hidden||isLoading)return
    try{
     const x=await backend('status')
     if(x.version!==version&&!unsafe()&&!writing&&!managing){
@@ -119,7 +119,10 @@ async function startLive(){
      else syncText('Данные изменились · обновите страницу')
     }
    }catch{}
-  },30000)
+  }
+  document.addEventListener("visibilitychange",checkSession)
+  window.addEventListener("online",checkSession)
+  setInterval(checkSession,15000)
   setInterval(persist,1500)
  }catch(e){document.querySelector('main').textContent='Ошибка запуска. '+e.message}
 }

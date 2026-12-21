@@ -35,20 +35,13 @@ set_exception_handler(function(Throwable $e){reject('Ошибка сервера
 $file=dirname(rtrim($_SERVER['DOCUMENT_ROOT'],'/')).'/workline-private.php';
 $config=is_readable($file)?require $file:[];
 $ready=!empty($config['hash'])&&!empty($config['database'])&&!empty($config['user']);
-session_name('WLACCOUNTS');
-ini_set('session.use_strict_mode','1');
-session_set_cookie_params(['path'=>PHP_SAPI==='cli-server'?'/':'/workline/','secure'=>PHP_SAPI!=='cli-server','httponly'=>true,'samesite'=>'Strict']);
-session_start();
-if(($_SESSION['until']??0)<time())$_SESSION=[];
-$_SESSION['until']=time()+1800;
-$csrf=$_SESSION['csrf']??=bin2hex(random_bytes(24));
+const LOGIN_COOKIE='WLDEVICE';
+const LIFE=180*86400;
+function deviceCookie(string $token):void{
+ setcookie(LOGIN_COOKIE,$token,['expires'=>$token?time()+LIFE:1,'path'=>PHP_SAPI==='cli-server'?'/':'/workline/','secure'=>PHP_SAPI!=='cli-server','httponly'=>true,'samesite'=>'Strict']);
+}
 $post=$_SERVER['REQUEST_METHOD']==='POST';
 $action=$_GET['api']??'';
-if($post&&!hash_equals($csrf,$_POST['csrf']??$_SERVER['HTTP_X_CSRF']??''))reject('Обновите страницу для входа.',403);
-if($post&&isset($_POST['logout'])){
-    session_destroy();header('Location: ./',true,303);exit;
-}
-
 require __DIR__.'/scope.php';
 if(!$ready)reject('Нет настроек базы данных.',503);
 db()->exec("CREATE TABLE IF NOT EXISTS wla_users (
@@ -72,6 +65,38 @@ function assignPin($id,$name,$code){
  query('INSERT IGNORE INTO wla_users(rep,label) VALUES(?,?)',[$id,$name]);
  query('UPDATE wla_users SET label=?,pin=?,verifier=?,enabled=1,rev=rev+1 WHERE rep=?',[$name,$key,password_hash($code,PASSWORD_DEFAULT),$id]);
 }
+db()->exec("CREATE TABLE IF NOT EXISTS wla_sessions (
+ rep INT PRIMARY KEY, digest BINARY(32) NOT NULL UNIQUE, rev INT NOT NULL,
+ expires BIGINT NOT NULL) ENGINE=InnoDB");
+$token=$_COOKIE[LOGIN_COOKIE]??'';
+$digest=hash('sha256',$token,true);
+function currentDevice($lock=''){
+ global $digest;
+ return query("SELECT s.rep,s.expires FROM wla_sessions s JOIN wla_users u ON u.rep=s.rep AND u.rev=s.rev
+  WHERE s.digest=? AND u.enabled=1 AND s.expires>?".$lock,[$digest,time()])->fetch(PDO::FETCH_ASSOC);
+}
+$device=$token?currentDevice():false;
+$logged=(bool)$device;
+$rep=$logged?(int)$device['rep']:-1;
+if($action!==''&&!$logged)reject('Войдите заново.',401);
+if($logged){
+ $csrf=hash_hmac('sha256','workline-csrf',$token);
+ if((int)$device['expires']<time()+LIFE-86400){
+  query('UPDATE wla_sessions SET expires=? WHERE digest=?',[time()+LIFE,$digest]);
+  deviceCookie($token);
+ }
+}else{
+ session_name('WLGUEST');
+ ini_set('session.use_strict_mode','1');
+ session_set_cookie_params(['path'=>PHP_SAPI==='cli-server'?'/':'/workline/','secure'=>PHP_SAPI!=='cli-server','httponly'=>true,'samesite'=>'Strict']);
+ session_start();
+ $csrf=$_SESSION['csrf']??=bin2hex(random_bytes(24));
+}
+if($post&&!hash_equals($csrf,$_POST['csrf']??$_SERVER['HTTP_X_CSRF']??''))reject('Обновите страницу для входа.',403);
+if($post&&isset($_POST['logout'])){
+ query('DELETE FROM wla_sessions WHERE digest=?',[$digest]);
+ deviceCookie('');header('Location: ./',true,303);exit;
+}
 $setup=!query('SELECT enabled FROM wla_users WHERE rep=0')->fetchColumn();
 $error='';
 if($post&&isset($_POST['code'])&&$action===''){
@@ -94,8 +119,13 @@ if($post&&isset($_POST['code'])&&$action===''){
  $user=query('SELECT * FROM wla_users WHERE pin=? AND enabled=1',[pinKey($code)])->fetch(PDO::FETCH_ASSOC);
  $ok=password_verify($code,$user['verifier']??$config['hash']);
  if($ok&&$user){
-  session_regenerate_id(true);
-  $_SESSION=['until'=>time()+1800,'rep'=>(int)$user['rep'],'rev'=>(int)$user['rev']];
+  $fresh=bin2hex(random_bytes(32));
+  db()->beginTransaction();
+  if(!query('SELECT 1 FROM wla_users WHERE rep=? AND enabled=1 AND rev=? FOR UPDATE',[$user['rep'],$user['rev']])->fetchColumn())reject('Повторите вход.',401);
+  query('REPLACE INTO wla_sessions(rep,digest,rev,expires) VALUES(?,?,?,?)',[$user['rep'],hash('sha256',$fresh,true),$user['rev'],time()+LIFE]);
+  db()->commit();
+  if(!$logged)session_destroy();
+  deviceCookie($fresh);
   header('Location: ./',true,303);exit;
  }
  foreach($handles as [$f,$tries]){
@@ -103,22 +133,20 @@ if($post&&isset($_POST['code'])&&$action===''){
  }
  $error=$setup?'Проверьте пароль и код.':'Неверный код или доступ закрыт.';
 }
-$rep=$_SESSION['rep']??-1;
-function allowed($lock=''){
- global $rep;
- return $rep>=0&&query('SELECT 1 FROM wla_users WHERE rep=? AND enabled=1 AND rev=?'.$lock,[$rep,$_SESSION['rev']])->fetchColumn();
-}
-$logged=allowed();
 if($action!==''){
  if(!$logged||!$post)reject('Войдите заново.',401);
  if($rep!==0&&!in_array($action,['load','save','status'],true))reject('Только для владельца.',403);
  $in=json_decode(file_get_contents('php://input'),true);
  db()->beginTransaction();
+ if($action==='status'){
+  $v=query('SELECT version FROM wla_workspace WHERE id=1')->fetchColumn();
+  db()->commit();jsonOut(['version'=>(int)$v]);
+ }
  $row=query('SELECT version,body FROM wla_workspace WHERE id=1 FOR UPDATE')->fetch(PDO::FETCH_ASSOC);
- if(!allowed(' FOR UPDATE'))reject('Войдите заново.',401);
+ if(!currentDevice(' FOR UPDATE'))reject('Войдите заново.',401);
  $v=(int)$row['version'];
  $a=json_decode($row['body']??'null');
- if($action==='status'){db()->commit();jsonOut(['version'=>$v]);}
+
  if($action==='load'){
   $floor=max([0,...array_column($a->data->orders??[],'id')]);
   if($rep)$a=projectRep($a,$rep);
@@ -141,12 +169,13 @@ if($action!==''){
   $id=$in['id']??null;
   if(!is_int($id)||$id<0||!isset($a->data->reps[$id]))reject('Выберите сотрудника.');
   $name=$a->data->reps[$id]->name;
+  if($id)query('DELETE FROM wla_sessions WHERE rep=?',[$id]);
   if(!empty($in['disable'])){
    if(!$id)reject('Нельзя отключить владельца.');
    query('UPDATE wla_users SET enabled=0,rev=rev+1,pin=NULL,verifier=NULL WHERE rep=?',[$id]);
   }else{
    assignPin($id,$name,pinValue($in['code']??''));
-   if(!$id)$_SESSION['rev']++;
+   if(!$id)query('UPDATE wla_sessions SET rev=rev+1 WHERE digest=?',[$digest]);
   }
  }else reject('Неизвестная операция.');
  query('UPDATE wla_workspace SET version=version+1,body=? WHERE id=1',[json_encode($a,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)]);
