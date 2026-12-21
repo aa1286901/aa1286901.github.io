@@ -40,14 +40,16 @@ function settingsList(){
  return isOwner?row('Team','Сотрудники и коды','Роли и доступ','accessList()')+row('Store','Добавить магазин','Карточка и ответственный торговый','Office.shop()'):''
 }
 function safeName(v){return v.trim().replace(/[<>"'&]/g,'').trim()}
-async function accessList(){
+async function accessList(target){
  if(!isOwner)return
  try{
   const users=await backend('users')
-  infoSheet('Сотрудники',button('Добавить сотрудника','codeForm(-1)')+Object.entries({...d.reps,...d.workers}).map(([key,p])=>{const i=+key;
+  const content=button('Добавить сотрудника','codeForm(-1)')+Object.entries({...d.reps,...d.workers}).map(([key,p])=>{const i=+key;
    const active=users.some(x=>Number(x.rep)===i&&Number(x.enabled))
    return row('UserRound',esc(p.name),(i?roles[p.role??0]:'Владелец')+' · '+(active?'Доступ открыт':'Без доступа'),'codeForm('+i+','+active+')')
-  }).join(''))
+  }).join('')
+  if(target){if(target.isConnected)target.innerHTML=content}
+  else infoSheet('Сотрудники',content)
  }catch(e){alert(e.message)}
 }
 function codeForm(i,active=false){
@@ -76,7 +78,9 @@ async function setAccess(id,disable=false){
   if(unsafe())return alert('Дождитесь сохранения и повторите')
   const result=await backend('access',{id,disable,code,version})
   version=result.version
-  await accessList()
+  const target=document.querySelector('.page-current #office-remote')
+  if(target)closePanel()
+  await accessList(target)
   notifyWL(disable?'Доступ закрыт':'Код сохранён')
  }catch(e){alert(e.message)}finally{managing=false}
 }
@@ -99,7 +103,7 @@ async function startLive(){
    try{
     const x=await backend('status')
     if(x.version!==version&&!unsafe()&&!writing&&!managing){
-     if(!detail&&tab===homeTab(d.r)&&(!$('#workline-panel').open||Office.live()))location.reload()
+     if(!detail&&((tab===homeTab(d.r)&&!$('#workline-panel').open)||([30,homeTab(d.r)].includes(tab)&&Office.live())))location.reload()
      else syncText('Данные изменились · обновите страницу')
     }
    }catch{}

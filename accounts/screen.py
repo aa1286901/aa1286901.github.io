@@ -27,9 +27,13 @@ for role in [0,1,2,3,5,6]:
       }
       const acts=grids.flatMap(g=>Array.from(g.children,b=>b.getAttribute('onclick')))
       for(const act of acts){
-       if(!act||act.includes('shift'))continue
+       if(!act)throw Error('Missing tile action')
        await eval(act)
-       closePanel();go(homeTab(myRole))
+       if(document.querySelector('dialog[open]'))throw Error('Tile opened modal: '+act)
+       const backButton=document.querySelector('.page-current .wl-back')
+       if(!backButton)throw Error('No Back for '+act)
+       backButton.click()
+       if(!document.querySelector('.page-current .repgrid'))throw Error('Back failed: '+act)
       }
       if(myRole===0){idx=1;openItem(1,1);go(2);openItem(2,1);go(5)}
       if(myRole===2){Office.trip(1);closePanel()}

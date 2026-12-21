@@ -9,12 +9,42 @@ const Office=(()=>{
  const contactData=i=>d.crm?.[i]?.contact||{},pending=i=>sum((d.collections||[]).filter(p=>p.state==='wait'&&p.i===i).map(p=>p.n))/100
  const lead=()=>[3,5].includes(myRole),warehouse=()=>[1,5].includes(myRole),dispatch=()=>[1,3,5].includes(myRole),office=()=>[5,6].includes(myRole)
  let busy=false,livePage='',active=false,watch=null,lastFix=0
+ const routes={orders,trips,archive:()=>trips(true),wallet,shopsList,goods,receive,adjustments,stats,team,returns,receipts,newOrder,refusals,history,journal,account,income,plan,
+  shift:()=>panel('Рабочий день',card(title(active?'Смена открыта':'Смена не начата')+tiny('Во время смены ваши координаты доступны владельцу и РОПу. После завершения передача останавливается.'))+btn(active?'Завершить день':'Начать день','shift()')),
+  map:()=>remote('Карта сотрудников',map),
+  staff:()=>remote('Сотрудники',accessList)
+ }
+ function remote(label,load){
+  infoSheet(label,'<div class="ops" id="office-remote">Загрузка…</div>')
+  queueMicrotask(()=>{const target=document.querySelector('.page-current #office-remote');if(target)load(target)})
+ }
+ sectionRoutes.set(30,key=>routes[key]())
+ function tile(key){
+  if(!Object.hasOwn(routes,key))return
+  sectionArgs=[key];go(30)
+ }
+ function link(action){
+  if(typeof action==='number')return action
+  if(action.startsWith('!'))return action.slice(1)
+  const key=action==='trips(true)'?'archive':action.split('(')[0]
+  return "Office.tile('"+key+"')"
+ }
+ function repeat(fn){
+  if(tab!==30)return fn()
+  sectionOutput=''
+  try{
+   fn()
+   document.querySelector('.page-current .screen').innerHTML=sectionOutput
+  }finally{sectionOutput=null}
+ }
  function panel(t,s,live=''){
   livePage=live
   infoSheet(t,'<div class="ops">'+(s||empty)+'</div>')
   const box=document.querySelector('#workline-panel');if(box)box.scrollTop=0
  }
- function live(){if(!livePage)return false;sessionStorage.setItem('wl.view.'+myUid,livePage);return true}
+ function live(){
+  if(tab===30&&!$('#workline-panel').open)livePage=['orders','trips','refusals','returns','team','goods','receipts','history','journal','shopsList'].includes(sectionArgs[0])?sectionArgs[0]:''
+  if(!livePage)return false;sessionStorage.setItem('wl.view.'+myUid,livePage);return true}
  async function send(op,args={},next=''){
   if(busy)return
   busy=true
@@ -44,13 +74,13 @@ const Office=(()=>{
    1:[['Операции',[o,tr,receipt,items]],['Склад',[adj,['returns()','RotateCcw','Возвраты','Принять на склад'],['receipts()','ClipboardList','Документы','История приёмки']]]],
    2:[['Работа',[tr,['trips(true)','Clock','История','Завершённые рейсы'],m,shiftTile()]]],
    3:[['Продажи',[stat,team,o,st,['newOrder()','ShoppingCart','Новый заказ','За торгового'],items]],['Контроль',[tr,map,['refusals()','RotateCcw','Отказы','Согласование'],['history()','Clock','Журнал рейсов','Изменения']]]],
-   5:[['Финансы',finance],['Склад и закупки',[items,receipt,adj,['receipts()','ClipboardList','Приёмки','Документы'],[0,'Package','Закупки','Поставщики'],[2,'Clock','История','Движение товара']]],['Клиенты и доставка',[st,o,tr,map,team,stat]],['Управление',[['!accessList()','Team','Сотрудники','Роли и коды'],['journal()','Clock','Журнал','Изменения'],...extra]]],
+   5:[['Финансы',finance],['Склад и закупки',[items,receipt,adj,['receipts()','ClipboardList','Приёмки','Документы'],[0,'Package','Закупки','Поставщики'],[2,'Clock','История','Движение товара']]],['Клиенты и доставка',[st,o,tr,map,team,stat]],['Управление',[['staff()','Team','Сотрудники','Роли и коды'],['journal()','Clock','Журнал','Изменения'],...extra]]],
    6:[['Финансы',finance],['Кассы и поступления',extra]]
   }
-  return '<section class="repdesk"><small>'+roles[myRole]+'</small>'+pageTitle('Главная',esc(myName)+' · '+dateLabel(stamp()))+groups[myRole].map(([label,tiles])=>deskGrid(tiles.map(([a,...t])=>[typeof a==='number'?a:a.startsWith('!')?a.slice(1):'Office.'+a,...t]),label)).join('')+'</section>'
+  return '<section class="repdesk"><small>'+roles[myRole]+'</small>'+pageTitle('Главная',esc(myName)+' · '+dateLabel(stamp()))+groups[myRole].map(([label,tiles])=>deskGrid(tiles.map(([a,...t])=>[link(a),...t]),label)).join('')+'</section>'
  }
  function shiftTile(){return ['shift()','Clock',active?'Завершить день':'Начать день',active?'Смена открыта':'Рабочая смена']}
- function repTools(){return deskGrid([[ 'Office.shift()',...shiftTile().slice(1)],['Office.plan()','MapPin','План дня','Мои точки']],'Рабочий день')}
+ function repTools(){return deskGrid([[ link("shift()"),...shiftTile().slice(1)],[link("plan()"),'MapPin','План дня','Мои точки']],'Рабочий день')}
  function preview(src){return src?'<img class="preview" alt="Фото" src="'+esc(src)+'">':''}
  async function photo(){
   const file=document.getElementById('op-photo').files[0];if(!file)return ''
@@ -220,8 +250,8 @@ const Office=(()=>{
    btn('Сохранить маршрут','savePlan()')+filterBox()+myPoints().filter(i=>!ids.includes(i)).map(i=>findCard(title(shops[i])+tiny(addr[i])+btn('Добавить','planAdd('+i+')',true))).join(''))
   plan.ids=ids
  }
- function planMove(k,v){const ids=plan.ids,n=ids.splice(k,1)[0];if(v)ids.splice(k+v,0,n);plan(ids)}
- function planAdd(i){plan([...plan.ids,i])}
+ function planMove(k,v){const ids=plan.ids,n=ids.splice(k,1)[0];if(v)ids.splice(k+v,0,n);repeat(()=>plan(ids))}
+ function planAdd(i){repeat(()=>plan([...plan.ids,i]))}
  function savePlan(){send('route',{ids:plan.ids})}
  function visit(i){
   if(agent().active===i&&!d.orders.some(o=>o.i===i&&o.created>=agent().since&&o.channel==='Визит'&&o.s!==12))return reason(i)
@@ -274,7 +304,7 @@ const Office=(()=>{
    card(title('Выручка '+rub(rev))+tiny(profit(rev,cost,missing))+tiny('За предыдущий период '+rub(old)+' · изменение '+rub(rev-old)))+
    lines.sort(([,a],[,b])=>(b.rev-b.cost)-(a.rev-a.cost)).map(([k,b])=>card(title(k)+tiny('Продано '+b.qty+' · '+rub(b.rev)+' · ранее '+rub(b.old))+'<span class="'+(b.cost>b.rev?'warn':'')+'">'+esc(profit(b.rev,b.cost,b.unknown))+'</span>')).join(''))
  }
- function recalc(){stats(num('days'),val('group'))}
+ function recalc(){repeat(()=>stats(num('days'),val('group')))}
  function track(){
   if(!active||watch!==null||!navigator.geolocation)return
   watch=navigator.geolocation.watchPosition(pos=>{
@@ -299,13 +329,14 @@ const Office=(()=>{
    if(active)track();syncText('');render(true)
   }catch(e){alert(e.message)}
  }
- async function map(){
+ async function map(target){
   try{
    const staff=(await backend('map')).map(x=>({...x,pts:JSON.parse(x.points)}))
-   panel('Карта сотрудников',tiny('Обновляется каждые 30 секунд. В фоне iPhone может приостанавливать геолокацию.')+'<div id="geo-map" class="geo"></div>'+
+   if(!target?.isConnected)return
+   target.innerHTML=tiny('Обновляется каждые 30 секунд. В фоне iPhone может приостанавливать геолокацию.')+'<div id="geo-map" class="geo"></div>'+
     staff.map(s=>{const p=s.pts.at(-1);return card(title(s.label+' · '+(+s.active?'На смене':'Завершил'))+(p?tiny('Последняя точка '+stampText(p[2]))+'<a target="_blank" rel="noopener" href="https://yandex.ru/maps/?pt='+p[1]+','+p[0]+'&z=16">Открыть на карте</a>':tiny('Нет координат'))+s.pts.filter(x=>x[3]).map(x=>tiny(stampText(x[2])+' · '+x[3])).join(''))}).join('')+
-    d.trips.filter(t=>!t.end).map(t=>tiny(t.name+' · '+d.drivers[t.driver]?.name+' · '+t.ids.map(id=>shops[byId(id)?.i]).join(' → '))).join(''))
-   const el=document.getElementById('geo-map'),pts=staff.flatMap(s=>s.pts)
+    d.trips.filter(t=>!t.end).map(t=>tiny(t.name+' · '+d.drivers[t.driver]?.name+' · '+t.ids.map(id=>shops[byId(id)?.i]).join(' → '))).join('')
+   const el=target.querySelector('#geo-map'),pts=staff.flatMap(s=>s.pts)
    if(!pts.length){el.hidden=true;return}
    const w=el.clientWidth||300,h=320
    let z=16,base,px,py
@@ -333,9 +364,13 @@ const Office=(()=>{
   const saved=sessionStorage.getItem('wl.view.'+myUid);sessionStorage.removeItem('wl.view.'+myUid)
   if(saved){
    const [key,id]=saved.split(':')
-   if(['orders','order','trips','trip','goods','receipts','shopsList','wallet','adjustments','refusals','returns','team'].includes(key))Office[key](id?Number(id):undefined)
+   if(Object.hasOwn(routes,key))tile(key)
+   else if(['order','trip'].includes(key)){
+    tile(key+'s')
+    if(key==='trip'?run(Number(id)):byId(Number(id)))Office[key](Number(id))
+   }
   }
-  setInterval(()=>{if(!document.hidden&&document.querySelector('dialog[open] #geo-map'))map()},30000)
+  setInterval(()=>{const el=document.querySelector('.page-current #office-remote');if(!document.hidden&&el?.querySelector('#geo-map'))map(el)},30000)
  }
- return {home,boot,target,postTarget,todayKey,repTools,send,live,filter,shopsList,shopHistory,shop,district,saveShop,contact,goods,product,saveProduct,receive,postReceipt,receipts,adjustments,adjust,decideAdj,balance,orders,order,orderBody,printOrder,printNow,act,cancel,pack,load,backStock,decision,refusals,returns,newOrder,edit,postOrder,place,sendCart,trips,trip,tripForm,saveTrip,move,deliver,postDelivery,history,journal,cash,collect,wallet,walletBody,confirmCash,account,postAccount,income,postIncome,plan,planMove,planAdd,savePlan,visit,reason,endVisit,team,stats,recalc,map,shift}
+ return {home,boot,tile,target,postTarget,todayKey,repTools,send,live,filter,shopsList,shopHistory,shop,district,saveShop,contact,goods,product,saveProduct,receive,postReceipt,receipts,adjustments,adjust,decideAdj,balance,orders,order,orderBody,printOrder,printNow,act,cancel,pack,load,backStock,decision,refusals,returns,newOrder,edit,postOrder,place,sendCart,trips,trip,tripForm,saveTrip,move,deliver,postDelivery,history,journal,cash,collect,wallet,walletBody,confirmCash,account,postAccount,income,postIncome,plan,planMove,planAdd,savePlan,visit,reason,endVisit,team,stats,recalc,map,shift}
 })()
