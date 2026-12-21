@@ -22,7 +22,7 @@ for role,preview in cases:
       if(Math.abs(word.x+word.width/2-innerWidth/2)>3)throw Error('wordmark')
       const grids=[...document.querySelectorAll('.page-current .repgrid')]
       if(!grids.length)throw Error('No tiles')
-      if([1,3,5].includes(myRole))for(const g of grids){
+      if([1,3,5,6].includes(myRole))for(const g of grids){
        let rows={}
        for(const el of g.children)rows[el.offsetTop]=(rows[el.offsetTop]||0)+1
        let counts=Object.values(rows)
