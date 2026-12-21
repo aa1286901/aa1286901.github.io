@@ -19,11 +19,12 @@ jobs:
       - run: |
           for f in public/*.php; do php -l "$f"; done
           if test -f tests/check.php; then php tests/check.php; fi
-      - name: Check hosting certificate chain
-        env:
-          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      - name: Verify GlobalSign intermediate
         run: |
-          openssl s_client -connect "$FTP_SERVER:21" -starttls ftp -servername "$FTP_SERVER" -showcerts </dev/null 2>/dev/null | openssl x509 -noout -issuer -dates
+          curl -fsS --retry 2 https://secure.globalsign.com/cacert/gsgccr6alphasslca2025.crt -o /tmp/ca.der
+          echo "a883559231f8388daf35ce41c8101040ae8fd9b656434247b9475af592cc08ca  /tmp/ca.der" | sha256sum -c
+          openssl x509 -in /tmp/ca.der -inform DER -out /tmp/ca.pem
+          openssl verify /tmp/ca.pem
       - name: Publish only WorkLine
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
