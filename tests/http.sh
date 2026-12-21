@@ -1,9 +1,10 @@
 set -eu
-php -S 127.0.0.1:8082 -t public >/tmp/wlserver 2>&1 &
+trap 'echo "HTTP test failure on line $LINENO"; tail -10 /tmp/wlserver' ERR
+php -S localhost:8082 -t public >/tmp/wlserver 2>&1 &
 pid=$!
 trap 'kill "$pid"; rm -f workline-private.php' EXIT
 sleep 1
-u=http://127.0.0.1:8082/
+u=http://localhost:8082/
 curl -fsS "$u" | grep -q 'Вход пока закрыт'
 cat >workline-private.php <<'PHP'
 <?php return ['hash'=>password_hash('ci-test',PASSWORD_DEFAULT),'host'=>'127.0.0.1;port=33079','database'=>'wl_ci','user'=>'wl_ci','password'=>'ephemeral_ci'];
