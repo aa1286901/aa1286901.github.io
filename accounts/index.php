@@ -134,10 +134,17 @@ if($post&&isset($_POST['code'])&&$action===''){
  }
  $error=$setup?'Проверьте пароль и код.':'Неверный код или доступ закрыт.';
 }
+if(isset($_GET['photo'])){
+ if(!$logged)reject('Войдите заново.',401);
+ session_write_close();serveWL($_GET['photo'],$rep);
+}
 if($action!==''){
  if(!$logged||!$post)reject('Войдите заново.',401);
  if($rep!==0&&!in_array($action,['load','save','status','operate','geo','map'],true))reject('Только для владельца.',403);
  $in=json_decode(file_get_contents('php://input'),true);
+ if($action==='operate'&&!empty($in['photo'])){
+  db()->exec("CREATE TABLE IF NOT EXISTS wla_photos(kind VARCHAR(12),idx INT,photo_id CHAR(32) UNIQUE,jpeg MEDIUMBLOB,PRIMARY KEY(kind,idx)) ENGINE=InnoDB");
+ }
  if(in_array($action,['geo','map'])){
   $raw=query('SELECT body FROM wla_workspace WHERE id=1')->fetchColumn();
   [$role,$index,$who]=profileWL(json_decode($raw)->data,$rep);

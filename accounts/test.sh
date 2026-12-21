@@ -33,6 +33,12 @@ def login(code,setup=False):
         return json.loads(data)
     def logout():
         browser.open(url,parse.urlencode(dict(logout=1,csrf=token)).encode())
+    def image(path,status=200):
+        try: resp=browser.open(url+path.removeprefix('./'))
+        except err.HTTPError as e: resp=e
+        assert resp.status==status
+        if status==200: assert resp.headers['Content-Type']=='image/jpeg' and len(resp.read())>50
+    api.image=image
     api.logout=logout
     return api
 owner=login('012 345 678',True)
@@ -64,7 +70,10 @@ wh,driver,lead,books=[login('51234567'+str(role)) for role in [1,2,3,6]]
 assert [x('load')['role'] for x in [wh,driver,lead,books]]==[1,2,3,6]
 act(owner,'employee',403,name='Second',role=3,code='812345678')
 act(lead,'employee',403,name='No',role=1,code='812345678')
-act(lead,'shop',title='North',district='Town',town='City',address='Main',to=1,photo='',opening=0)
+act(lead,'shop',title='North',district='Town',town='City',address='Main',to=1,photo='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAADAAMDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAABgf/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCLAGVxf//Z',opening=0)
+pic=data(owner)['data']['crm']['2']['contact']['photo']
+rep.image(pic)
+driver.image(pic,403)
 act(lead,'district',district='Town',to=1)
 assert 'North' in data(rep)['shops'] and 'North' not in data(driver)['shops']
 assert data(lead)['fin'] is None
@@ -74,6 +83,8 @@ act(wh,'adjustDecision',403,id=1,yes=True)
 assert data(wh)['stock']['site']['on']==[12]
 act(owner,'adjustDecision',id=1,yes=True)
 assert data(wh)['stock']['site']['on']==[11]
+act(lead,'targets',id=1,target=3,plan=1000)
+assert data(rep)['data']['reps'][1]['monthPlan']==1000
 act(rep,'route',ids=[1,2])
 act(rep,'visit',i=1)
 act(rep,'visit',403,i=1,why='')
@@ -84,6 +95,8 @@ act(rep,'order',id=1,i=1,q=[10])
 act(lead,'order',403,i=2,q=[2],channel='Телефон')
 act(wh,'pick',id=1)
 act(rep,'cancel',403,id=1)
+act(owner,'cancel',403,id=1)
+act(lead,'order',id=1,i=1,q=[10])
 act(wh,'pack',id=1,boxes=2)
 act(lead,'trip',driver=0,ids=[1],name='Test')
 act(wh,'load',id=1)
@@ -108,6 +121,16 @@ act(owner,'confirmCash',id=2,to=0,yes=True)
 assert data(rep)['data']['debt'][1]==0
 act(lead,'order',i=2,q=[1],channel='Телефон')
 act(rep,'cancel',id=2)
+act(rep,'order',i=2,q=[1],channel='Телефон')
+act(wh,'pick',id=3)
+act(wh,'pack',id=3,boxes=1)
+act(wh,'trip',driver=0,ids=[3],name='Back')
+act(wh,'load',id=3)
+act(driver,'deliver',id=3,q=[0],why='full')
+act(wh,'decision',id=3,yes=True)
+assert data(owner)['data']['debt'][2]==0
+act(wh,'back',id=3)
+assert data(wh)['stock']['site']['on']==[4]
 rep('geo',403,lat=42,lon=48)
 rep('geo',on=True)
 rep('geo',lat=42,lon=48,note='Visit')

@@ -2,6 +2,30 @@
 declare(strict_types=1);
 if(!defined('WL'))exit;
 function checkWL($ok,$msg='Нет доступа к операции.'){if(!$ok)reject($msg,403);}
+function imageWL($raw,$kind,$idx){
+ checkWL(is_string($raw)&&strlen($raw)<160000&&str_starts_with($raw,'data:image/jpeg;base64,'));
+ $jpg=base64_decode(substr($raw,23),true);
+ $size=$jpg?@getimagesizefromstring($jpg):false;
+ checkWL($size&&$size[2]===IMAGETYPE_JPEG&&max($size[0],$size[1])<=512,'Проверьте фотографию.');
+ $key=bin2hex(random_bytes(16));
+ query('REPLACE INTO wla_photos(kind,idx,photo_id,jpeg) VALUES(?,?,?,?)',[$kind,$idx,$key,$jpg]);
+ return './?photo='.$key;
+}
+function serveWL($key,$uid){
+ $row=query('SELECT * FROM wla_photos WHERE photo_id=?',[$key])->fetch(PDO::FETCH_ASSOC);
+ if(!$row)reject('Нет фотографии.',404);
+ if($uid&&$row['kind']==='shop'){
+  $a=json_decode(query('SELECT body FROM wla_workspace WHERE id=1')->fetchColumn());
+  [$r,$k]=profileWL($a->data,$uid);
+  $i=(int)$row['idx'];
+  if($r===0)checkWL($a->data->owners[$i]===$k);
+  if($r===2){
+   $view=viewWL($a,$r,$k,$uid);
+   checkWL(!empty($view->shops[$i]));
+  }
+ }
+ header('Content-Type: image/jpeg');echo $row['jpeg'];exit;
+}
 function moment(){return (int)round(microtime(true)*1000);}
 function strWL($x,$required=false){
  checkWL(is_string($x)&&mb_strlen($x)<=500&&!preg_match('/[<>\x00]/',$x),'Проверьте текст поля.');
@@ -62,7 +86,7 @@ function viewWL($a,$role,$index,$uid){
   foreach($d->orders as $o)unset($o->costs);
   foreach($a->products as $p)unset($p->buy,$p->fifo);
   foreach($a->fin->bills as $x)if(isset($x->o))$x->o=(object)['id'=>$x->o->id];
-  unset($d->adjustments,$d->receipts);
+  unset($d->adjustments,$d->receipts,$d->tripHistory);
   return $a;
  }
  $a->fin=null;
@@ -182,8 +206,7 @@ function executeWL($a,$x,$uid,$r,$index,$who){
    if($n){$f->bills[]=(object)['id'=>++$f->seq,'i'=>$i,'at'=>moment(),'n'=>$n,'left'=>$n,'term'=>14];settleWL($a,$i);}
   }
   assignWL($d,$i,numWL($x['to'],1));$p=$d->crm->$i;
-  $c->status=$p->contact->status??2;$c->photo=$x['photo']?:($p->contact->photo??'');
-  checkWL(!$c->photo||strlen($c->photo)<160000&&preg_match('~^data:image/jpeg;base64,[A-Za-z0-9+/=]+$~D',$c->photo));
+  $c->status=$p->contact->status??2;$c->photo=empty($x['photo'])?($p->contact->photo??''):imageWL($x['photo'],'shop',$i);
   $p->contact=$c;$details=$a->shops[$i]=strWL($x['title'],true);
   $a->addr[$i]=implode(', ',[$c->district,$c->town,$c->address]);$a->stops[$i]=[$a->addr[$i],$c->coords];
  }elseif($op==='district'){
@@ -202,7 +225,7 @@ function executeWL($a,$x,$uid,$r,$index,$who){
   foreach(['sku','brand','category','barcode','desc'] as $k)$p->$k=strWL($x[$k]??'',$k==='sku');
   foreach($a->products as $j=>$v)checkWL($i===$j||($v->sku??'')!==$p->sku,'Артикул уже занят.');
   $details=$p->name=$p->sku.' '.strWL($x['title'],true);$p->price=(numWL($x['price'],1)/100).' ₽';
-  if(!empty($x['photo'])){checkWL(strlen($x['photo'])<160000&&preg_match('~^data:image/jpeg;base64,[A-Za-z0-9+/=]+$~D',$x['photo']));$p->image=$x['photo'];}
+  if(!empty($x['photo']))$p->image=imageWL($x['photo'],'product',$i);
  }elseif($op==='receive'){
   checkWL($store&&isset($a->products[$i]));$n=numWL($x['n'],1);$cost=numWL($x['cost'],1)/100;$supplier=strWL($x['supplier'],true);
   $doc=(object)['id'=>count($d->receipts)+1,'at'=>moment(),'by'=>$who,'supplier'=>$supplier,'i'=>$i,'cost'=>$cost,'n'=>$n];

@@ -14,7 +14,7 @@ const Office=(()=>{
   infoSheet(t,'<div class="ops">'+(s||empty)+'</div>')
   const box=document.querySelector('#workline-panel');if(box)box.scrollTop=0
  }
- function live(){if(!livePage)return false;sessionStorage.setItem('wl.view',livePage);return true}
+ function live(){if(!livePage)return false;sessionStorage.setItem('wl.view.'+myUid,livePage);return true}
  async function send(op,args={},next=''){
   if(busy)return
   busy=true
@@ -23,7 +23,7 @@ const Office=(()=>{
    if(unsafe())throw Error('Дождитесь сохранения изменений.')
    const res=await backend('operate',{op,version,...args})
    isLoading=true
-   if(next)sessionStorage.setItem('wl.view',next)
+   if(next)sessionStorage.setItem('wl.view.'+myUid,next)
    location.reload()
   }catch(e){busy=false;alert(e.message)}
  }
@@ -236,7 +236,14 @@ const Office=(()=>{
   const today=todayKey(Date.now())
   panel('Торговые · сегодня',repOptions().map(([i,n])=>{
    const a=d.reps[i],v=d.visits.filter(x=>x.rep===i&&x.at&&todayKey(x.at)===today),os=d.orders.filter(o=>o.rep===i&&todayKey(o.created)===today)
-   return card(title(n)+btn('План продаж · '+rub(a.monthPlan),'target('+i+')',true)+tiny('В плане '+a.routes[0].length+' · завершено '+v.filter(x=>x.completed).length+' · заказов '+os.length)+
+   const reasons=new Map()
+   for(const visit of v)if(visit.text.startsWith('Без заказа · ')){
+    const why=visit.text.split(' · ')[1]
+    reasons.set(why,(reasons.get(why)||0)+1)
+   }
+   const actual=sum(d.orders.filter(o=>o.rep===i&&o.s===4&&o.shipDate&&todayKey(o.shipDate).slice(0,7)===today.slice(0,7)).map(saleValue))
+   return card(title(n)+tiny('Доставлено за месяц · '+rub(actual))+
+    [...reasons].map(([why,count])=>tiny(why+' · '+count)).join('')+btn('План продаж · '+rub(a.monthPlan),'target('+i+')',true)+tiny('В плане '+a.routes[0].length+' · завершено '+v.filter(x=>x.completed).length+' · заказов '+os.length)+
     tiny('Маршрут · '+a.routes[0].map(k=>shops[k]).join(' → '))+tiny('Долг магазинов · '+rub(sum(d.debt.filter((_,k)=>d.owners[k]===i))))+
     v.map(x=>tiny(x.t+' · '+shops[x.i]+' · '+x.text+(x.completed?' · '+Math.round(x.duration/60000)+' мин':''))).join('')+
     os.map(o=>tiny('№ '+o.id+' · '+shops[o.i]+' · '+(o.channel||'—')+' · '+rub(total(o)))).join(''))
@@ -276,7 +283,9 @@ const Office=(()=>{
  }
  async function point(pos,note){
   if(!active)return
-  try{await backend('geo',{lat:pos.coords.latitude,lon:pos.coords.longitude,note})}catch{}
+  try{await backend('geo',{lat:pos.coords.latitude,lon:pos.coords.longitude,note})}catch{
+   try{if(!(await backend('geo')).on){active=false;navigator.geolocation.clearWatch(watch);watch=null;render()}}catch{}
+  }
  }
  function locate(note){
   if(!active||!navigator.geolocation)return
@@ -321,7 +330,7 @@ const Office=(()=>{
   if([0,2].includes(myRole)){
    try{active=(await backend('geo')).on;track();render()}catch{}
   }
-  const saved=sessionStorage.getItem('wl.view');sessionStorage.removeItem('wl.view')
+  const saved=sessionStorage.getItem('wl.view.'+myUid);sessionStorage.removeItem('wl.view.'+myUid)
   if(saved){
    const [key,id]=saved.split(':')
    if(['orders','order','trips','trip','goods','receipts','shopsList','wallet','adjustments','refusals','returns','team'].includes(key))Office[key](id?Number(id):undefined)
