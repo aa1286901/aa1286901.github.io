@@ -42,8 +42,11 @@ html[data-role] #workline header .brand-home{justify-self:start;display:flex;ali
 html[data-role] #workline header .account-link{justify-self:end;padding:0;gap:4px;font-size:12px;min-height:44px;background:none;color:var(--red)}
 #workline .account-link svg{width:21px;height:21px}
 @media(max-width:370px){#workline .account-link{flex-direction:column;justify-content:center}#workline .account-link span{font-size:10px}}
-html:is([data-role="1"],[data-role="5"]) #workline .repdesk .repgrid[data-section] .reptile,
+html[data-role="1"] #workline .repdesk .repgrid[data-section="Склад"] .reptile,
+html[data-role="5"] #workline .repdesk .repgrid[data-section="Финансы"] .reptile:not(:nth-last-child(-n+2)),
 html[data-role="3"] #workline .repdesk .repgrid[data-section="Продажи"] .reptile{grid-column:span 2!important;min-height:110px}
+html[data-role="1"] #workline .repdesk .repgrid[data-section="Операции"] .reptile,
+html[data-role="5"] #workline .repdesk .repgrid[data-section] .reptile,
 html[data-role="3"] #workline .repdesk .repgrid[data-section="Контроль"] .reptile{grid-column:span 3!important}
 html:is([data-role="1"],[data-role="5"],[data-role="3"]) #workline .repdesk .repgrid[data-section] .reptile :is(b,small){overflow-wrap:anywhere;hyphens:auto;max-width:100%}
 html:is([data-role="1"],[data-role="5"],[data-role="3"]) #workline .repdesk .repgrid[data-section] .reptile b{font-size:clamp(12px,3.35vw,16px)}

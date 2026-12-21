@@ -22,7 +22,7 @@ async function persist(){
    const res=await backend('save',{version,body})
    version=res.version;previous=body;body=snapshot()
   }
-  syncText('Сохранено')
+  syncText('')
  }catch(e){broken=true;syncText('Ошибка сохранения');alert(e.message+' Последние изменения не записаны.')}
  finally{writing=false}
 }
