@@ -37,7 +37,7 @@ async function leave(out=false){
 
 let myRole=5,myUid=0,myName='',isOwner=false,orderFloor=0
 function settingsList(){
- return isOwner?secondary('Сотрудники и коды','accessList()')+secondary('Добавить магазин','Office.shop()'):''
+ return isOwner?row('Team','Сотрудники и коды','Роли и доступ','accessList()')+row('Store','Добавить магазин','Карточка и ответственный торговый','Office.shop()'):''
 }
 function safeName(v){return v.trim().replace(/[<>"'&]/g,'').trim()}
 async function accessList(){

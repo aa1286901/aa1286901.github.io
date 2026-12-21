@@ -35,6 +35,12 @@ for role in [0,1,2,3,5,6]:
       if(myRole===2){Office.trip(1);closePanel()}
       if(myRole===5){await accessList();codeForm(-1);closePanel()}
       document.querySelector('.account-link').click()
+      const profile=document.querySelector('.page-current .screen')
+      const exit=profile.querySelector('.exit')
+      const rows=Array.from(profile.querySelectorAll(':scope > .row'))
+      if(myRole===5&&(!rows[1]?.textContent.includes('Сотрудники и коды')||!rows[2]?.textContent.includes('Добавить магазин')))throw Error('Profile rows')
+      const viewport=profile.closest('.page-content')
+      if(exit.getBoundingClientRect().top<rows.at(-1).getBoundingClientRect().bottom||exit.getBoundingClientRect().bottom<viewport.getBoundingClientRect().bottom-45)throw Error('Logout spacing')
       if(!document.body.textContent.includes('Выйти из аккаунта'))throw Error('Profile')
       document.body.setAttribute('data-pass','yes')
     }

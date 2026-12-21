@@ -15,3 +15,13 @@
 .ops .geo b{position:absolute;transform:translate(-50%,-100%);background:#c91b23;color:white;font-size:12px;border-radius:10px;padding:4px 7px;max-width:120px}
 .ops .warn{color:var(--red)}.ops [hidden]{display:none}
 @media print{body:has(dialog[open]) main{display:none!important}dialog[open],dialog[open] .panel-inner{position:static!important;height:auto!important;max-height:none!important;overflow:visible!important;width:100%!important}dialog .btn,dialog .panel-head button{display:none!important}}
+html[data-role] #workline .sheet-body:has(>.screen>.exit){
+ display:flex;flex-direction:column;min-height:100%;box-sizing:border-box;
+ padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))
+}
+#workline .sheet-body:has(>.screen>.exit)>.wl-back{align-self:flex-start;flex:none}
+#workline .screen:has(>.exit){display:flex;flex:1 0 auto;flex-direction:column}
+#workline .screen:has(>.exit)>*{flex:none}
+#workline .screen:has(>.exit)>.row{width:100%;margin:0 0 12px}
+#workline .screen:has(>.exit)>.row:has(+.exit){margin-bottom:28px}
+#workline .screen>.btn.exit{margin:auto 0 0;width:100%;min-width:0}
