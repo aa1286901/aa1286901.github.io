@@ -1,0 +1,44 @@
+const assert=require('node:assert/strict');const mockPanel={addEventListener(){},showModal(){this.open=true},close(){this.open=false},querySelector(){return this}};const page={},fields={},document={addEventListener(){},querySelector:q=>q==='main'?page:q==='#workline-panel'?mockPanel:fields[q],documentElement:{dataset:{}},body:{classList:{add(){},remove(){}}}},window={matchMedia:()=>({matches:false}),addEventListener(){}},location={hash:'#roles'},localStorage={getItem(){},setItem(k,v){saved=v}},scrollTo=()=>{},alert=m=>{throw Error(m)},confirm=()=>true;let saved;
+const vm=require('node:vm'),fs=require('node:fs')
+document.getElementById=()=>({});fields['[name=csrf]']={content:'test'}
+let state={version:0,rep:0,floor:0}
+const fetch=async(url,{body})=>({ok:true,json:async()=>url.endsWith('load')?state:(state={version:state.version+1,body:JSON.parse(body).body})})
+const setInterval=()=>{},queueMicrotask=()=>{}
+let source=['wl-icons','inventory','finance','crm','logistics','work','runtime'].map(x=>fs.readFileSync('build/'+x+'.js','utf8')).join('\n;\n')
+eval(source+`
+;(async()=>{
+ await startLive()
+ assert(signedIn, page.textContent);assert.equal(d.r,5)
+ assert(!products.length&&!shops.length&&!d.orders.length)
+ function test(){
+ for(let r=0;r<7;r++){
+ if(r===2&&!d.drivers.length)continue
+ selectTeamUser(r)
+ const acts=Array.from(page.innerHTML.split('<nav')[0].matchAll(/onclick="([^"]+)"/g),x=>x[1]).filter(x=>!x.match(/leave|selectSource|openPanel|accessList|newShop/))
+ for(let a of acts){
+  try{eval(a);assert(!/NaN|undefined|Infinity/.test(page.innerHTML),page.innerHTML.match(/.{0,50}(NaN|undefined|Infinity).{0,50}/)?.[0]);go(homeTab(r))}
+  catch(e){console.error(r,a,e.message);process.exitCode=1}
+ }
+ }
+ }
+ test()
+ selectTeamUser(5)
+ assert(!page.innerHTML.includes('МойСклад'))
+ assert(page.innerHTML.includes('Сотрудники'))
+ d.reps.push({name:'Agent',active:null,target:0,monthPlan:0,routes:[[],[]]})
+ for(let i=0;i<2;i++){
+  shops.push(i?'Assigned':'Private');addr.push('address');stops.push(['address','']);d.owners.push(i);d.debt.push(0);d.tasks.push('')
+  Object.assign(CRM.profile(i),{tiers:{},brand:{},contact:{status:2}})
+ }
+ Stock.extend({name:'Test',price:'100 ₽',local:true,id:10000,cat:'other'},0)
+ fs.writeFileSync('/tmp/owner.json',snapshot())
+ state={rep:1,version:2,body:snapshot(),floor:0}
+ await startLive()
+ assert.equal(d.r,0)
+ selectTeamUser(5);assert.equal(d.r,0)
+ assert(!settingsList())
+ idx=1;startOrder([1]);createOrder()
+ fs.writeFileSync('/tmp/rep.json',snapshot())
+ console.log('WorkLine owner + rep OK')
+})().catch(e=>{console.error(e);process.exitCode=1})
+`)
