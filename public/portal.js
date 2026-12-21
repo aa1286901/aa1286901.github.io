@@ -23,11 +23,11 @@ async function refresh(){
 }
 async function run(fn){
  if(busy)return
- busy=true;stop=false;el('status').textContent='Запрос…'
+ busy=true;stop=false;stopAll.disabled=false;el('status').textContent='Запрос…'
  el('type').disabled=true;el('stop').disabled=false
  try{await fn();el('status').textContent=stop?'Остановлено':'Готово'}
  catch(e){el('status').textContent=e.message}
- finally{busy=false;el('type').disabled=false;el('stop').disabled=true}
+ finally{busy=false;stopAll.disabled=true;el('type').disabled=false;el('stop').disabled=true}
 }
 el('check').onclick=()=>run(async()=>{clear();const c=await api('connect');const org=await api('inspect',{type:'organization'});show({сотрудник:c.name,организаций:org.meta.size,организации:org.rows.map(x=>x.name)} )})
 el('scan').onclick=()=>run(async()=>{
@@ -44,16 +44,47 @@ el('scan').onclick=()=>run(async()=>{
 })
 for(const [id,a] of [['preview','inspect'],['fields','meta']])el(id).onclick=()=>run(async()=>{clear();show(await api(a))})
 el('stop').onclick=()=>{stop=true}
-el('start').onclick=()=>run(async()=>{
- const p=cache[type()]
+const all=document.createElement('button');all.id='import-all';all.textContent='Импортировать всё';el('scan').parentNode.after(all)
+const report=document.createElement('div');report.setAttribute('aria-live','polite');all.after(report)
+const stopAll=document.createElement('button');stopAll.className='minor';stopAll.textContent='Остановить загрузку';stopAll.disabled=true;all.after(stopAll);stopAll.onclick=()=>{stop=true}
+const wizard=document.createElement('a');wizard.className='card';wizard.href='?app=1&import=1';wizard.textContent='Перенести справочники в WorkLine →';report.after(wizard)
+async function importSection(kind,onProgress){
+ const p=cache[kind]
  let cursor=p&&+p.cursor_n<+p.total_n?+p.cursor_n:0
- if(!confirm('Сохранить раздел «'+el('type').selectedOptions[0].text+'» в MariaDB?'))return
  while(!stop){
-  const res=await api('batch',{offset:cursor})
-  cursor=res.offset;cache[type()]={kind:type(),cursor_n:cursor,total_n:res.total};summary()
-  if(cursor>=res.total)break
+  const res=await api('batch',{type:kind,offset:cursor})
+  if(res.offset<=cursor&&res.offset<res.total)throw Error('Импорт не продвигается')
+  cursor=res.offset;cache[kind]={kind,cursor_n:cursor,total_n:res.total};summary()
+  onProgress?.(cursor,res.total)
+  if(cursor>=res.total)return true
   await new Promise(r=>setTimeout(r,450))
  }
+ return false
+}
+all.onclick=()=>run(async()=>{
+ if(!confirm('Скопировать все доступные разделы в архив MariaDB? МойСклад не изменяется.'))return
+ report.replaceChildren()
+ let done=0,failed=0
+ const options=Array.from(el('type').options)
+ for(const opt of options){
+  if(stop)break
+  el('type').value=opt.value;clear()
+  const line=document.createElement('p');line.textContent=opt.text+' · Загрузка…';report.append(line)
+  try{
+   const ok=await importSection(opt.value,(n,total)=>line.textContent=opt.text+' · '+n+' / '+total)
+   if(ok){done++;line.textContent+=' · Готово'}else line.textContent+=' · Остановлено'
+  }catch(e){
+   failed++;line.textContent=opt.text+' · '+e.message
+   if(/токен|token|Лимит|Код 0|сервер/i.test(e.message))stop=true
+  }
+  await new Promise(r=>setTimeout(r,450))
+ }
+ await refresh()
+ const status=document.createElement('p');status.textContent='Завершено: '+done+' из '+options.length+'; ошибок: '+failed+(stop?' · остановлено':'');report.prepend(status)
+})
+el('start').onclick=()=>run(async()=>{
+ if(!confirm('Сохранить раздел «'+el('type').selectedOptions[0].text+'» в MariaDB?'))return
+ await importSection(type())
  await refresh()
 })
 function archive(at){run(async()=>{
