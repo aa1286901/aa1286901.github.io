@@ -1,0 +1,17 @@
+.ops{display:grid;gap:12px;padding:4px 0 24px;min-width:0}
+.ops>*{min-width:0}.ops article{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px;overflow-wrap:anywhere}
+.ops label{display:grid;gap:5px;font-size:14px;color:var(--sub);min-width:0}
+.ops input,.ops select,.ops textarea{width:100%;font-size:16px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--fg);min-width:0}
+.ops :is(h3,p){margin:0}.ops small{font-size:13px;color:var(--sub);line-height:1.45}
+.ops .btn{min-height:44px;margin:0;white-space:normal;height:auto}
+.ops .pair{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ops .pair>*{flex:1;min-width:65px}.ops .pair input{flex:0 0 85px}
+.ops .check{display:flex;align-items:center;gap:10px}.ops .check input{width:22px;height:22px}
+.ops img.preview{max-width:100%;max-height:160px;border-radius:12px}
+.ops .geo{height:320px;position:relative;overflow:hidden;border-radius:14px;background:#d7e3dd}
+.ops .geo img{width:256px;height:256px;position:absolute;max-width:none}
+.ops .geo a{position:absolute;bottom:0;right:0;font:11px system-ui;color:#222;background:#fffd;padding:3px}
+.ops .geo svg{position:absolute;inset:0;width:100%;height:100%}
+.ops .geo b{position:absolute;transform:translate(-50%,-100%);background:#c91b23;color:white;font-size:12px;border-radius:10px;padding:4px 7px;max-width:120px}
+.ops .warn{color:var(--red)}.ops [hidden]{display:none}
+@media print{body:has(dialog[open]) main{display:none!important}dialog[open],dialog[open] .panel-inner{position:static!important;height:auto!important;max-height:none!important;overflow:visible!important;width:100%!important}dialog .btn,dialog .panel-head button{display:none!important}}

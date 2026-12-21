@@ -5,8 +5,8 @@ ini_set('display_errors','0');
 header('Cache-Control: no-store, private');
 header('X-Robots-Tag: noindex, nofollow');
 header('X-Content-Type-Options: nosniff');
-header('Referrer-Policy: no-referrer');
-header("Content-Security-Policy: default-src 'self'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; base-uri 'none'; form-action 'self'; object-src 'none'");
+header('Referrer-Policy: strict-origin-when-cross-origin');
+header("Content-Security-Policy: default-src 'self'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; base-uri 'none'; form-action 'self'; object-src 'none'");
 if((empty($_SERVER['HTTPS'])||$_SERVER['HTTPS']==='off')&&($_SERVER['SERVER_PORT']??'')!='443'&&PHP_SAPI!=='cli-server'){
     header('Location: https://ahmedov.online/workline/',true,308); exit;
 }
@@ -43,6 +43,7 @@ function deviceCookie(string $token):void{
 $post=$_SERVER['REQUEST_METHOD']==='POST';
 $action=$_GET['api']??'';
 require __DIR__.'/scope.php';
+require __DIR__.'/operations.php';
 if(!$ready)reject('Нет настроек базы данных.',503);
 db()->exec("CREATE TABLE IF NOT EXISTS wla_users (
  rep INT PRIMARY KEY, label VARCHAR(80) NOT NULL, pin CHAR(64) UNIQUE, verifier VARCHAR(255),
@@ -135,8 +136,13 @@ if($post&&isset($_POST['code'])&&$action===''){
 }
 if($action!==''){
  if(!$logged||!$post)reject('Войдите заново.',401);
- if($rep!==0&&!in_array($action,['load','save','status'],true))reject('Только для владельца.',403);
+ if($rep!==0&&!in_array($action,['load','save','status','operate','geo','map'],true))reject('Только для владельца.',403);
  $in=json_decode(file_get_contents('php://input'),true);
+ if(in_array($action,['geo','map'])){
+  $raw=query('SELECT body FROM wla_workspace WHERE id=1')->fetchColumn();
+  [$role,$index,$who]=profileWL(json_decode($raw)->data,$rep);
+  geoWL($action,$in,$rep,$role,$who);
+ }
  db()->beginTransaction();
  if($action==='status'){
   $v=query('SELECT version FROM wla_workspace WHERE id=1')->fetchColumn();
@@ -147,28 +153,40 @@ if($action!==''){
  $v=(int)$row['version'];
  $a=json_decode($row['body']??'null');
 
+ [$role,$index,$who]=profileWL($a->data??null,$rep);
  if($action==='load'){
   $floor=max([0,...array_column($a->data->orders??[],'id')]);
-  if($rep)$a=projectRep($a,$rep);
+  if($a)$a=viewWL($a,$role,$index,$rep);
   db()->commit();
-  jsonOut(['rep'=>$rep,'version'=>$v,'floor'=>$floor,'body'=>$a?json_encode($a,JSON_UNESCAPED_UNICODE):null]);
+  jsonOut(['rep'=>$rep,'role'=>$role,'index'=>$index,'name'=>$who,'version'=>$v,'floor'=>$floor,'body'=>$a?json_encode($a,JSON_UNESCAPED_UNICODE):null]);
  }
  if($action==='users'){
   $rows=query('SELECT rep,enabled FROM wla_users ORDER BY rep')->fetchAll(PDO::FETCH_ASSOC);
   db()->commit();jsonOut($rows);
  }
  if(($in['version']??-1)!==$v)reject('Есть изменения с другого устройства. Обновите страницу.',409);
- if($action==='save'){
+ if($action==='operate'){
+  executeWL($a,$in,$rep,$role,$index,$who);
+ }elseif($action==='save'){
   $body=$in['body']??'';
   if(!is_string($body)||strlen($body)>7000000)reject('Слишком большой объём данных.');
   $b=json_decode($body);
   if(!is_array($b->data->reps??null)||!isset($b->data->reps[0])||!is_array($b->data->orders??null))reject('Ошибка данных.');
-  if($rep)$b=mergeRep($a,$b,$rep);
+  if($role===0)$b=mergeRep($a,$b,$rep);
+  elseif($role===6){
+   checkWL(isset($b->fin->book)&&is_array($b->data->debt)&&count($b->data->debt)===count($a->shops));
+   $a->fin=$b->fin;$a->data->debt=$b->data->debt;
+   foreach($a->data->orders as $o)$o->paid=(bool)(getWL($b->data->orders,$o->id)->paid??false);
+   $a->data->changes??=[];
+   array_unshift($a->data->changes,(object)['at'=>moment(),'by'=>$who,'op'=>'Финансы','details'=>($b->data->audit[0]??'Операция бухгалтера')]);
+   $b=$a;
+  }else checkWL($role===5);
+  unset($b->data->reserved);
   $a=$b;
  }elseif($action==='access'){
   $id=$in['id']??null;
-  if(!is_int($id)||$id<0||!isset($a->data->reps[$id]))reject('Выберите сотрудника.');
-  $name=$a->data->reps[$id]->name;
+  if(!is_int($id)||$id<0||(!isset($a->data->reps[$id])&&!isset($a->data->workers->$id)))reject('Выберите сотрудника.');
+  $name=profileWL($a->data,$id)[2];
   if($id)query('DELETE FROM wla_sessions WHERE rep=?',[$id]);
   if(!empty($in['disable'])){
    if(!$id)reject('Нельзя отключить владельца.');
@@ -178,6 +196,7 @@ if($action!==''){
    if(!$id)query('UPDATE wla_sessions SET rev=rev+1 WHERE digest=?',[$digest]);
   }
  }else reject('Неизвестная операция.');
+ checkWL(strlen(json_encode($a,JSON_UNESCAPED_UNICODE))<6900000,'Достигнут предел рабочего пространства.');
  query('UPDATE wla_workspace SET version=version+1,body=? WHERE id=1',[json_encode($a,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)]);
  db()->commit();jsonOut(['version'=>$v+1]);
 }

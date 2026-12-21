@@ -5,13 +5,13 @@ out.mkdir(exist_ok=True)
 for p in Path('public').iterdir():
     if p.suffix in ('.png','.svg','.webmanifest') or p.name in ['team.php','portal.css','wl-icons.js','finance.js','inventory.js','crm.js','logistics.js']:
         shutil.copy(p,out)
-for name in ['index.php','scope.php','runtime.js']:
+for name in ['index.php','scope.php','operations.php','runtime.js','office.js']:
     shutil.copy(Path('accounts')/name,out)
 s=Path('public/work.js').read_text()
 a=s.index("['leave()','LayoutGrid'")
 b=s.index("],'Управление'",a)
 s=s[:a]+"""['accessList()','Team','Сотрудники','Коды и доступ'],['newShop()','Store','Магазин','Добавить и назначить'],['chooseRole(3)','ClipboardList','Продажи','Команда и заказы']"""+s[b:]
-s=s.replace('function selectTeamUser(n){','function selectTeamUser(n){if(!isOwner&&n!==0)return;').replace('function openPanel(kind){','function openPanel(kind){if(!isOwner&&[0,6,7].includes(kind))return;')
+s=s.replace('function selectTeamUser(n){','function selectTeamUser(n){if(!isOwner&&n!==myRole)return;').replace('function openPanel(kind){','function openPanel(kind){if(!isOwner&&[0,6,7].includes(kind))return;')
 s=s.replace('Math.max(0,...d.orders.map(o=>o.id))+1','Math.max(orderFloor,...d.orders.map(o=>o.id))+1')
 s=s.replace("function addRep(){","function addRep(){").replace('target:5,monthPlan:360000','target:0,monthPlan:0')
 assert 'selectSource(' not in s
@@ -33,6 +33,7 @@ s=s[:a]+""" head.insertAdjacentHTML('beforeend',button(icon('UserRound'),'go('+p
  }
 """+s[b:]
 s=s.replace("""<div class="repgrid ""","""<div data-section="'+esc(title)+'" class="repgrid """)
+exec(Path('accounts/ui.py').read_text())
 (out/'work.js').write_text(s)
 css="""
 html[data-role] #workline header{display:grid;grid-template-columns:1fr auto 1fr;gap:4px;align-items:center}
@@ -51,4 +52,4 @@ html:is([data-role="1"],[data-role="5"],[data-role="3"]) #workline .repdesk .rep
 html:is([data-role="1"],[data-role="5"],[data-role="3"]) #workline .repdesk .repgrid[data-section] .reptile b{font-size:clamp(12px,3.35vw,16px)}
 """
 page=(out/'team.php').read_text()
-(out/'team.php').write_text(page.replace('</style>',css+'</style>'))
+(out/'team.php').write_text(page.replace('</style>',css+Path('accounts/office.css').read_text()+'</style>').replace('<script>startLive()', '<script src="office.js?v=__BUILD__"></script><script>startLive()'))

@@ -53,9 +53,69 @@ assert 'Private' not in state['body'] and 'Assigned' in state['body']
 bad=json.load(open('/tmp/rep.json'))
 bad['data']['orders'][0]['i']=0
 rep('save',403,version=2,body=json.dumps(bad))
-rep('save',version=2,body=open('/tmp/rep.json').read())
-assert json.loads(owner('load')['body'])['data']['orders'][0]['rep']==1
-owner('access',id=1,version=3,disable=True)
+def data(user):
+    return json.loads(user('load')['body'])
+def act(user,op,status=200,**body):
+    return user('operate',status,op=op,version=user('status')['version'],**body)
+rep('save',403,version=2,body=open('/tmp/rep.json').read())
+for role in [1,2,3,6]:
+    act(owner,'employee',name='User'+str(role),role=role,code='51234567'+str(role))
+wh,driver,lead,books=[login('51234567'+str(role)) for role in [1,2,3,6]]
+assert [x('load')['role'] for x in [wh,driver,lead,books]]==[1,2,3,6]
+act(owner,'employee',403,name='Second',role=3,code='812345678')
+act(lead,'employee',403,name='No',role=1,code='812345678')
+act(lead,'shop',title='North',district='Town',town='City',address='Main',to=1,photo='',opening=0)
+act(lead,'district',district='Town',to=1)
+assert 'North' in data(rep)['shops'] and 'North' not in data(driver)['shops']
+assert data(lead)['fin'] is None
+act(wh,'receive',i=0,n=12,cost=5000,supplier='A')
+act(wh,'adjust',i=0,n=1,kind='Недостача',why='test')
+act(wh,'adjustDecision',403,id=1,yes=True)
+assert data(wh)['stock']['site']['on']==[12]
+act(owner,'adjustDecision',id=1,yes=True)
+assert data(wh)['stock']['site']['on']==[11]
+act(rep,'route',ids=[1,2])
+act(rep,'visit',i=1)
+act(rep,'visit',403,i=1,why='')
+act(rep,'visit',i=1,why='closed')
+act(rep,'order',403,i=0,q=[1],channel='Телефон')
+act(rep,'order',i=1,q=[8],channel='WhatsApp')
+act(rep,'order',id=1,i=1,q=[10])
+act(lead,'order',403,i=2,q=[2],channel='Телефон')
+act(wh,'pick',id=1)
+act(rep,'cancel',403,id=1)
+act(wh,'pack',id=1,boxes=2)
+act(lead,'trip',driver=0,ids=[1],name='Test')
+act(wh,'load',id=1)
+assert data(wh)['stock']['site']['on']==[1] and data(owner)['data']['debt'][1]==0
+act(driver,'deliver',id=1,q=[7],why='damaged')
+act(driver,'move',403,id=1,ids=[1])
+act(driver,'deliver',403,id=1,q=[10])
+act(lead,'decision',id=1,yes=True)
+act(driver,'deliver',403,id=1,q=[10])
+assert data(owner)['data']['debt'][1]==700
+act(wh,'back',id=1)
+act(wh,'back',403,id=1)
+assert data(wh)['stock']['site']['on']==[4]
+act(driver,'cash',i=1,n=30000)
+assert data(owner)['data']['debt'][1]==700
+act(lead,'confirmCash',403,id=1,to=0,yes=True)
+act(books,'confirmCash',id=1,to=0,yes=True)
+act(books,'confirmCash',403,id=1,to=0,yes=True)
+assert data(owner)['data']['debt'][1]==400
+act(rep,'cash',i=1,n=40000)
+act(owner,'confirmCash',id=2,to=0,yes=True)
+assert data(rep)['data']['debt'][1]==0
+act(lead,'order',i=2,q=[1],channel='Телефон')
+act(rep,'cancel',id=2)
+rep('geo',403,lat=42,lon=48)
+rep('geo',on=True)
+rep('geo',lat=42,lon=48,note='Visit')
+assert len(lead('map'))==1
+driver('map',403)
+rep('geo',on=False)
+rep('geo',403,lat=42,lon=48)
+owner('access',id=1,version=owner('status')['version'],disable=True)
 rep('load',401)
 login('123456789')('load',401)
 new_owner=login('012345678')
