@@ -12,13 +12,28 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      db:
+        image: mariadb:10.11
+        env:
+          MARIADB_DATABASE: wl_ci
+          MARIADB_USER: wl_ci
+          MARIADB_PASSWORD: ephemeral_ci
+          MARIADB_RANDOM_ROOT_PASSWORD: '1'
+        ports:
+          - "127.0.0.1:33079:3306"
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=3s --health-timeout=5s --health-retries=15
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: |
           for f in public/*.php; do php -l "$f"; done
-          if test -f tests/check.php; then php tests/check.php; fi
+          node tests/check.cjs
+          php tests/check.php
+          bash tests/http.sh
       - name: Verify GlobalSign intermediate
         run: |
           curl -fsS --retry 2 https://secure.globalsign.com/cacert/gsgccr6alphasslca2025.crt -o /tmp/ca.der
