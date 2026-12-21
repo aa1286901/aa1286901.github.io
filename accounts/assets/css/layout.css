@@ -13,3 +13,9 @@ html[data-role="5"] #workline .repdesk .repgrid[data-section] .reptile,
 html[data-role="3"] #workline .repdesk .repgrid[data-section="Контроль"] .reptile{grid-column:span 3!important}
 html:is([data-role="1"],[data-role="5"],[data-role="3"]) #workline .repdesk .repgrid[data-section] .reptile :is(b,small){overflow-wrap:anywhere;hyphens:auto;max-width:100%}
 html:is([data-role="1"],[data-role="5"],[data-role="3"]) #workline .repdesk .repgrid[data-section] .reptile b{font-size:clamp(12px,3.35vw,16px)}
+
+/* Compact application header; preserve the iOS safe area and 44px touch targets. */
+html[data-role] #workline header{padding:env(safe-area-inset-top,0px) 16px 0;min-height:calc(env(safe-area-inset-top,0px) + 44px)}
+html[data-role] #workline header .brand-home img{width:clamp(42px,12vw,56px)}
+html[data-role] #workline header .center-word img{width:clamp(100px,28vw,130px)}
+html[data-role="5"] #workline .repdesk .repgrid:is([data-section="Склад и закупки"],[data-section="Клиенты и доставка"]) .reptile{grid-column:span 2!important;min-height:110px}
