@@ -77,6 +77,20 @@ function route(string $action, array $in):never {
     case 'connect':jsonOut(ms('context/employee'));
     case 'batch':jsonOut(batch($type,$offset));
     case 'status':jsonOut(['progress'=>query('SELECT * FROM wl_progress')->fetchAll(PDO::FETCH_ASSOC),'log'=>query('SELECT * FROM wl_log ORDER BY id DESC LIMIT 10')->fetchAll(PDO::FETCH_ASSOC)]);
+    case 'buyerids':
+        // Only use fully imported document sections; never mutate source or working state.
+        $ids=[];
+        foreach(['customerorder','demand'] as $kind){
+            $p=query('SELECT cursor_n,total_n FROM wl_progress WHERE kind=?',[$kind])->fetch(PDO::FETCH_ASSOC);
+            if(!$p||(int)$p['cursor_n']<(int)$p['total_n'])continue;
+            $q=query('SELECT body FROM wl_source WHERE kind=?',[$kind]);
+            while($row=$q->fetch(PDO::FETCH_ASSOC)){
+                $v=json_decode($row['body'],true,512,JSON_THROW_ON_ERROR);
+                $href=$v['agent']['meta']['href']??'';
+                if(is_string($href)&&preg_match('~/entity/counterparty/([a-zA-Z0-9_-]+)(?:\\?|$)~',$href,$m))$ids[$m[1]]=true;
+            }
+        }
+        jsonOut(array_keys($ids));
     case 'archive':
         $q=query('SELECT uid,label,body FROM wl_source WHERE kind=? AND label LIKE ? ORDER BY label,uid LIMIT 20 OFFSET ?',[$type,'%'.($in['q']??'').'%',$offset]);
         jsonOut($q->fetchAll(PDO::FETCH_ASSOC));
