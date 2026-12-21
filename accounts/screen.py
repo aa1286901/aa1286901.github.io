@@ -4,8 +4,10 @@ root=pathlib.Path('build').resolve()
 page=re.sub(r'<\?php.*?\?>','',(root/'views/team.php').read_text(),flags=re.S)
 chrome=shutil.which('google-chrome') or shutil.which('chromium')
 assert chrome
-for role,preview in [(r,False) for r in [0,1,2,3,5,6]]+[(r,True) for r in [0,1,2,3,6]]:
-    data=json.loads(pathlib.Path('/tmp/screen-'+str(role)+'.json').read_text())
+cases=[(str(r),False) for r in [0,1,2,3,5,6]]+[(str(r),True) for r in [0,1,2,3,6]]
+cases += [('2-empty',True),('2-second',False),('2-second-preview',True)]
+for role,preview in cases:
+    data=json.loads(pathlib.Path('/tmp/screen-'+role+'.json').read_text())
     data['preview']=preview
     fixture=json.dumps(data)
     script="""
@@ -38,7 +40,10 @@ for role,preview in [(r,False) for r in [0,1,2,3,5,6]]+[(r,True) for r in [0,1,2
        if(!document.querySelector('.page-current .repgrid'))throw Error('Back failed: '+act)
       }
       if(myRole===0){idx=1;openItem(1,1);go(2);openItem(2,1);go(5)}
-      if(myRole===2){Office.trip(1);closePanel()}
+      if(myRole===2){
+       if(!Array.isArray(d.drivers)||d.drivers[d.driver]?.name!==fixture.name)throw Error('Driver index')
+       if(d.trips.some(t=>t.id===1)){Office.trip(1);closePanel()}
+      }
       if(myRole===5){await accessList();codeForm(-1);closePanel()}
       document.querySelector('.account-link').click()
       const profile=document.querySelector('.page-current .screen')

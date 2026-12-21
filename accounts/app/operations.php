@@ -131,7 +131,12 @@ function viewWL($a,$role,$index,$uid){
   foreach($a->shops as $i=>$s)if(!in_array($i,$visible,true)){
    $a->shops[$i]=$a->addr[$i]='';$a->stops[$i]=['',''];$d->debt[$i]=0;unset($d->crm->{$i});
   }
-  $d->drivers=[$index=>$d->drivers[$index]];$d->tripHistory=[];$d->reserved=(object)[];
+  // Preserve the driver's original index without exposing other employees.
+  // Nonzero PHP array keys alone serialize to an object, not a JSON list.
+  $driver=$d->drivers[$index]??(object)['name'=>'Водитель','phone'=>''];
+  $d->drivers=array_fill(0,$index+1,(object)['name'=>'','phone'=>'']);
+  $d->drivers[$index]=$driver;
+  $d->tripHistory=[];$d->reserved=(object)[];
   $a->stock->site->on=$a->stock->site->bad=[];
   foreach($a->products as $p)unset($p->buy,$p->fifo);
   foreach($d->orders as $o)unset($o->costs);

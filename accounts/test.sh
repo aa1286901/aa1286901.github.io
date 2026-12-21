@@ -53,7 +53,12 @@ def login(code,setup=False):
     return api
 owner=login('012 345 678',True)
 assert owner('load')['rep']==0
-owner('save',version=0,body=open('/tmp/owner.json').read())
+# Legacy directory driver without a login forces the preview and real driver's
+# indices to be nonzero, reproducing the production JSON-object bug.
+initial=json.load(open('/tmp/owner.json'))
+assert not initial['data']['drivers']
+initial['data']['drivers']=[{'name':'Legacy private driver','phone':'123456'}]
+owner('save',version=0,body=json.dumps(initial))
 owner('access',id=1,version=1,code='123456789')
 rep=login('123456789')
 old=rep
@@ -66,6 +71,12 @@ assert rep('status')['version']==2
 for role in [0,1,2,3,6]:
     view=owner('load',_previewRole=role)
     assert view['preview'] is True and view['role']==role and view['rep']!=0
+    if role==2:
+        drivers=json.loads(view['body'])['data']['drivers']
+        assert view['index']==1 and isinstance(drivers,list)
+        assert drivers[0]=={'name':'','phone':''} and drivers[1]['name']=='Водитель'
+        assert 'Legacy private driver' not in view['body']
+        with open('/tmp/screen-2-empty.json','w') as f:json.dump(view,f)
     assert owner('status',_previewRole=role)['version']==2
     owner('save',403,_previewRole=role,version=2,body=view['body'])
     owner('operate',403,_previewRole=role,version=2,op='employee')
@@ -91,6 +102,11 @@ for role in [1,2,3,6]:
     act(owner,'employee',name='User'+str(role),role=role,code='51234567'+str(role))
 wh,driver,lead,books=[login('51234567'+str(role)) for role in [1,2,3,6]]
 assert [x('load')['role'] for x in [wh,driver,lead,books]]==[1,2,3,6]
+actual_driver=driver('load')
+assert actual_driver['index']==1
+drivers=json.loads(actual_driver['body'])['data']['drivers']
+assert isinstance(drivers,list) and drivers[0]=={'name':'','phone':''} and drivers[1]['name']=='User2'
+assert 'Legacy private driver' not in actual_driver['body']
 for u in [rep,wh,driver,lead,books]:
     real=u('load')
     preview=owner('load',_previewRole=real['role'],_previewUid=real['rep'])
@@ -127,7 +143,7 @@ act(rep,'cancel',403,id=1)
 act(owner,'cancel',403,id=1)
 act(lead,'order',id=1,i=1,q=[10])
 act(wh,'pack',id=1,boxes=2)
-act(lead,'trip',driver=0,ids=[1],name='Test')
+act(lead,'trip',driver=1,ids=[1],name='Test')
 act(wh,'load',id=1)
 assert data(wh)['stock']['site']['on']==[1] and data(owner)['data']['debt'][1]==0
 act(driver,'deliver',id=1,q=[7],why='damaged')
@@ -153,7 +169,7 @@ act(rep,'cancel',id=2)
 act(rep,'order',i=2,q=[1],channel='Телефон')
 act(wh,'pick',id=3)
 act(wh,'pack',id=3,boxes=1)
-act(wh,'trip',driver=0,ids=[3],name='Back')
+act(wh,'trip',driver=1,ids=[3],name='Back')
 act(wh,'load',id=3)
 act(driver,'deliver',id=3,q=[0],why='full')
 act(wh,'decision',id=3,yes=True)
@@ -170,6 +186,17 @@ rep('geo',403,lat=42,lon=48)
 for u in [owner,rep,driver,books,lead,wh]:
     a=u('load')
     with open('/tmp/screen-'+str(a['role'])+'.json','w') as f:json.dump(a,f)
+# Test the actual server response for another driver with no assigned trips.
+act(owner,'employee',name='Second driver',role=2,code='623456789')
+second_driver=login('623456789')
+second=second_driver('load')
+assert second['index']==2
+assert json.loads(second['body'])['data']['drivers']==[{'name':'','phone':''},{'name':'','phone':''},{'name':'Second driver','phone':''}]
+assert not json.loads(second['body'])['data']['trips']
+second_preview=owner('load',_previewRole=2,_previewUid=second['rep'])
+assert second_preview['body']==second['body']
+with open('/tmp/screen-2-second.json','w') as f:json.dump(second,f)
+with open('/tmp/screen-2-second-preview.json','w') as f:json.dump(second_preview,f)
 owner('access',id=1,version=owner('status')['version'],disable=True)
 rep('load',401)
 login('123456789')('load',401)

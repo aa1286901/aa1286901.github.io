@@ -109,6 +109,11 @@ async function startLive(){
   d=a?.data||{debt:[],tasks:[],visits:[],payments:[],orders:[],cash:[],trips:[],team:[],drivers:[],cars:[],audit:[],reps:[{name:names[5],routes:[[],[]],target:0,active:null,monthPlan:0}],rates:[],unitGoal:0,owners:[],sourceIds:[]}
   myUid=state.rep;previewMode=state.preview===true;isOwner=!previewMode&&myUid===0;myRole=state.role??(isOwner?5:0);myName=state.name||roles[myRole];names[myRole]=myName
   orderFloor=state.floor;d.r=myRole;d.rep=myRole===0?myUid:0;d.driver=myRole===2?state.index:0;d.dark=localStorage.getItem(themeKey)==='dark'
+  // Compatibility with older scoped API responses containing only a nonzero driver key.
+  if(myRole===2&&!Array.isArray(d.drivers)){
+   const own=d.drivers?.[d.driver]
+   d.drivers=Array.from({length:d.driver+1},(_,i)=>i===d.driver&&own?own:{name:'',phone:''})
+  }
   shops=a?.shops||[];addr=a?.addr||[];stops=a?.stops||[];products=a?.products||[]
   Stock.init();Fin.init();Road.init()
   if(a){if(a.stock.docs)Stock.restore(a.stock);else Object.assign(Stock.snapshot().site,a.stock.site);if(a.fin)Fin.restore(a.fin)}else CRM.seed()
@@ -129,7 +134,15 @@ async function startLive(){
   window.addEventListener("online",checkSession)
   setInterval(checkSession,15000)
   setInterval(persist,1500)
- }catch(e){document.querySelector('main').textContent='Ошибка запуска. '+e.message}
+ }catch(e){
+  const main=document.querySelector('main')
+  main.textContent='Ошибка запуска. '+e.message
+  if(new URLSearchParams(location.search).has('preview')&&document.createElement){
+   const back=document.createElement('a')
+   back.href='./';back.className='btn';back.textContent='Вернуться в кабинет владельца'
+   main.appendChild(back)
+  }
+ }
 }
 
 
