@@ -24,12 +24,12 @@ def login(code,setup=False):
         jar.clear_session_cookies()
         browser=http.build_opener(http.HTTPCookieProcessor(jar))
         assert csrf(browser.open(url))==token
-    def api(op,status=200,**body):
+    def api(endpoint,status=200,**body):
         try:
-            resp=browser.open(http.Request(url+'?api='+op,json.dumps(body).encode(),{'X-CSRF':token,'Content-Type':'application/json'}))
+            resp=browser.open(http.Request(url+'?api='+endpoint,json.dumps(body).encode(),{'X-CSRF':token,'Content-Type':'application/json'}))
         except err.HTTPError as e:resp=e
         data=resp.read()
-        assert resp.status==status,(op,resp.status,data[:200])
+        assert resp.status==status,(endpoint,resp.status,data[:200])
         return json.loads(data)
     def logout():
         browser.open(url,parse.urlencode(dict(logout=1,csrf=token)).encode())

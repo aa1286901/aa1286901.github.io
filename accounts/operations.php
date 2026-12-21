@@ -92,7 +92,7 @@ function viewWL($a,$role,$index,$uid){
  return $a;
 }
 function stockWL($a,$k,$delta,$cost,$title,$who,$ref=''){
- $s=$a->stock;$s->lots[$k]??=[];$lots=&$s->lots[$k];$id=++$s->serial;
+ $s=$a->stock;while(count($s->lots)<=$k)$s->lots[]=[];$s->lots[$k]??=[];$lots=&$s->lots[$k];$id=++$s->serial;
  $key=$id.'-0';$used=[];
  if($delta<0){
   $need=-$delta;$cost=0;
