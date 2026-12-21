@@ -1,0 +1,79 @@
+<?php
+declare(strict_types=1);
+define('WL',true);
+define('WL_API',true);
+require dirname(__DIR__,2).'/app/bootstrap.php';
+if(!$post)reject('Используйте POST.',405);
+$action=$_GET['route']??'';
+if(!in_array($action,['ticket','load','status','save','operate','users','access','geo','map'],true))reject('Неизвестный маршрут.',404);
+if($action==='ticket')jsonOut(['ticket'=>apiTicket(time()+900)]);
+requireTicket();
+if(!str_starts_with(strtolower($_SERVER['CONTENT_TYPE']??''),'application/json'))reject('Ожидается JSON.',415);
+
+ if($rep!==0&&!in_array($action,['load','save','status','operate','geo','map'],true))reject('Только для владельца.',403);
+ $in=json_decode(file_get_contents('php://input'),true);
+ if(!is_array($in))reject('Проверьте JSON.');
+ if($action==='operate'&&!empty($in['photo'])){
+  db()->exec("CREATE TABLE IF NOT EXISTS wla_photos(kind VARCHAR(12),idx INT,photo_id CHAR(32) UNIQUE,jpeg MEDIUMBLOB,PRIMARY KEY(kind,idx)) ENGINE=InnoDB");
+ }
+ if(in_array($action,['geo','map'])){
+  $raw=query('SELECT body FROM wla_workspace WHERE id=1')->fetchColumn();
+  [$role,$index,$who]=profileWL(json_decode($raw)->data,$rep);
+  geoWL($action,$in,$rep,$role,$who);
+ }
+ db()->beginTransaction();
+ if($action==='status'){
+  $v=query('SELECT version FROM wla_workspace WHERE id=1')->fetchColumn();
+  db()->commit();jsonOut(['version'=>(int)$v]);
+ }
+ $row=query('SELECT version,body FROM wla_workspace WHERE id=1 FOR UPDATE')->fetch(PDO::FETCH_ASSOC);
+ if(!currentDevice(' FOR UPDATE'))reject('Войдите заново.',401);
+ $v=(int)$row['version'];
+ $a=json_decode($row['body']??'null');
+
+ [$role,$index,$who]=profileWL($a->data??null,$rep);
+ if($action==='load'){
+  $floor=max([0,...array_column($a->data->orders??[],'id')]);
+  if($a)$a=viewWL($a,$role,$index,$rep);
+  db()->commit();
+  jsonOut(['rep'=>$rep,'role'=>$role,'index'=>$index,'name'=>$who,'version'=>$v,'floor'=>$floor,'body'=>$a?json_encode($a,JSON_UNESCAPED_UNICODE):null]);
+ }
+ if($action==='users'){
+  $rows=query('SELECT rep,enabled FROM wla_users ORDER BY rep')->fetchAll(PDO::FETCH_ASSOC);
+  db()->commit();jsonOut($rows);
+ }
+ if(($in['version']??-1)!==$v)reject('Есть изменения с другого устройства. Обновите страницу.',409);
+ if($action==='operate'){
+  executeWL($a,$in,$rep,$role,$index,$who);
+ }elseif($action==='save'){
+  $body=$in['body']??'';
+  if(!is_string($body)||strlen($body)>7000000)reject('Слишком большой объём данных.');
+  $b=json_decode($body);
+  if(!is_array($b->data->reps??null)||!isset($b->data->reps[0])||!is_array($b->data->orders??null))reject('Ошибка данных.');
+  if($role===0)$b=mergeRep($a,$b,$rep);
+  elseif($role===6){
+   checkWL(isset($b->fin->book)&&is_array($b->data->debt)&&count($b->data->debt)===count($a->shops));
+   $a->fin=$b->fin;$a->data->debt=$b->data->debt;
+   foreach($a->data->orders as $o)$o->paid=(bool)(getWL($b->data->orders,$o->id)->paid??false);
+   $a->data->changes??=[];
+   array_unshift($a->data->changes,(object)['at'=>moment(),'by'=>$who,'op'=>'Финансы','details'=>($b->data->audit[0]??'Операция бухгалтера')]);
+   $b=$a;
+  }else checkWL($role===5);
+  unset($b->data->reserved);
+  $a=$b;
+ }elseif($action==='access'){
+  $id=$in['id']??null;
+  if(!is_int($id)||$id<0||(!isset($a->data->reps[$id])&&!isset($a->data->workers->$id)))reject('Выберите сотрудника.');
+  $name=profileWL($a->data,$id)[2];
+  if($id)query('DELETE FROM wla_sessions WHERE rep=?',[$id]);
+  if(!empty($in['disable'])){
+   if(!$id)reject('Нельзя отключить владельца.');
+   query('UPDATE wla_users SET enabled=0,rev=rev+1,pin=NULL,verifier=NULL WHERE rep=?',[$id]);
+  }else{
+   assignPin($id,$name,pinValue($in['code']??''));
+   if(!$id)query('UPDATE wla_sessions SET rev=rev+1 WHERE digest=?',[$digest]);
+  }
+ }else reject('Неизвестная операция.');
+ checkWL(strlen(json_encode($a,JSON_UNESCAPED_UNICODE))<6900000,'Достигнут предел рабочего пространства.');
+ query('UPDATE wla_workspace SET version=version+1,body=? WHERE id=1',[json_encode($a,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)]);
+ db()->commit();jsonOut(['version'=>$v+1]);

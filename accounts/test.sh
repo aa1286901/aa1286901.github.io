@@ -24,9 +24,19 @@ def login(code,setup=False):
         jar.clear_session_cookies()
         browser=http.build_opener(http.HTTPCookieProcessor(jar))
         assert csrf(browser.open(url))==token
+    route=url+'api/v1/index.php?route='
+    ticket=''
+    if any(c.name=='WLDEVICE' for c in jar):
+        headers={'X-CSRF':token,'Content-Type':'application/json'}
+        ticket=json.load(browser.open(http.Request(route+'ticket',b'{}',headers)))['ticket']
+        for auth in ['', 'Bearer invalid']:
+            try: browser.open(http.Request(route+'status',b'{}',dict(headers,Authorization=auth)))
+            except err.HTTPError as e: assert e.code==403
+            else: raise AssertionError('Invalid token accepted')
+        assert json.load(browser.open(http.Request(route+'status',b'{}',dict(headers,**{'X-WorkLine-Authorization':'Bearer '+ticket}))))['version']>=0
     def api(endpoint,status=200,**body):
         try:
-            resp=browser.open(http.Request(url+'?api='+endpoint,json.dumps(body).encode(),{'X-CSRF':token,'Content-Type':'application/json'}))
+            resp=browser.open(http.Request(route+endpoint,json.dumps(body).encode(),{'Authorization':'Bearer '+ticket,'X-CSRF':token,'Content-Type':'application/json'}))
         except err.HTTPError as e:resp=e
         data=resp.read()
         assert resp.status==status,(endpoint,resp.status,data[:200])

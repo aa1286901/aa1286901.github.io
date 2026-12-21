@@ -1,7 +1,7 @@
 """Render the published application with sanitized CI-only HTTP fixtures."""
 import json,re,subprocess,tempfile,pathlib,shutil
 root=pathlib.Path('build').resolve()
-page=re.sub(r'<\?php.*?\?>','',(root/'team.php').read_text(),flags=re.S)
+page=re.sub(r'<\?php.*?\?>','',(root/'views/team.php').read_text(),flags=re.S)
 chrome=shutil.which('google-chrome') or shutil.which('chromium')
 assert chrome
 for role in [0,1,2,3,5,6]:

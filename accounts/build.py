@@ -1,12 +1,26 @@
 from pathlib import Path
-import shutil
-out=Path('build')
-out.mkdir(exist_ok=True)
+import shutil,re,subprocess
+root=Path('build')
+if root.exists():shutil.rmtree(root)
+root.mkdir()
+for name in ['app','api','assets','views']:
+    shutil.copytree(Path('accounts')/name,root/name)
+shutil.copy('accounts/index.php',root)
+assets=root/'assets'
+out=assets/'js'
+brand=assets/'brand'
+brand.mkdir()
+icons=assets/'icons'
+icons.mkdir()
 for p in Path('public').iterdir():
-    if p.suffix in ('.png','.svg','.webmanifest') or p.name in ['team.php','portal.css','wl-icons.js','finance.js','inventory.js','crm.js','logistics.js']:
+    if p.name in ['wl-icons.js','finance.js','inventory.js','crm.js','logistics.js']:
         shutil.copy(p,out)
-for name in ['index.php','scope.php','operations.php','runtime.js','office.js']:
-    shutil.copy(Path('accounts')/name,out)
+    elif p.name.startswith('brand-') and p.suffix=='.svg':
+        shutil.copy(p,brand)
+    elif p.name.startswith('team-wl-') and p.suffix=='.png':
+        shutil.copy(p,root/'favicon.png' if p.name=='team-wl-32.png' else icons/p.name)
+shutil.copy('public/portal.css',assets/'css/login.css')
+(root/'team.webmanifest').write_text(Path('public/team.webmanifest').read_text().replace('./team-wl-', './assets/icons/team-wl-'))
 s=Path('public/work.js').read_text()
 a=s.index("['leave()','LayoutGrid'")
 b=s.index("],'Управление'",a)
@@ -21,12 +35,12 @@ assert 'selectSource(' not in s
 for mode in ('light','dark'):
     svg=Path(f'public/bar-{mode}.svg').read_text()
     assert '0 0 584 90' in svg
-    (out/f'word-{mode}.svg').write_text(svg.replace('0 0 584 90','180 15 404 60'))
+    (brand/f'word-{mode}.svg').write_text(svg.replace('0 0 584 90','180 15 404 60'))
     if mode=='light':
-        (out/'emblem.svg').write_text(svg.replace('0 0 584 90','0 17 166 56'))
+        (brand/'emblem.svg').write_text(svg.replace('0 0 584 90','0 17 166 56'))
 a=s.index(" const header='<header>")
 b=s.index('\n',a)
-s=s[:a]+""" const header='<header><button class="brand-home" aria-label="Главная" onclick="go(homeTab(d.r))"><img src="emblem.svg?v=__BUILD__" alt=""></button><strong class="center-word"><img src="word-light.svg?v=__BUILD__" class="ink-light" alt="WorkLine"><img src="word-dark.svg?v=__BUILD__" class="ink-dark" alt="WorkLine"></strong></header>'"""+s[b:]
+s=s[:a]+""" const header='<header><button class="brand-home" aria-label="Главная" onclick="go(homeTab(d.r))"><img src="assets/brand/emblem.svg?v=__BUILD__" alt=""></button><strong class="center-word"><img src="assets/brand/word-light.svg?v=__BUILD__" class="ink-light" alt="WorkLine"><img src="assets/brand/word-dark.svg?v=__BUILD__" class="ink-dark" alt="WorkLine"></strong></header>'"""+s[b:]
 a=s.index(" head.insertAdjacentHTML('beforeend',tab===homeTab")
 b=s.index(' const key=[tab',a)
 s=s[:a]+""" head.insertAdjacentHTML('beforeend',button(icon('UserRound'),'go('+profileTab(d.r)+')','repstart account-link').replace('<button','<button aria-label="Профиль"'))
@@ -35,21 +49,18 @@ s=s[:a]+""" head.insertAdjacentHTML('beforeend',button(icon('UserRound'),'go('+p
 s=s.replace("""<div class="repgrid ""","""<div data-section="'+esc(title)+'" class="repgrid """)
 exec(Path('accounts/ui.py').read_text())
 (out/'work.js').write_text(s)
-css="""
-html[data-role] #workline header{display:grid;grid-template-columns:1fr auto 1fr;gap:4px;align-items:center}
-html[data-role] #workline header .brand-home{justify-self:start;display:flex;align-items:center;min-height:44px;padding:0;background:none}
-.brand-home img{width:clamp(48px,15vw,72px);display:block}
-.center-word img{width:clamp(106px,32vw,150px);height:auto;vertical-align:middle}
-html[data-role] #workline header .account-link{justify-self:end;padding:0;width:44px;height:44px;justify-content:flex-end;background:none;color:var(--red)}
-#workline .account-link svg{width:24px;height:24px}
-html[data-role="1"] #workline .repdesk .repgrid[data-section="Склад"] .reptile,
-html[data-role="5"] #workline .repdesk .repgrid[data-section="Финансы"] .reptile:not(:nth-last-child(-n+2)),
-html[data-role="3"] #workline .repdesk .repgrid[data-section="Продажи"] .reptile{grid-column:span 2!important;min-height:110px}
-html[data-role="1"] #workline .repdesk .repgrid[data-section="Операции"] .reptile,
-html[data-role="5"] #workline .repdesk .repgrid[data-section] .reptile,
-html[data-role="3"] #workline .repdesk .repgrid[data-section="Контроль"] .reptile{grid-column:span 3!important}
-html:is([data-role="1"],[data-role="5"],[data-role="3"]) #workline .repdesk .repgrid[data-section] .reptile :is(b,small){overflow-wrap:anywhere;hyphens:auto;max-width:100%}
-html:is([data-role="1"],[data-role="5"],[data-role="3"]) #workline .repdesk .repgrid[data-section] .reptile b{font-size:clamp(12px,3.35vw,16px)}
-"""
-page=(out/'team.php').read_text()
-(out/'team.php').write_text(page.replace('</style>',css+Path('accounts/office.css').read_text()+'</style>').replace('<script>startLive()', '<script src="office.js?v=__BUILD__"></script><script>startLive()'))
+page=Path('public/team.php').read_text()
+styles=re.findall(r'<style>(.*?)</style>',page,re.S)
+assert len(styles)==4
+(assets/'css/app.css').write_text('\n'.join(styles))
+page=re.sub(r'<style>.*?</style>','',page,flags=re.S)
+page=re.sub(r'<link rel="stylesheet" href="\./team-ui.css[^"]*">','',page)
+page=page.replace('<body id="workline">','<meta name="api-ticket" content="<?=apiTicket(time()+900)?>">'+
+    ''.join(f'<link rel="stylesheet" href="assets/css/{name}.css?v=__BUILD__">' for name in ['app','layout','office'])+'<body id="workline">')
+page=page.replace('./team-wl-32.png','./favicon.png').replace('./team-wl-180.png','./assets/icons/team-wl-180.png')
+page=page.replace('<script src="runtime.js','<script src="api.js?v=__BUILD__"></script><script src="runtime.js')
+page=page.replace('<script>startLive()', '<script src="office.js?v=__BUILD__"></script><script>startLive()')
+(root/'views/team.php').write_text(page.replace('<script src="','<script src="assets/js/'))
+if shutil.which('php'):
+    for path in root.rglob('*.php'):
+        subprocess.run(['php','-l',str(path)],check=True)

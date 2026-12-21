@@ -4,7 +4,7 @@ document.getElementById=()=>({});fields['[name=csrf]']={content:'test'}
 let state={version:0,rep:0,floor:0}
 const fetch=async(url,{body})=>({ok:true,json:async()=>url.endsWith('load')?state:(state={version:state.version+1,body:JSON.parse(body).body})})
 const setInterval=()=>{},queueMicrotask=()=>{}
-let source=['wl-icons','inventory','finance','crm','logistics','work','runtime','office'].map(x=>fs.readFileSync('build/'+x+'.js','utf8')).join('\n;\n')
+let source=['wl-icons','inventory','finance','crm','logistics','work','api','runtime','office'].map(x=>fs.readFileSync('build/assets/js/'+x+'.js','utf8')).join('\n;\n')
 eval(source+`
 ;(async()=>{
  await startLive()

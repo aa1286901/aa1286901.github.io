@@ -1,12 +1,4 @@
 let version=0,previous='',isLoading=true,writing=false,broken=false
-const csrf=document.querySelector('[name=csrf]').content
-async function backend(op,body={}){
- const res=await fetch('./?api='+op,{method:'POST',headers:{'X-CSRF':csrf,'Content-Type':'application/json'},body:JSON.stringify(body)})
- const val=await res.json()
- if(res.status===401||res.status===403&&val.error?.startsWith("Обновите страницу")){isLoading=true;location.replace('./');throw Error('Сеанс завершён.')}
- if(!res.ok)throw Error(val.error||'Ошибка сервера')
- return val
-}
 function snapshot(){
  const {r,dark,driver,rep,routes,active,...data}=d
  return JSON.stringify({data,shops,stops,addr,products,stock:Stock.snapshot(),fin:Fin.snapshot()})
@@ -117,4 +109,3 @@ async function startLive(){
 
 
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
-
