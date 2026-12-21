@@ -29,7 +29,7 @@ b=s.index('\n',a)
 s=s[:a]+""" const header='<header><button class="brand-home" aria-label="Главная" onclick="go(homeTab(d.r))"><img src="emblem.svg?v=__BUILD__" alt=""></button><strong class="center-word"><img src="word-light.svg?v=__BUILD__" class="ink-light" alt="WorkLine"><img src="word-dark.svg?v=__BUILD__" class="ink-dark" alt="WorkLine"></strong></header>'"""+s[b:]
 a=s.index(" head.insertAdjacentHTML('beforeend',tab===homeTab")
 b=s.index(' const key=[tab',a)
-s=s[:a]+""" head.insertAdjacentHTML('beforeend',button(icon('UserRound')+'<span>Профиль</span>','go('+profileTab(d.r)+')','repstart account-link'))
+s=s[:a]+""" head.insertAdjacentHTML('beforeend',button(icon('UserRound'),'go('+profileTab(d.r)+')','repstart account-link').replace('<button','<button aria-label="Профиль"'))
  }
 """+s[b:]
 s=s.replace("""<div class="repgrid ""","""<div data-section="'+esc(title)+'" class="repgrid """)
@@ -39,9 +39,8 @@ html[data-role] #workline header{display:grid;grid-template-columns:1fr auto 1fr
 html[data-role] #workline header .brand-home{justify-self:start;display:flex;align-items:center;min-height:44px;padding:0;background:none}
 .brand-home img{width:clamp(48px,15vw,72px);display:block}
 .center-word img{width:clamp(106px,32vw,150px);height:auto;vertical-align:middle}
-html[data-role] #workline header .account-link{justify-self:end;padding:0;gap:4px;font-size:12px;min-height:44px;background:none;color:var(--red)}
-#workline .account-link svg{width:21px;height:21px}
-@media(max-width:370px){#workline .account-link{flex-direction:column;justify-content:center}#workline .account-link span{font-size:10px}}
+html[data-role] #workline header .account-link{justify-self:end;padding:0;width:44px;height:44px;justify-content:flex-end;background:none;color:var(--red)}
+#workline .account-link svg{width:24px;height:24px}
 html[data-role="1"] #workline .repdesk .repgrid[data-section="Склад"] .reptile,
 html[data-role="5"] #workline .repdesk .repgrid[data-section="Финансы"] .reptile:not(:nth-last-child(-n+2)),
 html[data-role="3"] #workline .repdesk .repgrid[data-section="Продажи"] .reptile{grid-column:span 2!important;min-height:110px}
