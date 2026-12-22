@@ -6,7 +6,7 @@ html[data-role] #workline header .brand-home{justify-self:start;display:flex;ali
 html[data-role] #workline header .account-link{justify-self:end;padding:0;width:44px;height:44px;justify-content:flex-end;background:none;color:var(--red)}
 #workline .account-link svg{width:24px;height:24px}
 html[data-role="1"] #workline .repdesk .repgrid[data-section="Склад"] .reptile,
-html:is([data-role="5"],[data-role="6"]) #workline .repdesk .repgrid[data-section="Финансы"] .reptile:not(:nth-last-child(-n+2)),
+html[data-role="6"] #workline .repdesk .repgrid[data-section="Финансы"] .reptile:not(:nth-last-child(-n+2)),
 html[data-role="3"] #workline .repdesk .repgrid[data-section="Продажи"] .reptile{grid-column:span 2!important;min-height:110px}
 html[data-role="1"] #workline .repdesk .repgrid[data-section="Операции"] .reptile,
 html[data-role="5"] #workline .repdesk .repgrid[data-section] .reptile,
@@ -21,7 +21,7 @@ html:is([data-role="1"],[data-role="5"],[data-role="3"]) #workline .repdesk .rep
 html[data-role] #workline header{padding:env(safe-area-inset-top,0px) 16px 0;min-height:calc(env(safe-area-inset-top,0px) + 44px)}
 html[data-role] #workline header .brand-home img{width:clamp(42px,12vw,56px)}
 html[data-role] #workline header .center-word img{width:clamp(100px,28vw,130px)}
-html[data-role="5"] #workline .repdesk .repgrid:is([data-section="Склад и закупки"],[data-section="Клиенты и доставка"]) .reptile{grid-column:span 2!important;min-height:110px}
+
 
 /* Clearly distinguish the owner's read-only role preview. */
 #workline .role-preview{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;padding:8px 10px;border:1px solid var(--red);border-radius:12px;font-size:12px}

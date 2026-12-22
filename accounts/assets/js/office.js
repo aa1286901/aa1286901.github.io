@@ -16,6 +16,7 @@ const Office=(()=>{
  const groupList=rows=>'<div class="office-list">'+(rows||'<div class="office-empty">Пока нет записей</div>')+'</div>'
  const toolbar=(count,add='',filters=[])=>'<div class="office-tools">'+filterBox()+(add?button(icon('Plus'),add,'office-add').replace('<button','<button aria-label="Добавить" title="Добавить"'):'')+'</div><div class="office-list-meta"><small data-count>'+count+' записей</small>'+(filters.length?'<select aria-label="Фильтр списка" data-office-filter onchange="Office.filter(this)"><option value="">Все</option>'+filters.map(([k,n])=>'<option value="'+esc(k)+'">'+esc(n)+'</option>').join('')+'</select>':'')+'</div>'
  const detailItem=(label,value)=>value==null||value===''?'':'<div class="office-detail-line"><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div>'
+ const formGroup=(label,items,extra='')=>'<section class="office-form-group '+extra+'"><h3>'+esc(label)+'</h3>'+items+'</section>'
  const detailGroup=(label,items)=>items?'<section class="office-detail"><h3>'+esc(label)+'</h3>'+items+'</section>':''
  const metric=(label,value)=>'<div class="office-metric"><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div>'
  const hero=(key,name,sub,image='')=>'<div class="office-hero">'+thumb(key,image)+'<div><h2>'+esc(name)+'</h2>'+tiny(sub)+'</div></div>'
@@ -75,6 +76,18 @@ const Office=(()=>{
    location.reload()
   }catch(e){busy=false;alert(e.message)}
  }
+ // Display-only metrics derived from the app's existing delivered-order and debt rules.
+ function dayRevenue(key){return sum(d.orders.filter(o=>o.s===4&&o.shipDate&&todayKey(o.shipDate)===key).map(saleValue))}
+ function ownerSummary(){
+  const key=todayKey(Date.now()),orders=d.orders.filter(o=>o.created&&todayKey(o.created)===key).length
+  const cells=[['Заказы сегодня',String(orders),'ClipboardList'],['Выручка сегодня',rub(dayRevenue(key)),'Percent'],['Долги магазинов',rub(sum(d.debt)),'Landmark'],['Рейсы в работе',String(d.trips.filter(t=>t.phase==='sent'&&!t.end).length),'Truck']]
+  return '<div class="wl-summary">'+cells.map(([label,value,glyph])=>'<div class="office-metric"><small>'+icon(glyph)+esc(label)+'</small><b>'+esc(value)+'</b></div>').join('')+'</div>'
+ }
+ function revenueTrend(){
+  const days=Array.from({length:7},(_,i)=>todayKey(Date.now()-(6-i)*86400000))
+  const values=days.map(dayRevenue),peak=Math.max(1,...values)
+  return '<section class="wl-trend"><h3>Динамика выручки</h3><div class="wl-trend-total">'+esc(rub(sum(values)))+'</div><small>За 7 дней · по доставленным заказам, за вычетом возвратов</small><div class="wl-trend-plot">'+values.map((v,i)=>'<div class="wl-trend-column'+(i===6?' current':'')+'" role="img" aria-label="'+esc(days[i]+' · '+rub(v))+'" title="'+esc(rub(v))+'" style="height:'+Math.max(1,Math.min(100,v/peak*100))+'%"></div>').join('')+'</div><div class="wl-trend-axis">'+days.map(k=>'<span>'+k.slice(8)+'.'+k.slice(5,7)+'</span>').join('')+'</div></section>'
+ }
  function home(){
   const m=['wallet()','HandCoins','Сдачи','Деньги сотрудников',(d.collections||[]).filter(p=>p.state==='wait').length]
   const o=['orders()','ClipboardList','Заказы','Сборка и статусы',d.orders.filter(x=>x.request).length]
@@ -95,7 +108,7 @@ const Office=(()=>{
    5:[['Финансы',finance],['Склад и закупки',[items,receipt,adj,['receipts()','ClipboardList','Приёмки','Документы'],[0,'Package','Закупки','Поставщики'],[2,'Clock','История','Движение товара']]],['Клиенты и доставка',[st,o,tr,map,team,stat]],['Управление',[['staff()','Team','Сотрудники','Роли и коды'],['journal()','Clock','Журнал','Изменения'],...extra]]],
    6:[['Финансы',finance],['Кассы и поступления',extra]]
   }
-  return '<section class="repdesk"><small>'+roles[myRole]+'</small>'+pageTitle('Главная',esc(myName)+' · '+dateLabel(stamp()))+groups[myRole].map(([label,tiles])=>deskGrid(tiles.map(([a,...t])=>[link(a),...t]),label)).join('')+'</section>'
+  return '<section class="repdesk"><small>'+roles[myRole]+'</small>'+pageTitle('Главная',esc(myName)+' · '+dateLabel(stamp()))+(myRole===5&&isOwner?ownerSummary():'')+groups[myRole].map(([label,tiles])=>deskGrid(tiles.map(([a,...t])=>[link(a),...t]),label)).join('')+'</section>'
  }
  function shiftTile(){return ['shift()','Clock',active?'Завершить день':'Начать день',active?'Смена открыта':'Рабочая смена']}
  function repTools(){return deskGrid([[ link("shift()"),...shiftTile().slice(1)],[link("plan()"),'MapPin','План дня','Мои точки']],'Рабочий день')}
@@ -144,9 +157,16 @@ const Office=(()=>{
  function shop(i=-1){
   
   const c=contactData(i)
-  panel(i<0?'Новый магазин':'Карточка магазина',input('title','Название',shops[i]||'')+sel('to','Ответственный торговый',(d.owners[i]>0?repOptions():[[0,'Не назначен'],...repOptions()]),d.owners[i]||0)+
-   [['district','Район'],['town','Населённый пункт'],['address','Адрес'],['name','Контактное лицо'],['phone','Телефон'],['whatsapp','WhatsApp'],['coords','Широта, долгота'],['comment','Комментарий']].map(([k,t])=>input(k,t,c[k]||'')).join('')+
-   input('photo','Фото','','file')+(i<0?input('opening','Начальный долг, ₽',0,'number'):'')+btn('Сохранить','saveShop('+i+')'))
+  const addrFields=[['district','Район'],['town','Населённый пункт'],['address','Адрес'],['coords','Широта, долгота']]
+  const contacts=[['name','Контактное лицо'],['phone','Телефон'],['whatsapp','WhatsApp']]
+  const fieldList=fields=>fields.map(([k,t])=>input(k,t,c[k]||'')).join('')
+  panel(i<0?'Новый магазин':'Карточка магазина',
+   formGroup('Фото магазина',(c.photo?preview(c.photo):'')+input('photo','Фото','','file'),'office-form-photo')+
+   formGroup('Основные данные',input('title','Название',shops[i]||'')+fieldList(addrFields))+
+   formGroup('Контакты',fieldList(contacts))+
+   formGroup('Условия',sel('to','Ответственный торговый',(d.owners[i]>0?repOptions():[[0,'Не назначен'],...repOptions()]),d.owners[i]||0)+(i<0?input('opening','Начальный долг, ₽',0,'number'):'')+input('comment','Комментарий',c.comment||''))+
+   btn('Сохранить','saveShop('+i+')'))
+
  }
  async function saveShop(i){
   const data={i,to:num('to'),opening:money('opening'),photo:await photo()}
@@ -171,7 +191,14 @@ const Office=(()=>{
  }
  function product(i=-1){
   const p=products[i]||{}
-  panel('Карточка товара',input('title','Название',p.msId?p.name:p.sku?p.name.slice(p.sku.length+1):p.name||'')+[['sku','Артикул'],['brand','Бренд'],['category','Категория'],['desc','Характеристики'],['barcode','Штрихкод']].map(([k,t])=>input(k,t,p[k]||'')).join('')+input('price','Цена продажи, ₽',i<0?'':price(i),'number')+input('retail','Розничная цена, ₽',p.retailPrice??'','number')+(p.images||[]).map(preview).join('')+input('photo','Фотография','','file')+btn('Сохранить','saveProduct('+i+')'))
+  panel(i<0?'Новый товар':'Карточка товара',
+   formGroup('Фото товара',[...new Set([p.image,...(p.images||[])].filter(Boolean))].map(preview).join('')+input('photo','Фотография','','file'),'office-form-photo')+
+   formGroup('Основные данные',input('title','Название',p.msId?p.name:p.sku?p.name.slice(p.sku.length+1):p.name||'')+
+     [['sku','Артикул'],['brand','Бренд'],['category','Категория'],['barcode','Штрихкод']].map(([k,t])=>input(k,t,p[k]||'')).join(''))+
+   formGroup('Цены',input('price','Цена продажи, ₽',i<0?'':price(i),'number')+input('retail','Розничная цена, ₽',p.retailPrice??'','number'),'office-form-price-grid')+
+   formGroup('Характеристики',input('desc','Характеристики',p.desc||''))+
+   btn('Сохранить','saveProduct('+i+')'))
+
  }
  async function saveProduct(i){
   const data={i,photo:await photo(),price:money('price')};if(val('retail')!=='')data.retail=money('retail');for(const k of ['title','sku','brand','category','desc','barcode'])data[k]=val(k)
@@ -423,5 +450,5 @@ const Office=(()=>{
   }
   setInterval(()=>{const el=document.querySelector('.page-current #office-remote');if(!document.hidden&&el?.querySelector('#geo-map'))map(el)},30000)
  }
- return {record,groupList,toolbar,home,boot,tile,target,postTarget,todayKey,repTools,send,live,filter,shopsList,shopHistory,shop,district,saveShop,contact,goods,product,saveProduct,receive,postReceipt,receipts,adjustments,adjust,decideAdj,balance,orders,order,orderBody,printOrder,printNow,act,cancel,pack,load,backStock,decision,refusals,returns,newOrder,edit,postOrder,place,sendCart,trips,trip,tripForm,saveTrip,move,deliver,postDelivery,history,journal,cash,collect,wallet,walletBody,confirmCash,account,postAccount,income,postIncome,plan,planMove,planAdd,savePlan,visit,reason,endVisit,team,stats,recalc,map,shift}
+ return {record,groupList,toolbar,home,revenueTrend,boot,tile,target,postTarget,todayKey,repTools,send,live,filter,shopsList,shopHistory,shop,district,saveShop,contact,goods,product,saveProduct,receive,postReceipt,receipts,adjustments,adjust,decideAdj,balance,orders,order,orderBody,printOrder,printNow,act,cancel,pack,load,backStock,decision,refusals,returns,newOrder,edit,postOrder,place,sendCart,trips,trip,tripForm,saveTrip,move,deliver,postDelivery,history,journal,cash,collect,wallet,walletBody,confirmCash,account,postAccount,income,postIncome,plan,planMove,planAdd,savePlan,visit,reason,endVisit,team,stats,recalc,map,shift}
 })()

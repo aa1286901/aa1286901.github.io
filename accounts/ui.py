@@ -36,6 +36,10 @@ f=f.replace('function collect(i,order=0){','function collect(i,order=0){if(!offi
 f=f.replace('if(!owner())return','if(!office())return').replace('go(owner()?9:7)','go(9)')
 f=f.replace('fifo=Stock.fifo(o,i),base=c((n-(o.restocked?.[i]||0))','fifo=o.costs?.[i]??Stock.fifo(o,i),base=c(units')
 f=f.replace('function homeSheet(){sheet(\'Сдачи\',queue())}', 'function homeSheet(){Office.wallet()}')
+# Presentation-only: show the exact same delivered-order revenue in the overview.
+needle = "+(owner()?disclosure('Сдачи и платежи на проверке',queue()):queue())"
+assert needle in f
+f=f.replace(needle, "+(owner()?Office.revenueTrend():'')"+needle,1)
 p.write_text(f)
 for part in ['breakdown','cashflow','rank']:
     s=s.replace("Fin,'"+part+"',[5]","Fin,'"+part+"',[5,6]")

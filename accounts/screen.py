@@ -26,7 +26,7 @@ for role,preview in cases:
        let rows={}
        for(const el of g.children)rows[el.offsetTop]=(rows[el.offsetTop]||0)+1
        let counts=Object.values(rows)
-       if(g.dataset.section==='Финансы'&&counts.join()!= '3,3,2')throw Error('Finance '+counts)
+       if(g.dataset.section==='Финансы'&&counts.join()!=(myRole===5?'2,2,2,2':'3,3,2'))throw Error('Finance '+counts)
        if(g.dataset.section==='Операции'&&counts.join()!= '2,2')throw Error('Operations '+counts)
       }
       const acts=grids.flatMap(g=>Array.from(g.children,b=>b.getAttribute('onclick')))

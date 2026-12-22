@@ -25,6 +25,11 @@ eval(source+`
  myRole=5;isOwner=true;myUid=0;selectTeamUser(5)
  assert(!page.innerHTML.includes('МойСклад'))
  assert(page.innerHTML.includes('Сотрудники'))
+ assert(page.innerHTML.includes('wl-summary'))
+ assert(page.innerHTML.includes('Выручка сегодня'))
+ assert(Office.revenueTrend().includes('wl-trend-total'))
+ assert(Office.revenueTrend().includes(rub(0)))
+
  d.reps.push({name:'Agent',active:null,target:0,monthPlan:0,routes:[[],[]]})
  for(let i=0;i<2;i++){
   shops.push(i?'Assigned':'Private');addr.push('address');stops.push(['address','']);d.owners.push(i);d.debt.push(0);d.tasks.push('')
@@ -35,6 +40,20 @@ eval(source+`
  Office.tile('shopCard',0);assert(page.innerHTML.includes('Задолженность')&&page.innerHTML.includes('Не назначен'))
  Office.tile('goods');assert(page.innerHTML.includes('office-thumb')&&page.innerHTML.includes('Test'))
  Office.tile('productCard',0);assert(page.innerHTML.includes('Оптовая цена')&&page.innerHTML.includes('Себестоимость'))
+ // Verify the refactored forms still use exactly the original operation inputs and handlers.
+ Office.product();assert.equal(sheetTitle,'Новый товар')
+ for(const field of ['title','sku','brand','category','desc','barcode','price','retail','photo'])assert(sheetContent.includes('id="op-'+field+'"'))
+ assert(sheetContent.includes('Office.saveProduct(-1)'));closePanel()
+ Office.shop();assert.equal(sheetTitle,'Новый магазин')
+ for(const field of ['title','to','district','town','address','name','phone','whatsapp','coords','comment','photo','opening'])assert(sheetContent.includes('id="op-'+field+'"'))
+ assert(sheetContent.includes('Office.saveShop(-1)'));closePanel()
+ // Revenue uses the delivered-order quantity after returns, not unpaid drafts or demo values.
+ const now=Date.now(),before=d.orders.slice()
+ d.orders.push({id:9001,i:0,rep:1,q:[3],returned:[1],prices:[100],s:4,shipDate:now,created:now})
+ d.orders.push({id:9002,i:0,rep:1,q:[10],prices:[100],s:11,shipDate:now,created:now})
+ assert(Office.revenueTrend().includes('wl-trend-total">'+rub(200)))
+ d.orders=before
+
  Office.tile('team');assert(page.innerHTML.includes('Agent')&&page.innerHTML.includes('sw-face'))
  Office.tile('repCard',1);assert(page.innerHTML.includes('План продаж'))
  go(homeTab(5))
