@@ -53,6 +53,9 @@ def login(code,setup=False):
     return api
 owner=login('012 345 678',True)
 assert owner('load')['rep']==0
+owner('ms-scan',503,kind='product',offset=0)
+owner('ms-scan',400,kind='../secret',offset=0)
+owner('ms-scan',403,kind='product',offset=0,_previewRole=2)
 # Legacy directory driver without a login forces the preview and real driver's
 # indices to be nonzero, reproducing the production JSON-object bug.
 initial=json.load(open('/tmp/owner.json'))
@@ -87,6 +90,7 @@ assert 'Private' not in owner('load',_previewRole=0,_previewUid=1)['body']
 owner('load',404,_previewRole=2,_previewUid=1)
 owner('load',400,_previewRole=5)
 rep('users',403)
+rep('ms-scan',403,kind='product',offset=0)
 rep('access',403,id=0,version=2,disable=True)
 state=rep('load')
 assert 'Private' not in state['body'] and 'Assigned' in state['body']

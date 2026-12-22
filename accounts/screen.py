@@ -12,7 +12,7 @@ for role,preview in cases:
     fixture=json.dumps(data)
     script="""
     const fixture=FIXTURE
-    window.fetch=async (url)=>({ok:true,status:200,json:async()=>url.endsWith('load')?fixture:url.endsWith('users')?[]:url.endsWith('map')?[]:{on:false,version:fixture.version}})
+    window.fetch=async (url,options)=>({ok:true,status:200,json:async()=>url.endsWith('ms-scan')?{kind:JSON.parse(options.body).kind,total:1,next:1,rows:[{name:'Sample record',path:'Test group',article:'A1',tags:['Test tag'],contactType:'',archived:false,images:2,fields:['name','images'],attributes:['Brand'],prices:['Wholesale']}]}:url.endsWith('load')?fixture:url.endsWith('users')?[]:url.endsWith('map')?[]:{on:false,version:fixture.version}})
     window.alert=m=>{throw Error(m)}
     window.addEventListener('error',e=>document.body.setAttribute('data-error',e.message))
     async function smoke(){
@@ -61,6 +61,10 @@ for role,preview in cases:
        roleMenu()
        if(!document.querySelector('.page-current').textContent.includes('Просмотр от лица роли'))throw Error('Preview screen')
        if(!document.querySelector('.page-current').textContent.includes('Бухгалтер'))throw Error('Role missing')
+       msScanMenu()
+       await msScanAll()
+       if(!document.querySelector('.page-current #ms-report-text')?.value.includes('Sample record'))throw Error('Scan report missing')
+       if(!msReportText().includes('изображений: 2'))throw Error('Image inventory missing')
       }else if(rows.some(r=>r.textContent.includes('Просмотр от лица роли')))throw Error('Staff preview access')
       document.body.setAttribute('data-pass','yes')
     }

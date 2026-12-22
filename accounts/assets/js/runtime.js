@@ -30,8 +30,74 @@ async function leave(out=false){
 let myRole=5,myUid=0,myName='',isOwner=false,previewMode=false,orderFloor=0
 function settingsList(){
  if(previewMode)return row('ArrowLeft','Кабинет владельца','Завершить просмотр','leavePreview()')
- return isOwner?row('Team','Сотрудники и коды','Роли и доступ','accessList()')+row('Store','Добавить магазин','Карточка и ответственный торговый','Office.shop()')+row('UserRound','Просмотр от лица роли','Выбрать рабочий кабинет','roleMenu()'):''
+ return isOwner?row('Team','Сотрудники и коды','Роли и доступ','accessList()')+row('Store','Добавить магазин','Карточка и ответственный торговый','Office.shop()')+row('UserRound','Просмотр от лица роли','Выбрать рабочий кабинет','roleMenu()')+row('Database','МойСклад','Диагностика товаров и контрагентов','msScanMenu()'):''
 }
+
+const msKinds={productfolder:'Группы товаров',product:'Товары',variant:'Модификации',bundle:'Комплекты',service:'Услуги',counterparty:'Контрагенты',store:'Склады'}
+let msReport={},msBusy=false,msProgress=''
+function msScanMenu(){if(isOwner)go(32)}
+sectionRoutes.set(32,()=>{
+ if(!isOwner)return
+ infoSheet('МойСклад','<p>Проверка данных по сохранённому токену. Импорт и изменения отключены.</p><div id="ms-scan-result">'+msScanBody()+'</div>')
+})
+function msScanBody(){
+ const summary=Object.entries(msReport).map(([kind,x])=>{
+  const rows=x.rows
+  return '<details class="box"><summary>'+esc(msKinds[kind])+' · '+rows.length+(x.total!=null?' / '+x.total:'')+'</summary>'+
+    (x.error?'<p>'+esc(x.error)+'</p>':'')+
+    (rows.length?'<p>'+esc(msStats(kind,rows))+'</p>'+rows.slice(0,30).map(r=>'<p>'+esc(msLine(r))+'</p>').join('')+(rows.length>30?'<small>Показаны первые 30. Полный список в отчёте.</small>':''):'')+'</details>'
+ }).join('')
+ return (msBusy?'<p>'+esc(msProgress)+'</p>':button(Object.keys(msReport).length?'Сканировать заново':'Сканировать','msScanAll()'))+summary+
+ (Object.keys(msReport).length&&!msBusy?'<details class="box"><summary>Полный текстовый отчёт</summary><textarea id="ms-report-text" readonly rows="10">'+esc(msReportText())+'</textarea>'+button('Скопировать отчёт','msCopyReport()','btn alt')+'</details>':'')
+}
+function msLine(r){return [r.path,r.name,r.article?'арт. '+r.article:'',r.tags.join(', '),r.contactType,r.archived?'архив':'',r.images!==null?'фото: '+r.images:''].filter(Boolean).join(' · ')}
+function msStats(kind,rows){
+ const fields=new Set(),attrs=new Set(),prices=new Set(),groups=new Map(),tags=new Map()
+ let withImages=0,imageCount=0,unknown=0,archived=0
+ for(const r of rows){
+  r.fields.forEach(v=>fields.add(v));r.attributes.forEach(v=>attrs.add(v));r.prices.forEach(v=>prices.add(v))
+  if(r.path)groups.set(r.path,(groups.get(r.path)||0)+1)
+  r.tags.forEach(v=>tags.set(v,(tags.get(v)||0)+1))
+  if(r.images===null)unknown++;else if(r.images>0){withImages++;imageCount+=r.images}
+  if(r.archived)archived++
+ }
+ const counts=m=>[...m].map(([k,v])=>k+' ('+v+')').join(', ')
+ return ['Поля API: '+[...fields].sort().join(', '),attrs.size?'Доп. поля: '+[...attrs].sort().join(', '):'',prices.size?'Типы цен: '+[...prices].sort().join(', '):'',groups.size?'Группы: '+counts(groups):'',tags.size?'Метки: '+counts(tags):'', ['product','bundle','variant'].includes(kind)?'С фото: '+withImages+'; изображений: '+imageCount+'; неизвестно: '+unknown:'', 'Архивных в ответе: '+archived].filter(Boolean).join('\n')
+}
+function msReportText(){
+ return 'WorkLine — диагностика МойСклад\n'+new Date().toLocaleString('ru')+'\n'+Object.entries(msReport).map(([kind,x])=>msKinds[kind]+': '+x.rows.length+' / '+(x.total??'?')+(x.error?' · '+x.error:'')+'\n'+msStats(kind,x.rows)+'\n'+x.rows.map(msLine).join('\n')).join('\n\n')
+}
+function msScanRefresh(){
+ const el=document.querySelector('.page-current #ms-scan-result')
+ if(el)el.innerHTML=msScanBody()
+}
+async function msScanAll(){
+ if(!isOwner||msBusy)return
+ msBusy=true;msReport={}
+ try{
+  for(const [kind,label] of Object.entries(msKinds)){
+   const x=msReport[kind]={rows:[],total:null,error:''}
+   try{
+    let off=0
+    do{
+     msProgress=label+' · '+off+(x.total==null?'':' / '+x.total)
+     msScanRefresh()
+     const page=await backend('ms-scan',{kind,offset:off})
+     x.rows.push(...page.rows);x.total=page.total
+     if(page.next<=off&&off<page.total)throw Error('Не удалось продолжить.')
+     off=page.next
+    }while(off<x.total)
+   }catch(e){x.error=e.message}
+  }
+ }finally{msBusy=false;msProgress='';msScanRefresh()}
+}
+async function msCopyReport(){
+ const box=document.querySelector('.page-current #ms-report-text')
+ if(!box)return
+ try{await navigator.clipboard.writeText(box.value);notifyWL('Отчёт скопирован')}
+ catch{box.focus();box.select();alert('Выделен текст отчёта. Нажмите «Копировать».')}
+}
+
 function roleMenu(){if(isOwner)go(31)}
 sectionRoutes.set(31,()=>{
  if(!isOwner)return
