@@ -30,7 +30,7 @@ async function leave(out=false){
 let myRole=5,myUid=0,myName='',isOwner=false,previewMode=false,orderFloor=0
 function settingsList(){
  if(previewMode)return row('ArrowLeft','Кабинет владельца','Завершить просмотр','leavePreview()')
- return isOwner?row('Team','Сотрудники и коды','Роли и доступ',"Office.tile('staff')")+row('Store','Добавить магазин','Карточка и ответственный торговый','Office.shop()')+row('UserRound','Просмотр от лица роли','Выбрать рабочий кабинет','roleMenu()')+row('Database','МойСклад','Сканирование и выбор данных','msScanMenu()'):''
+ return isOwner?row('Team','Сотрудники и коды','Роли и доступ',"Office.tile('staff')")+row('Store','Добавить магазин','Карточка и ответственный торговый','Office.shop()')+row('UserRound','Просмотр от лица роли','Выбрать рабочий кабинет','roleMenu()')+row('ScanLine','МойСклад','Сканирование и выбор данных','msScanMenu()'):''
 }
 
 const msSections={
