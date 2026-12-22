@@ -12,7 +12,8 @@ for role,preview in cases:
     fixture=json.dumps(data)
     script="""
     const fixture=FIXTURE
-    window.fetch=async (url,options)=>({ok:true,status:200,json:async()=>url.endsWith('ms-scan')?{kind:JSON.parse(options.body).kind,total:1,next:1,rows:[{name:'Sample record',path:'Test group',article:'A1',tags:['Test tag'],contactType:'',archived:false,images:2,fields:['name','images'],attributes:['Brand'],prices:['Wholesale']}]}:url.endsWith('load')?fixture:url.endsWith('users')?[]:url.endsWith('map')?[]:{on:false,version:fixture.version}})
+    const archived={kind:'demand',id:'21111111-2222-3333-4444-555555555555',name:'HIST-SHIP',moment:'2026-10-02',sum:960000,agent:{name:'Example shop'},applicable:true,lines:[{name:'Tool',quantity:3,price:320000}],links:[]}
+    window.fetch=async (url,options)=>({ok:true,status:200,json:async()=>url.endsWith('ms-doc-list')?{rows:[archived],total:1,next:1}:url.endsWith('ms-doc-detail')?archived:url.endsWith('ms-scan')?{kind:JSON.parse(options.body).kind,total:1,next:1,rows:[{name:'Sample record',path:'Test group',article:'A1',tags:['Test tag'],contactType:'',archived:false,images:2,fields:['name','images'],attributes:['Brand'],prices:['Wholesale']}]}:url.endsWith('load')?fixture:url.endsWith('users')?[]:url.endsWith('map')?[]:{on:false,version:fixture.version}})
     window.alert=m=>{throw Error(m)}
     window.addEventListener('error',e=>document.body.setAttribute('data-error',e.message))
     async function smoke(){
@@ -86,6 +87,16 @@ for role,preview in cases:
       const viewport=profile.closest('.page-content')
       if(exit.getBoundingClientRect().top<rows.at(-1).getBoundingClientRect().bottom||exit.getBoundingClientRect().bottom<viewport.getBoundingClientRect().bottom-45)throw Error('Logout spacing')
       if(!document.body.textContent.includes('Выйти из аккаунта'))throw Error('Profile')
+      if(!fixture.preview&&[5,6].includes(myRole)){
+       const archiveRow=rows.find(r=>r.textContent.includes('История МоегоСклада'))
+       if(!archiveRow)throw Error('Archive link absent')
+       await MSDocs.open()
+       await new Promise(resolve=>setTimeout(resolve,30))
+       if(!document.querySelector('dialog[open]')?.textContent.includes('HIST-SHIP'))throw Error('Archive list missing')
+       await MSDocs.detail(archived.kind,archived.id)
+       if(!document.querySelector('dialog[open]')?.textContent.includes('Tool'))throw Error('Archive detail missing')
+       closePanel()
+      }
       if(fixture.preview){
        if(!document.querySelector('.page-current .role-preview-return')||isOwner||unsafe())throw Error('Preview mode')
        if(!rows.some(r=>r.textContent.includes('Кабинет владельца')))throw Error('No return in profile')

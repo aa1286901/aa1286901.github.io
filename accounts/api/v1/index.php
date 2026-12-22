@@ -5,12 +5,12 @@ define('WL_API',true);
 require dirname(__DIR__,2).'/app/bootstrap.php';
 if(!$post)reject('Используйте POST.',405);
 $action=$_GET['route']??'';
-if(!in_array($action,['ticket','load','status','save','operate','users','access','geo','map','ms-scan','ms-import','ms-stock','ms-photo','ms-photo-list'],true))reject('Неизвестный маршрут.',404);
+if(!in_array($action,['ticket','load','status','save','operate','users','access','geo','map','ms-scan','ms-import','ms-stock','ms-photo','ms-photo-list','ms-doc-import','ms-doc-list','ms-doc-detail'],true))reject('Неизвестный маршрут.',404);
 if($action==='ticket')jsonOut(['ticket'=>apiTicket(time()+900)]);
 requireTicket();
 if(!str_starts_with(strtolower($_SERVER['CONTENT_TYPE']??''),'application/json'))reject('Ожидается JSON.',415);
 
- if($rep!==0&&!in_array($action,['load','save','status','operate','geo','map'],true))reject('Только для владельца.',403);
+ if($rep!==0&&!in_array($action,['load','save','status','operate','geo','map','ms-doc-list','ms-doc-detail'],true))reject('Только для владельца.',403);
  $in=json_decode(file_get_contents('php://input'),true);
  if(!is_array($in))reject('Проверьте JSON.');
  $preview=array_key_exists('_previewRole',$in);
@@ -20,11 +20,12 @@ if(!str_starts_with(strtolower($_SERVER['CONTENT_TYPE']??''),'application/json')
   if(!in_array($action,['load','status','map'],true))reject('Режим просмотра: изменения не сохраняются.',403);
   if($action==='map'&&$in['_previewRole']!==3)reject('Нет доступа.',403);
  }
- if(in_array($action,['ms-scan','ms-import','ms-stock','ms-photo','ms-photo-list'],true)){
+ if(in_array($action,['ms-scan','ms-import','ms-stock','ms-photo','ms-photo-list','ms-doc-import','ms-doc-list','ms-doc-detail'],true)){
   if(!currentDevice())reject('Войдите заново.',401);
   require dirname(__DIR__,2).'/app/moysklad.php';
   require dirname(__DIR__,2).'/app/ms-import.php';
-  match($action){'ms-scan'=>msScan($in),'ms-import'=>msImport($in),'ms-stock'=>msStock($in),'ms-photo'=>msPhoto($in),'ms-photo-list'=>msPhotoList()};
+  require dirname(__DIR__,2).'/app/ms-documents.php';
+  match($action){'ms-scan'=>msScan($in),'ms-import'=>msImport($in),'ms-stock'=>msStock($in),'ms-photo'=>msPhoto($in),'ms-photo-list'=>msPhotoList(),'ms-doc-import'=>msDocImport($in),'ms-doc-list'=>msDocList($in),'ms-doc-detail'=>msDocDetail($in)};
  }
  if($action==='operate'&&!empty($in['photo'])){
   db()->exec("CREATE TABLE IF NOT EXISTS wla_photos(kind VARCHAR(12),idx INT,photo_id CHAR(32) UNIQUE,jpeg MEDIUMBLOB,PRIMARY KEY(kind,idx)) ENGINE=InnoDB");

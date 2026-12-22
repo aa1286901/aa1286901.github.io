@@ -2,6 +2,7 @@ set -eu
 php accounts/payroll-test.php
 php accounts/ms-test.php
 php accounts/counterparties-test.php
+php accounts/ms-doc-test.php
 cat >workline-private.php <<'PHP'
 <?php return ['hash'=>password_hash('ci-test',PASSWORD_DEFAULT),'host'=>'127.0.0.1;port=33079','database'=>'wl_ci','user'=>'wl_ci','password'=>'ephemeral_ci'];
 PHP
@@ -66,6 +67,19 @@ owner('ms-import',503,kind='product',offset=0,ids=['022cae9d-07f5-11f1-0a80-0f1a
 owner('ms-import',400,kind='customerorder',ids=[])
 owner('ms-stock',400,ids=[])
 owner('ms-import',403,kind='product',_previewRole=2)
+archive_version=owner('status')['version']
+assert owner('ms-doc-list')['total']==3
+assert owner('ms-doc-list',kind='customerorder',product=0)['total']==1
+assert owner('ms-doc-list',shop=1)['total']==3
+assert owner('ms-doc-list',q='HIST-PAY')['total']==1
+assert owner('ms-doc-list',**{'from':'2026-10-02'})['total']==2
+ship=owner('ms-doc-detail',kind='demand',id='21111111-2222-3333-4444-555555555555')
+assert len(ship['links'])==2 and all(r['present'] for r in ship['links'])
+assert owner('ms-doc-import',kind='customerorder',id='11111111-2222-3333-4444-555555555555')['skipped']
+assert owner('status')['version']==archive_version
+owner('ms-doc-import',400,kind='../secret',id='11111111-2222-3333-4444-555555555555')
+owner('ms-doc-import',503,kind='customerorder',id='71111111-2222-3333-4444-555555555555')
+owner('ms-doc-list',403,_previewRole=6)
 # Legacy directory driver without a login forces the preview and real driver's
 # indices to be nonzero, reproducing the production JSON-object bug.
 initial=json.load(open('/tmp/owner.json'))
@@ -77,6 +91,8 @@ rep=login('123456789')
 old=rep
 rep=login('123456789')
 old('status',401)
+rep('ms-doc-list',403)
+rep('ms-doc-import',403,kind='customerorder',id='11111111-2222-3333-4444-555555555555')
 old('save',401,version=2,body=open('/tmp/rep.json').read())
 assert owner('status')['version']==2
 assert rep('status')['version']==2
@@ -204,6 +220,11 @@ assert len(lead('map'))==1
 driver('map',403)
 rep('geo',on=False)
 rep('geo',403,lat=42,lon=48)
+assert books('ms-doc-list')['total']==3
+books('ms-doc-import',403,kind='customerorder',id='11111111-2222-3333-4444-555555555555')
+wh('ms-doc-list',403)
+driver('ms-doc-list',403)
+lead('ms-doc-list',403)
 # Real server entry point for payroll: accrual does not move cash, two
 # partial payments close it; other roles cannot alter salary terms or issue cash.
 from datetime import datetime, timedelta, timezone

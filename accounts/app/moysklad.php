@@ -11,6 +11,7 @@ function msScanRow(array $r): array {
  $images=$r['images']['meta']['size']??null;
  return [
   'id'=>msId($r),'name'=>msScanText($r['name']??''),'path'=>msScanText($r['pathName']??''),'article'=>msScanText($r['article']??''),
+  'moment'=>msScanText($r['moment']??''),'sum'=>is_numeric($r['sum']??null)?(float)$r['sum']:null,
   'archived'=>($r['archived']??false)===true,'tags'=>$tags,'attributes'=>array_values(array_unique($attrs)),'prices'=>array_values(array_unique($prices)),
   'images'=>is_int($images)&&$images>=0?$images:null,'fields'=>array_keys($r),'contactType'=>msScanText($r['companyType']??'')
  ];
@@ -39,7 +40,9 @@ function msGet(string $path,array $params=[]): array {
 function msScan(array $in): never {
  $kind=$in['kind']??'';$offset=$in['offset']??0;$paths=msEndpoints();
  if(!is_string($kind)||!isset($paths[$kind])||!is_int($offset)||$offset<0||$offset>1000000)reject('Недопустимый раздел или страница.');
- $data=msGet($paths[$kind],in_array($kind,['pricetype','entitymetadata'],true)?[]:['limit'=>100,'offset'=>$offset]);
+ $params=in_array($kind,['pricetype','entitymetadata'],true)?[]:['limit'=>100,'offset'=>$offset];
+ if(function_exists('msDocKinds')&&isset(msDocKinds()[$kind])){$filters=[];foreach(['from'=>'>=','to'=>'<='] as $key=>$op)if(!empty($in[$key])){$date=msDocDate($in[$key]);if(strlen($date)!==10)reject('Проверьте даты.');$filters[]='moment'.$op.$date.($key==='to'?' 23:59:59':' 00:00:00');}if($filters)$params['filter']=implode(';',$filters);}
+ $data=msGet($paths[$kind],$params);
  if($kind==='entitymetadata'){
   $rows=[];foreach($data as $name=>$item)if(is_array($item)&&$name!=='meta')$rows[]=['name'=>$name]+$item;
   $total=count($rows);

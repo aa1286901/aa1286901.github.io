@@ -4,7 +4,7 @@ document.getElementById=()=>({});fields['[name=csrf]']={content:'test'}
 let state={version:0,rep:0,floor:0}
 const fetch=async(url,{body})=>({ok:true,json:async()=>url.endsWith('load')?state:(state={version:state.version+1,body:JSON.parse(body).body})})
 const setInterval=()=>{},queueMicrotask=()=>{}
-let source=['wl-icons','inventory','finance','crm','logistics','work','api','runtime','office','payroll'].map(x=>fs.readFileSync('build/assets/js/'+x+'.js','utf8')).join('\n;\n')
+let source=['wl-icons','inventory','finance','crm','logistics','work','api','runtime','office','payroll','ms-documents'].map(x=>fs.readFileSync('build/assets/js/'+x+'.js','utf8')).join('\n;\n')
 eval(source+`
 ;(async()=>{
  await startLive()
@@ -29,6 +29,8 @@ eval(source+`
  assert(page.innerHTML.includes('Выручка сегодня'))
  assert(Office.revenueTrend().includes('wl-trend-total'))
  assert(Office.revenueTrend().includes(rub(0)))
+ const archiveHTML=MSDocs.showDoc({kind:'customerorder',id:'11111111-2222-3333-4444-555555555555',name:'TEST',moment:'2026-10-01',sum:960000,lines:[{name:'Tool',quantity:3,price:320000}],links:[]});assert(archiveHTML.includes('Историческая копия')&&archiveHTML.includes('Tool')&&archiveHTML.includes('Заказы покупателей'))
+ assert(MSDocs.showList({total:0,rows:[],next:0}).includes('Документов нет'))
 
  d.reps.push({name:'Agent',active:null,target:0,monthPlan:0,routes:[[],[]]})
  Fin.snapshot().staff.push({name:'Agent',id:101})

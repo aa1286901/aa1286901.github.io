@@ -186,6 +186,7 @@ const Office=(()=>{
   const source=cpCatalog().filter(x=>x.shop===null&&x.supplier)
   panel('Контрагент',hero(buyer?'Store':'Truck',cpName(p),cpRoles(p),c.photo)+detailGroup('Контакты',contactLines)+
    (buyer&&fin?detailGroup('Расчёты покупателя',metric('Задолженность',rub(d.debt[i]||0))+metric('Просрочено',rub(Fin.overdue(i)))+button('Взаиморасчёты','Fin.client('+i+')','btn alt')):'')+
+   (fin&&i!==null?button('История МоегоСклада','MSDocs.open({shop:'+i+'})','btn alt'):'')+
    (buyer&&myRole===5?button('Карточка магазина',open('shopCard',i),'btn alt'):'')+
    (buyer?detailGroup('Продажи и отгрузки',buyerDocs||tiny('Документов пока нет')):'')+
    (p.supplier&&fin?detailGroup('Расчёты поставщика',metric('Долг поставщику',(supplierDebt/100).toLocaleString('ru')+' ¥')+metric('Карго и расходы',rub(shippingDebt/100))):'')+
@@ -233,7 +234,7 @@ const Office=(()=>{
    '<div class="office-quick">'+(c.phone?'<a class="btn alt" href="tel:'+c.phone.replace(/[^0-9+]/g,'')+'">'+icon('PhoneCall')+' Позвонить</a>':'')+(c.whatsapp?'<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/'+c.whatsapp.replace(/\D/g,'')+'">'+icon('MessageCircle')+' WhatsApp</a>':'')+(addr[i]?mapLink(i):'')+'</div>')
  }
  function shopHistory(i){
-  panel(shops[i],d.orders.filter(o=>o.i===i).map(orderRow).join('')+(d.collections||[]).filter(x=>x.i===i).map(x=>card(tiny(stampText(x.at)+' · '+x.who+' · '+rub(x.n/100)+' · '+cashState(x)))).join('')+d.visits.filter(v=>v.i===i).map(v=>card(tiny(stampText(v.at)+' · '+v.text))).join(''))
+  panel(shops[i],(office()?button('История МоегоСклада','MSDocs.open({shop:'+i+'})','btn alt'):'')+d.orders.filter(o=>o.i===i).map(orderRow).join('')+(d.collections||[]).filter(x=>x.i===i).map(x=>card(tiny(stampText(x.at)+' · '+x.who+' · '+rub(x.n/100)+' · '+cashState(x)))).join('')+d.visits.filter(v=>v.i===i).map(v=>card(tiny(stampText(v.at)+' · '+v.text))).join(''))
  }
  function district(){if(confirm('Передать все магазины района «'+val('district')+'» выбранному торговому?'))send('district',{district:val('district'),to:num('to')},'shopsList')}
  function shop(i=-1,cpId=0){
@@ -271,7 +272,7 @@ const Office=(()=>{
    detailGroup('Остатки',detailItem('На складе',Stock.snapshot().site.on[i]||0)+detailItem('В резерве',d.reserved?.[i]||0)+detailItem('Доступно',available))+
    detailGroup('Цены',detailItem('Оптовая',rub(price(i)))+detailItem('Розничная',p.retailPrice==null?'—':rub(p.retailPrice))+detailItem('Закупочная',rub(p.buy||0))+detailItem('Себестоимость',rub(Stock.snapshot().lots[i]?.[0]?.cost??p.fifo??p.buy??0)))+
    detailGroup('Информация',[['Артикул',p.sku],['Категория',p.category],['Бренд',p.brand],['Штрихкод',p.barcode],['Характеристики',p.desc]].map(x=>detailItem(...x)).join(''))+
-   (warehouse()?'<div class="wl-product-actions">'+btn('Редактировать','product('+i+')')+btn('Приёмка','receive('+i+')',true)+'</div>':''))
+   (office()?button('История МоегоСклада','MSDocs.open({product:'+i+'})','btn alt'):'')+(warehouse()?'<div class="wl-product-actions">'+btn('Редактировать','product('+i+')')+btn('Приёмка','receive('+i+')',true)+'</div>':''))
 
  }
  function product(i=-1){

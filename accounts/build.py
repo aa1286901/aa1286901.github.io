@@ -63,7 +63,7 @@ page=page.replace('<body id="workline">','<meta name="api-ticket" content="<?=ap
     ''.join(f'<link rel="stylesheet" href="assets/css/{name}.css?v=__BUILD__">' for name in ['app','layout','office'])+'<body id="workline">')
 page=page.replace('./team-wl-32.png','./favicon.png').replace('./team-wl-180.png','./assets/icons/team-wl-180.png')
 page=page.replace('<script src="runtime.js','<script src="api.js?v=__BUILD__"></script><script src="runtime.js')
-page=page.replace('<script>startLive()', '<script src="office.js?v=__BUILD__"></script><script src="payroll.js?v=__BUILD__"></script><script>startLive()')
+page=page.replace('<script>startLive()', '<script src="office.js?v=__BUILD__"></script><script src="payroll.js?v=__BUILD__"></script><script src="ms-documents.js?v=__BUILD__"></script><script>startLive()')
 (root/'views/team.php').write_text(page.replace('<script src="','<script src="assets/js/'))
 if shutil.which('php'):
     for path in root.rglob('*.php'):
