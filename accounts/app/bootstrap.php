@@ -23,4 +23,5 @@ set_exception_handler(function(Throwable $e){reject('Ошибка сервера
 require __DIR__.'/database.php';
 require __DIR__.'/scope.php';
 require __DIR__.'/operations.php';
+require __DIR__.'/counterparties.php';
 require __DIR__.'/session.php';

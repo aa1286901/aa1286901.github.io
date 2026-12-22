@@ -51,6 +51,7 @@ s=s.replace("function enterAs(role,index){","function enterAs(role,index){return
 s=s.replace("'<div class=\"screen\">'+content+'</div>'","previewBanner()+'<div class=\"screen\">'+content+'</div>'")
 s=s.replace("""<div class="repgrid ""","""<div data-section="'+esc(title)+'" class="repgrid """)
 exec(Path('accounts/ui.py').read_text())
+exec(Path('accounts/counterparties.py').read_text())
 (out/'work.js').write_text(s)
 page=Path('public/team.php').read_text()
 styles=re.findall(r'<style>(.*?)</style>',page,re.S)
@@ -62,7 +63,7 @@ page=page.replace('<body id="workline">','<meta name="api-ticket" content="<?=ap
     ''.join(f'<link rel="stylesheet" href="assets/css/{name}.css?v=__BUILD__">' for name in ['app','layout','office'])+'<body id="workline">')
 page=page.replace('./team-wl-32.png','./favicon.png').replace('./team-wl-180.png','./assets/icons/team-wl-180.png')
 page=page.replace('<script src="runtime.js','<script src="api.js?v=__BUILD__"></script><script src="runtime.js')
-page=page.replace('<script>startLive()', '<script src="office.js?v=__BUILD__"></script><script>startLive()')
+page=page.replace('<script>startLive()', '<script src="office.js?v=__BUILD__"></script><script src="payroll.js?v=__BUILD__"></script><script>startLive()')
 (root/'views/team.php').write_text(page.replace('<script src="','<script src="assets/js/'))
 if shutil.which('php'):
     for path in root.rglob('*.php'):

@@ -1,5 +1,7 @@
 set -eu
+php accounts/payroll-test.php
 php accounts/ms-test.php
+php accounts/counterparties-test.php
 cat >workline-private.php <<'PHP'
 <?php return ['hash'=>password_hash('ci-test',PASSWORD_DEFAULT),'host'=>'127.0.0.1;port=33079','database'=>'wl_ci','user'=>'wl_ci','password'=>'ephemeral_ci'];
 PHP
@@ -170,6 +172,10 @@ assert data(owner)['data']['debt'][1]==700
 act(wh,'back',id=1)
 act(wh,'back',403,id=1)
 assert data(wh)['stock']['site']['on']==[4]
+# The refusal and warehouse restock keep their own actual documents.
+old_order=next(x for x in data(owner)['data']['orders'] if x['id']==1)
+assert {x['kind'] for x in old_order['stockDocuments']}=={'load','back'}
+assert old_order['backAt'] and old_order['returned']==[3]
 act(driver,'cash',i=1,n=30000)
 assert data(owner)['data']['debt'][1]==700
 act(lead,'confirmCash',403,id=1,to=0,yes=True)
@@ -198,6 +204,103 @@ assert len(lead('map'))==1
 driver('map',403)
 rep('geo',on=False)
 rep('geo',403,lat=42,lon=48)
+# Real server entry point for payroll: accrual does not move cash, two
+# partial payments close it; other roles cannot alter salary terms or issue cash.
+from datetime import datetime, timedelta, timezone
+wage_month=datetime.now(timezone(timedelta(hours=3))).strftime('%Y-%m')
+terms=dict(worker=101,salary=10000,salesBp=100,productBonus=False,metric='paidOrders',piece=100)
+act(books,'payrollTerms',403,**terms)
+act(owner,'payrollTerms',**terms)
+accrual=dict(worker=101,month=wage_month,salary=10000,premium=500)
+act(rep,'payrollAccrue',403,**accrual)
+act(books,'payrollAccrue',**accrual)
+slip=next(s for s in data(owner)['fin']['slips'] if s['worker']==101 and s['month']==wage_month)
+assert slip['salary']==10000 and slip['premium']==500 and slip['kpi']==800 and slip['paid']==0
+act(owner,'payrollAccrue',403,**accrual)
+pay=dict(worker=101,month=wage_month,slip=slip['id'],from_=0,n=5000,key='payroll-ci-one')
+pay['from']=pay.pop('from_')
+act(driver,'payrollPay',403,**pay)
+act(books,'payrollPay',**pay)
+act(books,'payrollPay',403,**pay)
+act(owner,'payrollPay',**{**pay,'n':6300,'key':'payroll-ci-two'})
+self_pay=data(rep)['data']['payrollSelf']
+assert self_pay['slips'][0]['paid']==11300 and len(self_pay['payments'])==2
+assert all('from' not in e for e in self_pay['payments'])
+assert not data(driver)['data']['payrollSelf']['slips']
+assert 'payrollTerms' not in data(rep)['data'] and 'payrollTerms' not in data(wh)['data']
+tampered=data(books);tampered['fin']['slips'][0]['paid']=0
+books('save',403,version=books('status')['version'],body=json.dumps(tampered))
+# Full linked three-screwdriver lifecycle, in an isolated CI workspace.
+act(owner,'product',i=-1,title='Screwdriver',sku='CHAIN-3',price=320000,brand='WL',category='Tools')
+chain=data(owner);j=len(chain['products'])-1
+assert chain['stock']['site']['on'][j]==0
+stock=chain['stock'];buy=max([stock['seq'],*(x['id'] for x in stock['docs'])])+1
+stock['seq']=buy
+stock['docs'].append({'id':buy,'supplier':'Chain China supplier','rate':10,'freight':600,'extra':0,'method':3,'date':'22.12.2026','sent':True,'lines':[{'i':j,'n':3,'yuan':200,'c':3,'w':3,'x':10,'y':10,'z':10,'key':buy}]})
+owner('save',version=owner('status')['version'],body=json.dumps(chain))
+# The expected purchase is visible to the warehouse without monetary terms.
+queue=data(wh)['data']['purchaseQueue']
+expected=next(x for x in queue if x['id']==buy)
+assert expected['supplier']=='Chain China supplier' and expected['lines'][0]['left']==3
+assert 'rate' not in expected and 'yuan' not in expected['lines'][0]
+for u in [rep,driver,lead,books]:
+    assert not data(u)['data'].get('purchaseQueue')
+    act(u,'purchaseReceive',403,id=buy,q=[1])
+# Partial receipts are linked to the original purchase; stock is not inflated.
+act(wh,'purchaseReceive',403,id=buy,q=[4])
+act(wh,'purchaseReceive',id=buy,q=[1])
+assert data(wh)['stock']['site']['on'][j]==1
+assert next(x for x in data(wh)['data']['purchaseQueue'] if x['id']==buy)['lines'][0]['left']==2
+act(wh,'purchaseReceive',id=buy,q=[2])
+act(wh,'purchaseReceive',403,id=buy,q=[1])
+chain=data(owner);assert chain['stock']['site']['on'][j]==3
+received=[x for x in chain['data']['receipts'] if x.get('purchase')==buy]
+assert sum(x['n'] for x in received)==3 and all(x['cost']==2200 for x in received)
+assert next(x for x in chain['stock']['docs'] if x['id']==buy)['done']
+assert all('cost' not in x for x in data(wh)['data']['receipts'])
+for r in received:
+    v=next(x for x in chain['stock']['journal'] if x['id']==r['stockDoc'])
+    assert v['buy']==buy and v['receipt']==r['id']
+assert sum(x['n']*x['cost'] for x in chain['stock']['lots'][j])==6600
+q=[0]*len(chain['products']);q[j]=3
+act(rep,'order',i=1,q=q,channel='Телефон')
+o=next(x for x in data(owner)['data']['orders'] if x['q'][j]==3);oid=o['id']
+assert data(wh)['stock']['site']['on'][j]==3 and data(rep)['data']['reserved'][str(j)]==3
+more=q.copy();more[j]=1
+act(rep,'order',403,i=1,q=more,channel='Телефон')
+act(wh,'pick',id=oid)
+act(wh,'pack',id=oid,boxes=1)
+act(wh,'trip',driver=1,ids=[oid],name='Chain')
+act(wh,'load',id=oid)
+act(wh,'load',403,id=oid)
+assert data(wh)['stock']['site']['on'][j]==0 and data(owner)['data']['debt'][1]==0
+assert not data(rep)['data']['reserved'].get(str(j),0)
+act(driver,'deliver',id=oid,q=q)
+act(driver,'deliver',403,id=oid,q=q)
+chain=data(owner);o=next(x for x in chain['data']['orders'] if x['id']==oid)
+assert chain['data']['debt'][1]==9600 and o['costs'][j]==2200
+assert len(o['stockDocuments'])==1 and o['stockDocuments'][0]['kind']=='load'
+load_doc=next(x for x in chain['stock']['journal'] if x['id']==o['stockDocuments'][0]['id'])
+assert load_doc['order']==oid and load_doc['lines'][0]['n']==-3
+assert sum(x['n']*x['cost'] for x in load_doc['lines'][0]['used'])==6600
+assert sum(o['q'][k]*o['prices'][k] for k in range(len(q)))-sum(o['q'][k]*o['costs'][k] for k in range(len(q)))==3000
+bill=next(x for x in chain['fin']['bills'] if x.get('o',{}).get('id')==oid)
+assert bill['n']==bill['left']==960000
+act(driver,'cash',i=1,n=960000)
+c=data(owner)['data']['collections'][0]
+assert c['state']=='wait' and data(owner)['data']['debt'][1]==9600
+act(lead,'confirmCash',403,id=c['id'],to=0,yes=True)
+act(books,'confirmCash',id=c['id'],to=0,yes=True)
+act(books,'confirmCash',403,id=c['id'],to=0,yes=True)
+chain=data(owner);c=next(x for x in chain['data']['collections'] if x['id']==c['id'])
+pay=next(p for p in chain['fin']['pays'] if p['id']==c['payment'])
+assert pay['parts'][str(bill['id'])]==960000 and pay['rest']==0
+entry=next(e for e in chain['fin']['book'] if e['id']==pay['entry'])
+assert entry['payment']==pay['id'] and entry['n']==960000
+assert chain['data']['debt'][1]==0 and next(x for x in chain['data']['orders'] if x['id']==oid)['paid']
+assert 'costs' not in next(x for x in data(rep)['data']['orders'] if x['id']==oid)
+assert 'costs' not in next(x for x in data(driver)['data']['orders'] if x['id']==oid)
+print('Linked purchase -> receipts -> reservation -> shipment -> payment passed')
 for u in [owner,rep,driver,books,lead,wh]:
     a=u('load')
     with open('/tmp/screen-'+str(a['role'])+'.json','w') as f:json.dump(a,f)

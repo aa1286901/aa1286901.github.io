@@ -43,6 +43,7 @@ if(!str_starts_with(strtolower($_SERVER['CONTENT_TYPE']??''),'application/json')
  if(!currentDevice(' FOR UPDATE'))reject('Войдите заново.',401);
  $v=(int)$row['version'];
  $a=json_decode($row['body']??'null');
+ cpEnsureWL($a);
 
  [$role,$index,$who]=profileWL($a->data??null,$rep);
  if($action==='load'){
@@ -68,6 +69,7 @@ if(!str_starts_with(strtolower($_SERVER['CONTENT_TYPE']??''),'application/json')
   if(!is_string($body)||strlen($body)>7000000)reject('Слишком большой объём данных.');
   $b=json_decode($body);
   if(!is_array($b->data->reps??null)||!isset($b->data->reps[0])||!is_array($b->data->orders??null))reject('Ошибка данных.');
+  if(in_array($role,[5,6],true))payrollProtectWL($a,$b);
   if($role===0)$b=mergeRep($a,$b,$rep);
   elseif($role===6){
    checkWL(isset($b->fin->book)&&is_array($b->data->debt)&&count($b->data->debt)===count($a->shops));
@@ -77,6 +79,10 @@ if(!str_starts_with(strtolower($_SERVER['CONTENT_TYPE']??''),'application/json')
    array_unshift($a->data->changes,(object)['at'=>moment(),'by'=>$who,'op'=>'Финансы','details'=>($b->data->audit[0]??'Операция бухгалтера')]);
    $b=$a;
   }else checkWL($role===5);
+  if($a){$b->data->counterparties=$a->data->counterparties;foreach($b->stock->docs??[] as $doc){
+   if(!isset($doc->counterpartyId))continue;$cp=is_int($doc->counterpartyId)?cpFindWL($a,$doc->counterpartyId):null;
+   checkWL($cp&&$cp->supplier,'Выберите зарегистрированного поставщика.');
+  }}else unset($b->data->counterparties);
   unset($b->data->reserved);
   $a=$b;
  }elseif($action==='access'){
@@ -92,6 +98,7 @@ if(!str_starts_with(strtolower($_SERVER['CONTENT_TYPE']??''),'application/json')
    if(!$id)query('UPDATE wla_sessions SET rev=rev+1 WHERE digest=?',[$digest]);
   }
  }else reject('Неизвестная операция.');
+ cpEnsureWL($a);
  checkWL(strlen(json_encode($a,JSON_UNESCAPED_UNICODE))<6900000,'Достигнут предел рабочего пространства.');
  query('UPDATE wla_workspace SET version=version+1,body=? WHERE id=1',[json_encode($a,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)]);
  db()->commit();jsonOut(['version'=>$v+1]);

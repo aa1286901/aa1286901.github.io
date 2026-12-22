@@ -30,7 +30,7 @@ async function leave(out=false){
 let myRole=5,myUid=0,myName='',isOwner=false,previewMode=false,orderFloor=0
 function settingsList(){
  if(previewMode)return row('ArrowLeft','Кабинет владельца','Завершить просмотр','leavePreview()')
- return isOwner?row('Team','Сотрудники и коды','Роли и доступ',"Office.tile('staff')")+row('Store','Добавить магазин','Карточка и ответственный торговый','Office.shop()')+row('UserRound','Просмотр от лица роли','Выбрать рабочий кабинет','roleMenu()')+row('ScanLine','МойСклад','Сканирование и выбор данных','msScanMenu()'):''
+ return isOwner?row('Team','Сотрудники и коды','Роли и доступ',"Office.tile('staff')")+row('Store','Добавить магазин','Карточка и ответственный торговый','Office.shop()')+row('UserRound','Просмотр от лица роли','Выбрать рабочий кабинет','roleMenu()')+row('ScanLine','МойСклад','Сканирование и выбор данных','msScanMenu()'):([0,1,2,3].includes(myRole)?row('Banknote','Моя зарплата','Начисления и выплаты','Payroll.self()'):'')
 }
 
 const msSections={
@@ -206,7 +206,7 @@ function codeForm(i,active=false){
  (i<0?'<label>Имя и фамилия<input id="staffName" maxlength="70" autocomplete="off"></label><label>Роль<select id="staffRole">'+[0,3,1,2,6].map(n=>'<option value="'+n+'">'+roles[n]+'</option>').join('')+'</select></label>':'')+
  '<label>Личный код · 9 цифр<input type="password" id="staffCode" inputmode="numeric" autocomplete="new-password" maxlength="11" placeholder="000 000 000"></label>'+
  '<label>Повторите код<input type="password" id="staffRepeat" inputmode="numeric" autocomplete="new-password" maxlength="11"></label>'+
- button(active?'Сменить код':'Открыть доступ','setAccess('+i+')')+
+ (i>0?secondary('Условия оплаты и начисления','Payroll.openStaff('+i+')'):'')+button(active?'Сменить код':'Открыть доступ','setAccess('+i+')')+
  (i>0&&active?secondary('Закрыть доступ','setAccess('+i+',true)'):'')+secondary('К списку','accessList()'))
 }
 let managing=false

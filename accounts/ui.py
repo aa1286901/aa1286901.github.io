@@ -67,3 +67,31 @@ function catalogue(rates){
  return pills+(lists||'<p class="empty-note">Товары не найдены</p>')
 }''')
 s=s.replace("creditOrder=false;productQuery='';cart=products.map", "creditOrder=false;productQuery='';wlCatalogueCategory=-1;cart=products.map",1)
+
+
+# Live only: permit the first supplier order and link backend stock journal entries
+# to their actual customer order. No changes to the public demo.
+p=out/'inventory.js'
+iv=p.read_text()
+iv=iv.replace("supplier:last.supplier,rate:last.rate,freight:0","supplier:last?.supplier||'',counterpartyId:last?.counterpartyId??null,rate:last?.rate||1,freight:0",1)
+iv=iv.replace("if(n===-1&&Fin.hasPayment(id))","if(n!==-1&&!b.supplier?.trim())return alert('Укажите поставщика в условиях закупки');\n if(n===-1&&Fin.hasPayment(id))",1)
+iv=iv.replace("const b=doc(id);if(!money()||b.cancel||b.sent||!b.lines.length||","const b=doc(id);if(!b.supplier?.trim())return alert('Укажите поставщика в условиях закупки');\n if(!money()||b.cancel||b.sent||!b.lines.length||",1)
+iv=iv.replace("const v=journal.find(x=>x.id===id&&x.title==='Отгрузка')","const v=journal.find(x=>x.id===id&&(x.title==='Отгрузка'||x.order!=null||/^(Загрузка|Возврат) № /.test(x.title)))")
+iv=iv.replace("const o=ref&&byId(+ref[1])","const o=byId(v?.order??(ref?+ref[1]:-1))",1)
+iv=iv.replace("closePanel();openItem(2,o.id)","closePanel();Office.order(o.id)",1)
+iv=iv.replace("if(!manage()||v.title!=='Отгрузка')return ''","if(!manage()||!(v.title==='Отгрузка'||v.order!=null||/^(Загрузка|Возврат) № /.test(v.title)))return ''",1)
+iv=iv.replace("const o=ref&&byId(+ref[1])","const o=byId(v?.order??(ref?+ref[1]:-1))",1)
+iv=iv.replace("(o.outbound!==v.id?","(v.title==='Отгрузка'&&o.outbound!==v.id?",1)
+p.write_text(iv)
+# Live payroll uses server-side operations instead of legacy editable finance slips.
+p=out/'finance.js'
+f=p.read_text()
+a=f.index("function payroll(){")
+b=f.index("const liabilities=",a)
+f=f[:a]+"""function payroll(){return Payroll.list()}
+function salary(id){return Payroll.person(id)}
+"""+f[b:]
+# Finance payment history links back to the corresponding payroll document.
+f=f.replace("+(e.payment?act('Платёж','detail('+e.payment+')'):'')",
+    "+(e.slip&&slips.find(s=>s.id===e.slip)?button('Начисление','Payroll.docView('+slips.find(s=>s.id===e.slip).worker+',&quot;'+slips.find(s=>s.id===e.slip).month+'&quot;)'):'')+(e.payment?act('Платёж','detail('+e.payment+')'):'')")
+p.write_text(f)

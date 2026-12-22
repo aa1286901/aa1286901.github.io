@@ -18,6 +18,7 @@ function msLock(array $in):array {
  $a=json_decode($row['body']??'null');if(!$a)reject('Сначала откройте кабинет владельца.');return [$a,(int)$row['version']];
 }
 function msCommit($a,int $v,array $out):never {
+ cpEnsureWL($a);
  $body=json_encode($a,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);checkWL(strlen($body)<6900000,'Достигнут предел рабочего пространства.');
  query('UPDATE wla_workspace SET version=version+1,body=? WHERE id=1',[$body]);db()->commit();jsonOut($out+['version'=>$v+1]);
 }
