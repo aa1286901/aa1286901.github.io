@@ -42,17 +42,19 @@ const msSections={
  'Отчёты и настройки':{stockall:'Остатки общие',stockbystore:'Остатки по складам',counterpartyreport:'Взаиморасчёты',task:'Задачи',entitymetadata:'Метаданные API'}
 }
 const msKinds=Object.assign({},...Object.values(msSections))
-let msReport={},msBusy=false,msProgress='',msStop=false,msChosen={},msSelectedKinds=new Set(Object.keys(msKinds))
+const msImportKinds=['productfolder','pricetype','employee','counterparty','product','stockall','stockbystore']
+let msReport={},msBusy=false,msProgress='',msStop=false,msChosen={},msSelectedKinds=new Set(Object.keys(msKinds)),msImportResult='',msNeedsReload=false
 function msScanMenu(){if(isOwner)go(32)}
 sectionRoutes.set(32,()=>{
  if(!isOwner)return
- infoSheet('МойСклад','<p>Сканирование только читает данные. Выберите разделы для проверки, затем записи для будущего переноса.</p><div id="ms-scan-result">'+msScanBody()+'</div>')
+ infoSheet('МойСклад','<p>Сканирование не изменяет данные. Отметьте записи и запустите импорт. Повторный импорт не создаёт дубли.</p><div id="ms-scan-result">'+msScanBody()+'</div>')
 })
 function msToggleKind(k,on){if(on)msSelectedKinds.add(k);else msSelectedKinds.delete(k)}
 function msToggleSection(i,on){for(const k of Object.keys(Object.values(msSections)[i]))msToggleKind(k,on);msScanRefresh()}
 function msChoose(k,i,on){const x=msChosen[k]??=new Set();if(on)x.add(i);else x.delete(i);const status=document.getElementById('ms-selected');if(status)status.textContent=Object.values(msChosen).reduce((n,x)=>n+x.size,0)}
 function msChooseAll(k,on){msChosen[k]=new Set(on?msReport[k].rows.map((_,i)=>i):[]);for(const el of document.querySelectorAll('[data-ms-kind="'+k+'"]'))el.checked=on;const status=document.getElementById('ms-selected');if(status)status.textContent=Object.values(msChosen).reduce((n,x)=>n+x.size,0)}
 function msScanBody(){
+ if(msBusy&&msNeedsReload)return '<p>'+esc(msProgress)+'</p>'+button('Остановить после текущего запроса','msStop=true','btn alt')
  const summary=Object.entries(msReport).map(([kind,x])=>{
   const rows=x.rows,complete=!x.error&&x.total!==null&&rows.length===x.total
   return '<details class="box"><summary>'+esc(msKinds[kind])+' · '+rows.length+(x.total!=null?' / '+x.total:'')+(x.error?' · Не завершено':complete?' · Готово':'')+'</summary>'+
@@ -60,8 +62,9 @@ function msScanBody(){
     (rows.length?'<p>'+esc(msStats(kind,rows))+'</p>'+(!msBusy&&complete?'<button class="btn alt" onclick="msChooseAll(\''+kind+'\',true)">Выбрать все</button><button class="btn alt" onclick="msChooseAll(\''+kind+'\',false)">Снять выбор</button>'+rows.map((r,i)=>'<label style="display:flex;gap:12px;padding:8px 0;align-items:center"><input type="checkbox" data-ms-kind="'+kind+'" '+(msChosen[kind]?.has(i)?'checked':'')+' onchange="msChoose(\''+kind+'\','+i+',this.checked)"><span>'+esc(msLine(r)||'Запись '+(i+1))+'</span></label>').join(''):rows.slice(0,30).map(r=>'<p>'+esc(msLine(r))+'</p>').join('')):'')+'</details>'
  }).join('')
  const picker=Object.entries(msSections).map(([name,kinds],i)=>'<details class="box"><summary>'+esc(name)+'</summary><label><input type="checkbox" '+(Object.keys(kinds).every(k=>msSelectedKinds.has(k))?'checked':'')+' onchange="msToggleSection('+i+',this.checked)"> Все разделы</label>'+Object.entries(kinds).map(([k,l])=>'<label style="display:block;padding:6px 0"><input type="checkbox" '+(msSelectedKinds.has(k)?'checked':'')+' onchange="msToggleKind(\''+k+'\',this.checked)"> '+esc(l)+'</label>').join('')+'</details>').join('')
- return (msBusy?'<p>'+esc(msProgress)+'</p>'+button('Остановить','msStop=true','btn alt'):'<details class="box"><summary>Разделы сканирования ('+Object.keys(msKinds).length+')</summary>'+picker+'</details>'+button(Object.keys(msReport).length?'Сканировать заново':'Сканировать','msScanAll()'))+summary+
- (Object.keys(msReport).length&&!msBusy?'<div class="box">Выбрано для переноса: <strong id="ms-selected">'+Object.values(msChosen).reduce((n,x)=>n+x.size,0)+'</strong><p>Выбор не изменяет MariaDB. Магазины будут без торгового; остатки и документы — отдельные этапы.</p>'+button('Скопировать список для переноса','msCopySelection()','btn alt')+'</div><details class="box"><summary>Полный текстовый отчёт</summary><textarea id="ms-report-text" readonly rows="10">'+esc(msReportText())+'</textarea>'+button('Скопировать отчёт','msCopyReport()','btn alt')+'</details>':'')
+ if(msNeedsReload&&!msBusy)return '<div class="box"><p style="white-space:pre-wrap">'+esc(msImportResult)+'</p>'+button('Обновить приложение','location.reload()')+'</div>'
+ return (msBusy?'<p>'+esc(msProgress)+'</p>'+button('Остановить','msStop=true','btn alt'):'<details class="box"><summary>Разделы сканирования ('+Object.keys(msKinds).length+')</summary>'+picker+'</details>'+button(Object.keys(msReport).length?'Сканировать заново':'Сканировать','msScanAll()')+button('Подготовить основной импорт','msPrepareMigration()','btn alt')+button('Загрузить недостающие фото','msImportPhotos()','btn alt'))+summary+
+ (Object.keys(msReport).length&&!msBusy?'<div class="box">Выбрано для переноса: <strong id="ms-selected">'+Object.values(msChosen).reduce((n,x)=>n+x.size,0)+'</strong><p>Магазины — без назначения, сотрудники — торговые без кодов. Для каталога используется оптовая цена. Остатки сверяются; документы не импортируются.</p>'+button('Импортировать выбранное','msImportSelected()')+button('Скопировать список для переноса','msCopySelection()','btn alt')+'</div><details class="box"><summary>Полный текстовый отчёт</summary><textarea id="ms-report-text" readonly rows="10">'+esc(msReportText())+'</textarea>'+button('Скопировать отчёт','msCopyReport()','btn alt')+'</details>':'')
 }
 async function msCopySelection(){
  const lines=Object.entries(msChosen).filter(([,v])=>v.size).map(([k,v])=>msKinds[k]+' ('+v.size+'):\n'+[...v].map(i=>{const r=msReport[k].rows[i];return [r.id,msLine(r)].filter(Boolean).join(' · ')}).join('\n'))
@@ -89,7 +92,7 @@ function msScanRefresh(){
  const el=document.querySelector('.page-current #ms-scan-result')
  if(el)el.innerHTML=msScanBody()
 }
-async function msScanAll(){
+async function msScanAll(prepare=false){
  if(!isOwner||msBusy)return
  msBusy=true;msReport={};msChosen={};msStop=false
  try{
@@ -110,7 +113,46 @@ async function msScanAll(){
     if(msStop&&off<x.total)x.error='Остановлено пользователем'
    }catch(e){x.error=e.message;if(/\(401\)|отсутствует токен/.test(e.message))break; if(/\(429\)/.test(e.message)){msStop=true;break}}
   }
- }finally{msBusy=false;msProgress='';msScanRefresh()}
+ }finally{if(prepare)for(const k of msImportKinds){const x=msReport[k];if(x&&!x.error&&x.rows.length===x.total)msChosen[k]=new Set(x.rows.map((_,i)=>i))}msBusy=false;msProgress='';msScanRefresh()}
+}
+async function msPrepareMigration(){
+ if(!isOwner||msBusy||msNeedsReload)return
+ msSelectedKinds=new Set(msImportKinds);await msScanAll(true)
+}
+function msSelectedIds(k){return [...(msChosen[k]||[])].map(i=>msReport[k].rows[i].id).filter(Boolean)}
+async function msImportSelected(){
+ if(!isOwner||msBusy||msNeedsReload)return
+ const selections=Object.fromEntries(msImportKinds.map(k=>[k,msSelectedIds(k)]));const count=Object.values(selections).reduce((n,x)=>n+x.length,0)
+ if(!count)return alert('Выберите записи основных разделов.')
+ if(Object.keys(msChosen).some(k=>!msImportKinds.includes(k)&&msChosen[k].size))return alert('Документы и другие разделы пока только сканируются. Снимите их выбор.')
+ if(!confirm('Перенести выбранные записи в рабочую базу? Повторный импорт пропустит уже перенесённые. Магазины будут без назначения, сотрудники — без кодов.'))return
+ await persist();if(unsafe())return alert('Дождитесь сохранения изменений.')
+ msBusy=true;msStop=false;isLoading=true;msNeedsReload=true;msImportResult='';const results=[]
+ try{
+  for(const k of msImportKinds.slice(0,5)){
+   const ids=selections[k];if(!ids.length||msStop)continue
+   let off=0,total=0,added=0,skipped=0,matched=0,conflicts=[]
+   do{
+    msProgress='Импорт: '+msKinds[k]+' · '+off;msScanRefresh()
+    const r=await backend('ms-import',{kind:k,ids,offset:off,version});version=r.version;added+=r.added;skipped+=r.skipped;matched+=r.matched;conflicts.push(...r.conflicts);off=r.next;total=r.total
+    results.push(msKinds[k]+': страница записана — '+r.added+' новых, '+r.skipped+' уже есть'+(r.conflicts.length?' · требуется проверка '+r.conflicts.length:''))
+   }while(off<total&&!msStop)
+   results.push(msKinds[k]+': итог '+added+' новых, '+skipped+' уже есть; найдено '+matched+' из '+ids.length+(conflicts.length?'\n'+conflicts.join('\n'):''))
+  }
+  const ids=[...new Set([...selections.stockall,...selections.stockbystore])]
+  if(ids.length&&!msStop){msProgress='Сверка и перенос начальных остатков';msScanRefresh();const r=await backend('ms-stock',{ids,version});version=r.version;results.push('Остатки: '+r.added+' перенесено, '+r.skipped+' уже есть'+(r.conflicts.length?'\nТребуют проверки: '+r.conflicts.join('\n'):''))}
+  if(!msStop&&selections.product.length)await msDownloadPhotos(results,new Set(selections.product))
+ }catch(e){results.push('Остановлено: '+e.message)}finally{msBusy=false;msImportResult=results.join('\n')+(msStop?'\nОстановлено пользователем. Уже записанные данные сохранены.':'')+'\nОбновите приложение, чтобы увидеть рабочие данные. Повторный импорт безопасно пропустит сохранённое.';msScanRefresh()}
+}
+async function msDownloadPhotos(results,selected=null){
+ const queue=(await backend('ms-photo-list')).filter(x=>!selected||selected.has(x.id));let done=0,failed=0
+ for(const x of queue){if(msStop)break;msProgress='Фотографии: '+(done+failed)+' / '+queue.length;msScanRefresh();try{await backend('ms-photo',x);done++}catch(e){failed++;if(failed<=10)results.push('Фото '+x.id+' / '+(x.pos+1)+': '+e.message);if(/429/.test(e.message))break}}
+ results.push('Фотографии: '+done+' сохранено, '+failed+' ошибок, '+(queue.length-done-failed)+' осталось. Повторите загрузку при необходимости.')
+}
+async function msImportPhotos(){
+ if(!isOwner||msBusy||msNeedsReload)return
+ msBusy=true;msStop=false;const results=[]
+ try{await msDownloadPhotos(results)}catch(e){results.push(e.message)}finally{msBusy=false;msProgress='';msScanRefresh();alert(results.join('\n'))}
 }
 async function msCopyReport(){
  const box=document.querySelector('.page-current #ms-report-text')
@@ -202,6 +244,8 @@ async function startLive(){
    d.drivers=Array.from({length:d.driver+1},(_,i)=>i===d.driver&&own?own:{name:'',phone:''})
   }
   shops=a?.shops||[];addr=a?.addr||[];stops=a?.stops||[];products=a?.products||[]
+  for(const [id,name] of Object.entries(d.msCategories||{})){const cat='ms-'+id;if(!catalogueGroups.some(x=>x[1].includes(cat)))catalogueGroups.push([name,[cat]])}
+  for(const p of products)if(p.cat?.startsWith('ms-')&&!catalogueGroups.some(x=>x[1].includes(p.cat)))catalogueGroups.push([p.category||'Другие товары',[p.cat]])
   Stock.init();Fin.init();Road.init()
   if(a){if(a.stock.docs)Stock.restore(a.stock);else Object.assign(Stock.snapshot().site,a.stock.site);if(a.fin)Fin.restore(a.fin)}else CRM.seed()
   previous=a?snapshot():'';isLoading=false;selectTeamUser(d.r)

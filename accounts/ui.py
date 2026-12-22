@@ -11,6 +11,8 @@ s=s.replace("return '<section class=\"repdesk\"><small>Кабинет торго
 s=s.replace(' deskGrid(tiles)+',' Office.repTools()+deskGrid(tiles)+')
 s=s.replace("return '<h1>'+shops[i]+'</h1>'+(d.r===0?shopShortcut", "return '<h1>'+shops[i]+'</h1>'+Office.contact(i)+(d.r===0?shopShortcut")
 s=s.replace("function order(){","function order(){if(d.r===0)return Office.orderBody(current());")
+s=s.replace("+name+'</h2>'","+esc(name)+'</h2>'").replace("+name+'\">'","+esc(name)+'\">'")
+s=s.replace("function skuLabel(p){","function skuLabel(p){if(p.msId)return [p.name,p.sku];")
 s=s.replace("function productPhoto(p){","function productPhoto(p){if(p.image)return '<span class=\"photo\"><img src=\"'+esc(p.image)+'\" alt=\"\"></span>';")
 s=s.replace("+' · '+Stock.free(i)+' шт.</small>'","+' · '+Stock.free(i)+' шт.</small>'")
 s=s.replace("+' · '+Stock.free(i)+' шт.</small><span", "+' · '+Office.balance(i)+'</small><span")

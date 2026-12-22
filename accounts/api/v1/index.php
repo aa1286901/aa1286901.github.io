@@ -5,7 +5,7 @@ define('WL_API',true);
 require dirname(__DIR__,2).'/app/bootstrap.php';
 if(!$post)reject('Используйте POST.',405);
 $action=$_GET['route']??'';
-if(!in_array($action,['ticket','load','status','save','operate','users','access','geo','map','ms-scan'],true))reject('Неизвестный маршрут.',404);
+if(!in_array($action,['ticket','load','status','save','operate','users','access','geo','map','ms-scan','ms-import','ms-stock','ms-photo','ms-photo-list'],true))reject('Неизвестный маршрут.',404);
 if($action==='ticket')jsonOut(['ticket'=>apiTicket(time()+900)]);
 requireTicket();
 if(!str_starts_with(strtolower($_SERVER['CONTENT_TYPE']??''),'application/json'))reject('Ожидается JSON.',415);
@@ -20,10 +20,11 @@ if(!str_starts_with(strtolower($_SERVER['CONTENT_TYPE']??''),'application/json')
   if(!in_array($action,['load','status','map'],true))reject('Режим просмотра: изменения не сохраняются.',403);
   if($action==='map'&&$in['_previewRole']!==3)reject('Нет доступа.',403);
  }
- if($action==='ms-scan'){
+ if(in_array($action,['ms-scan','ms-import','ms-stock','ms-photo','ms-photo-list'],true)){
   if(!currentDevice())reject('Войдите заново.',401);
   require dirname(__DIR__,2).'/app/moysklad.php';
-  msScan($in);
+  require dirname(__DIR__,2).'/app/ms-import.php';
+  match($action){'ms-scan'=>msScan($in),'ms-import'=>msImport($in),'ms-stock'=>msStock($in),'ms-photo'=>msPhoto($in),'ms-photo-list'=>msPhotoList()};
  }
  if($action==='operate'&&!empty($in['photo'])){
   db()->exec("CREATE TABLE IF NOT EXISTS wla_photos(kind VARCHAR(12),idx INT,photo_id CHAR(32) UNIQUE,jpeg MEDIUMBLOB,PRIMARY KEY(kind,idx)) ENGINE=InnoDB");

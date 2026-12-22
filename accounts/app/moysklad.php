@@ -10,7 +10,7 @@ function msScanRow(array $r): array {
  $prices=[];foreach(($r['salePrices']??[]) as $x)if(is_array($x)&&!empty($x['priceType']['name']))$prices[]=msScanText($x['priceType']['name']);
  $images=$r['images']['meta']['size']??null;
  return [
-  'id'=>msScanText($r['id']??''),'name'=>msScanText($r['name']??''),'path'=>msScanText($r['pathName']??''),'article'=>msScanText($r['article']??''),
+  'id'=>msId($r),'name'=>msScanText($r['name']??''),'path'=>msScanText($r['pathName']??''),'article'=>msScanText($r['article']??''),
   'archived'=>($r['archived']??false)===true,'tags'=>$tags,'attributes'=>array_values(array_unique($attrs)),'prices'=>array_values(array_unique($prices)),
   'images'=>is_int($images)&&$images>=0?$images:null,'fields'=>array_keys($r),'contactType'=>msScanText($r['companyType']??'')
  ];

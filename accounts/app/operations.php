@@ -225,7 +225,7 @@ function executeWL($a,$x,$uid,$r,$index,$who){
   $f->staff[]=(object)['name'=>$name,'id'=>$staff];assignPin($id,$name,pinValue($x['code']??''));$details=$name;
  }elseif($op==='shop'){
   checkWL($lead);$c=(object)[];
-  foreach(['name','phone','whatsapp','district','town','address','coords','comment'] as $k)$c->$k=strWL($x[$k]??'',in_array($k,['district','town','address']));
+  foreach(['name','phone','whatsapp','district','town','address','coords','comment'] as $k)$c->$k=strWL($x[$k]??'',false);
   $c->status=2;$c->hours=$c->buyer='';
   if($c->coords!==''){
    $z=explode(',',$c->coords);checkWL(count($z)===2&&is_numeric($z[0])&&is_numeric($z[1])&&abs($z[0])<=90&&abs($z[1])<=180,'Координаты вводятся через запятую.');
@@ -236,7 +236,7 @@ function executeWL($a,$x,$uid,$r,$index,$who){
    $n=numWL($x['opening']??0,0,10000000000);
    if($n){$f->bills[]=(object)['id'=>++$f->seq,'i'=>$i,'at'=>moment(),'n'=>$n,'left'=>$n,'term'=>14];settleWL($a,$i);}
   }
-  assignWL($d,$i,numWL($x['to'],1));$p=$d->crm->$i;
+  if(($x['to']??0)!==0)assignWL($d,$i,numWL($x['to'],1));else checkWL($d->owners[$i]===0,'Назначенного торгового нельзя снять здесь.');$p=$d->crm->$i;
   $c->status=$p->contact->status??2;$c->photo=empty($x['photo'])?($p->contact->photo??''):imageWL($x['photo'],'shop',$i);
   $p->contact=$c;$details=$a->shops[$i]=strWL($x['title'],true);
   $a->addr[$i]=implode(', ',[$c->district,$c->town,$c->address]);$a->stops[$i]=[$a->addr[$i],$c->coords];
@@ -255,7 +255,8 @@ function executeWL($a,$x,$uid,$r,$index,$who){
   $p=$a->products[$i];checkWL($p);
   foreach(['sku','brand','category','barcode','desc'] as $k)$p->$k=strWL($x[$k]??'',$k==='sku');
   foreach($a->products as $j=>$v)checkWL($i===$j||($v->sku??'')!==$p->sku,'Артикул уже занят.');
-  $details=$p->name=$p->sku.' '.strWL($x['title'],true);$p->price=(numWL($x['price'],1)/100).' ₽';
+  $details=$p->name=(isset($p->msId)?strWL($x['title'],true):$p->sku.' '.strWL($x['title'],true));$p->price=(numWL($x['price'],1)/100).' ₽';
+  if(isset($x['retail']))$p->retailPrice=numWL($x['retail'])/100;$p->wholesaleMissing=false;
   if(!empty($x['photo']))$p->image=imageWL($x['photo'],'product',$i);
  }elseif($op==='receive'){
   checkWL($store&&isset($a->products[$i]));$n=numWL($x['n'],1);$cost=numWL($x['cost'],1)/100;$supplier=strWL($x['supplier'],true);
@@ -292,7 +293,7 @@ function executeWL($a,$x,$uid,$r,$index,$who){
   array_unshift($d->visits,(object)['rep'=>$index,'i'=>$i,'t'=>gmdate('H:i',time()+10800),'at'=>moment(),'text'=>$details,'ordered'=>$ordered,'completed'=>!$start,'duration'=>$start?0:moment()-($p->since??$before)]);
  }elseif(in_array($op,['order','cancel','pick','pack','load','deliver','decision','back'])){
   if($id===-1){
-   checkWL($op==='order'&&($lead||$r===0)&&isset($d->owners[$i])&&($r!==0||$d->owners[$i]===$index));
+   checkWL($op==='order'&&($lead||$r===0)&&isset($d->owners[$i])&&$d->owners[$i]>0&&($r!==0||$d->owners[$i]===$index));
    $id=max([0,...array_column($d->orders,'id')])+1;
    $o=(object)['id'=>$id,'i'=>$i,'rep'=>$d->owners[$i],'created'=>moment(),'author'=>$who,'today'=>true,'s'=>0,'events'=>[],'boxes'=>0,'picked'=>[],'mode'=>0,'credit'=>false,'creditDays'=>0,'rates'=>$d->rates];
    $o->channel=$x['channel'];checkWL(in_array($o->channel,['Телефон','WhatsApp','Визит'],true)&&($o->channel!=='Визит'||$r===0&&$d->reps[$index]->active===$i));
@@ -309,6 +310,7 @@ function executeWL($a,$x,$uid,$r,$index,$who){
     foreach($q as $j=>$n){
      numWL($n,0,1000000);checkWL(!$n||$n<=($s->site->on[$j]-($res[$j]??0)),'Недостаточно товара · '.$a->products[$j]->name);
      $o->prices[$j]=(float)str_replace(',','.',preg_replace('/[^0-9.,]/','',$a->products[$j]->price));
+     checkWL(!$n||$o->prices[$j]>0,'Укажите оптовую цену · '.$a->products[$j]->name);
     }
     $o->q=$q;$o->s=in_array($o->s,[0,11])?0:7;$o->boxes=0;
    }

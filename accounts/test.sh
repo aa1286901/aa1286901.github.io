@@ -1,4 +1,5 @@
 set -eu
+php accounts/ms-test.php
 cat >workline-private.php <<'PHP'
 <?php return ['hash'=>password_hash('ci-test',PASSWORD_DEFAULT),'host'=>'127.0.0.1;port=33079','database'=>'wl_ci','user'=>'wl_ci','password'=>'ephemeral_ci'];
 PHP
@@ -59,6 +60,10 @@ owner('ms-scan',503,kind='pricetype',offset=0)
 owner('ms-scan',503,kind='paymentin',offset=0)
 owner('ms-scan',400,kind='../secret',offset=0)
 owner('ms-scan',403,kind='product',offset=0,_previewRole=2)
+owner('ms-import',503,kind='product',offset=0,ids=['022cae9d-07f5-11f1-0a80-0f1a0009ee75'],version=0)
+owner('ms-import',400,kind='customerorder',ids=[])
+owner('ms-stock',400,ids=[])
+owner('ms-import',403,kind='product',_previewRole=2)
 # Legacy directory driver without a login forces the preview and real driver's
 # indices to be nonzero, reproducing the production JSON-object bug.
 initial=json.load(open('/tmp/owner.json'))
@@ -94,6 +99,9 @@ owner('load',404,_previewRole=2,_previewUid=1)
 owner('load',400,_previewRole=5)
 rep('users',403)
 rep('ms-scan',403,kind='product',offset=0)
+rep('ms-import',403,kind='product',ids=[])
+rep('ms-photo-list',403)
+rep('ms-stock',403,ids=[])
 rep('access',403,id=0,version=2,disable=True)
 state=rep('load')
 assert 'Private' not in state['body'] and 'Assigned' in state['body']

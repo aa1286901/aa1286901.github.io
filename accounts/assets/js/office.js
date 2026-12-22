@@ -100,16 +100,16 @@ const Office=(()=>{
  }
  function shopsList(){
   const areas=[...new Set(shops.map((_,i)=>contactData(i).district).filter(Boolean))]
-  panel('Магазины',btn('Добавить магазин','shop()')+(areas.length?card(sel('district','Район',areas.map(a=>[a,a]))+sel('to','Торговый',repOptions())+btn('Назначить весь район','district()',true)):'')+filterBox()+shops.map((v,i)=>findCard(title(v)+tiny(addr[i])+tiny(d.reps[d.owners[i]]?.name+' · Долг '+rub(d.debt[i]))+contact(i)+pair(btn('Изменить','shop('+i+')',true)+btn('Заказ','edit(-1,'+i+')'))+btn('История магазина','shopHistory('+i+')',true))).join(''))
+  panel('Магазины',btn('Добавить магазин','shop()')+(areas.length?card(sel('district','Район',areas.map(a=>[a,a]))+sel('to','Торговый',repOptions())+btn('Назначить весь район','district()',true)):'')+filterBox()+shops.map((v,i)=>findCard(title(v)+tiny(addr[i])+tiny((d.owners[i]>0?d.reps[d.owners[i]]?.name:'Не назначен')+' · Долг '+rub(d.debt[i]))+contact(i)+pair(btn('Изменить','shop('+i+')',true)+(d.owners[i]>0?btn('Заказ','edit(-1,'+i+')'):''))+btn('История магазина','shopHistory('+i+')',true))).join(''))
  }
  function shopHistory(i){
   panel(shops[i],d.orders.filter(o=>o.i===i).map(orderRow).join('')+(d.collections||[]).filter(x=>x.i===i).map(x=>card(tiny(stampText(x.at)+' · '+x.who+' · '+rub(x.n/100)+' · '+cashState(x)))).join('')+d.visits.filter(v=>v.i===i).map(v=>card(tiny(stampText(v.at)+' · '+v.text))).join(''))
  }
  function district(){if(confirm('Передать все магазины района «'+val('district')+'» выбранному торговому?'))send('district',{district:val('district'),to:num('to')},'shopsList')}
  function shop(i=-1){
-  if(!repOptions().length)return alert('Сначала владелец должен добавить торгового.')
+  
   const c=contactData(i)
-  panel(i<0?'Новый магазин':'Карточка магазина',input('title','Название',shops[i]||'')+sel('to','Ответственный торговый',repOptions(),d.owners[i])+
+  panel(i<0?'Новый магазин':'Карточка магазина',input('title','Название',shops[i]||'')+sel('to','Ответственный торговый',(d.owners[i]>0?repOptions():[[0,'Не назначен'],...repOptions()]),d.owners[i]||0)+
    [['district','Район'],['town','Населённый пункт'],['address','Адрес'],['name','Контактное лицо'],['phone','Телефон'],['whatsapp','WhatsApp'],['coords','Широта, долгота'],['comment','Комментарий']].map(([k,t])=>input(k,t,c[k]||'')).join('')+
    input('photo','Фото','','file')+(i<0?input('opening','Начальный долг, ₽',0,'number'):'')+btn('Сохранить','saveShop('+i+')'))
  }
@@ -121,14 +121,14 @@ const Office=(()=>{
  const balance=i=>'Склад '+Stock.snapshot().site.on[i]+' · Резерв '+(d.reserved?.[i]||0)+' · Доступно '+Stock.free(i)
  function goods(){
   const lots=Stock.snapshot().lots
-  panel('Товары',(warehouse()?btn('Добавить товар','product()'):'')+filterBox()+products.map((p,i)=>findCard(preview(p.image)+title(p.name)+tiny([p.category,p.brand,p.desc,p.barcode].filter(Boolean).join(' · '))+tiny(balance(i))+tiny('Продажа '+p.price+' · Закупка '+rub(p.buy||0)+' · Себестоимость '+rub(lots[i]?.[0]?.cost??p.fifo??p.buy??0))+(warehouse()?pair(btn('Изменить','product('+i+')',true)+btn('Принять','receive('+i+')')):'') )).join(''))
+  panel('Товары',(warehouse()?btn('Добавить товар','product()'):'')+filterBox()+products.map((p,i)=>findCard(preview(p.image)+title(p.name)+tiny([p.category,p.brand,p.desc,p.barcode].filter(Boolean).join(' · '))+tiny(balance(i))+tiny('Опт '+p.price+(p.retailPrice!=null?' · Розница '+rub(p.retailPrice):'')+' · Закупка '+rub(p.buy||0)+' · Себестоимость '+rub(lots[i]?.[0]?.cost??p.fifo??p.buy??0))+(warehouse()?pair(btn('Изменить','product('+i+')',true)+btn('Принять','receive('+i+')')):'') )).join(''))
  }
  function product(i=-1){
   const p=products[i]||{}
-  panel('Карточка товара',input('title','Название',p.sku?p.name.slice(p.sku.length+1):p.name||'')+[['sku','Артикул'],['brand','Бренд'],['category','Категория'],['desc','Характеристики'],['barcode','Штрихкод']].map(([k,t])=>input(k,t,p[k]||'')).join('')+input('price','Цена продажи, ₽',i<0?'':price(i),'number')+input('photo','Фотография','','file')+btn('Сохранить','saveProduct('+i+')'))
+  panel('Карточка товара',input('title','Название',p.msId?p.name:p.sku?p.name.slice(p.sku.length+1):p.name||'')+[['sku','Артикул'],['brand','Бренд'],['category','Категория'],['desc','Характеристики'],['barcode','Штрихкод']].map(([k,t])=>input(k,t,p[k]||'')).join('')+input('price','Цена продажи, ₽',i<0?'':price(i),'number')+input('retail','Розничная цена, ₽',p.retailPrice??'','number')+(p.images||[]).map(preview).join('')+input('photo','Фотография','','file')+btn('Сохранить','saveProduct('+i+')'))
  }
  async function saveProduct(i){
-  const data={i,photo:await photo(),price:money('price')};for(const k of ['title','sku','brand','category','desc','barcode'])data[k]=val(k)
+  const data={i,photo:await photo(),price:money('price')};if(val('retail')!=='')data.retail=money('retail');for(const k of ['title','sku','brand','category','desc','barcode'])data[k]=val(k)
   send('product',data,'goods')
  }
  const sku=i=>sel('i','Товар',products.map((p,j)=>[j,p.name]),i)
@@ -172,7 +172,7 @@ const Office=(()=>{
  function decision(id,yes){send('decision',{id,yes},'refusals')}
  function refusals(){panel('Отказы',d.orders.filter(x=>x.request).map(orderRow).join(''),'refusals')}
  function returns(){panel('Возвраты',d.orders.filter(x=>!x.backAt&&x.returned?.some(Boolean)).map(orderRow).join(''),'returns')}
- function newOrder(){panel('Выберите магазин',filterBox()+shops.map((n,i)=>findCard(title(n)+tiny(addr[i])+btn('Оформить','edit(-1,'+i+')'))).join(''))}
+ function newOrder(){panel('Выберите магазин',filterBox()+shops.map((n,i)=>d.owners[i]>0?findCard(title(n)+tiny(addr[i])+btn('Оформить','edit(-1,'+i+')')):'').join(''))}
  const channel=i=>sel('channel','Источник',myRole===0&&agent().active===i?[[1,'Визит'],[2,'Телефон'],[3,'WhatsApp']]:[[2,'Телефон'],[3,'WhatsApp']])
  const orderSource=()=>['','Визит','Телефон','WhatsApp'][num('channel')]
  function edit(id,i){
