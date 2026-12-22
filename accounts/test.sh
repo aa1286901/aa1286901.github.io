@@ -54,6 +54,9 @@ def login(code,setup=False):
 owner=login('012 345 678',True)
 assert owner('load')['rep']==0
 owner('ms-scan',503,kind='product',offset=0)
+owner('ms-scan',503,kind='stockall',offset=0)
+owner('ms-scan',503,kind='pricetype',offset=0)
+owner('ms-scan',503,kind='paymentin',offset=0)
 owner('ms-scan',400,kind='../secret',offset=0)
 owner('ms-scan',403,kind='product',offset=0,_previewRole=2)
 # Legacy directory driver without a login forces the preview and real driver's

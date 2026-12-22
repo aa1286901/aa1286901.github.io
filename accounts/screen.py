@@ -65,6 +65,11 @@ for role,preview in cases:
        await msScanAll()
        if(!document.querySelector('.page-current #ms-report-text')?.value.includes('Sample record'))throw Error('Scan report missing')
        if(!msReportText().includes('изображений: 2'))throw Error('Image inventory missing')
+       if(Object.keys(msReport).length<50||!msReport.stockall||!msReport.paymentin)throw Error('Expanded scan missing')
+       msChooseAll('product',true)
+       if(document.querySelector('#ms-selected').textContent!=='1')throw Error('Selection count')
+       msChoose('product',0,false)
+       if(document.querySelector('#ms-selected').textContent!=='0')throw Error('Selection removal')
       }else if(rows.some(r=>r.textContent.includes('Просмотр от лица роли')))throw Error('Staff preview access')
       document.body.setAttribute('data-pass','yes')
     }
