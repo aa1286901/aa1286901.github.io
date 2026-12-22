@@ -8,13 +8,18 @@ const Office=(()=>{
  const actionIcon=a=>/^(shop|product|tripForm|newOrder|account|income|receive|planAdd)\(/.test(a)?'Plus':/^(save|post|confirm|pack|load|decision|adjust|act)/.test(a)?'Check':/^(edit|target)/.test(a)?'Pencil':/^(print)/.test(a)?'WLPrint':/^(history|shopHistory)/.test(a)?'Clock':/^(cancel|back|deliver)/.test(a)?'RotateCcw':'ChevronRight'
  const open=(key,i)=>"Office.tile('"+key+"',"+i+")"
  const thumb=(k,image='',initial='')=>'<span class="office-thumb">'+(initial?esc(initial):icon(k))+(image?'<img loading="lazy" decoding="async" alt="" src="'+esc(image)+'" onerror="this.hidden=true">':'')+'</span>'
- const record=({key='Package',name,sub='',value='',note='',act='',image='',initial='',primary='',more='',find='',group=''})=>{
-  const body=thumb(key,image,initial)+'<span class="office-main"><b>'+esc(name)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(value!==''?'<span class="office-value"><b>'+esc(value)+'</b>'+(note?'<small>'+esc(note)+'</small>':'')+'</span>':'')+(act?'<span class="office-chevron">'+icon('ChevronRight')+'</span>':'')
+ const record=({key='Package',name,sub='',value='',note='',act='',image='',initial='',primary='',more='',find='',group='',kind='',balance=''})=>{
+  const valueBlock=kind==='product'?(note?'<small class="wl-row-stock">'+esc(note)+'</small>':'')+'<b>'+esc(value)+'</b>':'<b class="'+(balance==='overdue'?'wl-overdue':'')+'">'+esc(value)+'</b>'+(note?'<small>'+esc(note)+'</small>':'')
+  const body=thumb(key,image,initial)+'<span class="office-main"><b>'+esc(name)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(value!==''?'<span class="office-value">'+valueBlock+'</span>':'')+(act?'<span class="office-chevron">'+icon('ChevronRight')+'</span>':'')
   const face=act?button(body,act,'row office-face'):'<div class="office-face">'+body+'</div>'
-  return '<div class="office-record" data-find data-group="'+esc(group)+'" data-search="'+esc(find)+'">'+(act?swRow(face,primary,more,true):face)+'</div>'
+  return '<div class="office-record'+(kind?' wl-record-'+esc(kind):'')+'" data-find data-group="'+esc(group)+'" data-balance="'+esc(balance)+'" data-search="'+esc(find)+'">'+(act?swRow(face,primary,more,true):face)+'</div>'
  }
- const groupList=rows=>'<div class="office-list">'+(rows||'<div class="office-empty">Пока нет записей</div>')+'</div>'
- const toolbar=(count,add='',filters=[])=>'<div class="office-tools">'+filterBox()+(add?button(icon('Plus'),add,'office-add').replace('<button','<button aria-label="Добавить" title="Добавить"'):'')+'</div><div class="office-list-meta"><small data-count>'+count+' записей</small>'+(filters.length?'<select aria-label="Фильтр списка" data-office-filter onchange="Office.filter(this)"><option value="">Все</option>'+filters.map(([k,n])=>'<option value="'+esc(k)+'">'+esc(n)+'</option>').join('')+'</select>':'')+'</div>'
+ const groupList=rows=>'<div class="office-list">'+(rows?rows+'<div class="office-empty" data-no-results hidden>Ничего не найдено</div>':'<div class="office-empty">Пока нет записей</div>')+'</div>'
+ const chips=(values,label,dimension='group')=>'<div class="wl-list-chips" role="group" aria-label="'+esc(label)+'" data-chip-dimension="'+dimension+'">'+[['','Все'],...values].map(([value,label],i)=>'<button type="button" class="wl-list-chip" data-office-chip="'+esc(value)+'" aria-pressed="'+(i===0)+'" onclick="Office.pickFilter(this)">'+esc(label)+'</button>').join('')+'</div>'
+ const toolbar=(count,add='',filters=[],options={})=>'<div class="office-tools">'+filterBox(options.search)+(add?button(icon('Plus'),add,'office-add').replace('<button','<button aria-label="Добавить" title="Добавить"'):'')+'</div>'+
+  (options.chips?.length?chips(options.chips,options.chipLabel||'Категории',options.dimension||'group'):'')+
+  '<div class="office-list-meta"><small data-count>'+count+' записей</small>'+(filters.length?'<select aria-label="Фильтр по торговому" data-office-filter onchange="Office.filter(this)"><option value="">Все торговые</option>'+filters.map(([k,n])=>'<option value="'+esc(k)+'">'+esc(n)+'</option>').join('')+'</select>':'')+'</div>'
+
  const detailItem=(label,value)=>value==null||value===''?'':'<div class="office-detail-line"><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div>'
  const formGroup=(label,items,extra='')=>'<section class="office-form-group '+extra+'"><h3>'+esc(label)+'</h3>'+items+'</section>'
  const detailGroup=(label,items)=>items?'<section class="office-detail"><h3>'+esc(label)+'</h3>'+items+'</section>':''
@@ -119,14 +124,29 @@ const Office=(()=>{
   c.width=img.width*scale;c.height=img.height*scale;c.getContext('2d').drawImage(img,0,0,c.width,c.height)
   return c.toDataURL('image/jpeg',.65)
  }
- const filterBox=()=>'<div class="office-search">'+icon('Search')+'<input type="search" aria-label="Поиск" placeholder="Поиск" oninput="Office.filter(this)"></div>'
- function filter(el){
-  const root=el.closest('.ops')||el.parentElement,q=(root.querySelector('input[type=search]')?.value||'').trim().toLowerCase(),group=root.querySelector('[data-office-filter]')?.value||''
-  let count=0
-  root.querySelectorAll('[data-find]').forEach(x=>{x.hidden=!!(group&&x.dataset.group!==group)||!(x.textContent+' '+(x.dataset.search||'')).toLowerCase().includes(q);if(!x.hidden)count++})
-  const label=root.querySelector('[data-count]');if(label)label.textContent=count+' записей'
-  if(swOpen){snapOrder(swOpen,0)}
+ const filterBox=(placeholder='Поиск')=>'<div class="office-search">'+icon('Search')+'<input type="search" aria-label="'+esc(placeholder)+'" placeholder="'+esc(placeholder)+'" oninput="Office.filter(this)"></div>'
+ function pickFilter(el){
+  const group=el.closest('[data-chip-dimension]')
+  if(!group)return
+  group.querySelectorAll('[data-office-chip]').forEach(x=>x.setAttribute('aria-pressed',String(x===el)))
+  filter(el)
  }
+ function filter(el){
+  const root=el.closest('.ops')||el.parentElement,q=(root.querySelector('input[type=search]')?.value||'').trim().toLowerCase()
+  const group=root.querySelector('[data-chip-dimension=group] [aria-pressed=true]')?.dataset.officeChip||root.querySelector('[data-office-filter]')?.value||''
+  const balance=root.querySelector('[data-chip-dimension=balance] [aria-pressed=true]')?.dataset.officeChip||''
+  let count=0
+  root.querySelectorAll('[data-find]').forEach(x=>{
+   const debt=x.dataset.balance
+   const balanceMatch=!balance||(balance==='owed'?debt==='owed'||debt==='overdue':debt===balance)
+   x.hidden=!!(group&&x.dataset.group!==group)||!balanceMatch||!(x.textContent+' '+(x.dataset.search||'')).toLowerCase().includes(q)
+   if(!x.hidden)count++
+  })
+  const label=root.querySelector('[data-count]');if(label)label.textContent=count+' записей'
+  const empty=root.querySelector('[data-no-results]');if(empty)empty.hidden=count!==0
+  if(swOpen?.isConnected){snapOrder(swOpen,0)}
+ }
+
  const findCard=s=>'<article data-find>'+s+'</article>'
  function contact(i){
   const c=contactData(i),n=pending(i)
@@ -135,17 +155,17 @@ const Office=(()=>{
    (n?title('На проверке · '+rub(n)):'')+'</div>'
  }
  function shopsList(){
-  const areas=[...new Set(shops.map((_,i)=>contactData(i).district).filter(Boolean))]
-  const rows=shops.map((name,i)=>{const c=contactData(i),assigned=d.owners[i]>0,rep=assigned?d.reps[d.owners[i]]?.name:'Не назначен'
-   return record({key:'Store',name,sub:[addr[i],rep].filter(Boolean).join(' · '),value:rub(d.debt[i]||0),note:'долг',image:c.photo,act:open('shopCard',i),find:[c.phone,c.name,c.district,c.town].join(' '),group:String(d.owners[i]||0),primary:lead()&&assigned?swMain('Заказ','Office.edit(-1,'+i+')','ShoppingCart'):'',more:swipe('Изменить','shop('+i+')','Pencil')+swAction('История',open('shopHistory',i),'Clock')})
+  const areas=[...new Set(shops.map((_,i)=>contactData(i).district).filter(Boolean))],canSeeOverdue=[5,6].includes(d.r)
+  const rows=shops.map((name,i)=>{const c=contactData(i),assigned=d.owners[i]>0,rep=assigned?d.reps[d.owners[i]]?.name:'Не назначен',debt=d.debt[i]||0,late=canSeeOverdue&&debt>0?Fin.overdue(i):0
+   return record({key:'Store',name,sub:[addr[i],rep].filter(Boolean).join(' · '),value:rub(debt),note:late>0?'Просрочено '+rub(late):debt>0?'Долг':debt<0?'Аванс':'Без долга',image:c.photo,initial:c.photo?'':name.trim().slice(0,1).toUpperCase(),kind:'shop',balance:late>0?'overdue':debt>0?'owed':'clear',act:open('shopCard',i),find:[c.phone,c.name,c.district,c.town].join(' '),group:String(d.owners[i]||0),primary:lead()&&assigned?swMain('Заказ','Office.edit(-1,'+i+')','ShoppingCart'):'',more:swipe('Изменить','shop('+i+')','Pencil')+swAction('История',open('shopHistory',i),'Clock')})
   })
-  panel('Магазины',toolbar(shops.length,'Office.shop()',[['0','Не назначены'],...repOptions()])+groupList(rows.join(''))+(areas.length?card(title('Назначение района')+sel('district','Район',areas.map(a=>[a,a]))+sel('to','Торговый',repOptions())+btn('Назначить весь район','district()',true)):''),'shopsList')
+  panel('Магазины',toolbar(shops.length,'Office.shop()',[['0','Не назначены'],...repOptions()],{search:'Найти магазин',chips:[['owed','С долгом'],...(canSeeOverdue?[['overdue','Просрочено']]:[]),['clear','Без долга']],chipLabel:'Задолженность',dimension:'balance'})+groupList(rows.join(''))+(areas.length?card(title('Назначение района')+sel('district','Район',areas.map(a=>[a,a]))+sel('to','Торговый',repOptions())+btn('Назначить весь район','district()',true)):''),'shopsList')
  }
  function shopCard(i){
   if(shops[i]==null)return shopsList()
   const c=contactData(i),rep=d.reps[d.owners[i]]?.name
   const lines=[['Контактное лицо',c.name],['Телефон',c.phone],['WhatsApp',c.whatsapp],['Район',c.district],['Населённый пункт',c.town],['Адрес',c.address||addr[i]],['Координаты',c.coords],['Комментарий',c.comment]].map(x=>detailItem(...x)).join('')
-  panel('Карточка магазина',hero('Store',shops[i],addr[i]||'',c.photo)+'<div class="office-metrics">'+metric('Задолженность',rub(d.debt[i]||0))+metric('На проверке',rub(pending(i)))+'</div>'+
+  panel('Карточка магазина','<div class="wl-shop-profile">'+hero('Store',shops[i],addr[i]||'',c.photo)+'<p class="wl-shop-owner">'+icon('UserRound')+esc(d.owners[i]>0?rep||'—':'Не назначен')+'</p></div><div class="office-metrics wl-shop-metrics">'+metric('Задолженность',rub(d.debt[i]||0))+([5,6].includes(d.r)?metric('Просрочено',rub(Fin.overdue(i))):'')+metric('На проверке',rub(pending(i)))+'</div>'+
    '<div class="office-quick">'+(lead()&&d.owners[i]>0?btn('Заказ','edit(-1,'+i+')'):'')+btn('Изменить','shop('+i+')',true)+button(icon('Clock')+'<span>История</span>',open('shopHistory',i),'btn alt')+'</div>'+
    detailGroup('Ответственный',detailItem('Торговый',d.owners[i]>0?rep||'—':'Не назначен'))+detailGroup('Контакты и адрес',lines)+
    '<div class="office-quick">'+(c.phone?'<a class="btn alt" href="tel:'+c.phone.replace(/[^0-9+]/g,'')+'">'+icon('PhoneCall')+' Позвонить</a>':'')+(c.whatsapp?'<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/'+c.whatsapp.replace(/\D/g,'')+'">'+icon('MessageCircle')+' WhatsApp</a>':'')+(addr[i]?mapLink(i):'')+'</div>')
@@ -176,18 +196,21 @@ const Office=(()=>{
  const balance=i=>'Склад '+Stock.snapshot().site.on[i]+' · Резерв '+(d.reserved?.[i]||0)+' · Доступно '+Stock.free(i)
  function goods(){
   const categories=[...new Set(products.map(p=>p.category||'Без категории'))].sort()
-  panel('Товары',toolbar(products.length,warehouse()?'Office.product()':'',categories.map(x=>[x,x]))+groupList(products.map((p,i)=>record({name:p.name,sub:[p.category,p.sku].filter(Boolean).join(' · '),image:p.image||p.images?.[0],value:rub(price(i)),note:'В наличии: '+Stock.free(i),act:open('productCard',i),group:p.category||'Без категории',find:[p.brand,p.barcode,p.desc].join(' '),primary:warehouse()?swMain('Принять','Office.receive('+i+')','PackageCheck'):'',more:warehouse()?swipe('Изменить','product('+i+')','Pencil'):''})).join('')),'goods')
+  panel('Товары',toolbar(products.length,warehouse()?'Office.product()':'',[],{search:'Найти товар',chips:categories.map(x=>[x,x]),chipLabel:'Категории товаров'})+groupList(products.map((p,i)=>record({name:p.name,sub:[p.category,p.sku].filter(Boolean).join(' · '),image:p.image||p.images?.[0],value:rub(price(i)),note:Stock.free(i)+' шт. доступно',kind:'product',act:open('productCard',i),group:p.category||'Без категории',find:[p.brand,p.barcode,p.desc].join(' '),primary:warehouse()?swMain('Принять','Office.receive('+i+')','PackageCheck'):'',more:warehouse()?swipe('Изменить','product('+i+')','Pencil'):''})).join('')),'goods')
  }
  function productCard(i){
   const p=products[i];if(!p)return goods()
   const photos=[...new Set([p.image,...(p.images||[])].filter(Boolean))]
-  panel('Карточка товара',hero('Package',p.name,[p.brand,p.category].filter(Boolean).join(' · '))+
-   (photos.length?'<div class="office-gallery">'+photos.map(src=>'<img alt="Фото товара" decoding="async" src="'+esc(src)+'">').join('')+'</div>':'')+
-   '<div class="office-metrics">'+metric('Оптовая цена',rub(price(i)))+metric('Доступно',Stock.free(i)+' шт.')+'</div>'+
-   (warehouse()?'<div class="office-quick">'+btn('Изменить','product('+i+')',true)+btn('Приёмка','receive('+i+')')+'</div>':'')+
-   detailGroup('Остатки',detailItem('На складе',Stock.snapshot().site.on[i]||0)+detailItem('В резерве',d.reserved?.[i]||0)+detailItem('Доступно',Stock.free(i)))+
+  const available=Stock.free(i)
+  const gallery=photos.length?'<div class="office-gallery wl-product-gallery">'+photos.map(src=>'<img alt="Фото товара" decoding="async" src="'+esc(src)+'" onerror="this.hidden=true">').join('')+'</div>'+(photos.length>1?'<small class="wl-photo-count">Фото · '+photos.length+' · листайте</small>':''):'<div class="wl-product-empty-photo">'+icon('Package')+'<small>Нет фотографии</small></div>'
+  panel('Карточка товара',gallery+
+   '<div class="wl-product-title"><h2>'+esc(p.name)+'</h2><p>'+esc([p.sku?'Арт. '+p.sku:'',p.brand,p.category].filter(Boolean).join(' · '))+'</p></div>'+
+   '<div class="office-metrics wl-product-metrics">'+metric('Доступно',available+' шт.')+metric('Оптовая цена',rub(price(i)))+metric('Розничная цена',p.retailPrice==null?'—':rub(p.retailPrice))+'</div>'+
+   detailGroup('Остатки',detailItem('На складе',Stock.snapshot().site.on[i]||0)+detailItem('В резерве',d.reserved?.[i]||0)+detailItem('Доступно',available))+
    detailGroup('Цены',detailItem('Оптовая',rub(price(i)))+detailItem('Розничная',p.retailPrice==null?'—':rub(p.retailPrice))+detailItem('Закупочная',rub(p.buy||0))+detailItem('Себестоимость',rub(Stock.snapshot().lots[i]?.[0]?.cost??p.fifo??p.buy??0)))+
-   detailGroup('Информация',[['Артикул',p.sku],['Категория',p.category],['Бренд',p.brand],['Штрихкод',p.barcode],['Характеристики',p.desc]].map(x=>detailItem(...x)).join('')))
+   detailGroup('Информация',[['Артикул',p.sku],['Категория',p.category],['Бренд',p.brand],['Штрихкод',p.barcode],['Характеристики',p.desc]].map(x=>detailItem(...x)).join(''))+
+   (warehouse()?'<div class="wl-product-actions">'+btn('Редактировать','product('+i+')')+btn('Приёмка','receive('+i+')',true)+'</div>':''))
+
  }
  function product(i=-1){
   const p=products[i]||{}
@@ -450,5 +473,5 @@ const Office=(()=>{
   }
   setInterval(()=>{const el=document.querySelector('.page-current #office-remote');if(!document.hidden&&el?.querySelector('#geo-map'))map(el)},30000)
  }
- return {record,groupList,toolbar,home,revenueTrend,boot,tile,target,postTarget,todayKey,repTools,send,live,filter,shopsList,shopHistory,shop,district,saveShop,contact,goods,product,saveProduct,receive,postReceipt,receipts,adjustments,adjust,decideAdj,balance,orders,order,orderBody,printOrder,printNow,act,cancel,pack,load,backStock,decision,refusals,returns,newOrder,edit,postOrder,place,sendCart,trips,trip,tripForm,saveTrip,move,deliver,postDelivery,history,journal,cash,collect,wallet,walletBody,confirmCash,account,postAccount,income,postIncome,plan,planMove,planAdd,savePlan,visit,reason,endVisit,team,stats,recalc,map,shift}
+ return {record,groupList,toolbar,home,revenueTrend,pickFilter,boot,tile,target,postTarget,todayKey,repTools,send,live,filter,shopsList,shopHistory,shop,district,saveShop,contact,goods,product,saveProduct,receive,postReceipt,receipts,adjustments,adjust,decideAdj,balance,orders,order,orderBody,printOrder,printNow,act,cancel,pack,load,backStock,decision,refusals,returns,newOrder,edit,postOrder,place,sendCart,trips,trip,tripForm,saveTrip,move,deliver,postDelivery,history,journal,cash,collect,wallet,walletBody,confirmCash,account,postAccount,income,postIncome,plan,planMove,planAdd,savePlan,visit,reason,endVisit,team,stats,recalc,map,shift}
 })()

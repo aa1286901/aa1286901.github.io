@@ -51,3 +51,19 @@ crm=p.read_text().replace("nav('Контакты и адрес','contacts('+i+')
 p.write_text(crm)
 
 s=s.replace('if(swOpen&&!swOpen.parentElement.contains(target))','if(swOpen&&!swOpen.isConnected)swOpen=null\n if(swOpen&&!swOpen.parentElement.contains(target))')
+
+# Presentation-only category navigation for the live trading order composer.
+# Reuses the current category membership and normalized query, productCard and cart operations.
+swap('function catalogue(rates){','function shiftShelf(', '''let wlCatalogueCategory=-1
+function wlChooseCatalogue(n){wlCatalogueCategory=n;render(true)}
+function catalogue(rates){
+ const q=normaliseProduct(productQuery)
+ const grouped=catalogueGroups.map(([name,cats],index)=>({name,index,items:products.map((p,i)=>({p,i})).filter(({p})=>cats.includes(p.cat))}))
+ const available=grouped.filter(x=>x.items.length)
+ const categories=[{name:'Все',index:-1},...available]
+ const active=available.some(x=>x.index===wlCatalogueCategory)?wlCatalogueCategory:-1
+ const pills='<div class="wl-list-chips" role="group" aria-label="Категории товаров">'+categories.map(({name,index})=>'<button type="button" class="wl-list-chip" aria-pressed="'+(index===active)+'" onclick="wlChooseCatalogue('+index+')">'+esc(name)+'</button>').join('')+'</div>'
+ const lists=available.filter(x=>active===-1||x.index===active).map(({name,items})=>({name,items:items.filter(({p})=>!q||normaliseProduct([p.name,p.desc,productBrand(p),name].join(' ')).includes(q))})).filter(x=>x.items.length).map(({name,items})=>'<section class="shelf wl-catalog-section"><div class="flex"><h2 class="grow">'+esc(name)+'</h2><small class="wl-catalog-count">'+items.length+' поз.</small></div><div class="rail wl-catalog-rows" aria-label="'+esc(name)+'">'+items.map(({i})=>productCard(i,rates)).join('')+'</div></section>').join('')
+ return pills+(lists||'<p class="empty-note">Товары не найдены</p>')
+}''')
+s=s.replace("creditOrder=false;productQuery='';cart=products.map", "creditOrder=false;productQuery='';wlCatalogueCategory=-1;cart=products.map",1)

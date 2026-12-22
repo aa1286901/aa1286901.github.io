@@ -37,9 +37,12 @@ eval(source+`
  }
  Stock.extend({name:'Test',price:'100 ₽',local:true,id:10000,cat:'other'},0)
  Office.tile('shopsList');assert(page.innerHTML.includes('office-record')&&page.innerHTML.includes('sw-face')&&page.innerHTML.includes('Private'))
+ assert(page.innerHTML.includes('wl-record-shop')&&page.innerHTML.includes('data-chip-dimension="balance"')&&page.innerHTML.includes('Все торговые'))
  Office.tile('shopCard',0);assert(page.innerHTML.includes('Задолженность')&&page.innerHTML.includes('Не назначен'))
  Office.tile('goods');assert(page.innerHTML.includes('office-thumb')&&page.innerHTML.includes('Test'))
+ assert(page.innerHTML.includes('wl-record-product')&&page.innerHTML.includes('data-chip-dimension="group"')&&page.innerHTML.includes('Категории товаров'))
  Office.tile('productCard',0);assert(page.innerHTML.includes('Оптовая цена')&&page.innerHTML.includes('Себестоимость'))
+ assert(page.innerHTML.includes('wl-product-title')&&page.innerHTML.includes('wl-product-metrics')&&page.innerHTML.includes('Розничная цена'))
  // Verify the refactored forms still use exactly the original operation inputs and handlers.
  Office.product();assert.equal(sheetTitle,'Новый товар')
  for(const field of ['title','sku','brand','category','desc','barcode','price','retail','photo'])assert(sheetContent.includes('id="op-'+field+'"'))
@@ -63,7 +66,8 @@ eval(source+`
  assert.equal(d.r,0)
  selectTeamUser(5);assert.equal(d.r,0)
  assert(!settingsList())
- idx=1;startOrder([1]);createOrder()
+ idx=1;startOrder([1]);assert(page.innerHTML.includes('wl-catalog-rows')&&page.innerHTML.includes('Категории товаров'));assert.equal(cart[0],1)
+ wlChooseCatalogue(catalogueGroups.findIndex(x=>x[1].includes(products[0].cat)));assert.equal(cart[0],1);createOrder()
  assert.equal(sheetTitle,'Подтвердить заказ')
  d.orders.push({id:1,i:0,rep:1,q:[1],s:11})
  fs.writeFileSync('/tmp/rep.json',snapshot())

@@ -47,6 +47,11 @@ for role,preview in cases:
       if(myRole===5){
        if(shops.length){
         Office.tile('shopsList')
+        const debtChip=document.querySelector('.page-current [data-office-chip=owed]')
+        if(!debtChip)throw Error('Missing shop debt filter')
+        debtChip.click()
+        if([...document.querySelectorAll('.page-current .wl-record-shop:not([hidden])')].some(x=>!['owed','overdue'].includes(x.dataset.balance)))throw Error('Shop chip filter')
+        document.querySelector('.page-current [data-office-chip=""]').click()
         const face=document.querySelector('.page-current .office-face')
         if(!face)throw Error('Missing shop row')
         face.click()
@@ -56,10 +61,19 @@ for role,preview in cases:
        }
        if(products.length){
         Office.tile('goods')
+        const categories=[...document.querySelectorAll('.page-current [data-chip-dimension=group] [data-office-chip]')]
+        if(categories.length<2)throw Error('No product category chips')
+        categories[1].click()
+        if([...document.querySelectorAll('.page-current .wl-record-product:not([hidden])')].some(x=>x.dataset.group!==categories[1].dataset.officeChip))throw Error('Product category filter')
+        const input=document.querySelector('.page-current input[type=search]')
+        input.value='__WORKLINE_NOT_FOUND__';input.dispatchEvent(new Event('input',{bubbles:true}))
+        if(document.querySelector('.page-current [data-no-results]')?.hidden)throw Error('Empty search')
+        input.value='';input.dispatchEvent(new Event('input',{bubbles:true}))
+        categories[0].click()
         const face=document.querySelector('.page-current .office-face')
         if(!face||!face.querySelector('.office-thumb'))throw Error('Missing product row')
         face.click()
-        if(!document.querySelector('.page-current .office-metrics'))throw Error('Product did not open')
+        if(!document.querySelector('.page-current .wl-product-metrics')||!document.querySelector('.page-current .wl-product-title'))throw Error('Product did not open')
        }
        go(homeTab(5))
        await accessList();codeForm(-1);closePanel()

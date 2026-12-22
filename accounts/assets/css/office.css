@@ -190,3 +190,109 @@ html[data-role] #workline .represult{border-radius:12px}
 }
 @media(max-width:359px){#workline .office-form-price-grid{grid-template-columns:1fr}#workline .ops .office-value b{font-size:13px}}
 }
+
+/* Catalog and CRM detail screens: actual layout from approved prototype, not only colors. */
+@media screen{
+#workline .wl-list-chips{
+ display:flex;align-items:center;gap:7px;overflow-x:auto;max-width:100%;
+ padding:2px 0 5px;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x
+}
+#workline .wl-list-chips::-webkit-scrollbar{display:none}
+#workline .wl-list-chip{
+ flex:none;white-space:nowrap;min-height:38px;border-radius:20px;padding:7px 12px;
+ background:var(--card);border:1px solid var(--line);color:var(--sub);font-size:13px;font-weight:600;line-height:1.15
+}
+#workline .wl-list-chip[aria-pressed=true]{background:var(--action);border-color:var(--action);color:#fff}
+#workline .office-tools .office-search{min-height:46px}
+#workline .office-tools .office-add{height:46px;width:46px}
+#workline .office-list-meta small{font-size:12px}
+#workline .office-list-meta select{font-size:12px;max-width:65%;min-height:38px;padding:6px 9px}
+#workline .office-list:has(.wl-record-product),#workline .office-list:has(.wl-record-shop){
+ border-radius:12px;background:var(--card);overflow:hidden
+}
+#workline .wl-record-product .office-thumb{width:53px;height:53px;flex-basis:53px;border-radius:9px}
+#workline .wl-record-product .office-thumb:has(img:not([hidden])){background:#e8e9eb}
+#workline .wl-record-product .office-thumb img{background:#f1f2f3;padding:3px}
+#workline .wl-record-product .office-face,#workline .wl-record-product .sw-order button.office-face{min-height:77px;gap:10px;padding:10px}
+#workline .wl-record-product .office-main b{font-size:15px;line-height:1.2;font-weight:700}
+#workline .wl-record-product .office-main small{font-size:12px;margin:2px 0 0}
+#workline .wl-record-product .office-value{max-width:30%;gap:3px;white-space:normal}
+#workline .wl-record-product .office-value b{font-size:15px;line-height:1.2;font-weight:750}
+#workline .wl-row-stock{font-size:11px!important;line-height:1.2;color:var(--sub);margin:0!important}
+#workline .wl-record-shop .office-thumb{width:44px;height:44px;flex-basis:44px;font-size:18px;border:1px solid var(--line);border-radius:11px;color:var(--fg)}
+#workline .wl-record-shop .office-face,#workline .wl-record-shop .sw-order button.office-face{min-height:72px;padding:10px;gap:10px}
+#workline .wl-record-shop .office-main b{font-size:15px;line-height:1.2;font-weight:700}
+#workline .wl-record-shop .office-value b{font-size:15px;font-weight:700}
+#workline .wl-record-shop .office-value small{font-size:11px;line-height:1.3}
+#workline .wl-overdue{color:var(--red)}
+#workline .wl-product-gallery{display:flex;align-items:stretch;min-height:180px;background:#eceef0;border:1px solid var(--line);border-radius:12px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory}
+#workline .wl-product-gallery img{flex:0 0 100%;max-width:100%;height:clamp(196px,31vh,300px);object-fit:contain;background:#f0f1f3;padding:7px;scroll-snap-align:start}
+#workline .wl-product-gallery:not(:has(img:not([hidden])))::after{content:"Фото недоступно";margin:auto;color:#69717a;font-size:13px}
+#workline .wl-photo-count{text-align:center;margin:0;color:var(--sub)}
+#workline .wl-product-empty-photo{height:190px;background:var(--card);border:1px solid var(--line);border-radius:12px;display:grid;align-content:center;justify-items:center;gap:8px;color:var(--sub)}
+#workline .wl-product-empty-photo svg{width:38px;height:38px}
+#workline .wl-product-title h2{margin:2px 0 5px;font-size:clamp(22px,6vw,27px);line-height:1.16;font-weight:750;letter-spacing:-.03em}
+#workline .wl-product-title p{font-size:13px;line-height:1.35;color:var(--sub);margin:0}
+#workline .wl-product-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#workline .wl-product-metrics .office-metric{padding:10px 8px;display:flex;flex-direction:column;justify-content:space-between;gap:5px}
+#workline .wl-product-metrics .office-metric small{font-size:12px;line-height:1.2;overflow-wrap:normal}
+#workline .wl-product-metrics .office-metric b{font-size:clamp(13px,3.8vw,20px);line-height:1.2;word-break:normal;overflow-wrap:anywhere}
+#workline .wl-product-actions{display:grid;gap:7px}
+#workline .wl-product-actions .btn{min-height:46px}
+#workline .wl-shop-profile{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px 11px 11px}
+#workline .wl-shop-profile .office-hero{padding:7px 0;border:0;background:transparent}
+#workline .wl-shop-profile .office-hero h2{font-size:21px}
+#workline .wl-shop-owner{display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0 0;padding-top:9px;border-top:1px solid var(--line)}
+#workline .wl-shop-owner svg{width:17px;height:17px}
+#workline .wl-shop-metrics .office-metric:nth-child(3){grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+#workline .wl-shop-metrics:has(>.office-metric:nth-child(3)) .office-metric:nth-child(2) b{color:var(--red)}
+#workline .wl-shop-metrics .office-metric b{font-size:clamp(15px,4.7vw,21px)}
+#workline .wl-shop-profile~.office-quick .btn{display:flex;flex-direction:column;gap:6px;min-height:58px;font-size:12px}
+#workline .wl-shop-profile~.office-quick .btn svg{width:20px;height:20px}
+#workline .wl-shop-profile~.office-quick .btn.alt{background:var(--card)}
+/* Trading catalog: same compact list structure, existing product editor and cart actions preserved. */
+#workline .wl-catalog-section{margin:12px 0;min-width:0}
+#workline .wl-catalog-section h2{margin:12px 0 8px;font-size:16px;overflow-wrap:anywhere}
+#workline .wl-catalog-section .wl-catalog-count{font-size:12px;color:var(--sub);font-weight:500;margin-left:auto}
+#workline .wl-catalog-rows{
+ display:grid;gap:0;overflow:visible;margin:0;padding:0;scroll-snap-type:none;
+ border-radius:12px;border:1px solid var(--line);background:var(--card)
+}
+#workline .wl-catalog-rows .sku{
+ display:flex;flex-direction:row;align-items:center;gap:7px;width:100%;min-width:0;
+ flex:none;border:0;border-bottom:1px solid var(--line);box-shadow:none;background:var(--card);border-radius:0;padding:8px;
+}
+#workline .wl-catalog-rows .sku:first-child{border-radius:12px 12px 0 0}
+#workline .wl-catalog-rows .sku:last-child{border-bottom:0;border-radius:0 0 12px 12px}
+#workline .wl-catalog-rows .sku:only-child{border-radius:12px}
+#workline .wl-catalog-rows .sku.chosen{background:var(--soft)}
+#workline .wl-catalog-rows .sku-info{
+ min-width:0;display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto auto;
+ flex:1;align-items:center;gap:3px 8px;padding:0;min-height:62px;overflow:visible;text-align:left
+}
+#workline .wl-catalog-rows .sku-info .photo{width:52px;height:52px;grid-row:1/4;grid-column:1;background:var(--surface);border-radius:9px;display:grid;place-items:center}
+#workline .wl-catalog-rows .sku-info .photo img{width:100%;height:100%;aspect-ratio:1;object-fit:contain;background:#f0f1f3;padding:3px}
+#workline .wl-catalog-rows .sku-info strong{grid-column:2;font-size:14px;line-height:1.2;margin:0;letter-spacing:-.01em;overflow-wrap:anywhere;white-space:normal}
+#workline .wl-catalog-rows .sku-info small{grid-column:2;font-size:11px;line-height:1.25;margin:0;overflow-wrap:anywhere}
+#workline .wl-catalog-rows .sku-price{grid-column:2;font-size:15px;line-height:1.2;margin:0;align-items:center;gap:4px;overflow-wrap:anywhere}
+#workline .wl-catalog-rows .sku .counter{width:auto;min-width:96px;max-width:119px;gap:0;flex:none;padding:0;margin:0;border-radius:10px;background:var(--surface);justify-content:space-between}
+#workline .wl-catalog-rows .sku .counter button{width:38px;height:44px;min-width:38px;color:var(--red)}
+#workline .wl-catalog-rows .sku .counter output{width:auto;min-width:19px;text-align:center;font-size:15px}
+#workline .sku-editor .photo{border-radius:12px;background:#f0f1f3}
+#workline .sku-editor .photo img{height:clamp(164px,28vh,285px);object-fit:contain}
+#workline .store-list{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#workline .store-list .sw-order{margin:0;border-radius:0;border:0}
+#workline .store-list .sw-order:not(:last-child){border-bottom:1px solid var(--line)}
+#workline .store-list button.store-card{padding:10px;min-height:70px;gap:10px;border:0;box-shadow:none}
+#workline .store-list .store-card .grow{min-width:0}
+#workline .store-list .store-card .grow b{font-size:15px;line-height:1.2;font-weight:700}
+#workline .store-list .store-card .grow small,#workline .store-list .store-card .right small{font-size:12px;line-height:1.25}
+@media(max-width:359px){
+ #workline .wl-record-product .office-thumb{width:44px;height:44px;flex-basis:44px}
+ #workline .wl-product-metrics .office-metric{padding:8px 5px}
+ #workline .wl-catalog-rows .sku-info{grid-template-columns:42px minmax(0,1fr);gap:3px 6px}
+ #workline .wl-catalog-rows .sku-info .photo{width:42px;height:42px}
+ #workline .wl-catalog-rows .sku .counter{min-width:88px}
+ #workline .wl-catalog-rows .sku .counter button{min-width:34px;width:34px}
+}
+}
