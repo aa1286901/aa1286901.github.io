@@ -108,9 +108,17 @@ function msStock(array $in):never {
 function msDownload(string $url):array {
  global $config;
  if(!preg_match('~^https://api\.moysklad\.ru/api/remap/1\.2/download/[a-f0-9-]{36}(?:\?[^\r\n]*)?$~iD',$url))throw new RuntimeException('Недопустимая ссылка на изображение.');
- $body='';$ch=curl_init($url);curl_setopt_array($ch,[CURLOPT_HTTPHEADER=>['Authorization: Bearer '.trim((string)$config['token'])],CURLOPT_FOLLOWLOCATION=>true,CURLOPT_MAXREDIRS=>3,CURLOPT_UNRESTRICTED_AUTH=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_REDIR_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>24,CURLOPT_WRITEFUNCTION=>function($ch,$chunk)use(&$body){if(strlen($body)+strlen($chunk)>8000000)return 0;$body.=$chunk;return strlen($chunk);}]);
- $ok=curl_exec($ch);$status=curl_getinfo($ch,CURLINFO_RESPONSE_CODE);curl_close($ch);$info=@getimagesizefromstring($body);$mime=$info['mime']??'';
- if(!$ok||$status!==200||!in_array($mime,['image/jpeg','image/png','image/webp','image/gif'],true))throw new RuntimeException('Изображение недоступно или слишком большое.');return [$mime,$body];
+ $body='';$tooLarge=false;$ch=curl_init($url);curl_setopt_array($ch,[CURLOPT_HTTPHEADER=>['Authorization: Bearer '.trim((string)$config['token'])],CURLOPT_ENCODING=>'gzip',CURLOPT_FOLLOWLOCATION=>true,CURLOPT_MAXREDIRS=>3,CURLOPT_UNRESTRICTED_AUTH=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_REDIR_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>24,CURLOPT_WRITEFUNCTION=>function($ch,$chunk)use(&$body,&$tooLarge){if(strlen($body)+strlen($chunk)>8000000){$tooLarge=true;return 0;}$body.=$chunk;return strlen($chunk);}]);
+ $ok=curl_exec($ch);$status=curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$curlError=curl_errno($ch);
+ $rawType=(string)curl_getinfo($ch,CURLINFO_CONTENT_TYPE);curl_close($ch);
+ $type=strtolower(trim(explode(';',$rawType,2)[0]));if(!preg_match('~^[a-z0-9.+-]{1,30}/[a-z0-9.+-]{1,50}$~D',$type))$type='не указан';
+ $details='HTTP '.$status.', тип '.$type.', получено '.strlen($body).' байт';
+ if($tooLarge)throw new RuntimeException('Фото превышает лимит 8 МБ ('.$details.').');
+ if(!$ok)throw new RuntimeException('Сбой скачивания (cURL '.$curlError.', '.$details.').');
+ if($status!==200)throw new RuntimeException('МойСклад или хранилище не отдали файл ('.$details.').');
+ $info=@getimagesizefromstring($body);$mime=$info['mime']??'';
+ if(!in_array($mime,['image/jpeg','image/png','image/webp','image/gif'],true))throw new RuntimeException('Ответ не является поддерживаемым изображением ('.$details.').');
+ return [$mime,$body];
 }
 function msPhotoList():never {
  msTables();$rows=query("SELECT uid,body FROM wla_ms_source WHERE kind='product'")->fetchAll(PDO::FETCH_ASSOC);$done=[];foreach(query('SELECT uid,pos FROM wla_ms_images')->fetchAll(PDO::FETCH_ASSOC) as $p)$done[$p['uid']][(int)$p['pos']]=true;

@@ -63,7 +63,7 @@ function msScanBody(){
  }).join('')
  const picker=Object.entries(msSections).map(([name,kinds],i)=>'<details class="box"><summary>'+esc(name)+'</summary><label><input type="checkbox" '+(Object.keys(kinds).every(k=>msSelectedKinds.has(k))?'checked':'')+' onchange="msToggleSection('+i+',this.checked)"> Все разделы</label>'+Object.entries(kinds).map(([k,l])=>'<label style="display:block;padding:6px 0"><input type="checkbox" '+(msSelectedKinds.has(k)?'checked':'')+' onchange="msToggleKind(\''+k+'\',this.checked)"> '+esc(l)+'</label>').join('')+'</details>').join('')
  if(msNeedsReload&&!msBusy)return '<div class="box"><p style="white-space:pre-wrap">'+esc(msImportResult)+'</p>'+button('Обновить приложение','location.reload()')+'</div>'
- return (msBusy?'<p>'+esc(msProgress)+'</p>'+button('Остановить','msStop=true','btn alt'):'<details class="box"><summary>Разделы сканирования ('+Object.keys(msKinds).length+')</summary>'+picker+'</details>'+button(Object.keys(msReport).length?'Сканировать заново':'Сканировать','msScanAll()')+button('Подготовить основной импорт','msPrepareMigration()','btn alt')+button('Загрузить недостающие фото','msImportPhotos()','btn alt'))+summary+
+ return (msBusy?'<p>'+esc(msProgress)+'</p>'+button('Остановить','msStop=true','btn alt'):'<details class="box"><summary>Разделы сканирования ('+Object.keys(msKinds).length+')</summary>'+picker+'</details>'+button(Object.keys(msReport).length?'Сканировать заново':'Сканировать','msScanAll()')+button('Подготовить основной импорт','msPrepareMigration()','btn alt')+button('Проверить одно фото','msImportPhotos(true)','btn alt')+button('Загрузить недостающие фото','msImportPhotos()','btn alt'))+summary+
  (Object.keys(msReport).length&&!msBusy?'<div class="box">Выбрано для переноса: <strong id="ms-selected">'+Object.values(msChosen).reduce((n,x)=>n+x.size,0)+'</strong><p>Магазины — без назначения, сотрудники — торговые без кодов. Для каталога используется оптовая цена. Остатки сверяются; документы не импортируются.</p>'+button('Импортировать выбранное','msImportSelected()')+button('Скопировать список для переноса','msCopySelection()','btn alt')+'</div><details class="box"><summary>Полный текстовый отчёт</summary><textarea id="ms-report-text" readonly rows="10">'+esc(msReportText())+'</textarea>'+button('Скопировать отчёт','msCopyReport()','btn alt')+'</details>':'')
 }
 async function msCopySelection(){
@@ -144,15 +144,15 @@ async function msImportSelected(){
   if(!msStop&&selections.product.length)await msDownloadPhotos(results,new Set(selections.product))
  }catch(e){results.push('Остановлено: '+e.message)}finally{msBusy=false;msImportResult=results.join('\n')+(msStop?'\nОстановлено пользователем. Уже записанные данные сохранены.':'')+'\nОбновите приложение, чтобы увидеть рабочие данные. Повторный импорт безопасно пропустит сохранённое.';msScanRefresh()}
 }
-async function msDownloadPhotos(results,selected=null){
+async function msDownloadPhotos(results,selected=null,one=false){
  const queue=(await backend('ms-photo-list')).filter(x=>!selected||selected.has(x.id));let done=0,failed=0
- for(const x of queue){if(msStop)break;msProgress='Фотографии: '+(done+failed)+' / '+queue.length;msScanRefresh();try{await backend('ms-photo',x);done++}catch(e){failed++;if(failed<=10)results.push('Фото '+x.id+' / '+(x.pos+1)+': '+e.message);if(/429/.test(e.message))break}}
+ for(const x of (one?queue.slice(0,1):queue)){if(msStop)break;msProgress='Фотографии: '+(done+failed)+' / '+queue.length;msScanRefresh();try{await backend('ms-photo',x);done++}catch(e){failed++;if(failed<=10)results.push('Фото '+x.id+' / '+(x.pos+1)+': '+e.message);if(done===0||/429/.test(e.message))break}}
  results.push('Фотографии: '+done+' сохранено, '+failed+' ошибок, '+(queue.length-done-failed)+' осталось. Повторите загрузку при необходимости.')
 }
-async function msImportPhotos(){
+async function msImportPhotos(one=false){
  if(!isOwner||msBusy||msNeedsReload)return
  msBusy=true;msStop=false;const results=[]
- try{await msDownloadPhotos(results)}catch(e){results.push(e.message)}finally{msBusy=false;msProgress='';msScanRefresh();alert(results.join('\n'))}
+ try{await msDownloadPhotos(results,null,one)}catch(e){results.push(e.message)}finally{msBusy=false;msProgress='';msScanRefresh();alert(results.join('\n'))}
 }
 async function msCopyReport(){
  const box=document.querySelector('.page-current #ms-report-text')
