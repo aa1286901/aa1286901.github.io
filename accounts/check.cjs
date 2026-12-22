@@ -31,6 +31,13 @@ eval(source+`
   Object.assign(CRM.profile(i),{tiers:{},brand:{},contact:{status:2}})
  }
  Stock.extend({name:'Test',price:'100 ₽',local:true,id:10000,cat:'other'},0)
+ Office.tile('shopsList');assert(page.innerHTML.includes('office-record')&&page.innerHTML.includes('sw-face')&&page.innerHTML.includes('Private'))
+ Office.tile('shopCard',0);assert(page.innerHTML.includes('Задолженность')&&page.innerHTML.includes('Не назначен'))
+ Office.tile('goods');assert(page.innerHTML.includes('office-thumb')&&page.innerHTML.includes('Test'))
+ Office.tile('productCard',0);assert(page.innerHTML.includes('Оптовая цена')&&page.innerHTML.includes('Себестоимость'))
+ Office.tile('team');assert(page.innerHTML.includes('Agent')&&page.innerHTML.includes('sw-face'))
+ Office.tile('repCard',1);assert(page.innerHTML.includes('План продаж'))
+ go(homeTab(5))
  fs.writeFileSync('/tmp/owner.json',snapshot())
  state={rep:1,version:2,body:snapshot(),floor:0}
  await startLive()

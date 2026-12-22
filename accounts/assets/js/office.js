@@ -1,15 +1,32 @@
 const Office=(()=>{
+ symbols.PhoneCall ||= '<path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.9 19.9 0 0 1 11.1 18a19.5 19.5 0 0 1-6-6 19.9 19.9 0 0 1-3.9-8.7A2 2 0 0 1 3.2 1h3a2 2 0 0 1 2 1.7l.7 3.2a2 2 0 0 1-.6 2l-1.3 1.3a16 16 0 0 0 7 7l1.3-1.3a2 2 0 0 1 2-.6l3.2.7a2 2 0 0 1 1.5 1.9Z"/>'
+ symbols.KeyRound ||= '<circle cx="8" cy="8" r="5"/><path d="m12 12 9 9m-4-4 3-3m-6 0 3-3"/>'
  const val=k=>document.getElementById('op-'+k)?.value.trim()||'',num=k=>Number(val(k).replace(',','.')),money=k=>Math.round(num(k)*100)
  const input=(k,t,v='',type='text')=>'<label>'+esc(t)+'<input id="op-'+k+'" type="'+type+'" '+(type==='number'?'inputmode="decimal" step="any" ':'')+'value="'+esc(v)+'"></label>'
  const sel=(k,t,x,v='',change='')=>'<label>'+t+'<select id="op-'+k+'" onchange="'+change+'">'+x.map(([id,n])=>'<option value="'+esc(id)+'" '+(String(id)===String(v)?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>'
- const btn=(t,a,alt=false)=>button(t,'Office.'+a,alt?'btn alt':'btn'),tiny=t=>'<small>'+esc(t)+'</small>',card=s=>'<article>'+s+'</article>',pair=s=>'<div class="pair">'+s+'</div>',title=s=>'<b>'+esc(s)+'</b>',empty='<p>Пока нет записей</p>'
+ const btn=(t,a,alt=false)=>button(icon(actionIcon(a))+'<span>'+esc(t)+'</span>','Office.'+a,alt?'btn alt':'btn'),tiny=t=>'<small>'+esc(t)+'</small>',card=s=>'<article>'+s+'</article>',pair=s=>'<div class="pair">'+s+'</div>',title=s=>'<b>'+esc(s)+'</b>',empty='<p>Пока нет записей</p>'
+ const actionIcon=a=>/^(shop|product|tripForm|newOrder|account|income|receive|planAdd)\(/.test(a)?'Plus':/^(save|post|confirm|pack|load|decision|adjust|act)/.test(a)?'Check':/^(edit|target)/.test(a)?'Pencil':/^(print)/.test(a)?'WLPrint':/^(history|shopHistory)/.test(a)?'Clock':/^(cancel|back|deliver)/.test(a)?'RotateCcw':'ChevronRight'
+ const open=(key,i)=>"Office.tile('"+key+"',"+i+")"
+ const thumb=(k,image='',initial='')=>'<span class="office-thumb">'+(initial?esc(initial):icon(k))+(image?'<img loading="lazy" decoding="async" alt="" src="'+esc(image)+'" onerror="this.hidden=true">':'')+'</span>'
+ const record=({key='Package',name,sub='',value='',note='',act='',image='',initial='',primary='',more='',find='',group=''})=>{
+  const body=thumb(key,image,initial)+'<span class="office-main"><b>'+esc(name)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(value!==''?'<span class="office-value"><b>'+esc(value)+'</b>'+(note?'<small>'+esc(note)+'</small>':'')+'</span>':'')+(act?'<span class="office-chevron">'+icon('ChevronRight')+'</span>':'')
+  const face=act?button(body,act,'row office-face'):'<div class="office-face">'+body+'</div>'
+  return '<div class="office-record" data-find data-group="'+esc(group)+'" data-search="'+esc(find)+'">'+(act?swRow(face,primary,more,true):face)+'</div>'
+ }
+ const groupList=rows=>'<div class="office-list">'+(rows||'<div class="office-empty">Пока нет записей</div>')+'</div>'
+ const toolbar=(count,add='',filters=[])=>'<div class="office-tools">'+filterBox()+(add?button(icon('Plus'),add,'office-add').replace('<button','<button aria-label="Добавить" title="Добавить"'):'')+'</div><div class="office-list-meta"><small data-count>'+count+' записей</small>'+(filters.length?'<select aria-label="Фильтр списка" data-office-filter onchange="Office.filter(this)"><option value="">Все</option>'+filters.map(([k,n])=>'<option value="'+esc(k)+'">'+esc(n)+'</option>').join('')+'</select>':'')+'</div>'
+ const detailItem=(label,value)=>value==null||value===''?'':'<div class="office-detail-line"><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div>'
+ const detailGroup=(label,items)=>items?'<section class="office-detail"><h3>'+esc(label)+'</h3>'+items+'</section>':''
+ const metric=(label,value)=>'<div class="office-metric"><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div>'
+ const hero=(key,name,sub,image='')=>'<div class="office-hero">'+thumb(key,image)+'<div><h2>'+esc(name)+'</h2>'+tiny(sub)+'</div></div>'
+ const swipe=(label,a,k)=>swAction(label,'Office.'+a,k)
  const stampText=t=>new Date(t).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Moscow'})
  const byId=id=>d.orders.find(x=>x.id===id),run=id=>d.trips.find(t=>t.id===id)
  const repOptions=()=>d.reps.map((p,i)=>[i,p.name]).slice(1),accounts=()=>Fin.snapshot().accounts.map(a=>[a.id,a.title])
  const contactData=i=>d.crm?.[i]?.contact||{},pending=i=>sum((d.collections||[]).filter(p=>p.state==='wait'&&p.i===i).map(p=>p.n))/100
  const lead=()=>[3,5].includes(myRole),warehouse=()=>[1,5].includes(myRole),dispatch=()=>[1,3,5].includes(myRole),office=()=>[5,6].includes(myRole)
  let busy=false,livePage='',active=false,watch=null,lastFix=0
- const routes={orders,trips,archive:()=>trips(true),wallet,shopsList,goods,receive,adjustments,stats,team,returns,receipts,newOrder,refusals,history,journal,account,income,plan,
+ const routes={shopCard,productCard,repCard,shopHistory,order,trip,orders,trips,archive:()=>trips(true),wallet,shopsList,goods,receive,adjustments,stats,team,returns,receipts,newOrder,refusals,history,journal,account,income,plan,
   shift:()=>panel('Рабочий день',card(title(active?'Смена открыта':'Смена не начата')+tiny('Во время смены ваши координаты доступны владельцу и РОПу. После завершения передача останавливается.'))+btn(active?'Завершить день':'Начать день','shift()')),
   map:()=>remote('Карта сотрудников',map),
   staff:()=>remote('Сотрудники',accessList)
@@ -18,10 +35,10 @@ const Office=(()=>{
   infoSheet(label,'<div class="ops" id="office-remote">Загрузка…</div>')
   queueMicrotask(()=>{const target=document.querySelector('.page-current #office-remote');if(target)load(target)})
  }
- sectionRoutes.set(30,key=>routes[key]())
- function tile(key){
+ sectionRoutes.set(30,(key,...args)=>routes[key](...args))
+ function tile(key,...args){
   if(!Object.hasOwn(routes,key))return
-  sectionArgs=[key];go(30)
+  sectionArgs=[key,...args];go(30)
  }
  function link(action){
   if(typeof action==='number')return action
@@ -34,7 +51,7 @@ const Office=(()=>{
   sectionOutput=''
   try{
    fn()
-   document.querySelector('.page-current .screen').innerHTML=sectionOutput
+   document.querySelector('.page-current .screen').innerHTML=sectionOutput;bindSwipeScroll(sectionOutput.includes('sw-order'))
   }finally{sectionOutput=null}
  }
  function panel(t,s,live=''){
@@ -43,7 +60,7 @@ const Office=(()=>{
   const box=document.querySelector('#workline-panel');if(box)box.scrollTop=0
  }
  function live(){
-  if(tab===30&&!$('#workline-panel').open)livePage=['orders','trips','refusals','returns','team','goods','receipts','history','journal','shopsList'].includes(sectionArgs[0])?sectionArgs[0]:''
+  if(tab===30&&!$('#workline-panel').open)livePage=['order','trip','shopCard','productCard','repCard','shopHistory'].includes(sectionArgs[0])?sectionArgs.join(':'):['orders','trips','refusals','returns','team','goods','receipts','history','journal','shopsList'].includes(sectionArgs[0])?sectionArgs[0]:''
   if(!livePage)return false;sessionStorage.setItem('wl.view.'+myUid,livePage);return true}
  async function send(op,args={},next=''){
   if(previewMode)return alert('Режим просмотра: изменения не сохраняются.')
@@ -89,8 +106,14 @@ const Office=(()=>{
   c.width=img.width*scale;c.height=img.height*scale;c.getContext('2d').drawImage(img,0,0,c.width,c.height)
   return c.toDataURL('image/jpeg',.65)
  }
- const filterBox=()=>'<input type="search" placeholder="Поиск" oninput="Office.filter(this)">'
- function filter(el){el.parentElement.querySelectorAll('[data-find]').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(el.value.toLowerCase()))}
+ const filterBox=()=>'<div class="office-search">'+icon('Search')+'<input type="search" aria-label="Поиск" placeholder="Поиск" oninput="Office.filter(this)"></div>'
+ function filter(el){
+  const root=el.closest('.ops')||el.parentElement,q=(root.querySelector('input[type=search]')?.value||'').trim().toLowerCase(),group=root.querySelector('[data-office-filter]')?.value||''
+  let count=0
+  root.querySelectorAll('[data-find]').forEach(x=>{x.hidden=!!(group&&x.dataset.group!==group)||!(x.textContent+' '+(x.dataset.search||'')).toLowerCase().includes(q);if(!x.hidden)count++})
+  const label=root.querySelector('[data-count]');if(label)label.textContent=count+' записей'
+  if(swOpen){snapOrder(swOpen,0)}
+ }
  const findCard=s=>'<article data-find>'+s+'</article>'
  function contact(i){
   const c=contactData(i),n=pending(i)
@@ -100,7 +123,19 @@ const Office=(()=>{
  }
  function shopsList(){
   const areas=[...new Set(shops.map((_,i)=>contactData(i).district).filter(Boolean))]
-  panel('Магазины',btn('Добавить магазин','shop()')+(areas.length?card(sel('district','Район',areas.map(a=>[a,a]))+sel('to','Торговый',repOptions())+btn('Назначить весь район','district()',true)):'')+filterBox()+shops.map((v,i)=>findCard(title(v)+tiny(addr[i])+tiny((d.owners[i]>0?d.reps[d.owners[i]]?.name:'Не назначен')+' · Долг '+rub(d.debt[i]))+contact(i)+pair(btn('Изменить','shop('+i+')',true)+(d.owners[i]>0?btn('Заказ','edit(-1,'+i+')'):''))+btn('История магазина','shopHistory('+i+')',true))).join(''))
+  const rows=shops.map((name,i)=>{const c=contactData(i),assigned=d.owners[i]>0,rep=assigned?d.reps[d.owners[i]]?.name:'Не назначен'
+   return record({key:'Store',name,sub:[addr[i],rep].filter(Boolean).join(' · '),value:rub(d.debt[i]||0),note:'долг',image:c.photo,act:open('shopCard',i),find:[c.phone,c.name,c.district,c.town].join(' '),group:String(d.owners[i]||0),primary:lead()&&assigned?swMain('Заказ','Office.edit(-1,'+i+')','ShoppingCart'):'',more:swipe('Изменить','shop('+i+')','Pencil')+swAction('История',open('shopHistory',i),'Clock')})
+  })
+  panel('Магазины',toolbar(shops.length,'Office.shop()',[['0','Не назначены'],...repOptions()])+groupList(rows.join(''))+(areas.length?card(title('Назначение района')+sel('district','Район',areas.map(a=>[a,a]))+sel('to','Торговый',repOptions())+btn('Назначить весь район','district()',true)):''),'shopsList')
+ }
+ function shopCard(i){
+  if(shops[i]==null)return shopsList()
+  const c=contactData(i),rep=d.reps[d.owners[i]]?.name
+  const lines=[['Контактное лицо',c.name],['Телефон',c.phone],['WhatsApp',c.whatsapp],['Район',c.district],['Населённый пункт',c.town],['Адрес',c.address||addr[i]],['Координаты',c.coords],['Комментарий',c.comment]].map(x=>detailItem(...x)).join('')
+  panel('Карточка магазина',hero('Store',shops[i],addr[i]||'',c.photo)+'<div class="office-metrics">'+metric('Задолженность',rub(d.debt[i]||0))+metric('На проверке',rub(pending(i)))+'</div>'+
+   '<div class="office-quick">'+(lead()&&d.owners[i]>0?btn('Заказ','edit(-1,'+i+')'):'')+btn('Изменить','shop('+i+')',true)+button(icon('Clock')+'<span>История</span>',open('shopHistory',i),'btn alt')+'</div>'+
+   detailGroup('Ответственный',detailItem('Торговый',d.owners[i]>0?rep||'—':'Не назначен'))+detailGroup('Контакты и адрес',lines)+
+   '<div class="office-quick">'+(c.phone?'<a class="btn alt" href="tel:'+c.phone.replace(/[^0-9+]/g,'')+'">'+icon('PhoneCall')+' Позвонить</a>':'')+(c.whatsapp?'<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/'+c.whatsapp.replace(/\D/g,'')+'">'+icon('MessageCircle')+' WhatsApp</a>':'')+(addr[i]?mapLink(i):'')+'</div>')
  }
  function shopHistory(i){
   panel(shops[i],d.orders.filter(o=>o.i===i).map(orderRow).join('')+(d.collections||[]).filter(x=>x.i===i).map(x=>card(tiny(stampText(x.at)+' · '+x.who+' · '+rub(x.n/100)+' · '+cashState(x)))).join('')+d.visits.filter(v=>v.i===i).map(v=>card(tiny(stampText(v.at)+' · '+v.text))).join(''))
@@ -120,8 +155,19 @@ const Office=(()=>{
  }
  const balance=i=>'Склад '+Stock.snapshot().site.on[i]+' · Резерв '+(d.reserved?.[i]||0)+' · Доступно '+Stock.free(i)
  function goods(){
-  const lots=Stock.snapshot().lots
-  panel('Товары',(warehouse()?btn('Добавить товар','product()'):'')+filterBox()+products.map((p,i)=>findCard(preview(p.image)+title(p.name)+tiny([p.category,p.brand,p.desc,p.barcode].filter(Boolean).join(' · '))+tiny(balance(i))+tiny('Опт '+p.price+(p.retailPrice!=null?' · Розница '+rub(p.retailPrice):'')+' · Закупка '+rub(p.buy||0)+' · Себестоимость '+rub(lots[i]?.[0]?.cost??p.fifo??p.buy??0))+(warehouse()?pair(btn('Изменить','product('+i+')',true)+btn('Принять','receive('+i+')')):'') )).join(''))
+  const categories=[...new Set(products.map(p=>p.category||'Без категории'))].sort()
+  panel('Товары',toolbar(products.length,warehouse()?'Office.product()':'',categories.map(x=>[x,x]))+groupList(products.map((p,i)=>record({name:p.name,sub:[p.category,p.sku].filter(Boolean).join(' · '),image:p.image||p.images?.[0],value:rub(price(i)),note:'В наличии: '+Stock.free(i),act:open('productCard',i),group:p.category||'Без категории',find:[p.brand,p.barcode,p.desc].join(' '),primary:warehouse()?swMain('Принять','Office.receive('+i+')','PackageCheck'):'',more:warehouse()?swipe('Изменить','product('+i+')','Pencil'):''})).join('')),'goods')
+ }
+ function productCard(i){
+  const p=products[i];if(!p)return goods()
+  const photos=[...new Set([p.image,...(p.images||[])].filter(Boolean))]
+  panel('Карточка товара',hero('Package',p.name,[p.brand,p.category].filter(Boolean).join(' · '))+
+   (photos.length?'<div class="office-gallery">'+photos.map(src=>'<img alt="Фото товара" decoding="async" src="'+esc(src)+'">').join('')+'</div>':'')+
+   '<div class="office-metrics">'+metric('Оптовая цена',rub(price(i)))+metric('Доступно',Stock.free(i)+' шт.')+'</div>'+
+   (warehouse()?'<div class="office-quick">'+btn('Изменить','product('+i+')',true)+btn('Приёмка','receive('+i+')')+'</div>':'')+
+   detailGroup('Остатки',detailItem('На складе',Stock.snapshot().site.on[i]||0)+detailItem('В резерве',d.reserved?.[i]||0)+detailItem('Доступно',Stock.free(i)))+
+   detailGroup('Цены',detailItem('Оптовая',rub(price(i)))+detailItem('Розничная',p.retailPrice==null?'—':rub(p.retailPrice))+detailItem('Закупочная',rub(p.buy||0))+detailItem('Себестоимость',rub(Stock.snapshot().lots[i]?.[0]?.cost??p.fifo??p.buy??0)))+
+   detailGroup('Информация',[['Артикул',p.sku],['Категория',p.category],['Бренд',p.brand],['Штрихкод',p.barcode],['Характеристики',p.desc]].map(x=>detailItem(...x)).join('')))
  }
  function product(i=-1){
   const p=products[i]||{}
@@ -137,7 +183,7 @@ const Office=(()=>{
   panel('Приёмка',sku(i)+input('supplier','Поставщик')+input('n','Количество',1,'number')+input('cost','Закупочная цена за штуку, ₽','','number')+tiny('После проведения товар сразу появится в остатках.')+btn('Провести приёмку','postReceipt()'))
  }
  function postReceipt(){send('receive',{i:num('i'),supplier:val('supplier'),n:num('n'),cost:money('cost')},'receipts')}
- function receipts(){panel('Приёмки',(d.receipts||[]).map(x=>card(title('№ '+x.id+' · '+x.supplier)+tiny(products[x.i].name+' · '+x.n+' × '+rub(x.cost))+tiny(stampText(x.at)+' · '+x.by))).join(''))}
+ function receipts(){const list=d.receipts||[];panel('Приёмки',toolbar(list.length)+groupList(list.map(x=>record({key:'PackageCheck',name:'№ '+x.id+' · '+x.supplier,sub:[products[x.i]?.name,stampText(x.at),x.by].filter(Boolean).join(' · '),value:x.n+' шт.',note:rub(x.cost)})).join('')))}
  function adjustments(){
   panel('Расхождения',(products.length?card(sku(0)+sel('kind','Тип',['Недостача','Излишек','Брак'].map(x=>[x,x]))+input('n','Количество',1,'number')+input('why','Причина')+btn('Отправить владельцу','adjust()')):'')+
    [...d.adjustments||[]].reverse().map(x=>card(title(x.kind+' · '+products[x.i].name+' × '+x.n)+tiny(x.by+' · '+x.why)+(x.result?tiny(x.result):isOwner?pair(btn('Подтвердить','decideAdj('+x.id+',true)')+btn('Отклонить','decideAdj('+x.id+',false)',true)):tiny('Ждёт владельца')))).join(''))
@@ -145,14 +191,14 @@ const Office=(()=>{
  function adjust(){send('adjust',{i:num('i'),kind:val('kind'),n:num('n'),why:val('why')},'adjustments')}
  function decideAdj(id,yes){send('adjustDecision',{id,yes},'adjustments')}
  const status=o=>o.request?'Ожидает согласования':o.s===3?'В пути':o.s===4&&o.returned?.some(Boolean)?'Принято частично':states[o.s]
- const orderRow=o=>findCard(title('№ '+o.id+' · '+shops[o.i])+tiny([status(o),o.channel,o.author,rub(total(o))].filter(Boolean).join(' · '))+btn('Открыть','order('+o.id+')',true))
- function orders(){panel('Заказы',(lead()?btn('Новый заказ','newOrder()'):'')+filterBox()+d.orders.map(orderRow).join(''),'orders')}
+ const orderRow=o=>record({key:'ClipboardList',name:'№ '+o.id+' · '+shops[o.i],sub:[status(o),o.channel,o.author].filter(Boolean).join(' · '),value:rub(total(o)),act:open('order',o.id),more:dispatch()?swipe('Накладная','printOrder('+o.id+')','WLPrint'):''})
+ function orders(){panel('Заказы',toolbar(d.orders.length,lead()?'Office.tile(\'newOrder\')':'')+groupList(d.orders.map(orderRow).join('')),'orders')}
  function order(id){panel('Заказ № '+id,orderBody(byId(id)),'order:'+id)}
  function orderBody(o){
   if(!o)return empty
   const canEdit=myRole===0?[0,11].includes(o.s)&&o.rep===myUid:dispatch()&&(!isOwner||[0,11].includes(o.s))&&[0,11,7,1,6,8,9].includes(o.s)
   return '<div class="ops">'+title(shops[o.i]+' · '+status(o))+tiny([stampText(o.created),o.channel,'Автор '+(o.author||'—'),d.reps[o.rep]?.name].filter(Boolean).join(' · '))+
-   o.q.map((n,j)=>n?card(title(products[j].name)+tiny(n+' × '+rub(o.prices[j])+' · '+rub(n*o.prices[j]))+(o.returned?.[j]?tiny('Возврат · '+o.returned[j]):'')):'').join('')+
+   groupList(o.q.map((n,j)=>n?record({name:products[j].name,image:products[j].image,sub:n+' × '+rub(o.prices[j])+(o.returned?.[j]?' · Возврат '+o.returned[j]:''),value:rub(n*o.prices[j])}):'').join(''))+
    title('Заказ · '+rub(total(o)))+(o.s===4?title('Принято · '+rub(saleValue(o))):'')+
    (canEdit?pair(btn('Изменить','edit('+o.id+','+o.i+')')+btn('Отменить','cancel('+o.id+')',true)):'')+
    (warehouse()&&[0,11].includes(o.s)?btn('Начать сборку',"act('pick',"+o.id+")"):'')+
@@ -170,14 +216,14 @@ const Office=(()=>{
  function load(id){if(confirm('Товар загружен в машину?'))act('load',id)}
  function backStock(id){if(confirm('Возврат физически принят на складе?'))act('back',id)}
  function decision(id,yes){send('decision',{id,yes},'refusals')}
- function refusals(){panel('Отказы',d.orders.filter(x=>x.request).map(orderRow).join(''),'refusals')}
- function returns(){panel('Возвраты',d.orders.filter(x=>!x.backAt&&x.returned?.some(Boolean)).map(orderRow).join(''),'returns')}
- function newOrder(){panel('Выберите магазин',filterBox()+shops.map((n,i)=>d.owners[i]>0?findCard(title(n)+tiny(addr[i])+btn('Оформить','edit(-1,'+i+')')):'').join(''))}
+ function refusals(){panel('Отказы',groupList(d.orders.filter(x=>x.request).map(orderRow).join('')),'refusals')}
+ function returns(){panel('Возвраты',groupList(d.orders.filter(x=>!x.backAt&&x.returned?.some(Boolean)).map(orderRow).join('')),'returns')}
+ function newOrder(){panel('Выберите магазин',toolbar(d.owners.filter(x=>x>0).length)+groupList(shops.map((name,i)=>d.owners[i]>0?record({key:'Store',name,sub:addr[i],act:'Office.edit(-1,'+i+')'}):'').join('')))}
  const channel=i=>sel('channel','Источник',myRole===0&&agent().active===i?[[1,'Визит'],[2,'Телефон'],[3,'WhatsApp']]:[[2,'Телефон'],[3,'WhatsApp']])
  const orderSource=()=>['','Визит','Телефон','WhatsApp'][num('channel')]
  function edit(id,i){
   const o=byId(id)
-  panel(shops[i],(o?'':channel(i))+filterBox()+products.map((p,j)=>findCard(title(p.name)+tiny(balance(j)+' · '+p.price)+input('q'+j,'Количество',o?.q[j]||0,'number'))).join('')+btn('Сохранить заказ','postOrder('+id+','+i+')'))
+  panel(shops[i],(o?'':channel(i))+filterBox()+'<div class="office-list">'+products.map((p,j)=>'<div class="office-qty" data-find>'+thumb('Package',p.image)+'<div class="office-main"><b>'+esc(p.name)+'</b>'+tiny('Доступно '+Stock.free(j)+' · '+p.price)+'</div>'+input('q'+j,'Кол-во',o?.q[j]||0,'number')+'</div>').join('')+'</div>'+btn('Сохранить заказ','postOrder('+id+','+i+')'))
  }
  const quantities=()=>products.map((_,j)=>num('q'+j))
  function postOrder(id,i){send('order',{id,i,q:quantities(),channel:orderSource()},myRole===0?'':'orders')}
@@ -187,8 +233,8 @@ const Office=(()=>{
  }
  function sendCart(i){send('order',{id:-1,i,q:cart.slice(),channel:orderSource()})}
  function trips(done=false){
-  panel(done?'История рейсов':'Рейсы',(dispatch()&&!done?btn('Сформировать рейс','tripForm()')+btn('История изменений','history()',true):'')+
-   d.trips.filter(t=>dispatch()||!!t.end===done).map(t=>card(title(t.name)+tiny([d.drivers[t.driver]?.name,t.ids.length+' заказов',t.end?'Завершён':t.blocked?'Ждёт согласования':'В работе'].join(' · '))+btn('Открыть рейс','trip('+t.id+')',true))).join(''),done?'':'trips')
+  const list=d.trips.filter(t=>dispatch()||!!t.end===done)
+  panel(done?'История рейсов':'Рейсы',toolbar(list.length,dispatch()&&!done?'Office.tripForm()':'')+groupList(list.map(t=>record({key:'Truck',name:t.name,sub:[d.drivers[t.driver]?.name,t.ids.length+' заказов'].filter(Boolean).join(' · '),note:t.end?'Завершён':t.blocked?'Ждёт согласования':'В работе',value:t.end?'Готово':'Рейс',act:open('trip',t.id),more:dispatch()&&!t.end&&!t.blocked?swipe('Изменить','tripForm('+t.id+')','Pencil'):''})).join(''))+(dispatch()&&!done?button(icon('Clock')+'<span>История изменений</span>',"Office.tile('history')",'btn alt'):''),done?'':'trips')
  }
  function tripForm(id=-1,pre=-1){
   if(!d.drivers.length)return alert('Владелец должен добавить водителя')
@@ -223,8 +269,8 @@ const Office=(()=>{
   if(!confirm(partial?'Отправить запрос и ждать у магазина?':'Подтвердить полную доставку и начислить долг?'))return
   await locate('Доставка № '+id);send('deliver',{id,q,why:val('why')},'trip:'+o.run)
  }
- function history(){panel('Изменения рейсов',(d.tripHistory||[]).map(e=>card(title(e.text)+tiny(stampText(e.at)+' · '+e.who))).join(''))}
- function journal(){panel('Журнал изменений',(d.changes||[]).map(e=>card(title(e.op+(e.id>0?' № '+e.id:''))+tiny(stampText(e.at)+' · '+e.by)+tiny(e.details))).join(''))}
+ function history(){const list=d.tripHistory||[];panel('Изменения рейсов',toolbar(list.length)+groupList(list.map(e=>record({key:'Clock',name:e.text,sub:stampText(e.at)+' · '+e.who})).join('')))}
+ function journal(){const list=d.changes||[];panel('Журнал изменений',toolbar(list.length)+groupList(list.map(e=>record({key:'ClipboardList',name:e.op+(e.id>0?' № '+e.id:''),sub:stampText(e.at)+' · '+e.by+' · '+(e.details||'')})).join('')))}
  const cashState=x=>({ok:'Сдано',wait:'На руках',no:'Отклонено'})[x.state]
  function cash(i){panel('Получение денег',title(shops[i])+tiny('Долг '+rub(d.debt[i])+' · ожидает сдачи '+rub(pending(i)))+input('n','Получено наличными, ₽','','number')+tiny('Долг уменьшится после подтверждения владельцем или бухгалтером.')+btn('Записать','collect('+i+')'))}
  function collect(i){if(confirm('Получено '+rub(money('n')/100)+'?'))send('cash',{i,n:money('n')},'wallet')}
@@ -264,8 +310,12 @@ const Office=(()=>{
  function endVisit(i){if(val('why')==='Другое'&&!val('comment'))return alert('Добавьте комментарий');postVisit(i,[val('why'),val('comment')].filter(Boolean).join(' · '))}
  async function postVisit(i,why){await locate((agent().active===i?'Завершение · ':'Визит · ')+shops[i]);send('visit',{i,why})}
  function team(){
+  const today=todayKey(Date.now()),list=repOptions()
+  panel('Торговые · сегодня',toolbar(list.length)+groupList(list.map(([i,n])=>record({key:'UserRound',name:n,initial:n.slice(0,1).toUpperCase(),sub:d.owners.filter(x=>x===i).length+' магазинов',value:d.orders.filter(o=>o.rep===i&&todayKey(o.created)===today).length+' зак.',note:'сегодня',act:open('repCard',i),more:swipe('План','target('+i+')','ClipboardList')})).join('')))
+ }
+ function repCard(i){
+  const n=d.reps[i]?.name;if(!n)return team()
   const today=todayKey(Date.now())
-  panel('Торговые · сегодня',repOptions().map(([i,n])=>{
    const a=d.reps[i],v=d.visits.filter(x=>x.rep===i&&x.at&&todayKey(x.at)===today),os=d.orders.filter(o=>o.rep===i&&todayKey(o.created)===today)
    const reasons=new Map()
    for(const visit of v)if(visit.text.startsWith('Без заказа · ')){
@@ -273,12 +323,11 @@ const Office=(()=>{
     reasons.set(why,(reasons.get(why)||0)+1)
    }
    const actual=sum(d.orders.filter(o=>o.rep===i&&o.s===4&&o.shipDate&&todayKey(o.shipDate).slice(0,7)===today.slice(0,7)).map(saleValue))
-   return card(title(n)+tiny('Доставлено за месяц · '+rub(actual))+
+   panel(n,hero('UserRound',n,'Торговый представитель')+card(tiny('Доставлено за месяц · '+rub(actual))+
     [...reasons].map(([why,count])=>tiny(why+' · '+count)).join('')+btn('План продаж · '+rub(a.monthPlan),'target('+i+')',true)+tiny('В плане '+a.routes[0].length+' · завершено '+v.filter(x=>x.completed).length+' · заказов '+os.length)+
     tiny('Маршрут · '+a.routes[0].map(k=>shops[k]).join(' → '))+tiny('Долг магазинов · '+rub(sum(d.debt.filter((_,k)=>d.owners[k]===i))))+
     v.map(x=>tiny(x.t+' · '+shops[x.i]+' · '+x.text+(x.completed?' · '+Math.round(x.duration/60000)+' мин':''))).join('')+
-    os.map(o=>tiny('№ '+o.id+' · '+shops[o.i]+' · '+(o.channel||'—')+' · '+rub(total(o)))).join(''))
-  }).join(''))
+    os.map(o=>tiny('№ '+o.id+' · '+shops[o.i]+' · '+(o.channel||'—')+' · '+rub(total(o)))).join('')))
  }
  function target(id){
   const r=d.reps[id]
@@ -366,7 +415,7 @@ const Office=(()=>{
   const saved=sessionStorage.getItem('wl.view.'+myUid);sessionStorage.removeItem('wl.view.'+myUid)
   if(saved){
    const [key,id]=saved.split(':')
-   if(Object.hasOwn(routes,key))tile(key)
+   if(Object.hasOwn(routes,key)&&!['order','trip'].includes(key))tile(key,...(id===undefined?[]:[Number(id)]))
    else if(['order','trip'].includes(key)){
     tile(key+'s')
     if(key==='trip'?run(Number(id)):byId(Number(id)))Office[key](Number(id))
@@ -374,5 +423,5 @@ const Office=(()=>{
   }
   setInterval(()=>{const el=document.querySelector('.page-current #office-remote');if(!document.hidden&&el?.querySelector('#geo-map'))map(el)},30000)
  }
- return {home,boot,tile,target,postTarget,todayKey,repTools,send,live,filter,shopsList,shopHistory,shop,district,saveShop,contact,goods,product,saveProduct,receive,postReceipt,receipts,adjustments,adjust,decideAdj,balance,orders,order,orderBody,printOrder,printNow,act,cancel,pack,load,backStock,decision,refusals,returns,newOrder,edit,postOrder,place,sendCart,trips,trip,tripForm,saveTrip,move,deliver,postDelivery,history,journal,cash,collect,wallet,walletBody,confirmCash,account,postAccount,income,postIncome,plan,planMove,planAdd,savePlan,visit,reason,endVisit,team,stats,recalc,map,shift}
+ return {record,groupList,toolbar,home,boot,tile,target,postTarget,todayKey,repTools,send,live,filter,shopsList,shopHistory,shop,district,saveShop,contact,goods,product,saveProduct,receive,postReceipt,receipts,adjustments,adjust,decideAdj,balance,orders,order,orderBody,printOrder,printNow,act,cancel,pack,load,backStock,decision,refusals,returns,newOrder,edit,postOrder,place,sendCart,trips,trip,tripForm,saveTrip,move,deliver,postDelivery,history,journal,cash,collect,wallet,walletBody,confirmCash,account,postAccount,income,postIncome,plan,planMove,planAdd,savePlan,visit,reason,endVisit,team,stats,recalc,map,shift}
 })()

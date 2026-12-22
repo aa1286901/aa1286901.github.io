@@ -30,7 +30,7 @@ async function leave(out=false){
 let myRole=5,myUid=0,myName='',isOwner=false,previewMode=false,orderFloor=0
 function settingsList(){
  if(previewMode)return row('ArrowLeft','Кабинет владельца','Завершить просмотр','leavePreview()')
- return isOwner?row('Team','Сотрудники и коды','Роли и доступ','accessList()')+row('Store','Добавить магазин','Карточка и ответственный торговый','Office.shop()')+row('UserRound','Просмотр от лица роли','Выбрать рабочий кабинет','roleMenu()')+row('Database','МойСклад','Сканирование и выбор данных','msScanMenu()'):''
+ return isOwner?row('Team','Сотрудники и коды','Роли и доступ',"Office.tile('staff')")+row('Store','Добавить магазин','Карточка и ответственный торговый','Office.shop()')+row('UserRound','Просмотр от лица роли','Выбрать рабочий кабинет','roleMenu()')+row('Database','МойСклад','Сканирование и выбор данных','msScanMenu()'):''
 }
 
 const msSections={
@@ -190,12 +190,14 @@ async function accessList(target){
  if(!isOwner)return
  try{
   const users=await backend('users')
-  const content=button('Добавить сотрудника','codeForm(-1)')+Object.entries({...d.reps,...d.workers}).map(([key,p])=>{const i=+key;
-   const active=users.some(x=>Number(x.rep)===i&&Number(x.enabled))
-   return row('UserRound',esc(p.name),(i?roles[p.role??0]:'Владелец')+' · '+(active?'Доступ открыт':'Без доступа'),'codeForm('+i+','+active+')')
-  }).join('')
-  if(target){if(target.isConnected)target.innerHTML=content}
-  else infoSheet('Сотрудники',content)
+  const staff=Object.entries({...d.reps,...d.workers})
+  const content=Office.toolbar(staff.length,'codeForm(-1)')+Office.groupList(staff.map(([key,p])=>{const i=+key
+   const active=users.some(x=>Number(x.rep)===i&&Number(x.enabled)),act='codeForm('+i+','+active+')'
+   return Office.record({key:'UserRound',name:p.name,initial:p.name.trim().slice(0,1).toUpperCase(),sub:i?roles[p.role??0]:'Владелец',value:active?'Активен':'Без доступа',act,more:swAction('Код',act,'KeyRound')})
+  }).join(''))
+  if(target){if(target.isConnected){target.innerHTML=content;bindSwipeScroll(true)}}
+  else infoSheet('Сотрудники','<div class="ops">'+content+'</div>')
+
  }catch(e){alert(e.message)}
 }
 function codeForm(i,active=false){

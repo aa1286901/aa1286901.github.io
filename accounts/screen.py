@@ -44,7 +44,26 @@ for role,preview in cases:
        if(!Array.isArray(d.drivers)||d.drivers[d.driver]?.name!==fixture.name)throw Error('Driver index')
        if(d.trips.some(t=>t.id===1)){Office.trip(1);closePanel()}
       }
-      if(myRole===5){await accessList();codeForm(-1);closePanel()}
+      if(myRole===5){
+       if(shops.length){
+        Office.tile('shopsList')
+        const face=document.querySelector('.page-current .office-face')
+        if(!face)throw Error('Missing shop row')
+        face.click()
+        if(!document.querySelector('.page-current .office-hero'))throw Error('Shop did not open')
+        document.querySelector('.page-current .wl-back').click()
+        if(!document.querySelector('.page-current .office-face'))throw Error('Shop back failed')
+       }
+       if(products.length){
+        Office.tile('goods')
+        const face=document.querySelector('.page-current .office-face')
+        if(!face||!face.querySelector('.office-thumb'))throw Error('Missing product row')
+        face.click()
+        if(!document.querySelector('.page-current .office-metrics'))throw Error('Product did not open')
+       }
+       go(homeTab(5))
+       await accessList();codeForm(-1);closePanel()
+      }
       document.querySelector('.account-link').click()
       const profile=document.querySelector('.page-current .screen')
       const exit=profile.querySelector('.exit')

@@ -25,3 +25,53 @@ html[data-role] #workline .sheet-body:has(>.screen>.exit){
 #workline .screen:has(>.exit)>.row{width:100%;margin:0 0 12px}
 #workline .screen:has(>.exit)>.row:has(+.exit){margin-bottom:28px}
 #workline .screen>.btn.exit{margin:auto 0 0;width:100%;min-width:0}
+
+/* WorkLine: compact native-style records, shared with the existing swipe controller. */
+.ops{gap:10px}
+.ops .btn,.ops a.btn{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;font-size:14px;line-height:1.2;text-decoration:none}
+.ops .btn svg{width:19px;height:19px;flex:none}
+.office-tools{display:flex;align-items:center;gap:9px}
+.office-search{display:flex;align-items:center;gap:8px;min-width:0;flex:1;background:var(--card);border-radius:13px;border:1px solid var(--line);padding:0 12px;color:var(--sub)}
+.office-search svg{width:18px;height:18px;flex:none}
+.ops .office-search input{border:0;background:transparent;padding:10px 0;min-height:42px;outline:none;border-radius:0}
+.office-search:focus-within{border-color:var(--red)}
+#workline .office-add{height:44px;width:44px;flex:none;display:grid;place-items:center;background:var(--red);color:white;border-radius:13px;margin:0;padding:0}
+.office-add svg{width:23px;height:23px}
+.office-list-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 3px}
+.ops .office-list-meta select{width:auto;max-width:62%;font-size:13px;padding:6px 9px;border-radius:9px}
+.office-list{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line);min-width:0}
+.office-record+.office-record,.office-qty+.office-qty{border-top:1px solid var(--line)}
+.office-record .sw-order{margin:0;border-radius:0}
+#workline .ops .office-face,#workline .ops .sw-order button.office-face{display:flex;flex-wrap:nowrap;align-items:center;width:100%;min-height:68px;padding:9px 10px;gap:9px;margin:0;background:var(--card);border:0;border-radius:0;box-shadow:none;text-align:left;color:var(--fg);white-space:normal}
+.office-thumb{width:43px;height:43px;flex:0 0 43px;border-radius:11px;background:var(--surface);color:var(--red);display:grid;place-items:center;position:relative;overflow:hidden;font-size:19px;font-weight:700}
+.office-thumb svg{width:22px;height:22px}
+.office-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.office-main{flex:1;min-width:0;display:grid;gap:3px}
+.office-main b{font-size:14px;font-weight:650;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ops .office-main small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px;line-height:1.3;overflow-wrap:anywhere}
+.office-value{flex:0 0 auto;max-width:29%;min-width:0;text-align:right;display:grid;gap:3px}
+.office-value b{font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ops .office-value small{font-size:10.5px;line-height:1.3}
+.office-chevron{color:var(--sub);flex:none;display:grid;place-items:center}
+.office-chevron svg{width:14px;height:14px}
+.office-empty{padding:27px 14px;text-align:center;color:var(--sub);font-size:14px}
+.office-hero{display:flex;align-items:center;gap:13px;background:var(--card);border-radius:16px;padding:15px;min-width:0}
+.office-hero .office-thumb{width:60px;height:60px;flex-basis:60px;border-radius:15px}
+.office-hero>div{min-width:0}
+.office-hero h2{font-size:19px;line-height:1.25;margin:0 0 4px;overflow-wrap:anywhere}
+.office-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.office-metric{display:grid;gap:5px;padding:13px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}
+.office-metric b{font-size:19px;line-height:1.2;font-variant-numeric:tabular-nums}
+.office-quick{display:flex;gap:8px;flex-wrap:wrap}
+.office-quick>*{flex:1 1 85px;min-width:0}
+.office-detail{background:var(--card);border-radius:16px;padding:4px 13px;border:1px solid var(--line)}
+.office-detail h3{padding:10px 0 7px;font-size:15px}
+.office-detail-line{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.office-detail-line small{flex:0 0 38%}
+.office-detail-line b{font-size:13px;text-align:right;overflow-wrap:anywhere;min-width:0}
+.office-gallery{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:15px}
+.office-gallery img{flex:0 0 100%;width:100%;height:210px;object-fit:contain;background:white;border-radius:15px;scroll-snap-align:start}
+.office-qty{display:flex;align-items:center;padding:9px;gap:9px}
+.office-qty label{flex:0 0 65px;font-size:11px}
+.ops .office-qty input{padding:8px;text-align:center;font-size:16px}
+@media(min-width:650px){.office-gallery img{flex-basis:48%;max-width:48%}.office-main b{font-size:15px}.ops .office-main small{font-size:13px}}

@@ -45,3 +45,5 @@ s=s.replace('const stage=o=>states[o.s]',"const stage=o=>o.request?'Ждёт с�
 p=out/'crm.js'
 crm=p.read_text().replace("nav('Контакты и адрес','contacts('+i+')')","(d.r===0?Office.contact(i):nav('Контакты и адрес','contacts('+i+')'))").replace('function contacts(i,save=false){','function contacts(i,save=false){if(![3,5].includes(d.r))return;')
 p.write_text(crm)
+
+s=s.replace('if(swOpen&&!swOpen.parentElement.contains(target))','if(swOpen&&!swOpen.isConnected)swOpen=null\n if(swOpen&&!swOpen.parentElement.contains(target))')
