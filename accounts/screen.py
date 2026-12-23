@@ -1,6 +1,10 @@
 """Render the published application with sanitized CI-only HTTP fixtures."""
 import json,re,subprocess,tempfile,pathlib,shutil
 root=pathlib.Path('build').resolve()
+runtime=root/"assets/js/runtime.js"
+source=runtime.read_text()
+(root.parent/".runtime-smoke.js").write_text(source.replace("main.textContent='Ошибка запуска. '+e.message","main.textContent=e.stack"))
+page=page.replace("assets/js/runtime.js","../.runtime-smoke.js")
 page=re.sub(r'<\?php.*?\?>','',(root/'views/team.php').read_text(),flags=re.S)
 chrome=shutil.which('google-chrome') or shutil.which('chromium')
 assert chrome
