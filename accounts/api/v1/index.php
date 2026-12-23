@@ -64,12 +64,27 @@ if(!str_starts_with(strtolower($_SERVER['CONTENT_TYPE']??''),'application/json')
  }
  if(($in['version']??-1)!==$v)reject('Есть изменения с другого устройства. Обновите страницу.',409);
  if($action==='operate'){
+  if(in_array($in['op']??'',['warehouseNew','warehouseMove','localBuy','rateSet','localReceive','localOffset','localPay'],true)){
+   query("INSERT INTO wla_upgrade_snapshot(release_id,version,body) SELECT 'depots-v1',version,body FROM wla_workspace WHERE id=1 AND body IS NOT NULL AND NOT EXISTS (SELECT 1 FROM wla_upgrade_snapshot WHERE release_id='depots-v1')");
+  }
   executeWL($a,$in,$rep,$role,$index,$who);
  }elseif($action==='save'){
   $body=$in['body']??'';
   if(!is_string($body)||strlen($body)>7000000)reject('Слишком большой объём данных.');
   $b=json_decode($body);
   if(!is_array($b->data->reps??null)||!isset($b->data->reps[0])||!is_array($b->data->orders??null))reject('Ошибка данных.');
+  foreach(['depots','transfers','localBuys','agentPrices'] as $field){
+   if(isset($a->data->$field))$b->data->$field=$a->data->$field;else unset($b->data->$field);
+  }
+  if($a&&in_array($role,[5,6],true)){
+   foreach(['pays'=>'localOffset','book'=>'localBuy'] as $list=>$flag){
+    $protected=function($rows)use($flag){
+     $out=[];foreach($rows as $item)if(isset($item->$flag))$out[]=[$item->id,$item->$flag,$item->n,$item->status??null,$item->from??null,$item->to??null,$item->i??null];
+     return $out;
+    };
+    checkWL($protected($a->fin->$list??[])===$protected($b->fin->$list??[]),'Изменены связанные платежи.');
+   }
+  }
   if(in_array($role,[5,6],true))payrollProtectWL($a,$b);
   if($role===0)$b=mergeRep($a,$b,$rep);
   elseif($role===6){

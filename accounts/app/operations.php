@@ -112,6 +112,8 @@ function viewWL($a,$role,$index,$uid){
  unset($d->workers,$d->audit,$d->changes,$d->payrollTerms);
  $d->audit=[];
  if($role===0){
+  foreach($a->products as $k=>$product)if(isset($d->agentPrices->$index->$k))$product->price=($d->agentPrices->$index->$k/100).' ₽';
+  unset($d->depots,$d->transfers,$d->localBuys,$d->agentPrices);
   $a=projectRep($a,$index);
   $d->collections=subset($d->collections??[],fn($x)=>$x->uid===$uid||($d->owners[$x->i]??-1)===$index);
   $d->sales->history=[];$d->sales->requests=[];$d->sales->returns=[];$d->sales->exceptions=[];
@@ -128,9 +130,15 @@ function viewWL($a,$role,$index,$uid){
    $d->purchaseHistory[]=(object)array_intersect_key((array)$doc,array_flip(['id','counterpartyId','date','eta','done','sent','cancel']));
   }
  }
+ if(in_array($role,[1,3],true)){
+  foreach($d->depots??[] as $depot)foreach($depot->lots as $lots)foreach($lots as $lot)unset($lot->cost);
+  if($role===1)foreach($d->localBuys??[] as $buy)unset($buy->cost,$buy->paid,$buy->events);
+  if($role===3)foreach($d->localBuys??[] as $buy)unset($buy->events);
+ }else unset($d->depots,$d->transfers,$d->localBuys);
+ if($role!==3)unset($d->agentPrices);
  $a->fin=null;
  $a->stock=(object)['site'=>$a->stock->site];
- $a->data=$d=(object)array_intersect_key((array)$d,array_flip(['debt','tasks','orders','visits','trips','reps','owners','drivers','crm','reserved','collections','adjustments','receipts','tripHistory','purchaseQueue','counterparties','purchaseHistory']));
+ $a->data=$d=(object)array_intersect_key((array)$d,array_flip(['debt','tasks','orders','visits','trips','reps','owners','drivers','crm','reserved','collections','adjustments','receipts','tripHistory','purchaseQueue','counterparties','purchaseHistory','depots','transfers','localBuys','agentPrices']));
  $d->team=$d->cars=$d->audit=$d->cash=$d->payments=$d->rates=[];
  $d->sales=(object)['lists'=>[]];
  foreach($d->crm as $k=>$p)$d->crm->$k=(object)['contact'=>$p->contact??(object)[]];
@@ -226,7 +234,78 @@ function executeWL($a,$x,$uid,$r,$index,$who){
  $admin=$r===5;$office=in_array($r,[5,6]);$lead=in_array($r,[3,5]);$store=in_array($r,[1,5]);$dispatch=in_array($r,[1,3,5]);
  $d->workers??=(object)[];$d->collections??=[];$d->adjustments??=[];$d->receipts??=[];$d->tripHistory??=[];
  $before=moment();$details='';
- if($op==='employee'){
+ if($op==='warehouseNew'){
+  checkWL($admin);$name=strWL($x['name'],true);
+  $d->depots??=[];
+  foreach(['Основной склад',...array_column($d->depots,'name')] as $old)checkWL(mb_strtolower($old)!==mb_strtolower($name),'Склад уже существует.');
+  $id=count($d->depots)+1;$details=$name;
+  $d->depots[]=(object)['id'=>$id,'name'=>$name,'lots'=>(object)[]];
+ }elseif($op==='warehouseMove'){
+  checkWL($store&&isset($a->products[$i]));
+  $from=numWL($x['from']);$to=numWL($x['to']);$n=numWL($x['n'],1,1000000);
+  checkWL($from!==$to,'Выберите разные склады.');
+  $src=$from?getWL($d->depots??[],$from):null;$dst=$to?getWL($d->depots??[],$to):null;
+  $d->transfers??=[];$id=count($d->transfers)+1;
+  $details=($src->name??'Основной склад').' → '.($dst->name??'Основной склад');
+  $label='Перемещение № '.$id;
+  if(!$src){
+   checkWL($s->site->on[$i]-(reserveWL($d)[$i]??0)>=$n,'Недостаточно свободного товара.');
+   stockWL($a,$i,-$n,0,$label,$who,$details);$parts=$s->ledger[0]->used;
+  }else{
+   $queue=$src->lots->$i??[];$parts=[];$left=$n;
+   while($left>0){
+    checkWL(!empty($queue)&&$queue[0]->n>0,'Недостаточно товара на складе.');
+    $lot=clone $queue[0];$lot->n=min($left,$lot->n);$parts[]=$lot;
+    $left-=$lot->n;$queue[0]->n-=$lot->n;if(!$queue[0]->n)array_shift($queue);
+   }
+   $src->lots->$i=$queue;
+  }
+  foreach($parts as $lot){
+   if($dst)$dst->lots->{$i}[]=clone $lot;
+   else stockWL($a,$i,$lot->n,$lot->cost,$label,$who,$details);
+  }
+  array_unshift($d->transfers,(object)compact('id','from','to','i','n','who','before','details'));
+ }elseif($op==='rateSet'){
+  checkWL($admin&&isset($a->products[$i]));
+  $agent=numWL($x['agent'],1);checkWL(isset($d->reps[$agent]));
+  $rate=numWL($x['rate']);$d->agentPrices??=(object)[];$d->agentPrices->$agent??=(object)[];
+  if($rate)$d->agentPrices->$agent->$i=$rate;else unset($d->agentPrices->$agent->$i);
+  $details=$d->reps[$agent]->name.' · '.$a->products[$i]->name.' · '.($rate?$rate/100 .' ₽':'Оптовая');
+ }elseif($op==='localBuy'){
+  checkWL($admin&&isset($a->products[$i]));
+  $p=cpFindWL($a,numWL($x['cp'],1));checkWL($p,'Выберите контрагента.');
+  $d->localBuys??=[];$id=count($d->localBuys)+1;
+  $n=numWL($x['n'],1,1000000);$cost=numWL($x['cost'],1);$details=cpTitleWL($a,$p);
+  $p->supplier=true;
+  array_unshift($d->localBuys,(object)['id'=>$id,'counterpartyId'=>$p->id,'supplier'=>$details,'i'=>$i,'n'=>$n,'cost'=>$cost,'received'=>0,'paid'=>0,'at'=>$before,'by'=>$who,'events'=>[]]);
+ }elseif(in_array($op,['localReceive','localPay','localOffset','localCancel'],true)){
+  $b=getWL($d->localBuys??[],numWL($id,1));checkWL(empty($b->cancel),'Заказ отменён.');
+  $details=$b->supplier;$n=0;
+  if($op==='localReceive'){
+   checkWL($store);$n=numWL($x['n'],1,$b->n-$b->received);
+   $doc=receiptWL($a,$b->i,$n,$b->cost/100,$b->supplier,$who,null,null,$b->counterpartyId);
+   $doc->localBuy=$id;$b->received+=$n;$details.=' · Приёмка № '.$doc->id;
+  }elseif($op==='localCancel'){
+   checkWL($admin&&!$b->received&&!$b->paid,'Есть связанные документы.');$b->cancel=true;
+  }else{
+   checkWL($office);$n=numWL($x['n'],1,$b->received*$b->cost-$b->paid);
+   if($op==='localPay'){
+    $from=numWL($x['from']);$balance=getWL($f->accounts,$from)->start??0;
+    foreach($f->book as $e)$balance+=$e->n*((int)(($e->to??null)===$from)-(int)(($e->from??null)===$from));
+    checkWL($balance>=$n,'Недостаточно денег на счёте.');
+    array_unshift($f->book,(object)['id'=>++$f->seq,'title'=>'Закупка в ₽ № '.$id.' · '.$details,'category'=>'Закупка товара','localBuy'=>$id,'n'=>$n,'from'=>$from,'to'=>null,'at'=>$before,'author'=>$who]);
+    $details.=' · Платёж № '.$f->seq;
+   }else{
+    $cp=cpFindWL($a,$b->counterpartyId);checkWL($cp&&$cp->shop!==null);
+    $i=$cp->shop;settleWL($a,$i);checkWL(round($d->debt[$i]*100)>=$n,'Недостаточно встречного долга.');
+    $entry=(object)['id'=>++$f->seq,'at'=>$before,'i'=>$i,'n'=>$n,'rest'=>$n,'parts'=>(object)[],'status'=>'ok','localOffset'=>$id,'author'=>$who];
+    array_unshift($f->pays,$entry);settleWL($a,$i);checkWL(!$entry->rest);
+    $details.=' · Взаимозачёт № '.$entry->id;
+   }
+   $b->paid+=$n;
+  }
+  array_unshift($b->events,(object)compact('op','n','before','who','details'));
+ }elseif($op==='employee'){
   checkWL($admin);$name=strWL($x['name'],true);$role=$x['role'];checkWL(in_array($role,[0,1,2,3,6],true)&&mb_strlen($name)<=70);
   foreach([...$d->reps,...array_values((array)$d->workers)] as $p){
    checkWL(mb_strtolower($p->name)!==mb_strtolower($name),'Имя уже используется.');
@@ -333,7 +412,8 @@ function executeWL($a,$x,$uid,$r,$index,$who){
     $res=reserveWL($d,$id);
     foreach($q as $j=>$n){
      numWL($n,0,1000000);checkWL(!$n||$n<=($s->site->on[$j]-($res[$j]??0)),'Недостаточно товара · '.$a->products[$j]->name);
-     $o->prices[$j]=(float)str_replace(',','.',preg_replace('/[^0-9.,]/','',$a->products[$j]->price));
+     if(empty($o->q[$j])||!isset($o->prices[$j]))
+      $o->prices[$j]=isset($d->agentPrices->{$o->rep}->$j)?$d->agentPrices->{$o->rep}->$j/100:(float)str_replace(',','.',preg_replace('/[^0-9.,]/','',$a->products[$j]->price));
      checkWL(!$n||$o->prices[$j]>0,'Укажите оптовую цену · '.$a->products[$j]->name);
     }
     $o->q=$q;$o->s=in_array($o->s,[0,11])?0:7;$o->boxes=0;
@@ -418,5 +498,5 @@ function executeWL($a,$x,$uid,$r,$index,$who){
  array_unshift($d->changes,(object)['at'=>$before,'by'=>$who,'op'=>operationName($op),'id'=>$id,'shop'=>$i,'details'=>$details]);
 }
 function operationName($op){
- return ['targets'=>'План продаж','employee'=>'Добавлен сотрудник','shop'=>'Карточка магазина','district'=>'Назначение района','product'=>'Карточка товара','receive'=>'Приёмка','purchaseReceive'=>'Приёмка закупки','adjust'=>'Расхождение','adjustDecision'=>'Решение по расхождению','visit'=>'Визит','route'=>'План дня','order'=>'Заказ','cancel'=>'Отмена','pick'=>'Сборка','pack'=>'Собрано','load'=>'Погрузка','deliver'=>'Доставка','decision'=>'Решение по отказу','back'=>'Возврат на склад','trip'=>'Рейс','move'=>'Изменён маршрут','cash'=>'Получены деньги','confirmCash'=>'Проверка сдачи','account'=>'Новая касса','income'=>'Доход'][$op]??$op;
+ return ['warehouseNew'=>'Новый склад','warehouseMove'=>'Перемещение','rateSet'=>'Цена торгового','localBuy'=>'Заказ поставщику в ₽','localReceive'=>'Приёмка в ₽','localPay'=>'Оплата поставщику','localOffset'=>'Взаимозачёт','localCancel'=>'Отмена закупки','targets'=>'План продаж','employee'=>'Добавлен сотрудник','shop'=>'Карточка магазина','district'=>'Назначение района','product'=>'Карточка товара','receive'=>'Приёмка','purchaseReceive'=>'Приёмка закупки','adjust'=>'Расхождение','adjustDecision'=>'Решение по расхождению','visit'=>'Визит','route'=>'План дня','order'=>'Заказ','cancel'=>'Отмена','pick'=>'Сборка','pack'=>'Собрано','load'=>'Погрузка','deliver'=>'Доставка','decision'=>'Решение по отказу','back'=>'Возврат на склад','trip'=>'Рейс','move'=>'Изменён маршрут','cash'=>'Получены деньги','confirmCash'=>'Проверка сдачи','account'=>'Новая касса','income'=>'Доход'][$op]??$op;
 }

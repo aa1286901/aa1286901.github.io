@@ -41,7 +41,7 @@ function cpEnsureWL($a):void {
   $p=cpByShopWL($a,$i)??cpNewWL($a,$i,false,$name);
   $p->title=$name;
  }
- foreach([$a->stock->docs??[],$d->receipts??[]] as $docs)foreach($docs as $doc){
+ foreach([$a->stock->docs??[],$d->receipts??[],$d->localBuys??[]] as $docs)foreach($docs as $doc){
   $label=$doc->supplier??'';
   if(!is_string($label)||trim($label)==='')continue;
   $p=is_int($doc->counterpartyId??null)?cpFindWL($a,$doc->counterpartyId):null;
@@ -85,7 +85,7 @@ function cpExecuteWL($a,array $x,int $r):bool {
   // Explicit owner action only. Keep the legacy source and every document's
   // original number, label and amount; never reassign shop indexes.
   $to->supplier=true;
-  foreach([$a->stock->docs??[],$d->receipts??[]] as $docs)foreach($docs as $doc)
+  foreach([$a->stock->docs??[],$d->receipts??[],$d->localBuys??[]] as $docs)foreach($docs as $doc)
    if(($doc->counterpartyId??null)===$from->id)$doc->counterpartyId=$to->id;
   if(empty((array)$to->contact))$to->contact=clone $from->contact;
   foreach($d->counterparties as $p)if(($p->mergedInto??null)===$from->id)$p->mergedInto=$to->id;

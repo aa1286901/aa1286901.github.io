@@ -322,6 +322,45 @@ assert chain['data']['debt'][1]==0 and next(x for x in chain['data']['orders'] i
 assert 'costs' not in next(x for x in data(rep)['data']['orders'] if x['id']==oid)
 assert 'costs' not in next(x for x in data(driver)['data']['orders'] if x['id']==oid)
 print('Linked purchase -> receipts -> reservation -> shipment -> payment passed')
+act(wh,'warehouseNew',403,name='Branch')
+act(owner,'warehouseNew',name='Branch')
+act(owner,'warehouseNew',403,name='Branch')
+act(lead,'warehouseMove',403,i=j,n=1,to=1,**{'from':0})
+cp=next(p['id'] for p in chain['data']['counterparties'] if p['shop']==1)
+act(owner,'localBuy',cp=cp,i=j,n=4,cost=12500)
+act(wh,'localReceive',id=1,n=3)
+act(wh,'localReceive',403,id=1,n=2)
+act(owner,'localCancel',403,id=1)
+act(wh,'warehouseMove',i=j,n=2,to=1,**{'from':0})
+assert data(owner)['stock']['site']['on'][j]==1
+assert 'localBuys' not in data(rep)['data'] and 'depots' not in data(driver)['data']
+assert 'cost' not in data(wh)['data']['localBuys'][0]
+act(wh,'warehouseMove',403,i=j,n=3,to=0,**{'from':1})
+act(wh,'warehouseMove',i=j,n=1,to=0,**{'from':1})
+assert data(owner)['stock']['site']['on'][j]==2
+assert data(owner)['data']['depots'][0]['lots'][str(j)][0]['cost']==125
+act(books,'localPay',id=1,n=10000,**{'from':0})
+act(books,'localPay',403,id=1,n=30000,**{'from':0})
+act(books,'localOffset',403,id=1,n=1)
+act(owner,'rateSet',agent=1,i=j,rate=249900)
+assert data(rep)['products'][j]['price']=='2499 ₽'
+act(rep,'order',i=1,q=more,channel='Телефон')
+fresh=data(owner)['data']['orders'][0]
+assert fresh['prices'][j]==2499
+act(wh,'warehouseMove',403,i=j,n=2,to=1,**{'from':0})
+act(owner,'rateSet',agent=1,i=j,rate=0)
+act(rep,'order',id=fresh['id'],i=1,q=more,channel='Телефон')
+assert data(owner)['data']['orders'][0]['prices'][j]==2499
+act(rep,'cancel',id=fresh['id'])
+act(owner,'shop',title='Offset Co',opening=8000,to=0)
+a=data(owner);idx=len(a['shops'])-1
+cp=next(p['id'] for p in a['data']['counterparties'] if p['shop']==idx)
+act(owner,'localBuy',cp=cp,i=j,n=1,cost=10000)
+act(wh,'localReceive',id=2,n=1)
+act(books,'localOffset',id=2,n=6500)
+z=data(owner)
+assert z['fin']['book']==a['fin']['book'] and z['data']['debt'][idx]==15 and z['data']['localBuys'][0]['paid']==6500
+print('Transfers, prices and domestic purchasing passed')
 for u in [owner,rep,driver,books,lead,wh]:
     a=u('load')
     with open('/tmp/screen-'+str(a['role'])+'.json','w') as f:json.dump(a,f)
