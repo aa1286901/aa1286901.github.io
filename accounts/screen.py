@@ -10,7 +10,7 @@ chrome=shutil.which('google-chrome') or shutil.which('chromium')
 assert chrome
 cases=[(str(r),False) for r in [0,1,2,3,5,6]]+[(str(r),True) for r in [0,1,2,3,6]]
 cases += [('2-empty',True),('2-second',False),('2-second-preview',True)]
-for role,preview in cases:
+for role,preview,size in [(r,p,'390,844') for r,p in cases]+[('5',False,'1440,900')]:
     data=json.loads(pathlib.Path('/tmp/screen-'+role+'.json').read_text())
     data['preview']=preview
     fixture=json.dumps(data)
@@ -126,9 +126,9 @@ for role,preview in cases:
     with tempfile.TemporaryDirectory() as tmp:
         f=pathlib.Path(tmp)/'smoke.html'
         f.write_text(page.replace('<html lang="ru">','<html lang="ru"><base href="'+root.as_uri()+'/">').replace('<script>startLive()</script>','<script>'+script+'</script>'))
-        cmd=[chrome,'--headless','--disable-gpu','--disable-dev-shm-usage','--no-sandbox','--disable-background-networking','--user-data-dir='+tmp+'/user','--window-size=390,844','--virtual-time-budget=1700','--dump-dom',f.as_uri()]
+        cmd=[chrome,'--headless','--disable-gpu','--disable-dev-shm-usage','--no-sandbox','--disable-background-networking','--user-data-dir='+tmp+'/user','--window-size='+size,'--virtual-time-budget=1700','--dump-dom',f.as_uri()]
         result=subprocess.run(cmd,capture_output=True,text=True,timeout=35)
         body=re.search('<body[^>]*>',result.stdout)
-        print('Screen',role,body[0][:650] if body else result.stderr[-350:],flush=True)
+        print('Screen',role,size,body[0][:650] if body else result.stderr[-350:],flush=True)
         assert body and 'data-error' not in body[0] and 'data-pass="yes"' in body[0]
 

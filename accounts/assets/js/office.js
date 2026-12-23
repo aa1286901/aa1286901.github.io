@@ -114,7 +114,7 @@ const Office=(()=>{
    5:[['Финансы',finance],['Склад',[items,stockReport,adj,[2,'Clock','Движения','История товара']]],['Закупки',[receipt,['receipts()','ClipboardList','Приёмки','Документы'],[0,'Package','Заказы поставщикам','Закупки']]],['Продажи',[cp,o,stat]],['Доставка и команда',[tr,map,team]],['Управление',[['staff()','Team','Сотрудники','Роли и коды'],['journal()','Clock','Журнал','Изменения'],...extra]]],
    6:[['Финансы',finance],['Кассы и поступления',extra]]
   }
-  const nav=groups[myRole].length<2?'':'<nav class="wl-sections" aria-label="Разделы">'+groups[myRole].map(([label],i)=>button(esc(label),'Office.jump(this,'+i+')','wl-section')).join('')+'</nav>'
+  const nav=groups[myRole].length<2?'':'<div role="navigation" class="wl-sections" aria-label="Разделы">'+groups[myRole].map(([label],i)=>button(esc(label),'Office.jump(this,'+i+')','wl-section')).join('')+'</div>'
   return '<section class="repdesk"><small>'+roles[myRole]+'</small>'+pageTitle('Главная',esc(myName)+' · '+dateLabel(stamp()))+nav+(myRole===5&&isOwner?ownerSummary():'')+groups[myRole].map(([label,tiles])=>deskGrid(tiles.map(([a,...t])=>[link(a),...t]),label)).join('')+'</section>'
  }
  function shiftTile(){return ['shift()','Clock',active?'Завершить день':'Начать день',active?'Смена открыта':'Рабочая смена']}
