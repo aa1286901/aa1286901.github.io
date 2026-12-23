@@ -301,3 +301,10 @@ html[data-role] #workline .represult{border-radius:12px}
 .wl-sections .wl-section:is(:hover,:focus-visible,:active){box-shadow:inset 0 -2px var(--red);color:var(--red)}
 .repdesk>small{scroll-margin-top:calc(80px + env(safe-area-inset-top))}
 @media(min-width:900px){.wl-sections{flex-wrap:wrap}.office-list .office-face{padding-block:7px}}
+.wl-doc-fields,.wl-lookup{min-width:0;display:grid;gap:8px}
+.wl-choices{max-height:min(32dvh,310px);overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);overscroll-behavior:contain}
+#workline .wl-choice{width:100%;text-align:left;padding:10px 12px;min-height:48px;display:grid;gap:3px;background:transparent;color:var(--fg);border:0;border-bottom:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}
+#workline .wl-choice:is(:hover,:focus-visible){background:var(--surface);color:var(--red)}
+.wl-choices>small,.wl-checkline{display:block;padding:10px}
+#workline .wl-checkline{border-radius:10px;background:var(--surface);font-size:14px;color:var(--fg);font-variant-numeric:tabular-nums}
+@media(min-width:900px){.wl-doc-fields{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}.wl-doc-fields>.wl-checkline,.wl-doc-fields>.wl-lookup{grid-column:1/-1}}

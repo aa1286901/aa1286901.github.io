@@ -1,7 +1,7 @@
 const Office=(()=>{
  symbols.PhoneCall ||= '<path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.9 19.9 0 0 1 11.1 18a19.5 19.5 0 0 1-6-6 19.9 19.9 0 0 1-3.9-8.7A2 2 0 0 1 3.2 1h3a2 2 0 0 1 2 1.7l.7 3.2a2 2 0 0 1-.6 2l-1.3 1.3a16 16 0 0 0 7 7l1.3-1.3a2 2 0 0 1 2-.6l3.2.7a2 2 0 0 1 1.5 1.9Z"/>'
  symbols.KeyRound ||= '<circle cx="8" cy="8" r="5"/><path d="m12 12 9 9m-4-4 3-3m-6 0 3-3"/>'
- const val=k=>document.getElementById('op-'+k)?.value.trim()||'',num=k=>Number(val(k).replace(',','.')),money=k=>Math.round(num(k)*100)
+ const val=k=>(document.querySelector('dialog[open] #op-'+k)||document.querySelector('.page-current #op-'+k)||document.getElementById('op-'+k))?.value?.trim()||'',num=k=>Number(val(k).replace(',','.')),money=k=>Math.round(num(k)*100)
  const input=(k,t,v='',type='text')=>'<label>'+esc(t)+'<input id="op-'+k+'" type="'+type+'" '+(type==='number'?'inputmode="decimal" step="any" ':'')+'value="'+esc(v)+'"></label>'
  const sel=(k,t,x,v='',change='')=>'<label>'+t+'<select id="op-'+k+'" onchange="'+change+'">'+x.map(([id,n])=>'<option value="'+esc(id)+'" '+(String(id)===String(v)?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>'
  const btn=(t,a,alt=false)=>button(icon(actionIcon(a))+'<span>'+esc(t)+'</span>','Office.'+a,alt?'btn alt':'btn'),tiny=t=>'<small>'+esc(t)+'</small>',card=s=>'<article>'+s+'</article>',pair=s=>'<div class="pair">'+s+'</div>',title=s=>'<b>'+esc(s)+'</b>',empty='<p>Пока нет записей</p>'
@@ -263,12 +263,51 @@ const Office=(()=>{
   send('shop',data,cpId?'counterparties':'shopsList')
  }
  const balance=i=>'Склад '+Stock.snapshot().site.on[i]+' · Резерв '+(d.reserved?.[i]||0)+' · Доступно '+Stock.free(i)
+ function lookup(k,label,placeholder,selected){
+  const row=lookupRows(k).find(x=>x[0]===selected)
+  return '<div class="wl-lookup" data-key="'+k+'"><label>'+esc(label)+'<input type="search" autocomplete="off" placeholder="'+esc(placeholder)+'" value="'+esc(row?.[1]||'')+'" onfocus="this.select();Office.lookupSearch(this,false)" oninput="Office.lookupSearch(this,true)" onkeydown="if(event.key===\'Escape\')this.closest(\'.wl-lookup\').querySelector(\'.wl-choices\').hidden=true"></label><input id="op-'+k+'" type="hidden" value="'+(row?row[0]:'')+'"><div class="wl-choices" hidden></div></div>'
+ }
+ function lookupRows(k){
+  if(k==='i')return products.map((p,i)=>[i,p.name,[p.sku,p.barcode,p.brand].filter(Boolean).join(' · ')])
+  return cpCatalog().map(p=>{const c=cpContact(p);return [p.id,cpName(p),[c.phone,c.address].filter(Boolean).join(' · ')]})
+ }
+ function lookupSearch(el,changed){
+  const root=el.closest('.wl-lookup'),k=root.dataset.key,box=root.querySelector('.wl-choices')
+  if(changed)root.querySelector('[type=hidden]').value=''
+  const q=(changed?el.value:'').trim().toLowerCase().split(/\s+/)
+  const rows=lookupRows(k).filter(x=>q.every(word=>(x[1]+' '+x[2]).toLowerCase().includes(word)))
+  box.hidden=false
+  box.innerHTML=rows.slice(0,40).map(([id,name,sub])=>button('<b>'+esc(name)+'</b>'+tiny(sub),'Office.lookupPick(this,'+id+')','wl-choice')).join('')+(rows.length>40?tiny('Найдено '+rows.length+' · уточните запрос'):!rows.length?tiny('Ничего не найдено'):'')
+  if(changed)docPreview(root)
+ }
+ function lookupPick(el,id){
+  const root=el.closest('.wl-lookup')
+  root.querySelector('[type=hidden]').value=String(id)
+  root.querySelector('[type=search]').value=el.querySelector('b').textContent
+  root.querySelector('.wl-choices').hidden=true
+  docPreview(root)
+ }
+ function docPreview(el){
+  const form=el.closest('.ops'),out=form.querySelector('.wl-checkline')
+  if(!out)return
+  const read=k=>form.querySelector('#op-'+k)?.value||''
+  const i=read('i'),from=read('from')
+  if(i===''){out.textContent='Выберите товар из списка';return}
+  if(from!==''){
+   const free=depotQty(Number(from),Number(i))
+   out.textContent='Доступно '+free+' шт. · После перемещения '+(free-Number(read('n')))+' шт.'
+  }else if(read('agent')){
+   const rate=d.agentPrices?.[read('agent')]?.[i]
+   out.textContent='Оптовая '+products[i].price+' · Для торгового '+(rate?cashText(rate):'оптовая')
+  }else out.textContent='Сумма заказа '+cashText(Math.round(Number(read('cost'))*100)*Number(read('n')))
+ }
+ const checkedFields=html=>'<div class="wl-doc-fields" oninput="Office.docPreview(this)">'+html+'<small class="wl-checkline" aria-live="polite">Выберите товар из списка</small></div>'
  const depotOptions=()=>[[0,'Основной склад'],...(d.depots||[]).map(x=>[x.id,x.name])]
  const depotQty=(id,i)=>id?sum((d.depots.find(x=>x.id===id)?.lots?.[i]||[]).map(x=>x.n)):Stock.free(i)
  function moves(){
   const sites=depotOptions()
   const form=warehouse()&&sites.length>1&&products.length?formGroup('Новое перемещение',
-   pair(sel('from','Со склада',sites,0)+sel('to','На склад',sites,1))+sku(0)+input('n','Количество',1,'number')+
+   checkedFields(pair(sel('from','Со склада',sites,0)+sel('to','На склад',sites,1))+lookup('i','Товар','Название, артикул или штрихкод',null)+input('n','Количество',1,'number'))+
    tiny('Перемещать можно только свободный товар. Продажи и приёмки идут через основной склад.')+btn('Провести перемещение','submitDoc(1)')):''
   panel('Перемещения',form+detailGroup('Склады',sites.map(([id,name])=>record({key:'Boxes',name,sub:'Открыть остатки',act:open('balances',id)})).join(''))+
    (myRole===5?formGroup('Добавить склад',input('warehouse','Название')+btn('Создать склад','submitDoc(0)',true)):'')+
@@ -285,7 +324,7 @@ const Office=(()=>{
   if(myRole!==5)return
   const list=cpCatalog().map(p=>[p.id,cpName(p)])
   if(!list.length||!products.length)return panel('Новая закупка',tiny('Сначала добавьте товар и контрагента.'))
-  panel('Заказ поставщику в ₽',sel('cp','Контрагент',[[0,'Выберите поставщика'],...list],cp)+tiny('При заказе у покупателя он также станет поставщиком.')+sku(0)+pair(input('n','Количество',1,'number')+input('cost','Цена за шт., ₽','','number'))+btn('Создать заказ','submitDoc(2)'))
+  panel('Заказ поставщику в ₽',lookup('cp','Контрагент','Название, телефон или адрес',cp)+tiny('При заказе у покупателя он также станет поставщиком.')+checkedFields(lookup('i','Товар','Название, артикул или штрихкод',null)+pair(input('n','Количество',1,'number')+input('cost','Цена за шт., ₽','','number')))+btn('Создать заказ','submitDoc(2)'))
  }
  function localCard(id){
   const b=(d.localBuys||[]).find(x=>x.id===id)
@@ -308,9 +347,11 @@ const Office=(()=>{
   const rows=[]
   for(const [agent,rates] of Object.entries(d.agentPrices||{}))for(const [i,n] of Object.entries(rates))
    rows.push(record({name:products[i]?.name,sub:d.reps[agent]?.name,value:cashText(n)}))
-  panel('Цены торговых',repOptions().length&&products.length?sel('agent','Торговый',repOptions())+sku(0)+input('rate','Цена, ₽','','number')+tiny('Для новых позиций. Сброс возвращает оптовую цену.')+btn('Установить цену','submitDoc(7)')+btn('Сбросить цену','submitDoc(8)',true)+toolbar(rows.length)+groupList(rows.join('')):tiny('Добавьте торгового и товар.'))
+  panel('Цены торговых',repOptions().length&&products.length?checkedFields(sel('agent','Торговый',repOptions())+lookup('i','Товар','Название, артикул или штрихкод',null)+input('rate','Цена, ₽','','number'))+tiny('Для новых позиций. Сброс возвращает оптовую цену.')+btn('Установить цену','submitDoc(7)')+btn('Сбросить цену','submitDoc(8)',true)+toolbar(rows.length)+groupList(rows.join('')):tiny('Добавьте торгового и товар.'))
  }
  function submitDoc(k,id){
+  if([1,2,7,8].includes(k)&&val('i')==='')return alert('Выберите товар из списка.')
+  if(k===2&&!num('cp'))return alert('Выберите контрагента из списка.')
   const [op,args,next]=[
    ['warehouseNew',{name:val('warehouse')},'moves'],
    ['warehouseMove',{from:num('from'),to:num('to'),i:num('i'),n:num('n')},'moves'],
@@ -653,5 +694,5 @@ const Office=(()=>{
   heading.focus({preventScroll:true})
   heading.scrollIntoView({block:'start'})
  }
- return {submitDoc,jump,counterparties,cpCard,cpEdit,cpSave,cpLink,cpRole,activeBuyer,supplierField,supplierArgs,purchaseSupplierField,purchaseSupplier,record,groupList,toolbar,home,revenueTrend,pickFilter,boot,tile,target,postTarget,todayKey,repTools,send,live,filter,shopsList,shopHistory,shop,district,saveShop,contact,goods,product,saveProduct,receive,postReceipt,purchaseReceipt,postPurchaseReceipt,receiptCard,receipts,adjustments,adjust,decideAdj,balance,orders,order,orderBody,printOrder,printNow,act,cancel,pack,load,backStock,decision,refusals,returns,newOrder,edit,postOrder,place,sendCart,trips,trip,tripForm,saveTrip,move,deliver,postDelivery,history,journal,cash,collect,wallet,walletBody,confirmCash,account,postAccount,income,postIncome,plan,planMove,planAdd,savePlan,visit,reason,endVisit,team,stats,recalc,map,shift}
+ return {lookupSearch,lookupPick,docPreview,submitDoc,jump,counterparties,cpCard,cpEdit,cpSave,cpLink,cpRole,activeBuyer,supplierField,supplierArgs,purchaseSupplierField,purchaseSupplier,record,groupList,toolbar,home,revenueTrend,pickFilter,boot,tile,target,postTarget,todayKey,repTools,send,live,filter,shopsList,shopHistory,shop,district,saveShop,contact,goods,product,saveProduct,receive,postReceipt,purchaseReceipt,postPurchaseReceipt,receiptCard,receipts,adjustments,adjust,decideAdj,balance,orders,order,orderBody,printOrder,printNow,act,cancel,pack,load,backStock,decision,refusals,returns,newOrder,edit,postOrder,place,sendCart,trips,trip,tripForm,saveTrip,move,deliver,postDelivery,history,journal,cash,collect,wallet,walletBody,confirmCash,account,postAccount,income,postIncome,plan,planMove,planAdd,savePlan,visit,reason,endVisit,team,stats,recalc,map,shift}
 })()

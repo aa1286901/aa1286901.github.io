@@ -53,6 +53,23 @@ for role,preview,size in [(r,p,'390,844') for r,p in cases]+[('5',False,'1440,90
        if(d.trips.some(t=>t.id===1)){Office.trip(1);closePanel()}
       }
       if(myRole===5){
+       if(products.length&&d.counterparties?.length){
+        Office.tile('newLocal')
+        const root=document.querySelector('.page-current .ops')
+        for(const k of ['cp','i']){
+         const field=root.querySelector('[data-key="'+k+'"]')
+         const input=field.querySelector('input[type=search]')
+         input.value='__WORKLINE_NOT_FOUND__';input.dispatchEvent(new Event('input',{bubbles:true}))
+         if(field.querySelector('.wl-choice'))throw Error('Lookup did not clear')
+         input.value='';input.dispatchEvent(new Event('input',{bubbles:true}))
+         field.querySelector('.wl-choice').click()
+         if(field.querySelector('[type=hidden]').value==='')throw Error('Missing selection')
+        }
+        root.querySelector('#op-n').value='3'
+        const cost=root.querySelector('#op-cost');cost.value='12.50';cost.dispatchEvent(new Event('input',{bubbles:true}))
+        if(!root.querySelector('.wl-checkline').textContent.includes('37,50'))throw Error('RUB preview')
+        go(homeTab(5))
+       }
        if(shops.length){
         Office.tile('shopsList')
         const debtChip=document.querySelector('.page-current [data-office-chip=owed]')
