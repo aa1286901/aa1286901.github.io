@@ -296,3 +296,8 @@ html[data-role] #workline .represult{border-radius:12px}
  #workline .wl-catalog-rows .sku .counter button{min-width:34px;width:34px}
 }
 }
+.wl-sections{display:flex;gap:4px;overflow-x:auto;max-width:100%;min-width:0;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.wl-sections .wl-section{flex:none;min-height:44px;background:transparent;color:var(--fg);font-size:14px;font-weight:600;padding:0 10px;border:0;border-radius:0}
+.wl-sections .wl-section:is(:hover,:focus-visible,:active){box-shadow:inset 0 -2px var(--red);color:var(--red)}
+.repdesk>small{scroll-margin-top:calc(80px + env(safe-area-inset-top))}
+@media(min-width:900px){.wl-sections{flex-wrap:wrap}.office-list .office-face{padding-block:7px}}

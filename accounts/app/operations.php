@@ -122,13 +122,22 @@ function viewWL($a,$role,$index,$uid){
   $d->payrollSelf=$selfPay;
   return $a;
  }
+ if($role===3){
+  $d->purchaseHistory=[];
+  foreach($a->stock->docs??[] as $doc){
+   $d->purchaseHistory[]=(object)array_intersect_key((array)$doc,array_flip(['id','counterpartyId','date','eta','done','sent','cancel']));
+  }
+ }
  $a->fin=null;
  $a->stock=(object)['site'=>$a->stock->site];
- $a->data=$d=(object)array_intersect_key((array)$d,array_flip(['debt','tasks','orders','visits','trips','reps','owners','drivers','crm','reserved','collections','adjustments','receipts','tripHistory','purchaseQueue','counterparties']));
+ $a->data=$d=(object)array_intersect_key((array)$d,array_flip(['debt','tasks','orders','visits','trips','reps','owners','drivers','crm','reserved','collections','adjustments','receipts','tripHistory','purchaseQueue','counterparties','purchaseHistory']));
  $d->team=$d->cars=$d->audit=$d->cash=$d->payments=$d->rates=[];
  $d->sales=(object)['lists'=>[]];
  foreach($d->crm as $k=>$p)$d->crm->$k=(object)['contact'=>$p->contact??(object)[]];
- if($role!==1)unset($d->adjustments,$d->receipts);
+ if($role!==1)unset($d->adjustments);
+ if($role===3){
+  $d->receipts=array_map(fn($r)=>(object)array_intersect_key((array)$r,array_flip(['id','counterpartyId','i','n','at'])), $d->receipts??[]);
+ }elseif($role!==1)unset($d->receipts);
  if($role===1){$d->collections=[];$d->debt=array_fill(0,count($a->shops),0);foreach(($d->receipts??[]) as $receipt)unset($receipt->cost);}
  if($role===2){
   $d->trips=subset($d->trips,fn($t)=>$t->driver===$index);

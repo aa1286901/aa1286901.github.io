@@ -114,12 +114,12 @@ function cpExecuteWL($a,array $x,int $r):bool {
 function cpScopeWL($a,int $role):void {
  // Buyers-only roles already get the correctly scoped original shops array.
  // Do not export supplier flags, identities or history to them.
- if(!in_array($role,[1,5,6],true)){
+ if(!in_array($role,[1,3,5,6],true)){
   foreach($a->data->counterparties??[] as $p)if($p->shop!==null&&!$p->buyer){
    $i=$p->shop;$a->shops[$i]=$a->addr[$i]=$a->data->tasks[$i]='';$a->stops[$i]=['',''];$a->data->debt[$i]=0;unset($a->data->crm->{$i});
   }
   unset($a->data->counterparties);return;
  }
  $a->data->counterparties=subset($a->data->counterparties??[],fn($p)=>!isset($p->mergedInto));
- if($role===1)foreach($a->data->counterparties as $p){unset($p->legacyLabel);unset($p->mergedInto);}
+ if($role===1||$role===3)foreach($a->data->counterparties as $p){unset($p->legacyLabel);unset($p->mergedInto);}
 }

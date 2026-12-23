@@ -75,6 +75,12 @@ eval(source+`
  Office.tile('shopsList');assert(!page.innerHTML.includes('Assigned'))
  myRole=1;d.r=1;Office.tile('cpCard',1)
  assert(!page.innerHTML.includes('Расчёты покупателя')&&!page.innerHTML.includes('Расчёты поставщика'))
+ myRole=3;d.r=3
+ Office.tile('counterparties');assert(page.innerHTML.includes('China source')&&!page.innerHTML.includes('Новый поставщик'))
+ d.purchaseHistory=[{id:912,counterpartyId:1,done:true}]
+ Office.tile('cpCard',1);assert(page.innerHTML.includes('Заказ поставщику № 912')&&!page.innerHTML.includes('Office.cpEdit'))
+ Office.tile('balances');assert(page.innerHTML.includes('Нет свободных'))
+ delete d.purchaseHistory
  myRole=5;d.r=5;delete d.counterparties
  // Revenue uses the delivered-order quantity after returns, not unpaid drafts or demo values.
  const now=Date.now(),before=d.orders.slice()

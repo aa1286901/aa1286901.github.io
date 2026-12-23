@@ -25,7 +25,7 @@ verify($a->shops[0]==='Private'&&$a->stock->docs[0]->id===20&&$a->stock->docs[0]
 $wh=json_decode(json_encode($a));cpScopeWL($wh,1);
 verify(count($wh->data->counterparties)===3,'Warehouse has active operational identities only');
 $readonly=json_decode(json_encode($a));cpScopeWL($readonly,3);
-verify(!isset($readonly->data->counterparties),'ROP sees buyers only via shop list');
+verify(count($readonly->data->counterparties)===3,'ROP sees active counterparties');
 $rep=json_decode(json_encode($a));cpScopeWL($rep,0);verify(!isset($rep->data->counterparties),'Trading does not receive supplier registry');
 $driver=json_decode(json_encode($a));cpScopeWL($driver,2);verify(!isset($driver->data->counterparties),'Driver does not receive supplier registry');
 cpExecuteWL($a,['op'=>'counterpartyRole','id'=>$buyer->id,'buyer'=>false],5);
