@@ -1,13 +1,13 @@
 /* WorkLine visual system. Shared by the six role workspaces and their tools.
    Original implementation; interaction references are documented in design-notes.md. */
 @media screen {
-html[data-role] #workline{
+html[data-role]:not([data-role="guest"]) #workline{
  --bg:#f4f4f6;--card:#fff;--surface:#f0f1f3;--line:#e1e2e7;--fg:#202127;--sub:#626773;
  --red:#b71e2a;--action:#b71e2a;--soft:#fbe9eb;--ok:#176749;--glass:#f4f4f6f5;
  --wl-radius:14px;--wl-shadow:0 2px 6px #22233309;--wl-focus:#b71e2a;
  color-scheme:light;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
 }
-html.dark[data-role] #workline{
+html.dark[data-role]:not([data-role="guest"]) #workline{
  --bg:#141518;--card:#1f2126;--surface:#292c32;--line:#34363f;--fg:#f4f4f6;--sub:#b1b5c1;
  --red:#ff858a;--action:#b71e2a;--soft:#39232a;--ok:#8cdaad;--glass:#141518f5;
  --wl-shadow:none;--wl-focus:#ff858a;color-scheme:dark;
