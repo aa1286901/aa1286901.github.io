@@ -26,6 +26,10 @@ for role,preview,size in [(r,p,'390,844') for r,p in cases]+[(str(r),False,'1440
       const word=document.querySelector('.center-word').getBoundingClientRect()
       if(Math.abs(word.x+word.width/2-innerWidth/2)>3)throw Error('wordmark')
       if(!getComputedStyle(document.body).getPropertyValue('--wl-radius').trim())throw Error('Design CSS missing')
+      setTheme(true)
+      if(!document.documentElement.classList.contains('dark')||getComputedStyle(document.body).getPropertyValue('--bg').trim()!=='#141518')throw Error('Dark design')
+      setTheme(false)
+      if(document.documentElement.classList.contains('dark'))throw Error('Light design')
       const grids=[...document.querySelectorAll('.page-current .repgrid')]
       if(!grids.length)throw Error('No tiles')
       const shortcuts=[...document.querySelectorAll('.page-current .wl-section')]
