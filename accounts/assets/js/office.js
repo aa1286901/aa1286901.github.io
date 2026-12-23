@@ -8,11 +8,22 @@ const Office=(()=>{
  const actionIcon=a=>/^(shop|product|tripForm|newOrder|account|income|receive|planAdd)\(/.test(a)?'Plus':/^(save|post|confirm|pack|load|decision|adjust|act)/.test(a)?'Check':/^(edit|target)/.test(a)?'Pencil':/^(print)/.test(a)?'WLPrint':/^(history|shopHistory)/.test(a)?'Clock':/^(cancel|back|deliver)/.test(a)?'RotateCcw':'ChevronRight'
  const open=(key,i)=>"Office.tile('"+key+"',"+i+")"
  const thumb=(k,image='',initial='')=>'<span class="office-thumb">'+(initial?esc(initial):icon(k))+(image?'<img loading="lazy" decoding="async" alt="" src="'+esc(image)+'" onerror="this.hidden=true">':'')+'</span>'
- const record=({key='Package',name,sub='',value='',note='',act='',image='',initial='',primary='',more='',find='',group='',kind='',balance=''})=>{
+ const record=({key='Package',name,sub='',value='',note='',act='',image='',initial='',primary='',more='',find='',group='',kind='',balance='',state='',tone=''})=>{
   const valueBlock=kind==='product'?(note?'<small class="wl-row-stock">'+esc(note)+'</small>':'')+'<b>'+esc(value)+'</b>':'<b class="'+(balance==='overdue'?'wl-overdue':'')+'">'+esc(value)+'</b>'+(note?'<small>'+esc(note)+'</small>':'')
-  const body=thumb(key,image,initial)+'<span class="office-main"><b>'+esc(name)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(value!==''?'<span class="office-value">'+valueBlock+'</span>':'')+(act?'<span class="office-chevron">'+icon('ChevronRight')+'</span>':'')
+  const body=thumb(key,image,initial)+'<span class="office-main"><b>'+esc(name)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+(state?'<span class="wl-status" data-tone="'+esc(tone)+'">'+esc(state)+'</span>':'')+'</span>'+(value!==''?'<span class="office-value">'+valueBlock+'</span>':'')+(act?'<span class="office-chevron">'+icon('ChevronRight')+'</span>':'')
   const face=act?button(body,act,'row office-face'):'<div class="office-face">'+body+'</div>'
-  return '<div class="office-record'+(kind?' wl-record-'+esc(kind):'')+'" data-find data-group="'+esc(group)+'" data-balance="'+esc(balance)+'" data-search="'+esc(find)+'">'+(act?swRow(face,primary,more,true):face)+'</div>'
+  return '<div class="office-record'+(kind?' wl-record-'+esc(kind):'')+'" data-find data-group="'+esc(group)+'" data-balance="'+esc(balance)+'" data-search="'+esc(find)+'">'+(act?swRow(face,primary,more,true):face)+(act&&(primary||more)?'<button type="button" class="wl-row-more" aria-label="Действия" aria-expanded="false" onclick="Office.rowActions(this)">'+icon('MoreHorizontal')+'</button>':'')+'</div>'
+ }
+ symbols.MoreHorizontal ||= '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
+ function rowActions(button){
+  const row=button.closest('.office-record').querySelector('.sw-order'),face=row?.querySelector('.sw-face')
+  if(!face)return
+  const side=row.querySelector('.sw-tools.end').children.length?'end':'start',tools=row.querySelector('.sw-tools.'+side)
+  if(swOpen===face){snapOrder(face,0);button.setAttribute('aria-expanded','false');return}
+  if(swOpen)snapOrder(swOpen,0)
+  document.querySelectorAll('.wl-row-more[aria-expanded=true]').forEach(x=>x.setAttribute('aria-expanded','false'))
+  snapOrder(face,tools.offsetWidth*(side==='end'?-1:1))
+  button.setAttribute('aria-expanded','true')
  }
  const groupList=rows=>'<div class="office-list">'+(rows?rows+'<div class="office-empty" data-no-results hidden>Ничего не найдено</div>':'<div class="office-empty">Пока нет записей</div>')+'</div>'
  const chips=(values,label,dimension='group')=>'<div class="wl-list-chips" role="group" aria-label="'+esc(label)+'" data-chip-dimension="'+dimension+'">'+[['','Все'],...values].map(([value,label],i)=>'<button type="button" class="wl-list-chip" data-office-chip="'+esc(value)+'" aria-pressed="'+(i===0)+'" onclick="Office.pickFilter(this)">'+esc(label)+'</button>').join('')+'</div>'
@@ -117,7 +128,7 @@ const Office=(()=>{
    6:[['Финансы',finance],['Кассы и поступления',[...extra,localTile]]]
   }
   const nav=groups[myRole].length<2?'':'<div role="navigation" class="wl-sections" aria-label="Разделы">'+groups[myRole].map(([label],i)=>button(esc(label),'Office.jump(this,'+i+')','wl-section')).join('')+'</div>'
-  return '<section class="repdesk"><small>'+roles[myRole]+'</small>'+pageTitle('Главная',esc(myName)+' · '+dateLabel(stamp()))+nav+(myRole===5&&isOwner?ownerSummary():'')+groups[myRole].map(([label,tiles])=>deskGrid(tiles.map(([a,...t])=>[link(a),...t]),label)).join('')+'</section>'
+  return '<section class="repdesk"><small>'+roles[myRole]+'</small>'+pageTitle('Главная',esc(myName)+' · '+dateLabel(stamp()))+nav+(myRole===5&&isOwner?ownerSummary():'')+'<div class="wl-home-sections">'+groups[myRole].map(([label,tiles])=>'<section class="wl-home-group">'+deskGrid(tiles.map(([a,...t])=>[link(a),...t]),label)+'</section>').join('')+'</div>'+'</section>'
  }
  function shiftTile(){return ['shift()','Clock',active?'Завершить день':'Начать день',active?'Смена открыта':'Рабочая смена']}
  function repTools(){return deskGrid([[ link("shift()"),...shiftTile().slice(1)],[link("plan()"),'MapPin','План дня','Мои точки']],'Рабочий день')}
@@ -128,7 +139,28 @@ const Office=(()=>{
   c.width=img.width*scale;c.height=img.height*scale;c.getContext('2d').drawImage(img,0,0,c.width,c.height)
   return c.toDataURL('image/jpeg',.65)
  }
- const filterBox=(placeholder='Поиск')=>'<div class="office-search">'+icon('Search')+'<input type="search" aria-label="'+esc(placeholder)+'" placeholder="'+esc(placeholder)+'" oninput="Office.filter(this)"></div>'
+ const filtersByScreen=new Map()
+ const screenKey=()=>JSON.stringify([myRole,sectionArgs])
+ function restoreFilters(){
+  if(tab!==30)return
+  const root=document.querySelector('.page-current .ops'),saved=filtersByScreen.get(screenKey())
+  if(!root||!saved)return
+  const input=root.querySelector('.office-search input')
+  if(!input)return
+  input.value=saved.q
+  root.querySelectorAll('[data-chip-dimension]').forEach(g=>g.querySelectorAll('[data-office-chip]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.officeChip===(saved[g.dataset.chipDimension]||'')))))
+  const select=root.querySelector('[data-office-filter]');if(select)select.value=saved.select
+  filter(input)
+ }
+ function resetFilters(el){
+  const root=el.closest('.ops'),input=root?.querySelector('.office-search input')
+  if(!input)return
+  input.value=''
+  root.querySelectorAll('[data-office-chip]').forEach(b=>b.setAttribute('aria-pressed',String(!b.dataset.officeChip)))
+  const select=root.querySelector('[data-office-filter]');if(select)select.value=''
+  filter(input);input.focus()
+ }
+ const filterBox=(placeholder='Поиск')=>'<div class="office-search">'+icon('Search')+'<input type="search" aria-label="'+esc(placeholder)+'" placeholder="'+esc(placeholder)+'" oninput="Office.filter(this)"><button type="button" class="wl-clear-filter" aria-label="Сбросить поиск и фильтры" onclick="Office.resetFilters(this)" hidden>'+icon('X')+'</button></div>'
  function pickFilter(el){
   const group=el.closest('[data-chip-dimension]')
   if(!group)return
@@ -139,6 +171,12 @@ const Office=(()=>{
   const root=el.closest('.ops')||el.parentElement,q=(root.querySelector('input[type=search]')?.value||'').trim().toLowerCase()
   const group=root.querySelector('[data-chip-dimension=group] [aria-pressed=true]')?.dataset.officeChip||root.querySelector('[data-office-filter]')?.value||''
   const balance=root.querySelector('[data-chip-dimension=balance] [aria-pressed=true]')?.dataset.officeChip||''
+  const searchInput=root.querySelector('.office-search input'),clear=root.querySelector('.wl-clear-filter')
+  if(clear)clear.hidden=!(q||group||balance)
+  if(tab===30&&root.closest('.page-current')&&searchInput){
+   filtersByScreen.set(screenKey(),{q:searchInput.value,group,balance,select:root.querySelector('[data-office-filter]')?.value||''})
+   if(filtersByScreen.size>40)filtersByScreen.delete(filtersByScreen.keys().next().value)
+  }
   let count=0
   root.querySelectorAll('[data-find]').forEach(x=>{
    const debt=x.dataset.balance
@@ -446,7 +484,7 @@ const Office=(()=>{
  function adjust(){send('adjust',{i:num('i'),kind:val('kind'),n:num('n'),why:val('why')},'adjustments')}
  function decideAdj(id,yes){send('adjustDecision',{id,yes},'adjustments')}
  const status=o=>o.request?'Ожидает согласования':o.s===3?'В пути':o.s===4&&o.returned?.some(Boolean)?'Принято частично':states[o.s]
- const orderRow=o=>record({group:status(o),key:'ClipboardList',name:'№ '+o.id+' · '+shops[o.i],sub:[status(o),o.channel,o.author].filter(Boolean).join(' · '),value:rub(total(o)),act:open('order',o.id),more:dispatch()?swipe('Накладная','printOrder('+o.id+')','WLPrint'):''})
+ const orderRow=o=>record({group:status(o),key:'ClipboardList',name:'№ '+o.id+' · '+shops[o.i],sub:[o.channel,o.author].filter(Boolean).join(' · '),state:status(o),tone:o.s===4?'ok':o.request||o.s===5||o.s===12?'alert':'pending',value:rub(total(o)),act:open('order',o.id),more:dispatch()?swipe('Накладная','printOrder('+o.id+')','WLPrint'):''})
  function orders(){panel('Заказы покупателей',toolbar(d.orders.length,lead()?'Office.tile(\'newOrder\')':'',[],{search:'Номер или покупатель',chips:[...new Set(d.orders.map(status))].filter(Boolean).map(x=>[x,x]),chipLabel:'Статус заказа'})+groupList(d.orders.map(orderRow).join('')),'orders')}
  function order(id){panel('Заказ № '+id,orderBody(byId(id)),'order:'+id)}
  function orderDocuments(o){
@@ -496,7 +534,7 @@ const Office=(()=>{
  function sendCart(i){send('order',{id:-1,i,q:cart.slice(),channel:orderSource()})}
  function trips(done=false){
   const list=d.trips.filter(t=>dispatch()||!!t.end===done)
-  panel(done?'История рейсов':'Рейсы',toolbar(list.length,dispatch()&&!done?'Office.tripForm()':'')+groupList(list.map(t=>record({key:'Truck',name:t.name,sub:[d.drivers[t.driver]?.name,t.ids.length+' заказов'].filter(Boolean).join(' · '),note:t.end?'Завершён':t.blocked?'Ждёт согласования':'В работе',value:t.end?'Готово':'Рейс',act:open('trip',t.id),more:dispatch()&&!t.end&&!t.blocked?swipe('Изменить','tripForm('+t.id+')','Pencil'):''})).join(''))+(dispatch()&&!done?button(icon('Clock')+'<span>История изменений</span>',"Office.tile('history')",'btn alt'):''),done?'':'trips')
+  panel(done?'История рейсов':'Рейсы',toolbar(list.length,dispatch()&&!done?'Office.tripForm()':'')+groupList(list.map(t=>record({key:'Truck',name:t.name,sub:[d.drivers[t.driver]?.name,t.ids.length+' заказов'].filter(Boolean).join(' · '),state:t.end?'Завершён':t.blocked?'Ждёт согласования':'В работе',tone:t.end?'ok':t.blocked?'alert':'pending',act:open('trip',t.id),more:dispatch()&&!t.end&&!t.blocked?swipe('Изменить','tripForm('+t.id+')','Pencil'):''})).join(''))+(dispatch()&&!done?button(icon('Clock')+'<span>История изменений</span>',"Office.tile('history')",'btn alt'):''),done?'':'trips')
  }
  function tripForm(id=-1,pre=-1){
   if(!d.drivers.length)return alert('Владелец должен добавить водителя')
@@ -694,5 +732,5 @@ const Office=(()=>{
   heading.focus({preventScroll:true})
   heading.scrollIntoView({block:'start'})
  }
- return {lookupSearch,lookupPick,docPreview,submitDoc,jump,counterparties,cpCard,cpEdit,cpSave,cpLink,cpRole,activeBuyer,supplierField,supplierArgs,purchaseSupplierField,purchaseSupplier,record,groupList,toolbar,home,revenueTrend,pickFilter,boot,tile,target,postTarget,todayKey,repTools,send,live,filter,shopsList,shopHistory,shop,district,saveShop,contact,goods,product,saveProduct,receive,postReceipt,purchaseReceipt,postPurchaseReceipt,receiptCard,receipts,adjustments,adjust,decideAdj,balance,orders,order,orderBody,printOrder,printNow,act,cancel,pack,load,backStock,decision,refusals,returns,newOrder,edit,postOrder,place,sendCart,trips,trip,tripForm,saveTrip,move,deliver,postDelivery,history,journal,cash,collect,wallet,walletBody,confirmCash,account,postAccount,income,postIncome,plan,planMove,planAdd,savePlan,visit,reason,endVisit,team,stats,recalc,map,shift}
+ return {rowActions,restoreFilters,resetFilters,lookupSearch,lookupPick,docPreview,submitDoc,jump,counterparties,cpCard,cpEdit,cpSave,cpLink,cpRole,activeBuyer,supplierField,supplierArgs,purchaseSupplierField,purchaseSupplier,record,groupList,toolbar,home,revenueTrend,pickFilter,boot,tile,target,postTarget,todayKey,repTools,send,live,filter,shopsList,shopHistory,shop,district,saveShop,contact,goods,product,saveProduct,receive,postReceipt,purchaseReceipt,postPurchaseReceipt,receiptCard,receipts,adjustments,adjust,decideAdj,balance,orders,order,orderBody,printOrder,printNow,act,cancel,pack,load,backStock,decision,refusals,returns,newOrder,edit,postOrder,place,sendCart,trips,trip,tripForm,saveTrip,move,deliver,postDelivery,history,journal,cash,collect,wallet,walletBody,confirmCash,account,postAccount,income,postIncome,plan,planMove,planAdd,savePlan,visit,reason,endVisit,team,stats,recalc,map,shift}
 })()

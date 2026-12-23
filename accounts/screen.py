@@ -10,7 +10,7 @@ chrome=shutil.which('google-chrome') or shutil.which('chromium')
 assert chrome
 cases=[(str(r),False) for r in [0,1,2,3,5,6]]+[(str(r),True) for r in [0,1,2,3,6]]
 cases += [('2-empty',True),('2-second',False),('2-second-preview',True)]
-for role,preview,size in [(r,p,'390,844') for r,p in cases]+[('5',False,'1440,900')]:
+for role,preview,size in [(r,p,'390,844') for r,p in cases]+[(str(r),False,'1440,900') for r in [0,1,2,3,5,6]]:
     data=json.loads(pathlib.Path('/tmp/screen-'+role+'.json').read_text())
     data['preview']=preview
     fixture=json.dumps(data)
@@ -25,6 +25,7 @@ for role,preview,size in [(r,p,'390,844') for r,p in cases]+[('5',False,'1440,90
       if(!signedIn||!document.querySelector('.account-link'))throw Error(document.querySelector('main').textContent)
       const word=document.querySelector('.center-word').getBoundingClientRect()
       if(Math.abs(word.x+word.width/2-innerWidth/2)>3)throw Error('wordmark')
+      if(!getComputedStyle(document.body).getPropertyValue('--wl-radius').trim())throw Error('Design CSS missing')
       const grids=[...document.querySelectorAll('.page-current .repgrid')]
       if(!grids.length)throw Error('No tiles')
       const shortcuts=[...document.querySelectorAll('.page-current .wl-section')]
@@ -95,6 +96,16 @@ for role,preview,size in [(r,p,'390,844') for r,p in cases]+[('5',False,'1440,90
         if(document.querySelector('.page-current [data-no-results]')?.hidden)throw Error('Empty search')
         input.value='';input.dispatchEvent(new Event('input',{bubbles:true}))
         categories[0].click()
+        const more=document.querySelector('.page-current .wl-row-more')
+        if(more){more.click();if(more.getAttribute('aria-expanded')!=='true')throw Error('Row actions');more.click();if(more.getAttribute('aria-expanded')!=='false')throw Error('Row action close')}
+        categories[1].click()
+        let visible=document.querySelector('.page-current .wl-record-product:not([hidden]) .office-face')
+        if(visible){
+         visible.click()
+         document.querySelector('.page-current .wl-back').click()
+         if(document.querySelector('.page-current [data-chip-dimension=group] [aria-pressed=true]')?.dataset.officeChip!==categories[1].dataset.officeChip)throw Error('Filter restore')
+         document.querySelector('.page-current .wl-clear-filter').click()
+        }
         const face=document.querySelector('.page-current .office-face')
         if(!face||!face.querySelector('.office-thumb'))throw Error('Missing product row')
         face.click()

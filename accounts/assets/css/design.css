@@ -1,0 +1,113 @@
+/* WorkLine visual system. Shared by the six role workspaces and their tools.
+   Original implementation; interaction references are documented in design-notes.md. */
+@media screen {
+html[data-role] #workline{
+ --bg:#f4f4f6;--card:#fff;--surface:#f0f1f3;--line:#e1e2e7;--fg:#202127;--sub:#626773;
+ --red:#b71e2a;--action:#b71e2a;--soft:#fbe9eb;--ok:#176749;--glass:#f4f4f6f5;
+ --wl-radius:14px;--wl-shadow:0 2px 6px #22233309;--wl-focus:#b71e2a;
+ color-scheme:light;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+}
+html.dark[data-role] #workline{
+ --bg:#141518;--card:#1f2126;--surface:#292c32;--line:#34363f;--fg:#f4f4f6;--sub:#b1b5c1;
+ --red:#ff858a;--action:#b71e2a;--soft:#39232a;--ok:#8cdaad;--glass:#141518f5;
+ --wl-shadow:none;--wl-focus:#ff858a;color-scheme:dark;
+}
+#workline button:focus-visible,#workline a:focus-visible,#workline input:focus-visible,#workline select:focus-visible,#workline summary:focus-visible{
+ outline:2px solid var(--wl-focus);outline-offset:-2px;
+}
+html[data-role] #workline header{max-width:none;padding-inline:clamp(16px,4vw,36px);background:var(--card)}
+html[data-role] #workline .sheet-body{padding:16px clamp(14px,4vw,28px) calc(32px + env(safe-area-inset-bottom));max-width:760px}
+#workline .screen :is(h1,.page-title h1){font-size:clamp(25px,6.3vw,34px);line-height:1.13;font-weight:720;letter-spacing:-.04em}
+#workline .screen h2{line-height:1.28}
+#workline .screen .page-title p{font-size:13px;font-weight:500;line-height:1.4;margin:6px 0 0}
+#workline .sheet-body>.wl-back{position:static;min-height:44px;padding:0 8px 0 0;margin:0 0 4px;background:none;border:0}
+#workline .wl-back svg{width:20px;height:20px}
+#workline .repdesk .page-title{margin-bottom:14px}
+#workline .wl-home-group>small,#workline .repdesk>small:not(:first-child){display:block;font-size:14px;font-weight:690;color:var(--fg);letter-spacing:-.01em;margin:19px 0 9px;text-transform:none;scroll-margin-top:12px}
+#workline .repdesk>small:first-child{color:var(--red);font-weight:650;font-size:12px;text-transform:none}
+#workline .wl-sections{border:0;gap:7px;margin:0 0 12px;padding:2px 0 6px}
+#workline .wl-sections .wl-section{border:1px solid var(--line);border-radius:100px;background:var(--card);color:var(--fg);min-height:40px;padding:0 14px;font-weight:600;box-shadow:none}
+#workline .wl-sections .wl-section:is(:hover,:focus-visible){color:var(--red);border-color:var(--red);background:var(--soft)}
+html[data-role] #workline .repdesk .repgrid .reptile{
+ background:var(--card);border:1px solid var(--line);border-radius:var(--wl-radius);box-shadow:var(--wl-shadow);
+ padding:12px 10px;min-height:92px;justify-content:center;gap:5px;text-align:left;
+}
+html[data-role] #workline .repdesk .repgrid .reptile>span{display:grid;place-items:center;background:var(--soft);color:var(--red);border-radius:9px;width:32px;height:32px}
+html[data-role] #workline .repdesk .repgrid .reptile>span svg{width:19px;height:19px;stroke-width:1.8}
+html[data-role] #workline .repdesk .repgrid .reptile b{font-size:clamp(12px,3.55vw,15px);line-height:1.2;font-weight:680;hyphens:auto}
+html[data-role] #workline .repdesk .repgrid .reptile small{font-size:11.5px;line-height:1.28;color:var(--sub)}
+html[data-role="5"] #workline .repdesk .repgrid[data-section] .reptile{grid-template-columns:32px minmax(0,1fr);gap:4px 9px;min-height:76px!important}
+#workline .repdesk .reptile em{background:var(--soft);color:var(--red);font-weight:700;border-radius:20px;padding:2px 5px}
+#workline .wl-summary{gap:9px;margin:0 0 6px}
+#workline .wl-summary .office-metric{border-radius:var(--wl-radius);box-shadow:var(--wl-shadow);padding:13px;gap:9px}
+#workline .wl-summary .office-metric b{font-size:clamp(20px,5.6vw,27px);letter-spacing:-.04em}
+#workline .wl-summary .office-metric small{color:var(--sub);font-size:12px}
+/* Compact lists and documents */
+#workline .ops{gap:12px}
+#workline .office-search{border-radius:11px;background:var(--card);padding-inline:11px;gap:8px}
+#workline .office-search input{font-size:16px;min-height:46px;color:var(--fg)}
+#workline .office-search input::-webkit-search-cancel-button{display:none}
+#workline .wl-clear-filter{flex:none;color:var(--sub);background:transparent;min-width:36px;height:40px;display:grid;place-items:center;padding:0;border:0}
+#workline .wl-clear-filter[hidden]{display:none}
+#workline .office-add{min-height:46px;border-radius:11px;background:var(--action);color:white}
+#workline .wl-list-chips{gap:6px;padding:2px 0 5px}
+#workline .wl-list-chip{border-radius:8px;min-height:38px;border:1px solid var(--line);font-size:13px;font-weight:580;background:var(--card);padding:7px 12px;color:var(--fg)}
+#workline .wl-list-chip[aria-pressed=true]{background:var(--soft);color:var(--red);border-color:var(--red)}
+#workline .office-list{border-radius:var(--wl-radius);box-shadow:var(--wl-shadow)}
+#workline .office-record{position:relative;min-width:0}
+#workline .ops .office-record:has(.wl-row-more){display:grid;grid-template-columns:minmax(0,1fr) 40px;align-items:stretch}
+#workline .office-record[hidden]{display:none!important}
+#workline .ops .office-record:has(.wl-row-more) .sw-order{min-width:0}
+#workline .wl-row-more{display:grid;place-items:center;background:var(--card);color:var(--sub);border:0;border-left:1px solid var(--line);min-height:44px;padding:0;border-radius:0}
+#workline .wl-row-more svg{width:21px;height:21px}
+#workline .ops .office-face,#workline .ops .sw-order button.office-face{min-height:66px;padding:10px 11px;gap:10px}
+#workline .office-main b{font-size:14px;font-weight:650;line-height:1.26}
+#workline .ops .office-main small{font-size:12px;line-height:1.3}
+#workline .office-thumb{border:1px solid var(--line);width:44px;height:44px;flex-basis:44px;border-radius:9px;background:var(--surface)}
+#workline .office-value{max-width:33%;gap:3px}
+#workline .office-value b{font-weight:700;font-size:14px}
+#workline .office-value small{font-size:11.5px}
+#workline .wl-status{display:inline-flex;align-items:center;width:fit-content;max-width:100%;border-radius:6px;padding:3px 6px;font-size:11px;font-weight:650;color:var(--sub);background:var(--surface);line-height:1.2;overflow-wrap:anywhere}
+#workline .wl-status[data-tone=ok]{color:var(--ok);background:color-mix(in srgb,var(--ok) 11%,var(--card))}
+#workline .wl-status[data-tone=alert]{color:var(--red);background:var(--soft)}
+#workline .wl-status[data-tone=pending]{color:var(--fg);background:var(--surface)}
+#workline :is(.ops,.inventory,.fin,.crm) :is(.box,article,.office-detail,.office-hero,.office-form-group,.office-metric){border-radius:var(--wl-radius);background:var(--card);border:1px solid var(--line);box-shadow:var(--wl-shadow)}
+#workline .office-detail{padding:5px 14px}
+#workline .office-detail h3{font-weight:700;font-size:15px}
+#workline .office-detail-line{gap:16px;padding:12px 0}
+#workline .office-detail-line small{font-size:13px}
+#workline .office-detail-line b{font-size:14px}
+#workline .office-hero{padding:16px;gap:14px}
+#workline .office-hero h2{margin:0 0 4px}
+#workline :is(.ops,.inventory,.fin,.crm,dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:10px;min-width:0}
+#workline .ops .office-search input{border:0;background:transparent}
+#workline .ops .btn,#workline .screen .btn,#workline dialog .btn{border-radius:11px;font-weight:650;min-height:46px}
+#workline .btn:not(.alt):not(.exit){background:var(--action);color:#fff}
+#workline .btn.alt{background:var(--surface);color:var(--fg)}
+#workline .btn.exit{color:var(--red);background:var(--card);border:1px solid var(--line)}
+#workline .profile-identity{background:var(--card);border:1px solid var(--line);border-radius:var(--wl-radius);box-shadow:var(--wl-shadow)}
+#workline .screen:has(>.exit)>.row{margin-bottom:6px;border-radius:10px;background:var(--card);border:1px solid var(--line);padding:12px}
+#workline dialog{background:var(--card);border-radius:20px 20px 0 0}
+#workline dialog .panel-head{position:sticky;top:0;background:var(--card);z-index:4;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+#workline dialog .panel-head h2{font-size:20px;line-height:1.2;margin:0}
+#workline dialog .panel-grip{min-height:24px}
+@media(min-width:960px){
+ html[data-role] #workline .sheet-body{max-width:1100px;padding:24px 32px 64px}
+ #workline .wl-home-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px;align-items:start}
+ #workline .wl-home-group{min-width:0}
+ #workline .wl-summary{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #workline .wl-summary .office-metric b{font-size:24px}
+ #workline .repdesk .reptile small{font-size:12px!important}
+ #workline .office-list .office-face,#workline .office-list .sw-order button.office-face{padding:9px 16px;min-height:64px}
+ #workline .office-main b{font-size:15px}
+ #workline .office-value b{font-size:15px}
+ #workline .ops:has(>.office-hero) .office-gallery img{height:280px}
+ #workline dialog{border-radius:20px}
+}
+@media(hover:hover){
+ #workline .repdesk .reptile:hover,#workline .ops .office-face:hover,#workline .screen:has(>.exit)>.row:hover{background:var(--surface);border-color:var(--sub)}
+}
+@media(prefers-reduced-motion:reduce){
+ #workline *,#workline *:before,#workline *:after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+}

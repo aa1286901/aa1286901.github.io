@@ -52,6 +52,8 @@ s=s.replace("'<div class=\"screen\">'+content+'</div>'","previewBanner()+'<div c
 s=s.replace("""<div class="repgrid ""","""<div data-section="'+esc(title)+'" class="repgrid """)
 exec(Path('accounts/ui.py').read_text())
 exec(Path('accounts/counterparties.py').read_text())
+s=s.replace(' paintTabs($(\'nav\'),activeTab)',' paintTabs($(\'nav\'),activeTab)\n Office.restoreFilters()')
+s=s.replace(' swOpen=x?face:null',' swOpen=x?face:null\n face.closest(\'.office-record\')?.querySelector(\'.wl-row-more\')?.setAttribute(\'aria-expanded\',String(!!x))')
 (out/'work.js').write_text(s)
 page=Path('public/team.php').read_text()
 styles=re.findall(r'<style>(.*?)</style>',page,re.S)
@@ -60,7 +62,7 @@ assert len(styles)==4
 page=re.sub(r'<style>.*?</style>','',page,flags=re.S)
 page=re.sub(r'<link rel="stylesheet" href="\./team-ui.css[^"]*">','',page)
 page=page.replace('<body id="workline">','<meta name="api-ticket" content="<?=apiTicket(time()+900)?>">'+
-    ''.join(f'<link rel="stylesheet" href="assets/css/{name}.css?v=__BUILD__">' for name in ['app','layout','office'])+'<body id="workline">')
+    ''.join(f'<link rel="stylesheet" href="assets/css/{name}.css?v=__BUILD__">' for name in ['app','layout','office','design'])+'<body id="workline">')
 page=page.replace('./team-wl-32.png','./favicon.png').replace('./team-wl-180.png','./assets/icons/team-wl-180.png')
 page=page.replace('<script src="runtime.js','<script src="api.js?v=__BUILD__"></script><script src="runtime.js')
 page=page.replace('<script>startLive()', '<script src="office.js?v=__BUILD__"></script><script src="payroll.js?v=__BUILD__"></script><script src="ms-documents.js?v=__BUILD__"></script><script>startLive()')
