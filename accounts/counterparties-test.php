@@ -30,7 +30,8 @@ $rep=json_decode(json_encode($a));cpScopeWL($rep,0);verify(!isset($rep->data->co
 $driver=json_decode(json_encode($a));cpScopeWL($driver,2);verify(!isset($driver->data->counterparties),'Driver does not receive supplier registry');
 cpExecuteWL($a,['op'=>'counterpartyRole','id'=>$buyer->id,'buyer'=>false],5);
 verify(!cpBuyerWL($a,0)&&$a->shops[0]==='Private','Supplier-only preserves original imported index');
-$lead=json_decode(json_encode($a));cpScopeWL($lead,3);verify($lead->shops[0]===''&&$lead->shops[1]==='Assigned','Supplier-only is hidden, assigned buyer index stable');
+$salesRep=json_decode(json_encode($a));cpScopeWL($salesRep,0);verify($salesRep->shops[0]===''&&$salesRep->shops[1]==='Assigned','Supplier-only is hidden, assigned buyer index stable');
+$lead=json_decode(json_encode($a));cpScopeWL($lead,3);verify($lead->shops[0]==="Private"&&!cpBuyerWL($lead,0),"ROP sees supplier without enabling buyer status");
 cpExecuteWL($a,['op'=>'counterpartyRole','id'=>$buyer->id,'buyer'=>true],5);verify(cpBuyerWL($a,0),'Role restoration');
 $a->data->orders[]=(object)['i'=>0];
 try{cpExecuteWL($a,['op'=>'counterpartyRole','id'=>$buyer->id,'buyer'=>false],5);throw new LogicException('History reclassified');}catch(RuntimeException $e){verify($e->getCode()===403,'No hiding buyers with history');}
