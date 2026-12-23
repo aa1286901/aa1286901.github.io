@@ -27,6 +27,9 @@ for role,preview,size in [(r,p,'390,844') for r,p in cases]+[('5',False,'1440,90
       if(Math.abs(word.x+word.width/2-innerWidth/2)>3)throw Error('wordmark')
       const grids=[...document.querySelectorAll('.page-current .repgrid')]
       if(!grids.length)throw Error('No tiles')
+      const shortcuts=[...document.querySelectorAll('.page-current .wl-section')]
+      if(myRole===5&&shortcuts.length!==grids.length)throw Error('Missing section links')
+      shortcuts.forEach((b,i)=>{b.click();if(document.activeElement!==grids[i].previousElementSibling)throw Error('Section focus '+i)})
       if([1,3,5,6].includes(myRole))for(const g of grids){
        let rows={}
        for(const el of g.children)rows[el.offsetTop]=(rows[el.offsetTop]||0)+1

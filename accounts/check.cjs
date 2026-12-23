@@ -14,7 +14,7 @@ eval(source+`
  for(let r=0;r<7;r++){
  if(r===4)continue;myRole=r;myUid=r===5?0:1;myName=roles[r];isOwner=r===5
  selectTeamUser(r)
- const acts=Array.from(page.innerHTML.split('<nav')[0].matchAll(/onclick="([^"]+)"/g),x=>x[1]).filter(x=>!x.match(/leave|selectSource|openPanel|accessList|newShop|Office.shift|Office.map|Office.tripForm/))
+ const acts=Array.from(page.innerHTML.split('<nav')[0].matchAll(/onclick="([^"]+)"/g),x=>x[1]).filter(x=>!x.match(/leave|selectSource|openPanel|accessList|newShop|Office.jump|Office.shift|Office.map|Office.tripForm/))
  for(let a of acts){
   try{eval(a);assert(!/NaN|undefined|Infinity/.test(page.innerHTML),page.innerHTML.match(/.{0,50}(NaN|undefined|Infinity).{0,50}/)?.[0]);go(homeTab(r))}
   catch(e){console.error(r,a,e.message);process.exitCode=1}
