@@ -79,6 +79,11 @@ function render(){
  a.href=pkg&&(!web||/Android/i.test(navigator.userAgent))?(web?'intent://'+url+'/#Intent;scheme=https;package='+pkg+';S.browser_fallback_url='+encodeURIComponent(href)+';end':'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+pkg+';end'):href;
  if(url.startsWith('#'))a.onclick=e=>{e.preventDefault();$(url).showModal()};
  const tile=document.createElement('i');tile.style.background=({'Samsung':'#5756db','Xiaomi':'#f97316','Google':'#4285f4'})[group]||'#16875a';tile.textContent=icon||name[0];
+ if(label==='Smart Switch Mobile'){
+   tile.style.background='linear-gradient(#536df3,#4020e6)';
+   tile.style.borderRadius='10px';
+   tile.innerHTML='<svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36"><path d="M25 11C22 2 10 5 12 13Q13 17 18 18" fill="none" stroke="#b9c4ff" stroke-width="4.5"/><path fill="#b9c4ff" d="M19 11L28 8L26 16Z"/><path d="M11 25C14 34 26 31 24 23Q23 19 18 18" fill="none" stroke="white" stroke-width="4.5"/><path fill="white" d="M17 25L8 28L10 20Z"/></svg>';
+ }
  if(web){const img=new Image();img.alt='';img.onload=()=>{tile.style.background='transparent';tile.replaceChildren(img)};img.src='https://www.google.com/s2/favicons?sz=64&domain='+ (name==='Chrome'?'chrome.google.com':name==='Samsung Browser'?'samsung.com':url.split('/')[0])}
  const text=document.createElement('span'),sub=document.createElement('small');text.textContent=name;sub.textContent='Open '+(label||name);text.append(sub);a.append(tile,text);grid.append(a)
  }
