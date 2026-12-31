@@ -1,99 +1,1390 @@
-<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FRP</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f8fafc;color:#111827;font:14px Arial,sans-serif}header{background:white;border-bottom:1px solid #e5e7eb}main,nav{max-width:1024px;margin:auto;padding:0 16px}nav,section,a,button,strong{display:flex;align-items:center}nav{height:68px;gap:4px}strong{font-size:24px;margin-right:auto;gap:9px}a,button{color:inherit;text-decoration:none;cursor:pointer}nav a,button{padding:9px 12px;border-radius:8px;font:bold 13px Arial;color:#475569}nav a:hover,nav a:first-of-type{background:#dcfce7;color:#14532d}
-h1{margin:52px 0 10px;font-size:30px;letter-spacing:-.7px}p{color:#64748b;margin:0 0 15px;line-height:1.45}h1+p{font-size:16px;color:#475569}section,article a,button{background:white;border:1px solid #e5e7eb;box-shadow:0 1px 3px #00000006}section{border-radius:16px;padding:14px;gap:6px;flex-wrap:wrap}input{width:100%;height:44px;background:#f1f5f9;border:1px solid #e5e7eb;border-radius:12px;padding:0 14px;font-size:14px;margin-bottom:4px}button{border-radius:22px}button.on{color:white;background:#15803d;border-color:#15803d}h2{font-size:20px;margin:24px 0 4px}article{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}article a{padding:10px 12px;min-height:66px;gap:12px;border-radius:12px;font-size:15px;font-weight:bold}article a:hover,button:hover{border-color:#16a34a}article a:after{content:'›';margin-left:auto;color:#64748b}small{display:block;color:#64748b;font:12px Arial;margin-top:4px}i{width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;color:white;font:Bold 23px Arial}img{width:100%;height:100%;border-radius:12px}#more{margin:18px auto;color:#15803d}[hidden]{display:none}details{margin:16px 0;color:#475569;line-height:1.6}summary{cursor:pointer;font-weight:bold}main{padding-bottom:50px}
-@media(max-width:800px){article{grid-template-columns:1fr 1fr}}@media(max-width:570px){article{grid-template-columns:1fr;gap:8px}h1{margin-top:24px}nav a{padding:8px 6px}section{padding:10px}input{font-size:16px}nav{height:60px}}
-</style>
-<header><nav><strong><svg width="35" height="40" viewBox="0 0 35 40"><path d="M9 19V12a9 9 0 1 1 18 0" fill="none" stroke="#439b45" stroke-width="4"/><rect x="2" y="16" width="31" height="23" rx="5" fill="#439b45"/><path d="M18 25v6" stroke="white" stroke-width="4"/><circle cx="18" cy="25" r="3" fill="white"/></svg>FRP</strong><a href="#">⌂ Home</a><a href="#apps">ϟ Shortcuts</a><a href="#faq">FAQs</a></nav></header>
-<main><h1>FRP</h1><p>Quick shortcuts for Android devices.</p>
-<section id="apps"><input type="search" aria-label="Search shortcuts" placeholder="Search shortcuts &amp; apps (e.g., Chrome, Maps…)"></section>
-<h2>Quick Access <small style="float:right" id="count" aria-live="polite"></small></h2><p>Open useful apps on your Android device.</p>
-<article id="grid"></article><button id="more"></button>
-<dialog id="qr"><form method="dialog"><button>Close</button></form><h2>QR scanner</h2><p>Choose a photo or take one. Processing stays on this device.</p><input type="file" accept="image/*" capture="environment" aria-label="QR image"><p role="status"></p></dialog>
-<dialog id="pc"><form method="dialog"><button>Close</button></form><h2>ADB · PC</h2><p>Run on your computer to list devices and connection status.</p><pre>adb devices -l</pre><button id="copy">Copy command</button><p>Requires Android Platform Tools and a device authorized by its owner.</p></dialog>
-<style>dialog{border:1px solid #ddd;border-radius:16px;max-width:min(400px,90vw);overflow-wrap:anywhere}dialog::backdrop{background:#12223266}dialog form button{margin-left:auto}dialog input{padding:10px}pre{background:#eef2f6;padding:12px}#copy{margin-bottom:15px}</style>
-<h2 id="faq">Frequently Asked Questions</h2>
-<details><summary>Why didn’t the app open?</summary>Use an unlocked Android phone with the app installed. Some browsers and apps do not allow direct launches. Web links can open in your browser instead.</details>
-<details><summary>Does this install apps?</summary>No. These shortcuts do not download APK files.</details>
-<script>
-const data=[
-['Search Box','Google','www.google.com','com.google.android.googlequicksearchbox','Google Search'],
-['Samsung Browser','Samsung','www.google.com','com.sec.android.app.sbrowser','Samsung Internet'],
-['QR Scan Activity','System & Utilities','#qr','','QR scanner (photo)','▦'],
-['Chrome','Google','www.google.com','com.android.chrome','Chrome Browser'],
-['My Files','Samsung','','com.sec.android.app.myfiles','Samsung My Files','📁'],
-['Smart Switch','Samsung','','com.sec.android.easyMover','Smart Switch Mobile'],
-['YouTube','Google','www.youtube.com','com.google.android.youtube'],
-['Google Help','Google','support.google.com'],
-['ES File Explorer','System & Utilities','','com.estrongs.android.pop','','📁'],
-['Secure Folder','Samsung','','com.samsung.knox.securefolder','','🔒'],
-['Set Screen Lock','System & Utilities','','intent://com.google.android.gms/#Intent;scheme=promote_smartlock_scheme;end','','🔒'],
-['Smart Switch','Samsung','galaxystore.samsung.com/detail/com.sec.android.easyMover','','Smart Switch (Galaxy Store)'],
-['ADB','System & Utilities','#pc','','PC connection check','›_'],
-['Galaxy Store','Samsung','','com.sec.android.app.samsungapps','','🛍'],
-['Dial Pad','System & Utilities','tel:','','Phone Dialer','☎'],
-['EasyShare','Vivo','','com.vivo.easyshare','EasyShare (Vivo)'],
-['XShare','Tecno / Infinix / Itel','','com.infinix.xshare','Infinix XShare'],
-['ShareMe','Xiaomi','','com.xiaomi.midrop'],
-['Mi Mover','Xiaomi','','com.miui.huanji'],
-['OPPO Phone Clone','OPPO / OnePlus','','com.coloros.backuprestore'],
-['OnePlus Clone Phone','OPPO / OnePlus','','com.oneplus.backuprestore'],
-['ASUS Phone Clone','System & Utilities','','com.futuredial.asusdatatransfer','ASUS Data Transfer'],
-['Google Maps','Google','maps.google.com','com.google.android.apps.maps'],
-['Calculator','Google','','com.google.android.calculator','','±'],
-['Calculator','Samsung','','com.sec.android.app.popupcalculator','Samsung Calculator','±'],
-['Google Maps','Google','maps.google.com','','Google Maps (Web)'],
-['Login Account','Google','accounts.google.com','','Google Login'],
-['Gmail','Google','mail.google.com','com.google.android.gm'],
-['Find Your Phone','Google','www.google.com/android/find'],
-['Play Store','Google','play.google.com','com.android.vending'],
-['Mi File Manager','Xiaomi','','com.mi.android.globalFileexplorer','','📁'],
-['Assistant','Google','','com.google.android.apps.googleassistant','Google Assistant'],
-['Palm Store','Tecno / Infinix / Itel','','com.transsnet.store'],
-['Moto Secure','Moto','','com.motorola.securityhub'],
-['Hello You','Moto','','com.motorola.helloyou','Moto Hello You'],
-['Splashtop','System & Utilities','','com.splashtop.remote.pad.v2','Splashtop Personal'],
-['Moto','Moto','','com.motorola.moto'],
-['Calendar','Google','calendar.google.com','com.google.android.calendar'],
-['Photos','Google','photos.google.com','com.google.android.apps.photos'],
-['Drive','Google','drive.google.com','com.google.android.apps.docs'],
-['Clock','System & Utilities','','com.google.android.deskclock','','◷'],
-['Files','Google','','com.google.android.apps.nbu.files','','📁'],
-['Samsung Gallery','Samsung','','com.sec.android.gallery3d','','✿'],
-['Samsung Notes','Samsung','','com.samsung.android.app.notes','','✎'],
-['Samsung Calendar','Samsung','','com.samsung.android.calendar','','31'],
-['Messages','System & Utilities','sms:','','Messages','✉']
-];
-const $=s=>document.querySelector(s),grid=$('article'),more=$('#more'),input=$('input');
-let brand='All',expanded=true;
-for(const name of ['All','Samsung','Google','Moto','OPPO / OnePlus','Xiaomi','Tecno / Infinix / Itel','Vivo','System & Utilities']){
- const b=document.createElement('button');b.textContent=name;b.onclick=()=>{brand=name;expanded=true;render()};$('section').append(b)
-}
-function render(){
- document.querySelectorAll('section button').forEach(b=>{b.classList.toggle('on',b.textContent===brand);b.setAttribute('aria-pressed',b.textContent===brand)});
- const list=data.filter(r=>(brand==='All'||r[1]===brand)&&r.join(' ').toLowerCase().includes(input.value.trim().toLowerCase()));
- $('#count').textContent=list.length+(list.length===1?' tool':' tools');
- grid.textContent=list.length?'':'No matching apps';
- for(const [name,group,url,pkg,label,icon] of list.slice(0,expanded?Infinity:27)){
- const a=document.createElement('a'),web=url.includes('.'),href=web?'https://'+url+'/':url;
- a.href=pkg&&(!web||/Android/i.test(navigator.userAgent))?(web?'intent://'+url+'/#Intent;scheme=https;package='+pkg+';S.browser_fallback_url='+encodeURIComponent(href)+';end':'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+pkg+';end'):href;
- if(url.startsWith('#'))a.onclick=e=>{e.preventDefault();$(url).showModal()};
- const tile=document.createElement('i');tile.style.background=({'Samsung':'#5756db','Xiaomi':'#f97316','Google':'#4285f4'})[group]||'#16875a';tile.textContent=icon||name[0];
- if(label==='Smart Switch Mobile'){
-   tile.style.background='linear-gradient(#536df3,#4020e6)';
-   tile.style.borderRadius='10px';
-   tile.innerHTML='<svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36"><path d="M25 11C22 2 10 5 12 13Q13 17 18 18" fill="none" stroke="#b9c4ff" stroke-width="4.5"/><path fill="#b9c4ff" d="M19 11L28 8L26 16Z"/><path d="M11 25C14 34 26 31 24 23Q23 19 18 18" fill="none" stroke="white" stroke-width="4.5"/><path fill="white" d="M17 25L8 28L10 20Z"/></svg>';
- }
- if(web){const img=new Image();img.alt='';img.onload=()=>{tile.style.background='transparent';tile.replaceChildren(img)};img.src='https://www.google.com/s2/favicons?sz=64&domain='+ (name==='Chrome'?'chrome.google.com':name==='Samsung Browser'?'samsung.com':url.split('/')[0])}
- const text=document.createElement('span'),sub=document.createElement('small');text.textContent=name;sub.textContent='Open '+(label||name);text.append(sub);a.append(tile,text);grid.append(a)
- }
- more.hidden=list.length<=27;more.textContent=expanded?'Show Less Apps ↑':'Show More Apps ('+(list.length-27)+') ↓'
-}
-$('#copy').onclick=async function(){try{await navigator.clipboard.writeText('adb devices -l');this.textContent='Copied'}catch{this.textContent='Select the command above'}}
-const photo=$('#qr input'),result=$('#qr p[role]');
-if(!('BarcodeDetector' in window)){photo.disabled=true;result.textContent='QR scanning is unavailable in this browser. Use your phone camera.'}
-photo.onchange=async()=>{if(!photo.files.length)return;let bitmap;result.textContent='Scanning…';try{bitmap=await createImageBitmap(photo.files[0]);const codes=await new BarcodeDetector({formats:['qr_code']}).detect(bitmap);result.textContent=codes.map(x=>x.rawValue).join(' · ')||'No QR code found'}catch{result.textContent='Unable to scan. Try your phone camera.'}finally{bitmap?.close();photo.value=''}};
-$('#qr').onclose=()=>{if(!photo.disabled)result.textContent=''};
-input.oninput=()=>{expanded=true;render()};more.onclick=()=>{expanded=!expanded;render()};render()
-</script></main></html>
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Android FRP Shortcuts &amp; Quick Access</title>
+    <meta name="description" content="One-tap Android FRP bypass shortcuts to open Settings, Galaxy Store, Chrome, File Manager, Dialer codes (*#0*#, *#85#), and Moto/Vivo utilities.">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <link rel="canonical" href="https://frpbypass.cc/shortcuts/">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Android FRP Shortcuts &amp; Quick Access">
+    <meta property="og:description" content="Open Android Settings, Chrome, Galaxy Store, Moto, Vivo, and System utilities directly with Quick Access shortcuts and dialer codes.">
+    <meta property="og:url" content="https://frpbypass.cc/shortcuts/">
+    <meta property="og:site_name" content="FRP Bypass CC">
+    <meta property="article:modified_time" content="2026-11-22T16:00:00+00:00">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/wp-content/uploads/2024/01/cropped-FRP-Bypass-2.0-Logo-1-32x32.png" sizes="32x32">
+    <link rel="icon" href="/wp-content/uploads/2024/01/cropped-FRP-Bypass-2.0-Logo-1-192x192.png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/wp-content/uploads/2024/01/cropped-FRP-Bypass-2.0-Logo-1-180x180.png" sizes="180x180">
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://frpbypass.cc/shortcuts/","url":"https://frpbypass.cc/shortcuts/","name":"Android FRP Shortcuts & Quick Access","isPartOf":{"@id":"https://frpbypass.cc/#website"},"description":"One-tap Android FRP bypass shortcuts to open Settings, Galaxy Store, Chrome, File Manager, Dialer codes (*#0*#, *#85#), and Moto/Vivo utilities.","breadcrumb":{"@id":"https://frpbypass.cc/shortcuts/#breadcrumb"},"inLanguage":"en-US","datePublished":"2026-11-22T16:00:00+00:00","dateModified":"2026-11-22T16:00:00+00:00"},{"@type":"BreadcrumbList","@id":"https://frpbypass.cc/shortcuts/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://frpbypass.cc/"},{"@type":"ListItem","position":2,"name":"Shortcuts"}]},{"@type":"WebSite","@id":"https://frpbypass.cc/#website","url":"https://frpbypass.cc/","name":"FRP Bypass CC","description":"Unlock Your Android Device","publisher":{"@id":"https://frpbypass.cc/#organization"},"alternateName":"FRP Bypass","inLanguage":"en-US"},{"@type":"Organization","@id":"https://frpbypass.cc/#organization","name":"FRP Bypass CC","alternateName":"FRP Bypass","url":"https://frpbypass.cc/","logo":{"@type":"ImageObject","inLanguage":"en-US","@id":"https://frpbypass.cc/#/schema/logo/image/","url":"https://frpbypass.cc/wp-content/uploads/2024/01/FRP-Bypass-Pro-Logo.webp","contentUrl":"https://frpbypass.cc/wp-content/uploads/2024/01/FRP-Bypass-Pro-Logo.webp","width":512,"height":512,"caption":"FRP Bypass CC"},"image":{"@id":"https://frpbypass.cc/#/schema/logo/image/"},"sameAs":["https://www.pinterest.com/FRPBypasspro/","https://www.reddit.com/user/FRPBypassPro","https://github.com/FRPBypassPro","https://www.youtube.com/@FRPBypassPro."]}]}</script>
+    <link rel="stylesheet" href="/_astro/BaseLayout.DOJ6FsPG.css">
+</head>
+<body>
+    <a href="#main-content" class="sr-only skip-link">Skip to content</a>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/" class="brand-link" aria-label="FRP Bypass CC Home">
+                <svg class="brand-mark" viewBox="0 0 40 44" width="34" height="38" aria-hidden="true" focusable="false">
+                    <path d="M11 19V13a9 9 0 0 1 18 0v2" fill="none" stroke="#43a047" stroke-width="4.2" stroke-linecap="round"></path>
+                    <rect x="4" y="18" width="32" height="24" rx="5" fill="#43a047"></rect>
+                    <circle cx="20" cy="28" r="3.4" fill="#ffffff"></circle>
+                    <path d="M18.2 30.2h3.6l.6 5.6a2.4 2.4 0 0 1-4.8 0l.6-5.6z" fill="#ffffff"></path>
+                </svg>
+                <span class="brand-wordmark">
+                    <span class="brand-name-top">FRP</span>
+                    <span class="brand-name-sub">Bypass CC</span>
+                </span>
+            </a>
+            <!-- Desktop Navigation -->
+            <nav class="desktop-nav" aria-label="Primary Navigation">
+                <a href="/" class="nav-link">
+                    <svg class="nav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                    <span>Home</span>
+                </a>
+                <a href="/shortcuts/" aria-current="page" class="nav-link nav-link-active">
+                    <svg class="nav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                    <span>Shortcuts</span>
+                </a>
+                <div class="nav-dropdown-wrap">
+                    <a href="/apks/" class="nav-link nav-dropdown-link-trigger">
+                        <svg class="nav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                        </svg>
+                        <span>APKs</span>
+                    </a>
+                    <button type="button" class="nav-caret-btn" aria-expanded="false" aria-label="Toggle APKs submenu">&#9662;</button>
+                    <div class="nav-dropdown-menu" role="menu">
+                        <a href="/frp-bypass-2-apk/" role="menuitem" class="nav-dropdown-link">FRP Bypass 2.0 APK</a>
+                        <a href="/google-account-manager-apk/" role="menuitem" class="nav-dropdown-link">Google Account Manager APKs</a>
+                    </div>
+                </div>
+                <a href="/frp-bypass-tool/" class="nav-link">
+                    <svg class="nav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+                    </svg>
+                    <span>Tools</span>
+                </a>
+                <a href="/drivers/" class="nav-link">
+                    <svg class="nav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <polyline points="9 7 12 4 15 7"></polyline>
+                        <path d="M12 16l-5-3v-3"></path>
+                        <rect x="5.5" y="7" width="3" height="3" rx="0.5"></rect>
+                        <path d="M12 13l5-2.5V8"></path>
+                        <circle cx="17" cy="6.5" r="1.5"></circle>
+                        <circle cx="12" cy="19.5" r="1.5"></circle>
+                    </svg>
+                    <span>Drivers</span>
+                </a>
+                <a href="/faqs/" class="nav-link">
+                    <svg class="nav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    <span>FAQs</span>
+                </a>
+            </nav>
+            <!-- Mobile Navigation (Zero-JS native <details> disclosure, works on Chrome 12+) -->
+            <details class="mobile-menu">
+                <summary class="mobile-menu-btn" aria-label="Toggle navigation menu">
+                    <span class="mobile-menu-icon" aria-hidden="true">&#9776;</span>
+                    <span>Menu</span>
+                </summary>
+                <nav class="mobile-menu-panel" aria-label="Mobile Navigation">
+                    <a href="/" class="mobile-nav-link">
+                        <svg class="nav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                        </svg>
+                        <span>Home</span>
+                    </a>
+                    <a href="/shortcuts/" aria-current="page" class="mobile-nav-link mobile-nav-link-active">
+                        <svg class="nav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                        </svg>
+                        <span>Shortcuts</span>
+                    </a>
+                    <div class="mobile-submenu-group">
+                        <div class="mobile-submenu-row">
+                            <a href="/apks/" class="mobile-nav-link mobile-submenu-link">
+                                <svg class="nav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                                </svg>
+                                <span>APKs</span>
+                            </a>
+                            <button type="button" class="mobile-submenu-toggle" aria-expanded="false" aria-label="Toggle APKs submenu">
+                                <svg class="mobile-toggle-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="mobile-submenu-list" data-mobile-submenu data-default-open="false">
+                            <a href="/frp-bypass-2-apk/" class="mobile-sublink">FRP Bypass 2.0 APK</a>
+                            <a href="/google-account-manager-apk/" class="mobile-sublink">Google Account Manager APKs</a>
+                        </div>
+                    </div>
+                    <a href="/frp-bypass-tool/" class="mobile-nav-link">
+                        <svg class="nav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+                        </svg>
+                        <span>Tools</span>
+                    </a>
+                    <a href="/drivers/" class="mobile-nav-link">
+                        <svg class="nav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="12" y1="20" x2="12" y2="4"></line>
+                            <polyline points="9 7 12 4 15 7"></polyline>
+                            <path d="M12 16l-5-3v-3"></path>
+                            <rect x="5.5" y="7" width="3" height="3" rx="0.5"></rect>
+                            <path d="M12 13l5-2.5V8"></path>
+                            <circle cx="17" cy="6.5" r="1.5"></circle>
+                            <circle cx="12" cy="19.5" r="1.5"></circle>
+                        </svg>
+                        <span>Drivers</span>
+                    </a>
+                    <a href="/faqs/" class="mobile-nav-link">
+                        <svg class="nav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                        <span>FAQs</span>
+                    </a>
+                </nav>
+            </details>
+        </div>
+        <script>
+        (function() {
+            var dropdownWraps = document.querySelectorAll('.nav-dropdown-wrap');
+            var mobileMenu = document.querySelector('.mobile-menu');
+            var mobileSubmenus = document.querySelectorAll('[data-mobile-submenu]');
+
+            function addClass(el, cls) {
+                if (el && el.classList)
+                    el.classList.add(cls);
+            }
+
+            function removeClass(el, cls) {
+                if (el && el.classList)
+                    el.classList.remove(cls);
+            }
+
+            function hasClass(el, cls) {
+                return el && el.classList && el.classList.contains(cls);
+            }
+
+            function closeAllDropdowns(except) {
+                for (var i = 0; i < dropdownWraps.length; i++) {
+                    var wrap = dropdownWraps[i];
+                    if (wrap !== except) {
+                        removeClass(wrap, 'is-open');
+                        var btn = wrap.querySelector('.nav-caret-btn');
+                        if (btn)
+                            btn.setAttribute('aria-expanded', 'false');
+                    }
+                }
+            }
+
+            for (var i = 0; i < dropdownWraps.length; i++) {
+                (function(wrap) {
+                    var btn = wrap.querySelector('.nav-caret-btn');
+                    if (!btn)
+                        return;
+                    btn.addEventListener('click', function(e) {
+                        if (e.stopPropagation)
+                            e.stopPropagation();
+                        var nextOpen = !hasClass(wrap, 'is-open');
+                        closeAllDropdowns(wrap);
+                        if (nextOpen) {
+                            addClass(wrap, 'is-open');
+                            btn.setAttribute('aria-expanded', 'true');
+                        } else {
+                            removeClass(wrap, 'is-open');
+                            btn.setAttribute('aria-expanded', 'false');
+                        }
+                    });
+                })(dropdownWraps[i]);
+            }
+
+            if (dropdownWraps.length > 0) {
+                document.addEventListener('click', function(e) {
+                    var target = e.target;
+                    var inside = null;
+                    for (var j = 0; j < dropdownWraps.length; j++) {
+                        if (dropdownWraps[j].contains(target)) {
+                            inside = dropdownWraps[j];
+                            break;
+                        }
+                    }
+                    if (!inside)
+                        closeAllDropdowns(null);
+                });
+
+                document.addEventListener('keydown', function(e) {
+                    var code = e.keyCode || e.which;
+                    if (e.key === 'Escape' || code === 27)
+                        closeAllDropdowns(null);
+                });
+            }
+
+            for (var s = 0; s < mobileSubmenus.length; s++) {
+                (function(list) {
+                    var defOpen = list.getAttribute('data-default-open') === 'true';
+                    var group = list.parentNode;
+                    var toggleBtn = group ? group.querySelector('.mobile-submenu-toggle') : null;
+                    if (!defOpen) {
+                        addClass(list, 'is-hidden');
+                        if (toggleBtn) {
+                            removeClass(toggleBtn, 'is-open');
+                            toggleBtn.setAttribute('aria-expanded', 'false');
+                        }
+                    }
+                    if (toggleBtn) {
+                        toggleBtn.addEventListener('click', function() {
+                            var opening = hasClass(list, 'is-hidden');
+                            if (opening) {
+                                removeClass(list, 'is-hidden');
+                                addClass(toggleBtn, 'is-open');
+                                toggleBtn.setAttribute('aria-expanded', 'true');
+                            } else {
+                                addClass(list, 'is-hidden');
+                                removeClass(toggleBtn, 'is-open');
+                                toggleBtn.setAttribute('aria-expanded', 'false');
+                            }
+                        });
+                    }
+                })(mobileSubmenus[s]);
+            }
+
+            if (mobileMenu) {
+                var mobileAnchors = document.querySelectorAll('.mobile-menu-panel a');
+                for (var m = 0; m < mobileAnchors.length; m++) {
+                    mobileAnchors[m].addEventListener('click', function() {
+                        mobileMenu.open = false;
+                    });
+                }
+            }
+        })();
+        </script>
+    </header>
+    <main id="main-content" class="site-main">
+        <nav aria-label="Breadcrumb" class="breadcrumb">
+            <ol class="breadcrumb-list">
+                <li class="breadcrumb-item">
+                    <a href="/" class="breadcrumb-link">Home</a>
+                </li>
+                <li class="breadcrumb-item breadcrumb-sep" aria-hidden="true">&rsaquo;</li>
+                <li class="breadcrumb-item breadcrumb-current">Shortcuts</li>
+            </ol>
+        </nav>
+        <header class="hero-section">
+            <h1 class="page-h1">Android FRP Shortcuts &amp; Quick Access</h1>
+            <div class="hero-desc">
+                <p>Direct Android app shortcuts, system utilities, and dialer codes for quick troubleshooting.</p>
+            </div>
+        </header>
+        <!-- Sticky Mobile-First Search & Brand Filter Bar -->
+        <div class="filter-bar">
+            <div class="search-wrap">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.3-4.3"></path>
+                </svg>
+                <input id="catalog-search" type="search" autocomplete="off" placeholder="Search shortcuts &amp; apps (e.g., Settings, XShare, Dialer)..." aria-label="Search Android FRP bypass shortcuts" class="search-input">
+                <button id="catalog-search-clear" type="button" aria-label="Clear search" class="search-clear-btn is-hidden">&times;</button>
+            </div>
+            <div class="chips-row no-scrollbar" role="group" aria-label="Filter shortcuts by brand">
+                <button type="button" data-brand-chip="all" aria-pressed="true" class="filter-chip is-active">All</button>
+                <button type="button" data-brand-chip="samsung" aria-pressed="false" class="filter-chip">Samsung</button>
+                <button type="button" data-brand-chip="google" aria-pressed="false" class="filter-chip">Google</button>
+                <button type="button" data-brand-chip="moto" aria-pressed="false" class="filter-chip">Moto</button>
+                <button type="button" data-brand-chip="oppo-oneplus" aria-pressed="false" class="filter-chip">OPPO / OnePlus</button>
+                <button type="button" data-brand-chip="xiaomi" aria-pressed="false" class="filter-chip">Xiaomi</button>
+                <button type="button" data-brand-chip="tecno-infinix" aria-pressed="false" class="filter-chip">Tecno / Infinix / Itel</button>
+                <button type="button" data-brand-chip="vivo" aria-pressed="false" class="filter-chip">Vivo</button>
+                <button type="button" data-brand-chip="dialer" aria-pressed="false" class="filter-chip">Dialer Codes</button>
+                <button type="button" data-brand-chip="general" aria-pressed="false" class="filter-chip">System &amp; Utilities</button>
+            </div>
+        </div>
+        <section aria-labelledby="quick-access-heading" class="catalog-section">
+            <div class="section-header">
+                <div class="section-header-text">
+                    <h2 id="quick-access-heading" class="section-h2">Quick Access</h2>
+                    <p class="section-sub">Open useful apps and settings on your Android device.</p>
+                </div>
+                <span id="shortcuts-count-label" class="count-pill">64 tools</span>
+            </div>
+            <div class="grid-row">
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="google" data-search="search box open google search google google  ">
+                    <a href="intent://com.google.android.googlequicksearchbox/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Google.png" alt="Google Search" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Search Box</div>
+                                <div class="card-subtitle">Open Google Search</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="samsung browser open samsung internet samsung samsung  ">
+                    <a href="intent://com.sec.android.app.sbrowser/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Samsung%20Browser.png" alt="Samsung Internet" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Samsung Browser</div>
+                                <div class="card-subtitle">Open Samsung Internet</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="general" data-search="qr scan activity open qr scanner google general  ">
+                    <a href="intent://com.google.android.setupwizard.qrprovision.QrScanActivity/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/QR%20Scan%20Activity.png" alt="QR Scan Activity" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">QR Scan Activity</div>
+                                <div class="card-subtitle">Open QR Scanner</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="general" data-search="activity manager open running activities general general  ">
+                    <a href="intent://com.activitymanager/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Activity%20Manager.png" alt="Activity Manager" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Activity Manager</div>
+                                <div class="card-subtitle">Open Running Activities</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="alliance shield open alliance shield samsung samsung  ">
+                    <a href="intent://com.rrivenllc.shieldx/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Alliance%20Shield.png" alt="Alliance Shield" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Alliance Shield</div>
+                                <div class="card-subtitle">Open Alliance Shield</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="google" data-search="chrome open chrome browser google google  ">
+                    <a href="intent://com.android.chrome/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Chrome.png" alt="Chrome" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Chrome</div>
+                                <div class="card-subtitle">Open Chrome Browser</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="general" data-search="settings open android settings general general  ">
+                    <a href="intent://com.android.settings/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Settings.png" alt="Settings" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Settings</div>
+                                <div class="card-subtitle">Open Android Settings</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="my files open samsung my files samsung samsung  ">
+                    <a href="intent://com.sec.android.app.myfiles/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Samsung%20My%20Files.png" alt="Samsung My Files" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">My Files</div>
+                                <div class="card-subtitle">Open Samsung My Files</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="smart switch open smart switch mobile samsung samsung  ">
+                    <a href="intent://com.sec.android.easyMover/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Smart%20Switch.png" alt="Smart Switch" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Smart Switch</div>
+                                <div class="card-subtitle">Open Smart Switch Mobile</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="google" data-search="set screen lock open screen smart lock google google  ">
+                    <a href="intent://com.google.android.gms/#Intent;scheme=promote_smartlock_scheme;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Screen%20Lock.png" alt="Screen Smartlock" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Set Screen Lock</div>
+                                <div class="card-subtitle">Open Screen Smart Lock</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="google" data-search="youtube open youtube google google  ">
+                    <a href="intent://com.google.android.youtube/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/YouTube.png" alt="YouTube" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">YouTube</div>
+                                <div class="card-subtitle">Open YouTube</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="google" data-search="google help open google help google google  ">
+                    <a href="intent://com.google.android.gms/.googlehelp.helpactivities.DeviceSignalsExportActivity/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Google%20Help.png" alt="Google Help" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Google Help</div>
+                                <div class="card-subtitle">Open Google Help</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="google" data-search="login account open google login google google  ">
+                    <a href="intent://com.google.android.gsf.login.LoginActivity/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Google%20Login.png" alt="Google Login" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Login Account</div>
+                                <div class="card-subtitle">Open Google Login</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="general" data-search="shortcut maker open quick shortcut maker general general  ">
+                    <a href="intent://jp.snowlife01.android.quickshortcut/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Quick%20Shortcut%20Maker.png" alt="Quick Shortcut Maker" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Shortcut Maker</div>
+                                <div class="card-subtitle">Open Quick Shortcut Maker</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="general" data-search="es file explorer open es file explorer general general  ">
+                    <a href="intent://com.estrongs.android.pop/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/ES%20File%20Explorer.png" alt="ES File Explorer" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">ES File Explorer</div>
+                                <div class="card-subtitle">Open ES File Explorer</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="samsung home open samsung home launcher samsung samsung  ">
+                    <a href="intent://com.sec.android.app.launcher/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Samsung%20Home.png" alt="Samsung Home" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Samsung Home</div>
+                                <div class="card-subtitle">Open Samsung Home Launcher</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="galaxy store open galaxy store samsung samsung  ">
+                    <a href="intent://com.sec.android.app.samsungapps/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Galaxy%20Store.png" alt="Galaxy Store" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Galaxy Store</div>
+                                <div class="card-subtitle">Open Galaxy Store</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="alliance shield open alliance shield (galaxy store) samsung samsung  ">
+                    <a href="samsungapps://ProductDetail/com.rrivenllc.shieldx" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Alliance%20Shield.png" alt="Alliance Shield" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Alliance Shield</div>
+                                <div class="card-subtitle">Open Alliance Shield (Galaxy Store)</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="activity manager open activity manager (galaxy store) samsung samsung  ">
+                    <a href="samsungapps://ProductDetail/com.activitymanager" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Activity%20Manager.png" alt="Activity Manager" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Activity Manager</div>
+                                <div class="card-subtitle">Open Activity Manager (Galaxy Store)</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="xshare open xshare (galaxy store) samsung samsung  ">
+                    <a href="samsungapps://ProductDetail/com.infinix.xshare" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/XShare.png" alt="XShare" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">XShare</div>
+                                <div class="card-subtitle">Open XShare (Galaxy Store)</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="file shorts open file shorts (galaxy store) samsung samsung  ">
+                    <a href="samsungapps://ProductDetail/org.aospstudio.files" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/File%20Shorts.png" alt="File Shorts" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">File Shorts</div>
+                                <div class="card-subtitle">Open File Shorts (Galaxy Store)</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="smart switch open smart switch (galaxy store) samsung samsung  ">
+                    <a href="samsungapps://ProductDetail/com.sec.android.easyMover" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Smart%20Switch.png" alt="Smart Switch" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Smart Switch</div>
+                                <div class="card-subtitle">Open Smart Switch (Galaxy Store)</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="s9 launcher open s9 launcher (galaxy store) samsung samsung  ">
+                    <a href="https://galaxystore.samsung.com/detail/com.s9launcher.dir.launcher" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/S9%20Launcher.png" alt="S9 Launcher" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">S9 Launcher</div>
+                                <div class="card-subtitle">Open S9 Launcher (Galaxy Store)</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="home launcher home launcher samsung samsung  ">
+                    <a href="intent://com.sec.android.app.launcher/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Home%20Launcher.png" alt="Home Launcher" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Home Launcher</div>
+                                <div class="card-subtitle">Home Launcher</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="dial pad open phone dialer samsung samsung  ">
+                    <a href="intent://com.samsung.android.dialer/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Dial%20Pad.png" alt="Dial Pad" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Dial Pad</div>
+                                <div class="card-subtitle">Open phone dialer</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="dialer" data-search="*#0*# (enable samsung adb) dialer dialer  *#0*#">
+                    <a href="tel:*%230*%23/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Dial%20Pad.png" alt="Dial Pad" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">*#0*#</div>
+                                <div class="card-subtitle">(Enable Samsung ADB)</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="dialer" data-search="*#85# (adb (tecno/infinix/itel) dialer dialer  *#85#">
+                    <a href="tel:*%2385%23/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Dialer.png" alt="Dial Pad" width="44" height="44" loading="eager" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">*#85#</div>
+                                <div class="card-subtitle">(ADB (Tecno/Infinix/Itel)</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="vivo" data-search="easyshare open easyshare (vivo) general vivo  ">
+                    <a href="intent://com.vivo.easyshare/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/EasyShare.png" alt="EasyShare" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">EasyShare</div>
+                                <div class="card-subtitle">Open EasyShare (Vivo)</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="tecno-infinix" data-search="xshare open infinix xshare tecno-infinix tecno-infinix itel ">
+                    <a href="intent://com.infinix.xshare/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/XShare.png" alt="XShare" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">XShare</div>
+                                <div class="card-subtitle">Open Infinix XShare</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="xiaomi" data-search="shareme open xiaomi shareme: file sharing xiaomi xiaomi  ">
+                    <a href="intent://com.xiaomi.midrop/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/ShareME.png" alt="ShareME" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">ShareME</div>
+                                <div class="card-subtitle">Open Xiaomi ShareME: File sharing</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="xiaomi" data-search="mi mover open mi mover: switch to mi, smoothly. xiaomi xiaomi  ">
+                    <a href="intent://#Intent;package=com.miui.huanji;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Mi%20Mover.png" alt="Mi Mover" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Mi Mover</div>
+                                <div class="card-subtitle">Open Mi Mover: Switch to Mi, smoothly.</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="oppo-oneplus" data-search="oppo phone clone open oppo phone clone oppo-oneplus oppo-oneplus  ">
+                    <a href="https://com.coloros.backuprestore/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/OPPO%20Phone%20Clone.png" alt="OPPO Phone Clone" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">OPPO Phone Clone</div>
+                                <div class="card-subtitle">Open OPPO Phone Clone</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="oppo-oneplus" data-search="oneplus clone phone open oneplus clone phone oppo-oneplus oppo-oneplus  ">
+                    <a href="https://com.coloros.backuprestore/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/OnePlus%20Clone%20Phone.png" alt="OnePlus Clone Phone" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">OnePlus Clone Phone</div>
+                                <div class="card-subtitle">Open OnePlus Clone Phone</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="oppo-oneplus" data-search="asus phone clone open asus phone clone oppo-oneplus oppo-oneplus  ">
+                    <a href="intent://com.oneplus.backuprestore/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/ASUS%20Phone%20Clone.png" alt="ASUS Phone Clone" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">ASUS Phone Clone</div>
+                                <div class="card-subtitle">Open ASUS Phone Clone</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="general" data-search="data transfer open data transfer (revvl) general general  ">
+                    <a href="intent://com.dt.datatransfer/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Data%20Transfer.png" alt="Data Transfer" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Data Transfer</div>
+                                <div class="card-subtitle">Open Data Transfer (REVVL)</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="google" data-search="google maps open google maps app google google  ">
+                    <a href="intent://com.google.android.apps.maps/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Google%20Maps.png" alt="Google Maps" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Google Maps</div>
+                                <div class="card-subtitle">Open Google Maps App</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="google" data-search="google maps open google web maps address google google  ">
+                    <a href="https://www.google.com/maps/@54.5260,15.2551,4z" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Google%20Maps.png" alt="Google Web Maps" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Google Maps</div>
+                                <div class="card-subtitle">Open Google Web Maps Address</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="calculator open calculator samsung samsung  ">
+                    <a href="intent://com.sec.android.app.popupcalculator/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Calculator.png" alt="Calculator" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Calculator</div>
+                                <div class="card-subtitle">Open Calculator</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search=".hw. open hw module test app samsung samsung  ">
+                    <a href="intent://com.sec.android.app.hwmoduletest/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Hw%20Module%20Test.png" alt="Hw Module Test" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">.HW.</div>
+                                <div class="card-subtitle">Open Hw Module Test App</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="general" data-search="pin code open pin code google general  ">
+                    <a href="intent://com.google.android.gms/#Intent;scheme=promote_smartlock_scheme;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Pin%20Code.png" alt="Pin Code" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Pin Code</div>
+                                <div class="card-subtitle">Open Pin Code</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="google" data-search="gmail open google gmail google google  ">
+                    <a href="intent://com.google.android.gm/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Google%20Gmail.png" alt="Google Gmail" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Gmail</div>
+                                <div class="card-subtitle">Open Google Gmail</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="google" data-search="assistant open google assistant google google  ">
+                    <a href="intent://com.google.android.googlequicksearchbox/com.google.android.voicesearch.greco.GrecoLogger?launcher=deeplink_query_phrase;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Google%20Assistant.png" alt="Google Assistant" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Assistant</div>
+                                <div class="card-subtitle">Open Google Assistant</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="knox open knox cloud mdm samsung samsung  ">
+                    <a href="intent://com.samsung.android.knox.kpecore/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Knox%20CloudMDM.png" alt="Knox CloudMDM" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Knox</div>
+                                <div class="card-subtitle">Open Knox Cloud MDM</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="service mode open samsung service mode samsung samsung  ">
+                    <a href="https://com.sec.android.app.servicemodeapp/#Intent;scheme=promote_USBSettings_scheme;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Samsung%20Service%20Mode.png" alt="Samsung Service Mode" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Service Mode</div>
+                                <div class="card-subtitle">Open Samsung Service Mode</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="touch id open samsung touch id samsung samsung  ">
+                    <a href="intent://com.samsung.android.biometrics.app.setting/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Touch%20ID.png" alt="Samsung Touch ID" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Touch ID</div>
+                                <div class="card-subtitle">Open Samsung Touch ID</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="secure folder open samsung secure folder samsung samsung  ">
+                    <a href="intent://com.samsung.knox.securefolder/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Secure%20Folder.png" alt="Secure Folder" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Secure Folder</div>
+                                <div class="card-subtitle">Open Samsung Secure Folder</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="general" data-search="accessibility open accessibility general general  ">
+                    <a href="intent://com.android.settings/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Accessibility.png" alt="Accessibility" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Accessibility</div>
+                                <div class="card-subtitle">Open Accessibility</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="general" data-search="hidden settings open android hidden settings samsung general  ">
+                    <a href="https://apps.samsung.com/appquery/appDetail.as?appId=com.jami.tool.hiddensetting.other" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Android%20Hidden%20Settings.png" alt="Android Hidden Settings" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Hidden Settings</div>
+                                <div class="card-subtitle">Open Android Hidden Settings</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="general" data-search="adp settings open adp settings general general  ">
+                    <a href="intent://com.android.settings/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/ADP%20Settings.png" alt="ADP Settings" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">ADP Settings</div>
+                                <div class="card-subtitle">Open ADP Settings</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="tecno-infinix" data-search="palm store open palm store tecno-infinix tecno-infinix itel ">
+                    <a href="intent://#Intent;scheme=android-app;package=com.transsnet.store;component=com.transsnet.store/com.afmobi.palmplay.StartActivity;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Palm%20Store.png" alt="Palm Store" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Palm Store</div>
+                                <div class="card-subtitle">Open Palm Store</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="general" data-search="adb open android debug bridge samsung general  ">
+                    <a href="intent://com.sec.android.app.modemui.activities.USB.settings/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/ADB.png" alt="ADB" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">ADB</div>
+                                <div class="card-subtitle">Open Android Debug Bridge</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="usb settings open usb settings samsung samsung  ">
+                    <a href="https://com.sec.android.app.servicemodeapp/#Intent;scheme=promote_USBSettings_scheme;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/USB%20Settings.png" alt="USB Setting" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">USB Settings</div>
+                                <div class="card-subtitle">Open USB Settings</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="knoxcheck open knox check samsung samsung  ">
+                    <a href="intent://com.knox.checker/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/KNOXCheck.png" alt="KNOXCheck" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">KNOXCheck</div>
+                                <div class="card-subtitle">Open Knox Check</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="find your phone open google find your phone samsung samsung  ">
+                    <a href="https://smartthingsfind.samsung.com/" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Find%20My%20Phone.png" alt="Find My Phone" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Find Your Phone</div>
+                                <div class="card-subtitle">Open Google Find Your Phone</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="moto" data-search="moto launcher open moto launcher general moto  ">
+                    <a href="intent://com.motorola.launcher3/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Moto%20Launcher.png" alt="Moto Launcher" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Moto Launcher</div>
+                                <div class="card-subtitle">Open Moto Launcher</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="moto" data-search="moto secure open moto secure general moto  ">
+                    <a href="intent://com.motorola.securityhub/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Moto%20Secure.png" alt="Moto Secure" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Moto Secure</div>
+                                <div class="card-subtitle">Open Moto Secure</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="moto" data-search="moto open moto general moto  ">
+                    <a href="intent://com.motorola.moto/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Moto.png" alt="Moto" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Moto</div>
+                                <div class="card-subtitle">Open Moto</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="moto" data-search="hello you open moto hello you general moto  ">
+                    <a href="intent://com.motorola.ccc.notification/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Moto.png" alt="Moto Hello You" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Hello You</div>
+                                <div class="card-subtitle">Open Moto Hello You</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="google" data-search="play store open google play store google google  ">
+                    <a href="intent://com.android.vending/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Google%20Play%20Store.png" alt="Google Play Store" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Play Store</div>
+                                <div class="card-subtitle">Open Google Play Store</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="xiaomi" data-search="mi file manager open mi file manager xiaomi xiaomi  ">
+                    <a href="intent://com.mi.android.globalFileexplorer/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Mi%20File%20Manager.png" alt="Mi File Manager" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Mi File Manager</div>
+                                <div class="card-subtitle">Open Mi File Manager</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="s9 launcher open galaxy s9 launcher samsung samsung  ">
+                    <a href="intent://com.galaxys9launcher.galaxylaucher2018/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/S9%20Launcher.png" alt="Galaxy S9 Launcher" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">S9 Launcher</div>
+                                <div class="card-subtitle">Open Galaxy S9 Launcher</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="general" data-search="notification bar open notification bar general general  ">
+                    <a href="intent://com.treydev.ons/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Notification%20Bar.png" alt="Notification Bar" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Notification Bar</div>
+                                <div class="card-subtitle">Open Notification Bar</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="package disabler pro open package disabler pro samsung samsung  ">
+                    <a href="intent://com.elmklab.package.disabler.pro/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Package%20Disabler%20Pro.png" alt="Package Disabler Pro" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Package Disabler Pro</div>
+                                <div class="card-subtitle">Open Package Disabler Pro</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="grid-col-3" data-catalog-item="shortcut" data-brand="samsung" data-search="splashtop open splashtop samsung samsung  ">
+                    <a href="intent://com.splashtop.streamer.addon.knox/#Intent;scheme=android-app;end" rel="nofollow" class="catalog-card">
+                        <div class="catalog-card-main">
+                            <img src="/icons/Splashtop.png" alt="Splashtop" width="44" height="44" loading="lazy" decoding="async" class="card-icon-img">
+                            <div class="card-text">
+                                <div class="card-title">Splashtop</div>
+                                <div class="card-subtitle">Open Splashtop</div>
+                            </div>
+                        </div>
+                        <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+            </div>
+            <div id="shortcuts-empty" class="empty-box is-hidden">
+                <div>No matching Quick Access shortcuts found.</div>
+                <button type="button" id="reset-filters-btn" class="btn-soft">Reset filters</button>
+            </div>
+        </section>
+        <script>
+        (function() {
+            var searchInput = document.getElementById('catalog-search');
+            var clearBtn = document.getElementById('catalog-search-clear');
+            var brandChips = document.querySelectorAll('[data-brand-chip]');
+            var fileTypeChips = document.querySelectorAll('[data-filetype-chip]');
+            var shortcutCards = document.querySelectorAll('[data-catalog-item="shortcut"]');
+            var apkCards = document.querySelectorAll('[data-catalog-item="apk"]');
+            var moreAppsDetails = document.getElementById('more-apps-details');
+            var moreApksDetails = document.getElementById('more-apks-details');
+            var appsSummary = document.getElementById('show-all-apps-summary');
+            var apksSummary = document.getElementById('show-all-apks-summary');
+            var shortcutsEmpty = document.getElementById('shortcuts-empty');
+            var apksEmpty = document.getElementById('apks-empty');
+            var shortcutsCountEl = document.getElementById('shortcuts-count-label');
+            var apksCountEl = document.getElementById('apks-count-label');
+            var resetBtn = document.getElementById('reset-filters-btn');
+            var resetApkBtn = document.getElementById('reset-apk-filters-btn');
+
+            var activeBrand = 'all';
+            var activeFileType = 'all';
+            var appsOpenByUser = false;
+            var apksOpenByUser = false;
+
+            function addClass(el, cls) {
+                if (el && el.classList)
+                    el.classList.add(cls);
+            }
+
+            function removeClass(el, cls) {
+                if (el && el.classList)
+                    el.classList.remove(cls);
+            }
+
+            function setVisible(el, show) {
+                if (!el)
+                    return;
+                if (show)
+                    removeClass(el, 'is-hidden');
+                else
+                    addClass(el, 'is-hidden');
+            }
+
+            function trimLower(val) {
+                return String(val || '').replace(/^\s+|\s+$/g, '').toLowerCase();
+            }
+
+            function setChipGroupActive(chips, targetChip) {
+                for (var j = 0; j < chips.length; j++) {
+                    var c = chips[j];
+                    var isActive = c === targetChip;
+                    c.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                    if (isActive)
+                        addClass(c, 'is-active');
+                    else
+                        removeClass(c, 'is-active');
+                }
+            }
+
+            function updateVisibility() {
+                var q = searchInput ? trimLower(searchInput.value) : '';
+                var isFilteringShortcuts = q.length > 0 || activeBrand !== 'all';
+                var isFilteringApks = q.length > 0 || activeFileType !== 'all';
+
+                setVisible(clearBtn, q.length > 0);
+
+                if (moreAppsDetails) {
+                    moreAppsDetails.open = isFilteringShortcuts ? true : appsOpenByUser;
+                    setVisible(appsSummary, !isFilteringShortcuts);
+                }
+                if (moreApksDetails) {
+                    moreApksDetails.open = isFilteringApks ? true : apksOpenByUser;
+                    setVisible(apksSummary, !isFilteringApks);
+                }
+
+                var visibleShortcuts = 0;
+                var i;
+                for (i = 0; i < shortcutCards.length; i++) {
+                    var sc = shortcutCards[i];
+                    var brand = sc.getAttribute('data-brand') || 'general';
+                    var hay = sc.getAttribute('data-search') || '';
+                    var matchesBrand = activeBrand === 'all' || (' ' + brand + ' ').indexOf(' ' + activeBrand + ' ') !== -1;
+                    var matchesQuery = q.length === 0 || hay.indexOf(q) !== -1;
+                    var matches = matchesBrand && matchesQuery;
+                    setVisible(sc, matches);
+                    if (matches)
+                        visibleShortcuts++;
+                }
+
+                if (shortcutsCountEl) {
+                    shortcutsCountEl.textContent = visibleShortcuts + (visibleShortcuts === 1 ? ' tool' : ' tools');
+                }
+                setVisible(shortcutsEmpty, visibleShortcuts === 0);
+
+                var visibleApks = 0;
+                for (i = 0; i < apkCards.length; i++) {
+                    var ac = apkCards[i];
+                    var fType = ac.getAttribute('data-filetype') || 'apk';
+                    var apkHay = ac.getAttribute('data-search') || '';
+                    var matchesType = activeFileType === 'all' || fType === activeFileType;
+                    var apkMatchesQuery = q.length === 0 || apkHay.indexOf(q) !== -1;
+                    var apkMatches = matchesType && apkMatchesQuery;
+                    setVisible(ac, apkMatches);
+                    if (apkMatches)
+                        visibleApks++;
+                }
+
+                if (apksCountEl) {
+                    apksCountEl.textContent = visibleApks + (visibleApks === 1 ? ' file' : ' files');
+                }
+                setVisible(apksEmpty, visibleApks === 0);
+            }
+
+            if (appsSummary && moreAppsDetails) {
+                appsSummary.addEventListener('click', function() {
+                    appsOpenByUser = !moreAppsDetails.open;
+                });
+            }
+            if (apksSummary && moreApksDetails) {
+                apksSummary.addEventListener('click', function() {
+                    apksOpenByUser = !moreApksDetails.open;
+                });
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener('input', updateVisibility);
+            }
+
+            if (clearBtn) {
+                clearBtn.addEventListener('click', function() {
+                    if (searchInput)
+                        searchInput.value = '';
+                    updateVisibility();
+                    if (searchInput)
+                        searchInput.focus();
+                });
+            }
+
+            function selectBrandChip(targetChip) {
+                activeBrand = targetChip.getAttribute('data-brand-chip') || 'all';
+                setChipGroupActive(brandChips, targetChip);
+                updateVisibility();
+            }
+
+            function selectFileTypeChip(targetChip) {
+                activeFileType = targetChip.getAttribute('data-filetype-chip') || 'all';
+                setChipGroupActive(fileTypeChips, targetChip);
+                updateVisibility();
+            }
+
+            for (var k = 0; k < brandChips.length; k++) {
+                brandChips[k].addEventListener('click', function() {
+                    selectBrandChip(this);
+                });
+            }
+
+            for (var f = 0; f < fileTypeChips.length; f++) {
+                fileTypeChips[f].addEventListener('click', function() {
+                    selectFileTypeChip(this);
+                });
+            }
+
+            if (resetBtn) {
+                resetBtn.addEventListener('click', function() {
+                    if (searchInput)
+                        searchInput.value = '';
+                    if (brandChips.length > 0)
+                        selectBrandChip(brandChips[0]);
+                    else {
+                        activeBrand = 'all';
+                        updateVisibility();
+                    }
+                });
+            }
+
+            if (resetApkBtn) {
+                resetApkBtn.addEventListener('click', function() {
+                    if (searchInput)
+                        searchInput.value = '';
+                    if (fileTypeChips.length > 0)
+                        selectFileTypeChip(fileTypeChips[0]);
+                    else {
+                        activeFileType = 'all';
+                        updateVisibility();
+                    }
+                });
+            }
+        })();
+        </script>
+        <section class="surface-card wp-prose" aria-labelledby="shortcut-tips-heading">
+            <h2 id="shortcut-tips-heading">How to Use Quick Access Shortcuts</h2>
+            <p>Open this page inside Chrome or Samsung Internet on your Android phone for the best compatibility when opening device shortcuts.</p>
+            <p>
+                Filter shortcuts by phone brand above, or tap 
+                <strong>Dialer Codes</strong>
+                 and 
+                <strong>System &amp; Utilities</strong>
+                 for built-in test menus and settings.
+            </p>
+            <p>
+                Need downloadable files or PC software instead? Check the full 
+                <a href="/apks/">APK &amp; Other Files</a>
+                 page or browse our 
+                <a href="/frp-bypass-tool/">PC Tools</a>
+                 directory.
+            </p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="site-container">
+            <div class="footer-grid">
+                <div class="footer-col footer-brand-col">
+                    <a href="/" class="footer-brand">FRP Bypass CC</a>
+                    <p class="footer-tagline">Android FRP recovery hub with quick-access shortcuts, direct APK &amp; tool downloads, and official USB drivers.</p>
+                    <p class="footer-trust">
+                        <svg class="footer-trust-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                            <polyline points="9 12 11 14 15 10"></polyline>
+                        </svg>
+                        <span>All hosted APK, XML &amp; LBF files are scanned and verified.</span>
+                    </p>
+                </div>
+                <nav class="footer-col footer-links-col" aria-label="Resources Navigation">
+                    <h2 class="footer-heading">Resources</h2>
+                    <ul class="footer-list footer-list-two-col">
+                        <li class="footer-list-item">
+                            <a href="/shortcuts/" class="footer-link">Shortcuts</a>
+                        </li>
+                        <li class="footer-list-item">
+                            <a href="/apks/" class="footer-link">APKs</a>
+                        </li>
+                        <li class="footer-list-item">
+                            <a href="/frp-bypass-tool/" class="footer-link">Tools</a>
+                        </li>
+                        <li class="footer-list-item">
+                            <a href="/drivers/" class="footer-link">Drivers</a>
+                        </li>
+                        <li class="footer-list-item">
+                            <a href="/faqs/" class="footer-link">FAQs</a>
+                        </li>
+                        <li class="footer-list-item">
+                            <a href="/frp-bypass-2-apk/" class="footer-link">FRP Bypass 2.0 APK</a>
+                        </li>
+                        <li class="footer-list-item">
+                            <a href="/google-account-manager-apk/" class="footer-link">GAM APKs</a>
+                        </li>
+                    </ul>
+                </nav>
+                <nav class="footer-col footer-legal-col" aria-label="Support and Legal Navigation">
+                    <h2 class="footer-heading">Support &amp; Legal</h2>
+                    <ul class="footer-list">
+                        <li class="footer-list-item">
+                            <a href="/about/" class="footer-link">About</a>
+                        </li>
+                        <li class="footer-list-item">
+                            <a href="/contact/" class="footer-link">Contact</a>
+                        </li>
+                        <li class="footer-list-item">
+                            <a href="/contact/?subject=Broken%20Link%20Report" class="footer-link">Report Broken Link</a>
+                        </li>
+                        <li class="footer-list-item">
+                            <a href="/privacy-policy/" class="footer-link">Privacy Policy</a>
+                        </li>
+                        <li class="footer-list-item">
+                            <a href="/disclaimer/" class="footer-link">Disclaimer</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="footer-bottom">
+                <p class="footer-copy">
+                    &copy; 
+                    <span id="copyright-year">2026</span>
+                     FRP Bypass CC. All rights reserved.
+                </p>
+                <p class="footer-note">For rightful device owners and authorized repair technicians.</p>
+            </div>
+        </div>
+        <script>
+        (function() {
+            var el = document.getElementById('copyright-year');
+            if (el)
+                el.textContent = String(new Date().getFullYear());
+        })();
+        </script>
+    </footer>
+</body>
+</html>
