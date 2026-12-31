@@ -1,36 +1,68 @@
 <!doctype html>
-<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FRP</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FRP</title>
 <style>
-body{font:16px system-ui,sans-serif;color:#142339;margin:0 auto;max-width:560px;padding:20px 16px 48px}
-h1{font-size:30px;text-align:center;margin:0 0 16px;letter-spacing:-1px}
-nav{display:flex;justify-content:center;gap:6px}
-a{color:inherit;text-decoration:none}
-nav a{font-size:14px;padding:9px 12px;border-radius:22px;background:#eef4ff;color:#1854b7}
-h2{font-size:18px;margin:26px 0 6px}
-main a{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #e6ebf2;font-weight:500}
-main a:before{content:'Открыть';background:#145aca;color:white;padding:8px 12px;border-radius:8px;font-size:14px}
-main a:after{content:'↗';margin-left:auto;color:#53709b}
-a:hover,a:active{background:#edf5ff}
+*{box-sizing:border-box}body{margin:0;background:#f8fafc;color:#111827;font:14px Arial,sans-serif}header{background:white;border-bottom:1px solid #e5e7eb}main,nav{max-width:1024px;margin:auto;padding:0 16px}nav,section,a,button,strong{display:flex;align-items:center}nav{height:68px;gap:4px}strong{font-size:24px;margin-right:auto;gap:9px}a,button{color:inherit;text-decoration:none;cursor:pointer}nav a,button{padding:9px 12px;border-radius:8px;font:bold 13px Arial;color:#475569}nav a:hover,nav a:first-of-type{background:#dcfce7;color:#14532d}
+h1{margin:52px 0 10px;font-size:30px;letter-spacing:-.7px}p{color:#64748b;margin:0 0 15px;line-height:1.45}h1+p{font-size:16px;color:#475569}section,article a,button{background:white;border:1px solid #e5e7eb;box-shadow:0 1px 3px #00000006}section{border-radius:16px;padding:14px;gap:6px;flex-wrap:wrap}input{width:100%;height:44px;background:#f1f5f9;border:1px solid #e5e7eb;border-radius:12px;padding:0 14px;font-size:14px;margin-bottom:4px}button{border-radius:22px}button.on{color:white;background:#15803d;border-color:#15803d}h2{font-size:20px;margin:24px 0 4px}article{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}article a{padding:10px 12px;min-height:66px;gap:12px;border-radius:12px;font-size:15px;font-weight:bold}article a:hover,button:hover{border-color:#16a34a}article a:after{content:'›';margin-left:auto;color:#64748b}small{display:block;color:#64748b;font:12px Arial;margin-top:4px}i{width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;color:white;font:Bold 23px Arial}img{width:100%;height:100%;border-radius:12px}#more{margin:18px auto;color:#15803d}[hidden]{display:none}details{margin:16px 0;color:#475569;line-height:1.6}summary{cursor:pointer;font-weight:bold}main{padding-bottom:50px}
+@media(max-width:800px){article{grid-template-columns:1fr 1fr}}@media(max-width:570px){article{grid-template-columns:1fr;gap:8px}h1{margin-top:24px}nav a{padding:8px 6px}section{padding:10px}input{font-size:16px}nav{height:60px}}
 </style>
-<h1>FRP</h1>
-<nav><a href="#g">Google</a><a href="#s">Samsung</a><a href="#apps">Сервисы</a></nav>
-<main>
-<h2 id="g">Google</h2>
-<a href="https://accounts.google.com/signin/recovery">Восстановить аккаунт</a>
-<a href="https://accounts.google.com/signin/usernamerecovery">Найти адрес Gmail</a>
-<a href="https://accounts.google.com/">Войти в аккаунт</a>
-<a href="https://www.google.com/android/find/">Найти устройство</a>
-<a href="https://support.google.com/?hl=ru">Справка Google</a>
-<a href="https://support.google.com/android/?hl=ru">Справка Android</a>
-<h2 id="s">Samsung</h2>
-<a href="https://account.samsung.com/">Samsung Account</a>
-<a href="https://www.samsung.com/ru/apps/smart-switch/">Smart Switch</a>
-<a href="https://www.samsung.com/ru/apps/galaxy-store/">Galaxy Store</a>
-<a href="https://www.samsung.com/ru/apps/samsung-internet/">Samsung Internet</a>
-<a href="https://www.samsung.com/ru/support/">Поддержка Samsung</a>
-<h2 id="apps">Сервисы</h2>
-<a href="https://www.google.com/chrome/">Chrome</a>
-<a href="https://www.youtube.com/">YouTube</a>
-<a href="https://www.google.com/">Google Поиск</a>
-<a href="https://play.google.com/store/">Google Play</a>
-</main></html>
+<header><nav><strong><svg width="35" height="40" viewBox="0 0 35 40"><path d="M9 19V12a9 9 0 1 1 18 0" fill="none" stroke="#439b45" stroke-width="4"/><rect x="2" y="16" width="31" height="23" rx="5" fill="#439b45"/><path d="M18 25v6" stroke="white" stroke-width="4"/><circle cx="18" cy="25" r="3" fill="white"/></svg>FRP</strong><a href="#">⌂ Home</a><a href="#apps">ϟ Shortcuts</a><a href="#faq">FAQs</a></nav></header>
+<main><h1>FRP</h1><p>Quick shortcuts for Android devices.</p>
+<section id="apps"><input type="search" aria-label="Search shortcuts" placeholder="⚲  Search shortcuts &amp; apps (e.g., Chrome, Maps…)"></section>
+<h2>Quick Access</h2><p>Open useful apps on your Android device.</p>
+<article id="grid"></article><button id="more"></button>
+<h2 id="faq">Frequently Asked Questions</h2>
+<details><summary>Why didn’t the app open?</summary>Use an unlocked Android phone with the app installed. Some browsers and apps do not allow direct launches. Web links can open in your browser instead.</details>
+<details><summary>Does this install apps?</summary>No. These shortcuts do not download APK files.</details>
+<script>
+const data=[
+['Search Box','Google','www.google.com','com.google.android.googlequicksearchbox','Google Search'],
+['Samsung Browser','Samsung','www.google.com','com.sec.android.app.sbrowser','Samsung Internet'],
+['Chrome','Google','www.google.com','com.android.chrome','Chrome Browser'],
+['My Files','Samsung','','com.sec.android.app.myfiles','Samsung My Files','📁'],
+['Smart Switch','Samsung','','com.sec.android.easyMover','Smart Switch Mobile'],
+['YouTube','Google','www.youtube.com','com.google.android.youtube'],
+['Google Help','Google','support.google.com'],
+['Galaxy Store','Samsung','','com.sec.android.app.samsungapps','','🛍'],
+['Dial Pad','System & Utilities','tel:','','Phone Dialer','☎'],
+['ShareMe','Xiaomi','','com.xiaomi.midrop'],
+['Mi Mover','Xiaomi','','com.miui.huanji'],
+['OPPO Phone Clone','OPPO / OnePlus','','com.coloros.backuprestore'],
+['OnePlus Clone Phone','OPPO / OnePlus','','com.oneplus.backuprestore'],
+['Google Maps','Google','maps.google.com','com.google.android.apps.maps'],
+['Calculator','Google','','com.google.android.calculator','','±'],
+['Calculator','Samsung','','com.sec.android.app.popupcalculator','Samsung Calculator','±'],
+['Gmail','Google','mail.google.com','com.google.android.gm'],
+['Find Your Phone','Google','www.google.com/android/find'],
+['Play Store','Google','play.google.com','com.android.vending'],
+['Mi File Manager','Xiaomi','','com.mi.android.globalFileexplorer','','📁'],
+['Moto','Moto','','com.motorola.moto'],
+['Calendar','Google','calendar.google.com','com.google.android.calendar'],
+['Photos','Google','photos.google.com','com.google.android.apps.photos'],
+['Drive','Google','drive.google.com','com.google.android.apps.docs'],
+['Clock','System & Utilities','','com.google.android.deskclock','','◷'],
+['Files','Google','','com.google.android.apps.nbu.files','','📁'],
+['Samsung Gallery','Samsung','','com.sec.android.gallery3d','','✿'],
+['Samsung Notes','Samsung','','com.samsung.android.app.notes','','✎'],
+['Samsung Calendar','Samsung','','com.samsung.android.calendar','','31'],
+['Messages','System & Utilities','sms:','','Messages','✉']
+];
+const $=s=>document.querySelector(s),grid=$('article'),more=$('#more'),input=$('input');
+let brand='All',expanded=false;
+for(const name of ['All','Samsung','Google','Moto','OPPO / OnePlus','Xiaomi','System & Utilities']){
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>{brand=name;expanded=false;render()};$('section').append(b)
+}
+function render(){
+ document.querySelectorAll('section button').forEach(b=>{b.classList.toggle('on',b.textContent===brand);b.setAttribute('aria-pressed',b.textContent===brand)});
+ const list=data.filter(r=>(brand==='All'||r[1]===brand)&&r.join(' ').toLowerCase().includes(input.value.trim().toLowerCase()));
+ grid.textContent=list.length?'':'No matching apps';
+ for(const [name,group,url,pkg,label,icon] of list.slice(0,expanded?Infinity:27)){
+ const a=document.createElement('a'),web=url.includes('.'),href=web?'https://'+url+'/':url;
+ a.href=pkg&&(!web||/Android/i.test(navigator.userAgent))?(web?'intent://'+url+'/#Intent;scheme=https;package='+pkg+';S.browser_fallback_url='+encodeURIComponent(href)+';end':'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+pkg+';end'):href;
+ const tile=document.createElement('i');tile.style.background=({'Samsung':'#5756db','Xiaomi':'#f97316','Google':'#4285f4'})[group]||'#16875a';tile.textContent=icon||name[0];
+ if(web){const img=new Image();img.alt='';img.onload=()=>{tile.style.background='transparent';tile.replaceChildren(img)};img.src='https://www.google.com/s2/favicons?sz=64&domain='+ (name==='Chrome'?'chrome.google.com':name==='Samsung Browser'?'samsung.com':url.split('/')[0])}
+ const text=document.createElement('span'),sub=document.createElement('small');text.textContent=name;sub.textContent='Open '+(label||name);text.append(sub);a.append(tile,text);grid.append(a)
+ }
+ more.hidden=list.length<=27;more.textContent=expanded?'Show Less Apps ↑':'Show More Apps ('+(list.length-27)+') ↓'
+}
+input.oninput=()=>{expanded=false;render()};more.onclick=()=>{expanded=!expanded;render()};render()
+</script></main></html>
