@@ -7,8 +7,8 @@ h1{margin:52px 0 10px;font-size:30px;letter-spacing:-.7px}p{color:#64748b;margin
 </style>
 <header><nav><strong><svg width="35" height="40" viewBox="0 0 35 40"><path d="M9 19V12a9 9 0 1 1 18 0" fill="none" stroke="#439b45" stroke-width="4"/><rect x="2" y="16" width="31" height="23" rx="5" fill="#439b45"/><path d="M18 25v6" stroke="white" stroke-width="4"/><circle cx="18" cy="25" r="3" fill="white"/></svg>FRP</strong><a href="#">⌂ Home</a><a href="#apps">ϟ Shortcuts</a><a href="#faq">FAQs</a></nav></header>
 <main><h1>FRP</h1><p>Quick shortcuts for Android devices.</p>
-<section id="apps"><input type="search" aria-label="Search shortcuts" placeholder="⚲  Search shortcuts &amp; apps (e.g., Chrome, Maps…)"></section>
-<h2>Quick Access</h2><p>Open useful apps on your Android device.</p>
+<section id="apps"><input type="search" aria-label="Search shortcuts" placeholder="Search shortcuts &amp; apps (e.g., Chrome, Maps…)"></section>
+<h2>Quick Access <small style="float:right" id="count" aria-live="polite"></small></h2><p>Open useful apps on your Android device.</p>
 <article id="grid"></article><button id="more"></button>
 <h2 id="faq">Frequently Asked Questions</h2>
 <details><summary>Why didn’t the app open?</summary>Use an unlocked Android phone with the app installed. Some browsers and apps do not allow direct launches. Web links can open in your browser instead.</details>
@@ -24,17 +24,27 @@ const data=[
 ['Google Help','Google','support.google.com'],
 ['Galaxy Store','Samsung','','com.sec.android.app.samsungapps','','🛍'],
 ['Dial Pad','System & Utilities','tel:','','Phone Dialer','☎'],
+['EasyShare','Vivo','','com.vivo.easyshare','EasyShare (Vivo)'],
+['XShare','Tecno / Infinix / Itel','','com.infinix.xshare','Infinix XShare'],
 ['ShareMe','Xiaomi','','com.xiaomi.midrop'],
 ['Mi Mover','Xiaomi','','com.miui.huanji'],
 ['OPPO Phone Clone','OPPO / OnePlus','','com.coloros.backuprestore'],
 ['OnePlus Clone Phone','OPPO / OnePlus','','com.oneplus.backuprestore'],
+['ASUS Phone Clone','System & Utilities','','com.futuredial.asusdatatransfer','ASUS Data Transfer'],
 ['Google Maps','Google','maps.google.com','com.google.android.apps.maps'],
 ['Calculator','Google','','com.google.android.calculator','','±'],
 ['Calculator','Samsung','','com.sec.android.app.popupcalculator','Samsung Calculator','±'],
+['Google Maps','Google','maps.google.com','','Google Maps (Web)'],
+['Login Account','Google','accounts.google.com','','Google Login'],
 ['Gmail','Google','mail.google.com','com.google.android.gm'],
 ['Find Your Phone','Google','www.google.com/android/find'],
 ['Play Store','Google','play.google.com','com.android.vending'],
 ['Mi File Manager','Xiaomi','','com.mi.android.globalFileexplorer','','📁'],
+['Assistant','Google','','com.google.android.apps.googleassistant','Google Assistant'],
+['Palm Store','Tecno / Infinix / Itel','','com.transsnet.store'],
+['Moto Secure','Moto','','com.motorola.securityhub'],
+['Hello You','Moto','','com.motorola.helloyou','Moto Hello You'],
+['Splashtop','System & Utilities','','com.splashtop.remote.pad.v2','Splashtop Personal'],
 ['Moto','Moto','','com.motorola.moto'],
 ['Calendar','Google','calendar.google.com','com.google.android.calendar'],
 ['Photos','Google','photos.google.com','com.google.android.apps.photos'],
@@ -47,13 +57,14 @@ const data=[
 ['Messages','System & Utilities','sms:','','Messages','✉']
 ];
 const $=s=>document.querySelector(s),grid=$('article'),more=$('#more'),input=$('input');
-let brand='All',expanded=false;
-for(const name of ['All','Samsung','Google','Moto','OPPO / OnePlus','Xiaomi','System & Utilities']){
- const b=document.createElement('button');b.textContent=name;b.onclick=()=>{brand=name;expanded=false;render()};$('section').append(b)
+let brand='All',expanded=true;
+for(const name of ['All','Samsung','Google','Moto','OPPO / OnePlus','Xiaomi','Tecno / Infinix / Itel','Vivo','System & Utilities']){
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>{brand=name;expanded=true;render()};$('section').append(b)
 }
 function render(){
  document.querySelectorAll('section button').forEach(b=>{b.classList.toggle('on',b.textContent===brand);b.setAttribute('aria-pressed',b.textContent===brand)});
  const list=data.filter(r=>(brand==='All'||r[1]===brand)&&r.join(' ').toLowerCase().includes(input.value.trim().toLowerCase()));
+ $('#count').textContent=list.length+(list.length===1?' tool':' tools');
  grid.textContent=list.length?'':'No matching apps';
  for(const [name,group,url,pkg,label,icon] of list.slice(0,expanded?Infinity:27)){
  const a=document.createElement('a'),web=url.includes('.'),href=web?'https://'+url+'/':url;
@@ -64,5 +75,5 @@ function render(){
  }
  more.hidden=list.length<=27;more.textContent=expanded?'Show Less Apps ↑':'Show More Apps ('+(list.length-27)+') ↓'
 }
-input.oninput=()=>{expanded=false;render()};more.onclick=()=>{expanded=!expanded;render()};render()
+input.oninput=()=>{expanded=true;render()};more.onclick=()=>{expanded=!expanded;render()};render()
 </script></main></html>
