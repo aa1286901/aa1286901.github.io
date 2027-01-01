@@ -556,7 +556,7 @@ html[data-role="1"] nav button span,html[data-role="3"] nav button span{font-siz
 .fin .metricbar i{display:block;height:100%;background:var(--red)}
 html[data-role="5"] nav button span,html[data-role="6"] nav button span{font-size:clamp(9px,2.65vw,11px);white-space:nowrap;letter-spacing:-.25px}
 .crm .crm-pair{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}.crm-pair b{text-align:right}.crm progress{width:100%;accent-color:var(--red)}.crm :is(img,video){max-width:100%;border-radius:16px}.crm .box{overflow-wrap:anywhere}.crm a{color:var(--red)}.crm [hidden]{display:none!important}.crm select{max-width:100%}.crm label{display:block;margin:10px 0}
-</style><link rel="stylesheet" href="./team-ui.css?v=crm38b">
+</style>
 <style>@media screen{
 html[data-role] #workline{--dock:calc(10px + env(safe-area-inset-bottom));--rail:0px}
 html[data-role] #workline{--wl-brand:#e52b30}
@@ -617,7 +617,7 @@ html.dark[data-role="guest"]{--bg:#17191b}
 #workline .welcome .brand{margin-bottom:clamp(24px,5vh,48px)}
 #workline .ink-dark,html.dark #workline .ink-light{display:none}
 html.dark #workline .ink-dark{display:block}
-</style><link rel="stylesheet" href="./team-ui.css?v=31"><script src="./team-ui.js?v=31"></script><body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script src="./inventory.js?v=u31"></script><script src="./finance.js?v=u31"></script><script src="./crm.js?v=u31"></script><script src="./logistics.js?v=u31"></script><script>
+</style><link rel="stylesheet" href="./team-ui.css?v=motion42"><script src="./team-ui.js?v=motion42"></script><body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script src="./inventory.js?v=u31"></script><script src="./finance.js?v=u31"></script><script src="./crm.js?v=u31"></script><script src="./logistics.js?v=u31"></script><script>
 symbols.ChevronDown='<path d="m6 9 6 6 6-6"/>'
 symbols.X='<path d="M6 6l12 12M6 18 18 6"/>'
 symbols.Team='<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2M16 3a4 4 0 0 1 0 8m2 3a6 6 0 0 1 4 6v1"/>'
@@ -2303,7 +2303,7 @@ function rootPage(record,top){
  makeView()
  const area=pane.querySelector('.page-content')
  area.scrollTop=record.y
- if(top)animateWL(area,[{opacity:.42,translate:'0 7px'},{opacity:1,translate:'0 0'}],200)
+ if(top)animateWL(area,[{opacity:.42,translate:'0 7px'},{opacity:1,translate:'0 0'}],360)
 }
 function resumePrevious(swiped=false){
  if(stack.length<2)return false
@@ -2497,11 +2497,11 @@ function openPanel(kind){
  panel.querySelector('.panel-inner').innerHTML='<div class="panel-grip" aria-hidden="true"></div><div class="panel-head"><h2 id="panel-title">'+title+'</h2>'+button(icon('X'),'closePanel()','square').replace('<button','<button aria-label="Закрыть" autofocus')+'</div>'+content
  const shown=panel.open
  if(!shown)panel.showModal()
- if(shown&&![0,6,7].includes(kind))animateWL(panel.querySelector('.panel-inner'),[{opacity:.25,translate:'18px 0'},{opacity:1,translate:'0 0'}],200)
+ if(shown&&![0,6,7].includes(kind))animateWL(panel.querySelector('.panel-inner'),[{opacity:.25,translate:'18px 0'},{opacity:1,translate:'0 0'}],360)
  else if([0,6,7].includes(kind)){
   // Keep the tap targets at their final position throughout role selection.
   animateWL(panel,[{opacity:.25},{opacity:1}],230)
- }else animateWL(panel,[{transform:'translateY(100%)'},{transform:'translateY(0)'}],310)
+ }else animateWL(panel,[{transform:'translateY(100%)'},{transform:'translateY(0)'}],470)
  panel.scrollTop=0
  document.body.classList.add('wl-sheet-open')
 }

@@ -133,29 +133,97 @@ const Studio=(()=>{
  }
  return {reset,home,side,tools,staff,stores,shop,book,partner,partners:directory,vendors:()=>partners.filter(p=>p.vendor).map(p=>p.title),people,person,enroll,access,login,archiveLink,archiveButton,hidden,archive,move,photo,preview,image,replacePhoto,warn,confirm:m=>dialog(m,'confirm'),prompt:m=>dialog(m,'prompt')}
 })()
-// Keep amounts exact for screen readers, printing and copying. Animate only their visual entrance.
+// Observe the actual visible cards, including lazy pages, sheets and expanded rows.
 document.addEventListener('DOMContentLoaded',()=>{
- const seen=new WeakSet()
- const observer=new IntersectionObserver(entries=>{
-  for(const {target,isIntersecting} of entries){
-   if(!isIntersecting)continue
-   observer.unobserve(target)
-   if(motionOK())target.animate([{opacity:.12,translate:'0 7px',filter:'blur(3px)'},{opacity:1,translate:'0 0',filter:'blur(0)'}],{duration:410,easing:'cubic-bezier(.17,.88,.22,1)'})
-  }
- })
- const detect=n=>{
-  if(n.nodeType!==1)return
-  for(const el of [n,...n.querySelectorAll('strong,b,.wl-value,span')]){
-   if(el.children.length||seen.has(el)||!/[0-9].*(₽|%|шт\.|кг)|^\d+$/.test(el.textContent)||!el.closest('.screen,dialog'))continue
-   seen.add(el);observer.observe(el)
-  }
+ const cards='.pulse>button,.page-title,.group-list>.row,.hub-groups h2,.box,.row,.sw-order,.reptile,.hero,.focus-card,.wh-card,.stock-image,.repdesk>small,.screen h2,.btn,.panel-inner label,.screen label,.inv-pair,.profile-identity,.screen input[type=search],.panel-inner input[type=search],.panel-head,.welcome .brand,.welcome h1'
+ const values='strong,b,.wl-value,.metric b,.reptile em,.inv-line>span,.hero span,output,.focus-card h2'
+ const selector=cards+','+values
+ const pending=new Map(),seen=new WeakSet(),running=new Map()
+ if(!window.IntersectionObserver||!Element.prototype.animate)return
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const format=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0})
+ function counter(el){
+  if(el.childElementCount||el.closest('input,textarea,select,[contenteditable],.panel-head,.page-title'))return
+  const text=el.textContent.trim()
+  const m=text.match(/^([−+-]?)(\d[\d \u00a0\u202f]*?)(?:[,.](\d{1,2}))?\s*(₽|%|шт\.?|кг|км|л|м³|заказов|точек)?$/u)
+  if(!m||(!m[4]&&!el.matches('strong,em,output,.wl-value,.inv-line b,.metric b')))return
+  const amount=Number(m[2].replace(/\s/g,'')+'.'+(m[3]||'0'))
+  if(!amount||!Number.isFinite(amount))return
+  const decimals=m[3]?.length||0,scale=10**decimals
+  const suffix=m[4]?(m[4]==='%'?'':' ')+m[4]:''
+  return {text,draw:p=>{
+   const n=Math.floor(amount*scale*p)
+   return (n?m[1]:'')+format.format(Math.floor(n/scale))+(decimals?','+String(n%scale).padStart(decimals,'0'):'')+suffix
+  }}
  }
- new MutationObserver(records=>records.forEach(r=>{
-  r.addedNodes.forEach(detect)
-  r.removedNodes.forEach(n=>{if(n.nodeType===1)for(const el of [n,...n.querySelectorAll('strong,b,.wl-value,span')])observer.unobserve(el)})
- })).observe(document.body,{subtree:true,childList:true})
+ function clear(el){
+  el.removeAttribute('data-wl-count')
+  el.style.removeProperty('--count-ink')
+  running.delete(el)
+ }
+ let frame=0
+ function tick(now){
+  frame=0
+  for(const [el,c] of running){
+   const t=Math.max(0,(now-c.start)/1250)
+   if(t>=1||!el.isConnected||reduced.matches||el.textContent.trim()!==c.text){clear(el);continue}
+   el.dataset.wlCount=c.draw(1-(1-t)**2.4)
+  }
+  if(running.size)frame=requestAnimationFrame(tick)
+ }
+ const observer=new IntersectionObserver(entries=>{
+  let order=0
+  const delays=new Map()
+  for(const e of entries){
+   const el=e.target,item=pending.get(el)
+   if(!item||!e.isIntersecting||!e.intersectionRect.height)continue
+   observer.unobserve(el);pending.delete(el)
+   el.classList.remove('wl-await')
+   if(!el.isConnected||reduced.matches)continue
+   const parent=el.parentElement?.closest(cards)
+   const delay=item.block?Math.min(order++,7)*58:delays.get(parent)||0
+   if(item.block){
+    delays.set(el,delay)
+    el.animate([{opacity:0,translate:'0 32px'},{opacity:1,translate:'0 0'}],{duration:720,delay,easing:'cubic-bezier(.19,.74,.27,1)',fill:'backwards'})
+   }
+   if(item.count){
+    el.style.setProperty('--count-ink',getComputedStyle(el).color)
+    el.dataset.wlCount=item.count.draw(0)
+    running.set(el,{...item.count,start:performance.now()+delay+85})
+    if(!frame)frame=requestAnimationFrame(tick)
+   }
+  }
+ },{threshold:0})
+ function track(el){
+  if(seen.has(el)||!el.closest('.screen,.panel-inner,.welcome')||el.closest('.sw-tools,.action-dock'))return
+  seen.add(el)
+  const count=el.matches(values)?counter(el):null
+  const parent=el.parentElement?.closest(cards)
+  const block=el.matches(cards)&&(!parent||parent.matches('details')&&el.closest('.disclosure-body'))
+  if(!block&&!count)return
+  if(block)el.classList.add('wl-await')
+  pending.set(el,{block,count});observer.observe(el)
+ }
+ function scan(n){
+  if(n.nodeType!==1||reduced.matches)return
+  if(n.matches(selector))track(n)
+  n.querySelectorAll(selector).forEach(track)
+ }
+ new MutationObserver(records=>{
+  for(const r of records)r.addedNodes.forEach(scan)
+  for(const el of pending.keys())if(!el.isConnected){
+   observer.unobserve(el);pending.delete(el);seen.delete(el);el.classList.remove('wl-await')
+  }
+ }).observe(document.body,{subtree:true,childList:true})
+ reduced.addEventListener?.('change',()=>{
+  if(!reduced.matches)return
+  observer.disconnect()
+  for(const el of pending.keys())el.classList.remove('wl-await')
+  pending.clear()
+  for(const el of running.keys())clear(el)
+ })
+ scan(document.body)
 })
-
 Studio.trend=function(sales,days,start){
  const width=Math.ceil(days/7),count=Math.ceil(days/width)
  const buckets=Array(count).fill(0)
