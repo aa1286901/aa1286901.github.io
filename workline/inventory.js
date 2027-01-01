@@ -45,20 +45,29 @@ function home(hideReceipt=false){
 }
 function list(){
  const low=products.filter((_,i)=>free(i)<minimum[i]).length
- return '<div class="inventory">'+pageTitle('Товары',site.title)+pair(wrap('<small>В резерве</small><strong>'+num(sum(products.map((_,i)=>reserved(i))))+' шт.</strong>'),wrap('<small>Ниже минимума</small><strong>'+low+' поз.</strong>'))+
- (money()?alt('Новый товар','newItem()'):'')+(d.r===1?secondary('История движения','go(9)'):'')+
- search()+'<label class="inv-check"><input id="lowOnly" type="checkbox" onchange="Stock.filterRows(this)">Только дефицит</label>'+products.map((_,i)=>stockRow(i)).join('')+none+'</div>'
+ return '<div class="inventory stock-page">'+pageTitle('Товары',site.title)+
+ '<div class="stock-stats">'+wrap('<small>В резерве</small><strong>'+num(sum(products.map((_,i)=>reserved(i))))+' шт.</strong>')+wrap('<small>Ниже минимума</small><strong>'+low+' поз.</strong>')+'</div>'+
+ '<div class="stock-tools">'+search('Название, артикул, штрихкод')+(money()?'<button aria-label="Новый товар" onclick="Stock.newItem()">'+icon('Plus')+'</button>':'')+'</div>'+
+ '<div class="stock-filters"><select aria-label="Категория" class="cat-pick" onchange="Stock.filterRows(this)"><option value="">Все категории</option>'+catalogueGroups.map(([title],j)=>'<option value="'+j+'">'+esc(title)+'</option>').join('')+'</select>'+
+ '<select aria-label="Сортировка" class="order-pick" onchange="Stock.filterRows(this)"><option value="">Порядок</option><option value="name">А → Я</option><option value="stock">Остаток ↑</option><option value="price">Цена ↑</option><option value="high">Цена ↓</option></select>'+
+ '<label><input id="lowOnly" type="checkbox" onchange="Stock.filterRows(this)"><span>Дефицит</span></label></div>'+
+ (d.r===1?secondary('История движения','go(9)'):'')+'<div class="stock-results">'+products.map((_,i)=>stockRow(i)).join('')+'</div>'+none+'</div>'
 }
 function newItem(){
  if(!money())return
- sheet('Новый товар',Studio.photo()+field('code','Артикул','','text')+field('titleSku','Наименование','','text')+field('barcode','Штрихкод','','numeric')+field('spec','Характеристики и бренд','','text')+pair(field('sale','Оптовая цена, ₽','','numeric'),field('minQty','Минимум, шт.',10,'numeric'))+selectBox('groupSku','Категория',catalogueGroups.map(([t,c])=>[c[0],t]),'parts')+action('Добавить в каталог','addItem()'))
+ sheet('Новый товар','<div class="sku-create"><div class="sku-top"><div class="sku-camera">'+Studio.photo()+'</div><div>'+field('code','Артикул','','text','placeholder="FB-1280"')+field('titleSku','Название','','text','placeholder="Гайковёрт"')+'</div></div>'+
+ selectBox('groupSku','Категория',catalogueGroups.map(([t,c])=>[c[0],t]),'parts')+
+ pair(field('sale','Оптовая цена, ₽','','numeric','placeholder="0"'),field('minQty','Минимум, шт.',10,'numeric'))+
+ pair(field('skuBrand','Бренд','','text','placeholder="FengBao"'),field('barcode','Штрихкод','','numeric','placeholder="Необязательно"'))+
+ field('spec','Характеристики','','text','placeholder="Например, 21 В, 2 А·ч"')+
+ action('Добавить в каталог','addItem()')+'</div>')
 }
 function addItem(){
  if(!money())return
  const code=value('code'),title=value('titleSku'),barcode=value('barcode'),sale=read('sale'),min=read('minQty')
  if(!/^[а-яёa-z0-9._-]+$/i.test(code)||!title||/[<>&"']/.test(title)||!valid(sale)||!sale||!valid(min)||!/^\d*$/.test(barcode))return Studio.warn('Проверьте артикул, название, цену и минимум')
  if(products.some(p=>p.name.toLowerCase().startsWith(code.toLowerCase()+' ')||barcode&&barcode===p.barcode))return Studio.warn('Артикул или штрихкод уже есть')
- extend({id:10000+products.length,local:true,preview:Studio.image(),name:code+' '+title,barcode,desc:value('spec').replace(/[<>&]/g,''),price:sale+' ₽',cat:value('groupSku')},min)
+ extend({id:10000+products.length,local:true,preview:Studio.image(),name:code+' '+title,barcode,desc:[value('skuBrand'),value('spec')].filter(Boolean).join(' · ').replace(/[<>&]/g,''),price:sale+' ₽',cat:value('groupSku')},min)
  done('Товар добавлен')
 }
 function item(i){
@@ -449,11 +458,22 @@ async function allocate(save=false){
 const search=(hint='Товар, артикул или штрихкод')=>'<input type="search" placeholder="'+hint+'" aria-label="'+hint+'" oninput="Stock.filterRows(this)">'
 function filterRows(el){
  const root=el.closest('.inventory'),q=normaliseProduct(root.querySelector('input[type=search]')?.value||'')
+ const results=root.querySelector('.stock-results')
+ const category=root.querySelector('.cat-pick')?.value
+ if(results&&el.matches('.order-pick')){
+  const sort=el.value
+  const rows=Array.from(results.children)
+  rows.sort((a,b)=>{
+   const i=+a.dataset.match,j=+b.dataset.match
+   return sort==='name'?products[i].name.localeCompare(products[j].name,'ru',{numeric:true}):sort==='stock'?free(i)-free(j):sort==='price'?price(i)-price(j):sort==='high'?price(j)-price(i):i-j
+  })
+  results.append(...rows)
+ }
  let visible=0
  root.querySelectorAll('[data-match]').forEach(x=>{
  const i=+x.dataset.match
  const group=root.querySelector("#buyFilter")?.value
- x.hidden=group&&x.dataset.group!==group||!normaliseProduct(x.dataset.key??(products[i].name+' '+products[i].barcode+' '+products[i].desc)).includes(q)||root.querySelector('#lowOnly')?.checked&&free(i)>=minimum[i]||root.querySelector('#diffOnly')?.checked&&!(i in stocktake.counts&&stocktake.counts[i]!==stocktake.base[i])
+ x.hidden=!!(results&&category&&!catalogueGroups[+category][1].includes(products[i].cat))||group&&x.dataset.group!==group||!normaliseProduct(x.dataset.key??(products[i].name+' '+products[i].barcode+' '+products[i].desc)).includes(q)||root.querySelector('#lowOnly')?.checked&&free(i)>=minimum[i]||root.querySelector('#diffOnly')?.checked&&!(i in stocktake.counts&&stocktake.counts[i]!==stocktake.base[i])
  if(!x.hidden)visible++
  })
  const msg=root.querySelector('.none-found');if(msg)msg.hidden=visible>0
@@ -464,7 +484,10 @@ const sw=(face,a,b)=>swRow(face,swMain(...a),swAction(...b,'sw-history'),true)
 function stockRow(i){
  const a=money()?['В закупку','Stock.quick('+i+')','Plus']:['Пересчёт','Stock.count('+i+')','ClipboardList']
  const b=money()?['Цены','Stock.prices('+i+')','Percent']:['Движение','Stock.timeline('+i+')','Clock']
- const face=button(thumb(i)+'<span class="grow"><b>'+name(i)+'</b><small>Склад '+qty(i)+' · резерв '+reserved(i)+(incoming(i)?' · ждём '+incoming(i):'')+'</small></span><span class="'+(free(i)<minimum[i]?'accent':'')+'">'+free(i)+' шт.<small>доступно</small></span>','Stock.item('+i+')','row')
+ const p=products[i]
+ const face=button(thumb(i)+'<span class="grow sku-data"><b>'+name(i)+'</b>'+(p.desc?'<small>'+esc(p.desc)+'</small>':'')+
+ '<span class="sku-money">'+(money()?'<b>'+esc(p.price)+'</b>':'')+'<span class="'+(free(i)<minimum[i]?'accent':'')+'">Доступно '+free(i)+'</span></span>'+
+ '<small>Склад '+qty(i)+' · резерв '+reserved(i)+(incoming(i)?' · ждём '+incoming(i):'')+'</small></span>','Stock.item('+i+')','row')
  return '<div data-match="'+i+'">'+swRow(face,swMain(...a)+(recipes[i]&&manage()?swAction('Разобрать','Stock.assemble('+i+',1)','Boxes','sw-history'):''),swAction(...b,'sw-history')+(recipes[i]&&manage()?swMain('Собрать','Stock.assemble('+i+',-1)','Boxes'):''),true)+'</div>'
 }
 function assemble(i,dir){

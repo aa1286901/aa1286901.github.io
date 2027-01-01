@@ -165,7 +165,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  function tick(now){
   frame=0
   for(const [el,c] of running){
-   const t=Math.max(0,(now-c.start)/2500)
+   const t=Math.max(0,(now-c.start)/1250)
    if(t>=1||!el.isConnected||reduced.matches||el.textContent.trim()!==c.text){clear(el);continue}
    el.dataset.wlCount=c.draw(1-(1-t)**2.4)
   }
@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    const delay=item.block?Math.min(order++,7)*58:delays.get(parent)||0
    if(item.block){
     delays.set(el,delay)
-    el.animate([{opacity:0,transform:'translate3d(0,32px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:1440,delay,easing:'cubic-bezier(.19,.74,.27,1)',fill:'backwards'})
+    el.animate([{opacity:0,transform:'translate3d(0,32px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:720,delay,easing:'cubic-bezier(.19,.74,.27,1)',fill:'backwards'})
    }
    if(item.count){
     el.style.setProperty('--count-ink',getComputedStyle(el).color)
