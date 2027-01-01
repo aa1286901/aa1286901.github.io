@@ -617,7 +617,11 @@ html.dark[data-role="guest"]{--bg:#17191b}
 #workline .welcome .brand{margin-bottom:clamp(24px,5vh,48px)}
 #workline .ink-dark,html.dark #workline .ink-light{display:none}
 html.dark #workline .ink-dark{display:block}
-</style><link rel="stylesheet" href="./team-ui.css?v=motion42"><script src="./team-ui.js?v=motion42"></script><body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script src="./inventory.js?v=u31"></script><script src="./finance.js?v=u31"></script><script src="./crm.js?v=u31"></script><script src="./logistics.js?v=u31"></script><script>
+</style><script>
+ // Parser-ordered, same-origin resources. Keep the installed start URL stable.
+ const uiVersion='motion43-'+Date.now()
+ document.write('<link rel="stylesheet" href="./team-ui.css?v='+uiVersion+'"><script src="./team-ui.js?v='+uiVersion+'"><\/script>')
+</script><body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script src="./inventory.js?v=u31"></script><script src="./finance.js?v=u31"></script><script src="./crm.js?v=u31"></script><script src="./logistics.js?v=u31"></script><script>
 symbols.ChevronDown='<path d="m6 9 6 6 6-6"/>'
 symbols.X='<path d="M6 6l12 12M6 18 18 6"/>'
 symbols.Team='<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2M16 3a4 4 0 0 1 0 8m2 3a6 6 0 0 1 4 6v1"/>'
@@ -2542,6 +2546,6 @@ for(let i=0;i<1;i++)navItems.push([[4,'Обзор','House'],[0,'Закупки',
 for(let r=5;r<=6;r++)navItems.push([[4,'Обзор','House'],[5,'Деньги','Coins'],[6,'Расчёты','Store'],[7,r===5?'Отчёты':'Расходы','ClipboardList'],[3,'Профиль','UserRound']])
 loadDemo()
 if('serviceWorker' in navigator){
- navigator.serviceWorker.register('./team-sw.js?v=ios4',{scope:'./team.html',updateViaCache:'none'}).catch(console.warn)
+ navigator.serviceWorker.register('./team-sw.js?v=ios5',{scope:'./team.html',updateViaCache:'none'}).catch(console.warn)
 }
 </script></body></html>

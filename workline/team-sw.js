@@ -16,8 +16,8 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url)
   if (request.method !== 'GET' || url.origin !== self.location.origin) return
   const home = new URL(self.registration.scope)
-  const demo = new URL('./team-demo.json', home)
-  if (url.pathname === home.pathname || url.pathname === demo.pathname) {
+  const assets = ['team-demo.json','team-ui.css','team-ui.js','wl-icons.js','inventory.js','crm.js','logistics.js','finance.js']
+  if (url.pathname === home.pathname || assets.some(file => new URL(file, home).pathname === url.pathname)) {
     event.respondWith(fetch(request, {cache: 'no-store'}))
   }
 })

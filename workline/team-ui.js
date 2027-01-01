@@ -222,6 +222,26 @@ document.addEventListener('DOMContentLoaded',()=>{
   pending.clear()
   for(const el of running.keys())clear(el)
  })
+ // iOS may resume the same document without loading any resources.
+ let backgrounded=document.hidden
+ function resume(){
+  if(!backgrounded||document.hidden)return
+  backgrounded=false
+  if(reduced.matches)return
+  const root=document.querySelector('dialog[open] .panel-inner')||document.querySelector('.page-current .screen,.welcome')
+  if(!root)return
+  for(const el of root.querySelectorAll(selector)){
+   if(running.has(el))clear(el)
+   seen.delete(el)
+  }
+  scan(root)
+ }
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)backgrounded=true
+  else resume()
+ })
+ window.addEventListener('pagehide',()=>{backgrounded=true})
+ window.addEventListener('pageshow',resume)
  scan(document.body)
 })
 Studio.trend=function(sales,days,start){
