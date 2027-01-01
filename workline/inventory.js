@@ -37,7 +37,7 @@ function init(){
 function events(i){
  return ledger.filter(e=>i==null||e.i===i).map(e=>wrap('<small>'+e.at+' · '+esc(e.who)+'</small><b>'+name(e.i)+'</b>'+line(esc(e.reason),e.res?'Резерв '+(e.res>0?'+':'')+e.res:(e.n>0?'+':'')+e.n+' шт.')+'<small>Остаток после операции · '+e.after+'</small>'+alt('Документ № '+e.doc,'trace('+e.doc+')'))).join('')||'<p>Операций пока нет</p>'
 }
-function history(){return '<div class="inventory">'+pageTitle('Документы',site.title)+search('Номер, операция или товар')+journal.map(v=>'<div data-match="0" data-key="'+esc([v.id,v.title,v.ref,v.who,...v.lines.map(l=>products[l.i].name)].join(' '))+'">'+swRow(row('ClipboardList','№ '+v.id+' · '+esc(v.title),v.at+' · '+esc(v.who)+' · '+v.lines.length+' поз.','Stock.trace('+v.id+')'),v.lines.length===1?swMain('Движение','Stock.timeline('+v.lines[0].i+')','Clock'):'',manage()&&v.adjust&&!v.corrected?swAction('Исправить','Stock.fix('+v.id+')','Pencil','sw-change'):'',true)+'</div>').join('')+none+'</div>'}
+function history(){return '<div class="inventory">'+pageTitle('Документы',site.title)+search('Номер, операция или товар')+(d.r===5?Studio.archiveLink():'')+journal.filter(v=>d.r!==5||!Studio.hidden.has(v.id)).map(v=>'<div data-match="0" data-key="'+esc([v.id,v.title,v.ref,v.who,...v.lines.map(l=>products[l.i].name)].join(' '))+'">'+swRow(row('ClipboardList','№ '+v.id+' · '+esc(v.title),v.at+' · '+esc(v.who)+' · '+v.lines.length+' поз.','Stock.trace('+v.id+')'),v.lines.length===1?swMain('Движение','Stock.timeline('+v.lines[0].i+')','Clock'):'',manage()&&v.adjust&&!v.corrected?swAction('Исправить','Stock.fix('+v.id+')','Pencil','sw-change'):'',true)+'</div>').join('')+none+'</div>'}
 function home(hideReceipt=false){
  const wait=d.orders.filter(o=>o.s===11),deficit=products.filter((p,i)=>sum(wait.map(o=>o.q[i]))>free(i)).length
  return (deficit?row('ListFilter','Распределить дефицит','Не хватает позиций · '+deficit,'Stock.allocate()'):'')+row('ScanLine',stocktake?'Продолжить пересчёт':'Инвентаризация','Весь склад или категория','Stock.take()')+(wait.length?row('ClipboardList','Заказы покупателей · '+wait.length,deficit?'Спрос выше остатка · '+deficit+' поз.':'Резерв после подтверждения','ordersAt(11)'):'')+
@@ -51,39 +51,39 @@ function list(){
 }
 function newItem(){
  if(!money())return
- sheet('Новый товар',field('code','Артикул','','text')+field('titleSku','Наименование','','text')+field('barcode','Штрихкод','','numeric')+field('spec','Характеристики и бренд','','text')+pair(field('sale','Оптовая цена, ₽','','numeric'),field('minQty','Минимум, шт.',10,'numeric'))+selectBox('groupSku','Категория',catalogueGroups.map(([t,c])=>[c[0],t]),'parts')+action('Добавить в каталог','addItem()'))
+ sheet('Новый товар',Studio.photo()+field('code','Артикул','','text')+field('titleSku','Наименование','','text')+field('barcode','Штрихкод','','numeric')+field('spec','Характеристики и бренд','','text')+pair(field('sale','Оптовая цена, ₽','','numeric'),field('minQty','Минимум, шт.',10,'numeric'))+selectBox('groupSku','Категория',catalogueGroups.map(([t,c])=>[c[0],t]),'parts')+action('Добавить в каталог','addItem()'))
 }
 function addItem(){
  if(!money())return
  const code=value('code'),title=value('titleSku'),barcode=value('barcode'),sale=read('sale'),min=read('minQty')
- if(!/^[а-яёa-z0-9._-]+$/i.test(code)||!title||/[<>&"']/.test(title)||!valid(sale)||!sale||!valid(min)||!/^\d*$/.test(barcode))return alert('Проверьте артикул, название, цену и минимум')
- if(products.some(p=>p.name.toLowerCase().startsWith(code.toLowerCase()+' ')||barcode&&barcode===p.barcode))return alert('Артикул или штрихкод уже есть')
- extend({id:10000+products.length,local:true,name:code+' '+title,barcode,desc:value('spec').replace(/[<>&]/g,''),price:sale+' ₽',cat:value('groupSku')},min)
+ if(!/^[а-яёa-z0-9._-]+$/i.test(code)||!title||/[<>&"']/.test(title)||!valid(sale)||!sale||!valid(min)||!/^\d*$/.test(barcode))return Studio.warn('Проверьте артикул, название, цену и минимум')
+ if(products.some(p=>p.name.toLowerCase().startsWith(code.toLowerCase()+' ')||barcode&&barcode===p.barcode))return Studio.warn('Артикул или штрихкод уже есть')
+ extend({id:10000+products.length,local:true,preview:Studio.image(),name:code+' '+title,barcode,desc:value('spec').replace(/[<>&]/g,''),price:sale+' ₽',cat:value('groupSku')},min)
  done('Товар добавлен')
 }
 function item(i){
  const p=products[i],r=recipes[i],hist=docs.filter(b=>b.sent).flatMap(b=>b.lines.filter(l=>l.i===i).map(l=>[b,l]))
- sheet(name(i),'<div class="stock-image">'+productPhoto(p)+'</div>'+(p.photo?'<small>Иллюстрация · демо</small>':'')+'<p>'+esc(p.desc)+(p.barcode?' · '+esc(p.barcode):'')+'</p>'+wrap(line('Доступно',free(i)+' шт.')+line('На складе',qty(i))+line('Резерв',reserved(i))+line('Ожидается',incoming(i))+line('Брак отдельно',site.bad[i])+line('Минимум',minimum[i])+line('Опт',rub(price(i))))+
+ sheet(name(i),(d.r===5?secondary('Фото товара','Studio.replacePhoto('+i+')'):'')+'<div class="stock-image">'+productPhoto(p)+'</div>'+(p.photo?'<small>Иллюстрация · демо</small>':'')+'<p>'+esc(p.desc)+(p.barcode?' · '+esc(p.barcode):'')+'</p>'+wrap(line('Доступно',free(i)+' шт.')+line('На складе',qty(i))+line('Резерв',reserved(i))+line('Ожидается',incoming(i))+line('Брак отдельно',site.bad[i])+line('Минимум',minimum[i])+line('Опт',rub(price(i))))+
  (money()?forecast(i)+action('В закупку','quick('+i+')')+alt('Сравнить цены','prices('+i+')')+disclosure('Партии FIFO',(lots[i]||[]).map(l=>line('№ '+l.id+' · '+l.n+' шт.',cash(l.cost))).join(''))+field('minimum','Минимальный остаток',minimum[i],'numeric')+alt('Сохранить минимум','min('+i+')')+disclosure('История закупочных цен',hist.map(([b,l])=>line('№ '+b.id+' · '+esc(b.supplier),l.yuan+' ¥')).join('')||'Пока нет поставок'):'')+
  (manage()?action('Пересчёт и списание','count('+i+')'):'')+
  (r?wrap('<b>Состав набора</b>'+r.map(([k,n])=>line(name(k),n+' шт.')).join('')+(manage()?field('sets','Количество наборов',1,'numeric')+action('Разукомплектовать','kit('+i+',1)')+alt('Собрать из частей','kit('+i+',-1)'):'')):'')+(manage()?alt(r?'Изменить состав набора':'Задать состав набора','recipe('+i+')'):'')+disclosure('Движение товара',events(i)))
 }
-function min(i){if(!money())return;const n=read('minimum');if(!money()||!valid(n))return alert('Нужно целое число');minimum[i]=n;done('Минимум изменён')}
+function min(i){if(!money())return;const n=read('minimum');if(!money()||!valid(n))return Studio.warn('Нужно целое число');minimum[i]=n;done('Минимум изменён')}
 function count(i){
  if(!manage())return
  sheet('Пересчёт',wrap(name(i)+line('Учётный остаток',qty(i))+line('В резерве',reserved(i)))+selectBox('op','Операция',[[0,'Инвентаризация'],[1,'Списание'],[2,'Оприходование']],0,'Stock.hint()')+'<div id="countInput">'+field('actualQty','Фактически на складе',qty(i),'numeric')+'</div>'+field('reason','Основание','','text')+action('Сверить и провести','post('+i+')'))
 }
 function hint(){$('#countInput').innerHTML=field('actualQty',read('op')?'Количество, шт.':'Фактически на складе','','numeric')}
-function post(i){
+async function post(i){
  if(!manage())return
  const op=read('op'),n=read('actualQty'),reason=value('reason'),delta=op===0?n-qty(i):op===1?-n:n
- if(!valid(n)||!reason||delta< -free(i)||!valid(qty(i)+delta)||op&&!n)return alert('Укажите количество и основание. Резерв списать нельзя')
- if(!confirm(products[i].name+' · '+qty(i)+' → '+(qty(i)+delta)+' шт. Провести?'))return
+ if(!valid(n)||!reason||delta< -free(i)||!valid(qty(i)+delta)||op&&!n)return Studio.warn('Укажите количество и основание. Резерв списать нельзя')
+ if(!await Studio.confirm(products[i].name+' · '+qty(i)+' → '+(qty(i)+delta)+' шт. Провести?'))return
  const v=record(['Инвентаризация','Списание','Оприходование'][op],reason);v.adjust=true;move(i,delta,reason,0,v);done('Остатки сверены')
 }
 function recipe(i){
  if(!manage())return
- if(Object.values(recipes).some(parts=>parts.some(([k])=>k===i)))return alert('Этот товар уже входит в другой набор')
+ if(Object.values(recipes).some(parts=>parts.some(([k])=>k===i)))return Studio.warn('Этот товар уже входит в другой набор')
  sheet('Состав набора','<b>'+name(i)+'</b><p>Количество на один набор. Оставьте лишние поля пустыми.</p>'+products.map((p,k)=>i===k||recipes[k]?'':field('part'+k,name(k),recipes[i]?.find(([id])=>id===k)?.[1]||'','numeric')).join('')+action('Сохранить состав','saveRecipe('+i+')'))
 }
 function saveRecipe(i){
@@ -92,18 +92,18 @@ function saveRecipe(i){
  for(let k=0;k<products.length;k++){
  if(k===i||recipes[k]||!value('part'+k))continue
  const n=read('part'+k)
- if(!valid(n))return alert('Нужно целое количество')
+ if(!valid(n))return Studio.warn('Нужно целое количество')
  if(n)parts.push([k,n])
  }
- if(!parts.length)return alert('Укажите хотя бы один компонент')
+ if(!parts.length)return Studio.warn('Укажите хотя бы один компонент')
  recipes[i]=parts;item(i)
 }
-function kit(i,dir){
+async function kit(i,dir){
  if(!manage())return
  const n=read('sets'),parts=recipes[i]
- if(![1,-1].includes(dir)||!parts||parts.some(([k,m])=>!valid(qty(k)+dir*m*n))||!valid(qty(i)-dir*n)||!valid(n)||!n||dir===1&&free(i)<n||dir===-1&&parts.some(([k,m])=>free(k)<m*n))return alert('Проверьте доступные остатки наборов и компонентов')
+ if(![1,-1].includes(dir)||!parts||parts.some(([k,m])=>!valid(qty(k)+dir*m*n))||!valid(qty(i)-dir*n)||!valid(n)||!n||dir===1&&free(i)<n||dir===-1&&parts.some(([k,m])=>free(k)<m*n))return Studio.warn('Проверьте доступные остатки наборов и компонентов')
  const reason=(dir===1?'Разборка':'Сборка')+' · '+n+' компл. · '+products[i].name
- if(!confirm(reason+'?'))return
+ if(!await Studio.confirm(reason+'?'))return
  const v=record(reason)
  if(dir===1){
  const total=move(i,-n,reason,0,v).cost*n,den=sum(parts.map(([k,m])=>price(k)*m))
@@ -155,12 +155,12 @@ function open(id){
 }
 function terms(id){
  const b=doc(id);if(!editable(b))return
- sheet('Условия закупки',field('supplier','Поставщик',b.supplier,'text','list="vendors"')+'<datalist id="vendors">'+[...new Set(docs.map(x=>x.supplier))].map(x=>'<option value="'+esc(x)+'"></option>').join('')+'</datalist>'+field('eta','Ожидаемая дата',b.eta||'','text','type="date"')+field('rateY','Курс, ₽ за 1 ¥',b.rate)+pair(field('freight','Карго, ₽',b.freight),field('extra','Прочие расходы, ₽',b.extra))+selectBox('method','Распределить расходы',[[0,'По весу'],[1,'По объёму'],[2,'По стоимости'],[3,'По количеству']],b.method)+'<p>В смешанной коробке вес и объём делятся по долям веса. Если вес вложения не задан, используем вес единицы из карточки упаковки.</p>'+action('Сохранить','termsSave('+id+')')+alt('Назад','open('+id+')'))
+ sheet('Условия закупки',field('supplier','Поставщик',b.supplier,'text','list="vendors"')+'<datalist id="vendors">'+[...new Set([...docs.map(x=>x.supplier),...Studio.vendors()])].map(x=>'<option value="'+esc(x)+'"></option>').join('')+'</datalist>'+field('eta','Ожидаемая дата',b.eta||'','text','type="date"')+field('rateY','Курс, ₽ за 1 ¥',b.rate)+pair(field('freight','Карго, ₽',b.freight),field('extra','Прочие расходы, ₽',b.extra))+selectBox('method','Распределить расходы',[[0,'По весу'],[1,'По объёму'],[2,'По стоимости'],[3,'По количеству']],b.method)+'<p>В смешанной коробке вес и объём делятся по долям веса. Если вес вложения не задан, используем вес единицы из карточки упаковки.</p>'+action('Сохранить','termsSave('+id+')')+alt('Назад','open('+id+')'))
 }
 function termsSave(id){
  const b=doc(id);if(!editable(b))return
  const supplier=value('supplier'),rate=read('rateY'),freight=read('freight'),extra=read('extra'),method=read('method')
- if(!supplier||!rate||![rate,freight,extra].every(n=>n>=0&&n<1e10))return alert('Проверьте курс, поставщика и суммы')
+ if(!supplier||!rate||![rate,freight,extra].every(n=>n>=0&&n<1e10))return Studio.warn('Проверьте курс, поставщика и суммы')
  Object.assign(b,{supplier,rate,freight,extra,method,eta:$('#eta')?.value||''});editLog(b,'Условия');render();open(id)
 }
 function edit(id,j,i){
@@ -181,7 +181,7 @@ function splitLine(id,j,save=false){
  const l=b.lines[j]
  if(!save)return sheet('Разделить позицию',name(l.i)+line('Всего',l.n)+field('splitN','Переложить в другую коробку',1,'numeric')+action('Разделить и выбрать упаковку','splitLine('+id+','+j+',true)'))
  const n=read('splitN')
- if(!valid(n)||!n||n>=l.n)return alert('Оставьте минимум одну единицу')
+ if(!valid(n)||!n||n>=l.n)return Studio.warn('Оставьте минимум одну единицу')
  const row={...pack[l.i],i:l.i,n,yuan:l.yuan,parent:0,key:++seq,share:(l.share||0)*n/l.n}
  l.n-=n;l.share=(l.share||0)-row.share
  b.lines.push(row);editLog(b,'Разделение упаковки');edit(id,b.lines.length-1)
@@ -191,21 +191,21 @@ function saveLine(id,j){
  const b=doc(id);if(!editable(b))return
  const i=read('skuBuy'),n=read('bn'),yuan=read('byuan'),parent=read('parentPack'),key=b.lines[j]?.key||++seq
  const share=Number(($('#share')?.value||'0').replace(',','.'))
- if(!(share>=0&&share<1e8))return alert('Проверьте вес')
+ if(!(share>=0&&share<1e8))return Studio.warn('Проверьте вес')
  const l={i,n,yuan,parent,key,share}
- if(!valid(n)||!n||!(yuan>0&&yuan<1e8))return alert('Проверьте количество и цену')
- if(parent&&linked(b,j))return alert('Сначала отделите вложенные позиции')
+ if(!valid(n)||!n||!(yuan>0&&yuan<1e8))return Studio.warn('Проверьте количество и цену')
+ if(parent&&linked(b,j))return Studio.warn('Сначала отделите вложенные позиции')
  if(!parent){
  Object.assign(l,{c:read('bc'),w:read('bw'),x:read('bx'),y:read('by'),z:read('bz')})
- if(!valid(l.c)||![l.c,l.w,l.x,l.y,l.z].every(v=>v>0&&v<1e6))return alert('Укажите вместимость, вес и размеры коробки')
+ if(!valid(l.c)||![l.c,l.w,l.x,l.y,l.z].every(v=>v>0&&v<1e6))return Studio.warn('Укажите вместимость, вес и размеры коробки')
  }
  if(j<0)b.lines.push(l);else b.lines[j]=l
  editLog(b,"Позиция")
  render();open(id)
 }
-function remove(id,j){const b=doc(id);if(!editable(b))return;if(linked(b,j))return alert('Сначала отделите вложенные позиции');b.lines.splice(j,1);editLog(b,"Удаление позиции");render();open(id)}
-function send(id){
- const b=doc(id);if(!money()||b.cancel||b.sent||!b.lines.length||!confirm('Проверили курс и логистику? После отправки состав фиксируется.'))return
+function remove(id,j){const b=doc(id);if(!editable(b))return;if(linked(b,j))return Studio.warn('Сначала отделите вложенные позиции');b.lines.splice(j,1);editLog(b,"Удаление позиции");render();open(id)}
+async function send(id){
+ const b=doc(id);if(!money()||b.cancel||b.sent||!b.lines.length||!await Studio.confirm('Проверили курс и логистику? После отправки состав фиксируется.'))return
  b.sent=true;editLog(b,"В пути")
  for(const l of b.lines)pack[l.i]=l.parent?{...pack[l.i],i:l.i,n:l.n,yuan:l.yuan}:{...l,key:0}
  done('Поставка в пути')
@@ -221,13 +221,13 @@ function approve(id){
 function reserve(id){
  const o=byId(id);if(d.r!==1||![0,11].includes(o.s))return
  const old=o.s===0?o.q:o.q.map(()=>0),q=(o.original||o.q).map((n,i)=>n?read('reserve'+i):0)
- if(!sum(q)||q.some((n,i)=>!valid(n)||n>free(i)+old[i]))return alert('Количество превышает доступный остаток или заказ пуст')
+ if(!sum(q)||q.some((n,i)=>!valid(n)||n>free(i)+old[i]))return Studio.warn('Количество превышает доступный остаток или заказ пуст')
  const changes=[],v=record('Резерв','Заказ № '+id)
  q.forEach((n,i)=>{if(n!==o.q[i])changes.push(products[i].name+' '+o.q[i]+' → '+n);if(n!==old[i])move(i,0,'Заказ № '+id,n-old[i],v)})
  o.original??=o.q.slice();o.q=q;o.s=0;log('Подтвердил '+names[1]+' · резерв '+sum(q)+' шт. '+changes.join(', '),o);done('Товар зарезервирован')
 }
-function cancel(id){
- const o=byId(id);if(d.r!==1||![0,11].includes(o.s)||!confirm('Отменить заказ № '+id+'?'))return
+async function cancel(id){
+ const o=byId(id);if(d.r!==1||![0,11].includes(o.s)||!await Studio.confirm('Отменить заказ № '+id+'?'))return
  const v=record('Отмена','Заказ № '+id);if(!o.s)o.q.forEach((n,i)=>{if(n)move(i,0,'Отмена № '+id,-n,v)})
  o.s=12;log('Заказ отменён · '+names[1],o);done('Заказ отменён')
 }
@@ -301,18 +301,18 @@ function shipmentOrderLink(v){
 }
 function trace(id){
  const v=journal.find(x=>x.id===id);if(!v||!(manage()||money()))return
- sheet((v.buy?'Приёмка № ':v.title==='Отгрузка'?'Отгрузка № ':'Документ № ')+id,wrap('<b>'+esc(v.title)+'</b>'+line('Проведён',v.at)+line(site.title,esc(v.who))+(v.ref?line('Основание',esc(v.ref)):'')+(v.parent?alt('Исходный № '+v.parent,'trace('+v.parent+')'):'')
+ sheet((v.buy?'Приёмка № ':v.title==='Отгрузка'?'Отгрузка № ':'Документ № ')+id,(d.r===5?Studio.archiveButton(id,v.title):'')+wrap('<b>'+esc(v.title)+'</b>'+line('Проведён',v.at)+line(site.title,esc(v.who))+(v.ref?line('Основание',esc(v.ref)):'')+(v.parent?alt('Исходный № '+v.parent,'trace('+v.parent+')'):'')
  +journal.filter(x=>x.parent===id).map(x=>alt('Коррекция № '+x.id,'trace('+x.id+')')).join(''))+
  v.lines.map(e=>wrap(line(name(e.i),e.res?'Резерв '+e.res:e.n+' шт.')+'<small>'+esc(e.reason)+' · остаток '+e.after+'</small>'+(money()&&e.n?line('Стоимость',cash(Math.abs(e.n)*e.cost)):'')+e.used.map(a=>alt('Партия № '+a.id+' · '+a.n+' шт.','trace('+a.id+')')).join(''))).join('')+
  (v.buy?receiptLinks(v):shipmentOrderLink(v))+(manage()&&v.adjust&&!v.corrected?alt('Исправить документ','fix('+id+')'):''))
 }
-function fix(id,post=false){
+async function fix(id,post=false){
  const v=journal.find(x=>x.id===id)
  if(!manage()||!v?.adjust||v.corrected)return
  if(!post)return sheet('Исправление № '+id,v.lines.map((l,j)=>field('rev'+j,name(l.i)+' · изменение со знаком',l.n,'text')).join('')+field('basis','Причина','','text')+action('Сверить и провести','fix('+id+',true)'))
  const a=v.lines.map((l,j)=>read('rev'+j)-l.n),why=value('basis')
- if(!why||!a.some(Boolean)||a.some((n,j)=>!valid(qty(v.lines[j].i)+n)||n< -free(v.lines[j].i)))return alert('Проверьте изменения, причину и резерв')
- if(!confirm('Провести разницу по '+a.filter(Boolean).length+' поз.?'))return
+ if(!why||!a.some(Boolean)||a.some((n,j)=>!valid(qty(v.lines[j].i)+n)||n< -free(v.lines[j].i)))return Studio.warn('Проверьте изменения, причину и резерв')
+ if(!await Studio.confirm('Провести разницу по '+a.filter(Boolean).length+' поз.?'))return
  const u=record('Корректировка',why);u.adjust=true;u.parent=id;v.corrected=u.id
  a.forEach((n,j)=>{if(n){const l=v.lines[j];move(l.i,n,why,0,u,l.cost||undefined)}});done('Исправление № '+u.id)
 }
@@ -343,11 +343,11 @@ function seed(){
  if(!out.lines.length)journal.shift()
  }
 }
-function stage(id,n){
+async function stage(id,n){
  const b=doc(id);if(!money()||!b||b.cancel||b.done||b.partial)return
- if(n===-1&&Fin.hasPayment(id))return alert('Есть оплата. Сначала сверьте расчёты с поставщиком')
+ if(n===-1&&Fin.hasPayment(id))return Studio.warn('Есть оплата. Сначала сверьте расчёты с поставщиком')
  if(n===-1){
- if(!confirm('Отменить поставку № '+id+'?'))return
+ if(!await Studio.confirm('Отменить поставку № '+id+'?'))return
  b.cancel=true;b.sent=false
  }else if(!b.sent&&b.lines.length)b.stage=n
  editLog(b,state(b));render();open(id)
@@ -358,13 +358,13 @@ function receive(id){
  sheet('Сверка № '+id,alt('Обнулить для частичной приёмки','blankReceipt('+id+')')+'<p>Введите количество в этой машине. Брак входит в полученное. Остаток можно принять позже.</p>'+b.lines.map((l,j)=>wrap('<b>'+name(l.i)+'</b><small>Осталось '+left(l)+' из '+l.n+'</small>'+pair(field('got'+j,'Получено',left(l),'numeric'),field('bad'+j,'Из них брак',0,'numeric')))).join('')+field('truck','Накладная или машина','','text')+action('Принять эту партию','accept('+id+')')+alt('Принять и закрыть поставку','accept('+id+',true)')+alt('Назад','open('+id+')'))
 }
 function blankReceipt(id){doc(id).lines.forEach((_,j)=>{$('#got'+j).value=$('#bad'+j).value=0})}
-function accept(id,finish=false){
+async function accept(id,finish=false){
  const b=doc(id);if(d.r!==1||!b.sent||b.done||receipt!==id)return
  const rows=b.lines.map((l,j)=>({got:read('got'+j),bad:read('bad'+j),l}))
- if(rows.some(x=>!valid(x.got)||!valid(x.bad)||x.bad>x.got)||!finish&&!rows.some(x=>x.got))return alert('Проверьте количество и брак')
+ if(rows.some(x=>!valid(x.got)||!valid(x.bad)||x.bad>x.got)||!finish&&!rows.some(x=>x.got))return Studio.warn('Проверьте количество и брак')
  const diff=rows.filter(x=>x.got!==left(x.l)||x.bad).map(({got,bad,l})=>products[l.i].name+' · отклонение '+(got-left(l))+' · брак '+bad)
  const end=finish||rows.every(x=>x.got>=left(x.l))
- if(!confirm((diff.join('\n')||'Расхождений нет')+'\nГодных '+sum(rows.map(x=>x.got-x.bad))+' шт. '+(end?'Закрыть поставку?':'Оставить остаток к приёмке?')))return
+ if(!await Studio.confirm((diff.join('\n')||'Расхождений нет')+'\nГодных '+sum(rows.map(x=>x.got-x.bad))+' шт. '+(end?'Закрыть поставку?':'Оставить остаток к приёмке?')))return
  receipt=null
  const v=record('Приёмка № '+id,$('#truck')?.value||'Поставка № '+id);v.buy=id
  const c=calc(b)
@@ -399,7 +399,7 @@ function accounting(b,c){
 }
 function refund(id){
  const b=doc(id),n=read('refund')
- if(!money()||!b.done||!(n>=0&&n<=calc(b).cost))return alert('Проверьте сумму')
+ if(!money()||!b.done||!(n>=0&&n<=calc(b).cost))return Studio.warn('Проверьте сумму')
  b.refund=n;revalue();editLog(b,'Изменено возмещение');b.history[0].refund=n;open(id)
 }
 function actual(b,c,t){
@@ -429,16 +429,16 @@ function shortages(){
  const a=pending()
  return products.flatMap((p,i)=>sum(a.map(o=>o.q[i]))>free(i)?[i]:[])
 }
-function allocate(save=false){
+async function allocate(save=false){
  if(d.r!==1)return
  const ids=shortages(),os=pending().filter(o=>ids.some(i=>o.q[i]))
  if(!save)return sheet('Распределение','<p>Ноль по всему заказу оставит его в очереди. Остальные позиции резервируются вместе.</p>'+ids.map(i=>wrap('<b>'+name(i)+'</b>'+line('Доступно / нужно',free(i)+' / '+sum(os.map(o=>o.q[i])))+os.filter(o=>o.q[i]).map(o=>field('a'+o.id+'x'+i,esc(shops[o.i])+' · № '+o.id+' · '+o.q[i]+' шт.',o.q[i],'numeric')).join(''))).join('')+action('Проверить и распределить','allocate(true)'))
  const rows=os.map(o=>({o,q:o.q.map((n,i)=>n&&ids.includes(i)?read('a'+o.id+'x'+i):n)}))
- if(rows.some(r=>r.q.some(n=>!valid(n))))return alert('Нужны целые количества')
+ if(rows.some(r=>r.q.some(n=>!valid(n))))return Studio.warn('Нужны целые количества')
  const bad=products.findIndex((_,i)=>sum(rows.map(r=>r.q[i]))>free(i))
- if(bad>=0)return alert(products[bad].name+' · доступно '+free(bad))
+ if(bad>=0)return Studio.warn(products[bad].name+' · доступно '+free(bad))
  const ok=rows.filter(r=>sum(r.q))
- if(!ok.length||!confirm('Зарезервировать '+sum(ok.map(r=>sum(r.q)))+' шт. для '+ok.length+' заказов?'))return
+ if(!ok.length||!await Studio.confirm('Зарезервировать '+sum(ok.map(r=>sum(r.q)))+' шт. для '+ok.length+' заказов?'))return
  for(const {o,q} of ok){
  const v=record('Распределение','Заказ № '+o.id)
  q.forEach((n,i)=>{if(n)move(i,0,v.ref,n,v)})
@@ -482,33 +482,33 @@ function take(mode='all'){
  if(!stocktake&&mode==='all')return sheet('Инвентаризация',action('Весь склад','take(-1)')+catalogueGroups.map(([t],i)=>alt(t,'take('+i+')')).join(''))
  if(!stocktake){
  const ids=products.flatMap((p,i)=>mode===-1||catalogueGroups[mode][1].includes(p.cat)?[i]:[])
- if(!ids.length)return alert('В категории нет товаров')
+ if(!ids.length)return Studio.warn('В категории нет товаров')
  stocktake={ids,base:site.on.slice(),counts:{},title:mode===-1?'Весь склад':catalogueGroups[mode][0]}
  }
  const {ids,counts,base,title}=stocktake
  sheet(title,'<p>Черновик до перезагрузки · <span id="progressCount">'+Object.keys(counts).length+'</span> из '+ids.length+'</p>'+search()+('BarcodeDetector' in window?'<label>Считать штрихкод<input type="file" accept="image/*" capture="environment" onchange="Stock.scan(this)"></label>':'')+'<label class="inv-check"><input id="diffOnly" type="checkbox" onchange="Stock.filterRows(this)">Только расхождения</label>'+ids.map(i=>'<div data-match="'+i+'" class="stock-input"><span>'+name(i)+'<small>Учёт '+base[i]+' · резерв '+reserved(i)+'</small></span><input aria-label="Факт" placeholder="Факт" inputmode="numeric" value="'+(counts[i]??'')+'" oninput="Stock.tally('+i+',this)"></div>').join('')+none+action('Сверить и провести','finishCount()')+alt('Продолжить позже','pauseCount()')+alt('Удалить черновик','pauseCount(true)'))
 }
 async function scan(el){
- try{const img=await createImageBitmap(el.files[0]),[result]=await new BarcodeDetector().detect(img);img.close();const q=el.closest('.inventory').querySelector('[type=search]');q.value=result.rawValue;filterRows(el)}catch{alert('Введите код вручную')}
+ try{const img=await createImageBitmap(el.files[0]),[result]=await new BarcodeDetector().detect(img);img.close();const q=el.closest('.inventory').querySelector('[type=search]');q.value=result.rawValue;filterRows(el)}catch{Studio.warn('Введите код вручную')}
 }
 function tally(i,el){
  const a=stocktake.counts
  if(/^\d+$/.test(el.value)&&valid(+el.value))a[i]=+el.value;else delete a[i]
  $('#progressCount').textContent=Object.keys(a).length
 }
-function pauseCount(drop=false){
- if(drop){if(!confirm('Сбросить пересчёт?'))return;stocktake=null}
+async function pauseCount(drop=false){
+ if(drop){if(!await Studio.confirm('Сбросить пересчёт?'))return;stocktake=null}
  done(drop?'Черновик удалён':'Сохранено в текущем сеансе')
 }
-function finishCount(){
+async function finishCount(){
  if(!manage()||!stocktake)return
  const {ids,counts,base,title}=stocktake
- if(ids.some(i=>!(i in counts)))return alert('Заполните все позиции, включая нулевые')
- if(ids.some(i=>counts[i]<reserved(i)))return alert('Факт меньше резерва. Пересмотрите заказы')
+ if(ids.some(i=>!(i in counts)))return Studio.warn('Заполните все позиции, включая нулевые')
+ if(ids.some(i=>counts[i]<reserved(i)))return Studio.warn('Факт меньше резерва. Пересмотрите заказы')
  const changed=ids.filter(i=>base[i]!==qty(i))
- if(changed.length){for(const i of changed){base[i]=qty(i);delete counts[i]}alert('Остатки изменились. Пересчитайте изменённые позиции');return take()}
+ if(changed.length){for(const i of changed){base[i]=qty(i);delete counts[i]}Studio.warn('Остатки изменились. Пересчитайте изменённые позиции');return take()}
  const diff=ids.filter(i=>counts[i]!==base[i])
- if(!confirm('Проверено '+ids.length+' · расхождений '+diff.length+'\n'+diff.map(i=>products[i].name+' '+base[i]+' → '+counts[i]).join('\n')))return
+ if(!await Studio.confirm('Проверено '+ids.length+' · расхождений '+diff.length+'\n'+diff.map(i=>products[i].name+' '+base[i]+' → '+counts[i]).join('\n')))return
  const v=record('Инвентаризация',title);v.adjust=true
  for(const i of ids)move(i,counts[i]-base[i],title,0,v)
  stocktake=null;done('Проведено · № '+v.id)
@@ -547,7 +547,7 @@ function step(i,n){const el=$('#pick'+i);el.value=Math.max(0,(+el.value||0)+n)}
 function addBatch(id){
  const b=doc(id);if(!editable(b))return
  const q=products.map((p,i)=>value('pick'+i)?read('pick'+i):0)
- if(q.some(n=>!valid(n))||!sum(q))return alert('Укажите целое количество')
+ if(q.some(n=>!valid(n))||!sum(q))return Studio.warn('Укажите целое количество')
  q.forEach((n,i)=>{if(n)b.lines.push({...pack[i],n,key:++seq,parent:0})})
  editLog(b,'Добавлено '+sum(q)+' шт.');render();open(id)
 }
@@ -574,7 +574,7 @@ function reports(mode='buy',age=30){
 function boost(i,save=false){
  if(d.r!==3)return
  if(!save)return sheet('Бонус за продажи',name(i)+forecast(i)+field('raise','Бонус, %',d.rates[i])+'<p>Для новых заказов. Акция бренда имеет приоритет.</p>'+action('Назначить','boost('+i+',true)'))
- const n=read('raise');if(!(n>=0&&n<=100))return alert('От 0 до 100 %')
+ const n=read('raise');if(!(n>=0&&n<=100))return Studio.warn('От 0 до 100 %')
  d.rates[i]=n;done('Ставка сохранена')
 }
 function suggest(i){quick(i);$('#bn').value=metrics(i).need}

@@ -104,17 +104,17 @@ function statement(i){
  const a=[...bills.filter(b=>b.i===i).map(b=>({at:b.at,n:b.n,t:billName(b)})),...payments(i).map(p=>({at:p.at,n:-p.n,t:'Платёж № '+p.id})),...book.filter(e=>e.i===i&&e.customerRefund).map(e=>({at:e.at,n:e.n,t:e.title}))].sort((a,b)=>a.at-b.at)
  sheet('Акт сверки','<div class="fin-statement">'+esc(shops[i])+a.map(x=>{net+=x.n;return wrap(box(x.t+' · '+dateLabel(x.at),fmt(x.n))+box('Сальдо',fmt(net)))}).join('')+box('Итого',fmt(net))+'</div>'+act('Печать или PDF','printAct()')+act('Назад','client('+i+')',true))
 }
-function refundCustomer(i,id,save=false){
+async function refundCustomer(i,id,save=false){
  if(!office())return
  const x=CRM.profile(i).cases.find(x=>x.id===id&&x.kind==='return'&&x.state==='done')
  const o=x&&byId(x.order)
  if(!o||o.i!==i)return
  const max=Math.min(c(x.qty*orderPrice(o,x.sku))-(x.refunded||0),credit(i))
- if(max<=0)return alert('У клиента нет доступного аванса для возврата по этой накладной')
+ if(max<=0)return Studio.warn('У клиента нет доступного аванса для возврата по этой накладной')
  if(!save)return sheet('Возврат денег · № '+o.id,box('Доступно к возврату',fmt(max))+select()+field('refAmt','Сумма, ₽',max/100)+act('Оформить расход','refundCustomer('+i+','+id+',true)'))
  const n=amount('refAmt'),from=+val('acc')
- if(!(n>0&&n<=max)||!account(from)||balance(from)<n)return alert('Проверьте сумму аванса и остаток счёта')
- if(!confirm('Списать '+fmt(n)+' со счёта «'+label(from)+'»?'))return
+ if(!(n>0&&n<=max)||!account(from)||balance(from)<n)return Studio.warn('Проверьте сумму аванса и остаток счёта')
+ if(!await Studio.confirm('Списать '+fmt(n)+' со счёта «'+label(from)+'»?'))return
  let left=n
  for(const p of payments(i)){const part=Math.min(p.rest,left);p.refunded=(p.refunded||0)+part;left-=part;if(!left)break}
  add('Возврат покупателю · № '+o.id,n,from,null,{i,customerRefund:id})
@@ -128,7 +128,7 @@ function setTerm(i,save=false){
  if(!office())return
  if(!save)return sheet('Отсрочка',field('term',i<0?'Общий срок, дней':'Дней · пусто для общего срока',i<0?days:terms[i]??'','numeric')+'<p>Для новых клиентов. Срок действующих накладных сохраняется.</p>'+act('Сохранить','setTerm('+i+',true)'))
  if(i>=0&&!val('term'))delete terms[i]
- else{if(!/^\d{1,3}$/.test(val('term')))return alert('От 0 до 999 дней');if(i<0){const prev=days;days=+val('term');for(const p of Object.values(d.crm||{}))if(!p.customTerm&&p.days===prev)p.days=days}else terms[i]=+val('term')}
+ else{if(!/^\d{1,3}$/.test(val('term')))return Studio.warn('От 0 до 999 дней');if(i<0){const prev=days;days=+val('term');for(const p of Object.values(d.crm||{}))if(!p.customTerm&&p.days===prev)p.days=days}else terms[i]=+val('term')}
  done('Срок обновлён')
 }
 function clients(){
@@ -141,14 +141,14 @@ function pay(i,order=0){
  if(!office())choices.unshift([key(),'Наличные на руки'])
  sheet('Оплата магазина',esc(shops[i])+summary(i)+field('payAmt','Сумма, ₽')+selectBox('toAcc','Куда поступили',choices,choices[0][0])+field('memo','Комментарий','','text')+'<label>Чек · необязательно<input type="file" id="receiptImg" accept="image/*"></label><p>Наличные уменьшают долг сразу. Переводы ждут подтверждения. Переплата останется авансом.</p>'+act('Записать платёж','collect('+i+','+order+')'))
 }
-function collect(i,order=0){
+async function collect(i,order=0){
  const n=amount('payAmt'),to=+val('toAcc'),emp=to>=100,o=byId(order)
  if(!office()&&!(d.r===0&&ownerOf(i)===d.rep||d.r===2&&o?.i===i&&running()?.ids.includes(order)))return
- if(!n||!(emp?!office()&&to===key():account(to)&&(office()||account(to).kind!=='Наличные')))return alert('Проверьте сумму и счёт')
+ if(!n||!(emp?!office()&&to===key():account(to)&&(office()||account(to).kind!=='Наличные')))return Studio.warn('Проверьте сумму и счёт')
  const file=$('#receiptImg')?.files?.[0]
- if(file&&(!file.type.startsWith('image/')||file.size>10000000))return alert('Выберите фото до 10 МБ')
- if(!confirm(shops[i]+' · '+fmt(n)+' · '+label(to)+'?'))return
- if(pays.some(p=>p.i===i&&p.n===n&&p.to===to&&stamp()-p.at<60000&&['ok','wait'].includes(p.status))&&!confirm('Похожий платёж уже записан менее минуты назад. Это ещё один платёж?'))return
+ if(file&&(!file.type.startsWith('image/')||file.size>10000000))return Studio.warn('Выберите фото до 10 МБ')
+ if(!await Studio.confirm(shops[i]+' · '+fmt(n)+' · '+label(to)+'?'))return
+ if(pays.some(p=>p.i===i&&p.n===n&&p.to===to&&stamp()-p.at<60000&&['ok','wait'].includes(p.status))&&!await Studio.confirm('Похожий платёж уже записан менее минуты назад. Это ещё один платёж?'))return
  const p={id:++seq,n,i,to,at:stamp(),author:who(),status:'wait',note:val('memo'),order,run:o?.run,worker:office()?null:key()}
  if(file)proofs.set(p.id,URL.createObjectURL(file))
  pays.unshift(p)
@@ -176,10 +176,10 @@ function detail(id){
  (office()?p.status==='wait'?act('Подтвердить поступление','decide('+id+',true)')+act('Отклонить','decide('+id+',false)',true):p.status==='ok'?act('Распределить вручную','allocate('+id+')')+act('Исправить сторно','reverse('+id+')',true):'':'')+
  (d.r!==2?act('Карточка магазина','client('+p.i+')',true):''))
 }
-function decide(id,yes){
+async function decide(id,yes){
  const p=pays.find(x=>x.id===id);if(!office()||p?.status!=='wait')return
- if(!yes){const reason=prompt('Причина отказа');if(!reason?.trim())return;p.reason=reason;p.checked=who();p.status='no'}
- else{if(!confirm('Поступило '+fmt(p.n)+' на '+label(p.to)+'?'))return;post(p)}
+ if(!yes){const reason=await Studio.prompt('Причина отказа');if(!reason?.trim())return;p.reason=reason;p.checked=who();p.status='no'}
+ else{if(!await Studio.confirm('Поступило '+fmt(p.n)+' на '+label(p.to)+'?'))return;post(p)}
  done(status(p))
 }
 function allocate(id,save=false){
@@ -189,44 +189,44 @@ function allocate(id,save=false){
  const manual={}
  for(const b of a){const n=val('b'+b.id)?amount('b'+b.id):0
  const locked=sum(payments(p.i).filter(x=>x!==p).map(x=>x.manual?.[b.id]||0))
- if(!(n>=0&&n<=b.n-locked))return alert('Проверьте сумму по '+billName(b)+'. Другие ручные зачёты сохраняются')
+ if(!(n>=0&&n<=b.n-locked))return Studio.warn('Проверьте сумму по '+billName(b)+'. Другие ручные зачёты сохраняются')
  manual[b.id]=n}
- if(sum(Object.values(manual))>p.n-(p.refunded||0))return alert('Сумма превышает платёж')
+ if(sum(Object.values(manual))>p.n-(p.refunded||0))return Studio.warn('Сумма превышает платёж')
  p.audit??=[];p.audit.unshift(whenFin()+' · '+who()+' · было '+Object.entries(p.parts).map(([k,n])=>'№ '+(bills.find(b=>b.id===+k)?.o?.id||'нач.')+' '+fmt(n)).join(', '));p.manual=manual;settle(p.i);log('Перераспределён платёж № '+id+' · '+who());render();detail(id)
 }
-function reverse(id){
+async function reverse(id){
  const p=pays.find(x=>x.id===id)
  if(!office()||p?.status!=='ok')return
- if(p.refunded||p.bag||balance(p.to)<p.n)return alert('Сумма уже передана или недостаточно средств. Сверьте сдачу с владельцем.')
- const reason=prompt('Сторнировать '+fmt(p.n)+'? Укажите основание');if(!reason?.trim())return
+ if(p.refunded||p.bag||balance(p.to)<p.n)return Studio.warn('Сумма уже передана или недостаточно средств. Сверьте сдачу с владельцем.')
+ const reason=await Studio.prompt('Сторнировать '+fmt(p.n)+'? Укажите основание');if(!reason?.trim())return
  add('Сторно № '+id+' · '+reason,p.n,p.to,null,{i:p.i});p.status='void';p.reason=reason;d.cash=d.cash.filter(x=>x.pid!==id);settle(p.i);done('Платёж сторнирован')
 }
 function wallet(){
  const id=key(),all=pays.filter(p=>p.worker===id),pending=bags.find(b=>b.emp===id&&b.state==='wait')
  return ui(wrap(box('На руках',fmt(balance(id)))+(pending?'<p>Сдача № '+pending.id+' · '+fmt(pending.n)+' на проверке</p>':balance(id)?act('Сдать всё · '+fmt(balance(id)),'submit()'):'')+disclosure('Мои платежи · '+all.length,all.map(payRow).join(''))))
 }
-function submit(){
+async function submit(){
  if(![0,2].includes(d.r))return
  const emp=key(),n=balance(emp)
- if(!n||bags.some(b=>b.emp===emp&&b.state==='wait')||!confirm('Передать всю сумму '+fmt(n)+'?'))return
+ if(!n||bags.some(b=>b.emp===emp&&b.state==='wait')||!await Studio.confirm('Передать всю сумму '+fmt(n)+'?'))return
  const b={emp,n,id:++seq,at:stamp(),state:'wait'}
  bags.unshift(b);pays.filter(p=>p.to===emp&&p.status==='ok'&&!p.bag).forEach(p=>p.bag=b.id)
  d.cash.filter(x=>pays.some(p=>p.id===x.pid&&p.bag===b.id)).forEach(x=>x.sent=stamp())
  done('Ожидает подтверждения')
 }
-function hand(id,save=false){
+async function hand(id,save=false){
  const b=bags.find(x=>x.id===id);if(!office()||b?.state!=='wait')return
  const list=pays.filter(p=>p.bag===id)
  if(!save)return sheet('Сдача № '+id,box(label(b.emp),fmt(b.n))+disclosure('Платежи · '+list.length,list.map(payRow).join(''))+select('acc','Наличные')+field('fact','Фактически принято, ₽',b.n/100)+field('comment','Комментарий','','text')+act('Сверить и принять','hand('+id+',true)'))
  const n=amount('fact'),to=+val('acc')
- if(!Number.isFinite(n)||account(to)?.kind!=='Наличные'||!confirm('Получено '+fmt(n)+' · расхождение '+fmt(n-b.n)+'?'))return
+ if(!Number.isFinite(n)||account(to)?.kind!=='Наличные'||!await Studio.confirm('Получено '+fmt(n)+' · расхождение '+fmt(n-b.n)+'?'))return
  b.fact=n;b.diff=n-b.n;b.state=b.diff?'review':'done';b.note=val('comment');b.checked=who();b.to=to
  add('Сдача № '+id,Math.min(n,b.n),b.emp,to,{internal:true})
  if(b.diff)add('Расхождение № '+id,Math.abs(b.diff),b.diff<0?b.emp:900,b.diff<0?900:to,{category:'Расхождения'})
  d.cash.filter(x=>list.some(p=>p.id===x.pid)).forEach(x=>x.received=stamp())
  done(b.diff?'Передано владельцу':'Деньги приняты')
 }
-function resolve(id,mode=''){
+async function resolve(id,mode=''){
  const b=bags.find(x=>x.id===id)
  if(!owner()||!['review','debt'].includes(b?.state))return
  const short=b.diff<0,n=Math.abs(b.diff),list=pays.filter(x=>x.bag===id)
@@ -234,8 +234,8 @@ function resolve(id,mode=''){
  (b.state==='debt'?act('Получить недостачу в кассу','resolve('+id+',1)'):((short?act('Закрепить долг за сотрудником','resolve('+id+',2)'):'')+selectBox('correct','Платёж с ошибкой',list.map(p=>[p.id,shops[p.i]+' · '+fmt(p.n)]),list[0].id)+act('Исправить сумму платежа','resolve('+id+',3)',true)+act(short?'Списать недостачу':'Учесть прочий доход','resolve('+id+',4)',true))))
  if((mode===1)!==(b.state==='debt')||mode===2&&!short)return
  const p=list.find(x=>x.id===+val('correct'))
- if(mode===3&&(!p||p.n+b.diff<0))return alert('Проверьте выбранный платёж')
- const reason=prompt('Основание решения по сдаче № '+id);if(!reason?.trim())return
+ if(mode===3&&(!p||p.n+b.diff<0))return Studio.warn('Проверьте выбранный платёж')
+ const reason=await Studio.prompt('Основание решения по сдаче № '+id);if(!reason?.trim())return
  if(mode===1)add('Погашение недостачи № '+id,n,900,b.to,{category:'Погашение недостачи'})
  if(mode===3){
  add('Поправка № '+p.id,n,short?900:null,short?null:900,{i:p.i,adjust:true})
@@ -249,15 +249,15 @@ function createAcc(save=false){
  if(!office())return
  if(!save)return sheet('Новый счёт',field('titleAcc','Название','','text')+selectBox('kindAcc','Тип',['Наличные','Карта','Банк'].map(x=>[x,x]),'Наличные')+field('opening','Входящий остаток, ₽',0)+act('Создать','createAcc(true)'))
  const title=val('titleAcc'),start=amount('opening')
- if(!title||!Number.isFinite(start)||accounts.length>=100||accounts.some(x=>x.title===title))return alert('Проверьте название и остаток')
+ if(!title||!Number.isFinite(start)||accounts.length>=100||accounts.some(x=>x.title===title))return Studio.warn('Проверьте название и остаток')
  accounts.push({id:accounts.length,title,start,kind:val('kindAcc')});done('Счёт создан')
 }
-function transfer(id,save=false){
+async function transfer(id,save=false){
  if(!office())return
  if(!save)return sheet('Перемещение',box(label(id),fmt(balance(id)))+selectBox('destAcc','Куда',accounts.filter(x=>x.id!==id).map(x=>[x.id,x.title]),-1)+field('moveAmt','Сумма, ₽')+act('Перевести','transfer('+id+',true)'))
  const n=amount('moveAmt'),to=+val('destAcc')
- if(!n||n>balance(id)||id===to||!account(to))return alert('Проверьте сумму и счета')
- if(!confirm(label(id)+' → '+label(to)+' · '+fmt(n)+'?'))return
+ if(!n||n>balance(id)||id===to||!account(to))return Studio.warn('Проверьте сумму и счета')
+ if(!await Studio.confirm(label(id)+' → '+label(to)+' · '+fmt(n)+'?'))return
  add('Перемещение',n,id,to,{internal:true});done('Перевод проведён')
 }
 function entry(id){
@@ -297,7 +297,7 @@ function purchases(){
 function hasPayment(id){return dues.some(x=>x.id===id&&(x.paid||x.shipping))}
 function providers(){
  if(!office())return
- sheet('Поставщики',search('Поставщик или номер')+purchases().map(b=>'<div data-fin="">'+swRow(link('Truck','№ '+b.id+' · '+esc(b.title),b.date+' · логистика '+fmt(b.shipLeft),'vendor('+b.id+')',b.cnLeft?(b.cnLeft/100).toLocaleString('ru')+' ¥':'Оплачено'),b.cnLeft?swMain('Поставщик',"Fin.vendor("+b.id+",'cn')",'Coins'):'',b.shipLeft?swAction('Доставка',"Fin.vendor("+b.id+",'ship')",'Truck','sw-change'):'')+'</div>').join('')+empty)
+ sheet('Поставщики',(owner()?Studio.partners(true):'')+search('Поставщик или номер')+purchases().map(b=>'<div data-fin="">'+swRow(link('Truck','№ '+b.id+' · '+esc(b.title),b.date+' · логистика '+fmt(b.shipLeft),'vendor('+b.id+')',b.cnLeft?(b.cnLeft/100).toLocaleString('ru')+' ¥':'Оплачено'),b.cnLeft?swMain('Поставщик',"Fin.vendor("+b.id+",'cn')",'Coins'):'',b.shipLeft?swAction('Доставка',"Fin.vendor("+b.id+",'ship')",'Truck','sw-change'):'')+'</div>').join('')+empty)
 }
 function vendor(id,kind=''){
  if(!office())return
@@ -309,11 +309,11 @@ function vendor(id,kind=''){
  h('Связанные документы')+supplierPayments(id)+(owner()?act('Открыть заказ поставщику','buyDoc('+id+')',true):''))
 }
 function buyDoc(id){if(owner())Stock.open(id)}
-function payVendor(id,kind){
+async function payVendor(id,kind){
  if(!office())return
  const b=purchases().find(x=>x.id===id),from=+val('acc'),n=amount('supplierAmt'),cn=kind==='cn',rate=cn?Number(val('fx').replace(',','.')):1,rubAmt=Math.round(n*rate)
- if(!b||!n||n>(cn?b.cnLeft:b.shipLeft)||!account(from)||!(rate>0&&rate<10000)||!rubAmt||rubAmt>balance(from))return alert('Проверьте долг, курс и остаток счёта')
- if(!confirm('Списать '+fmt(rubAmt)+' за поставку № '+id+'?'))return
+ if(!b||!n||n>(cn?b.cnLeft:b.shipLeft)||!account(from)||!(rate>0&&rate<10000)||!rubAmt||rubAmt>balance(from))return Studio.warn('Проверьте долг, курс и остаток счёта')
+ if(!await Studio.confirm('Списать '+fmt(rubAmt)+' за поставку № '+id+'?'))return
  let a=dues.find(x=>x.id===id)
  if(!a){a={id,paid:0,shipping:0};dues.push(a)}
  a[cn?'paid':'shipping']+=n
@@ -323,20 +323,20 @@ function payVendor(id,kind){
  if(cn&&diff)expenses.unshift({title:'Курсовая разница',at:e.at,n:diff,note:'Поставка № '+id,entry:e.id})
  done('Платёж проведён')
 }
-function expense(save=false){
+async function expense(save=false){
  if(!office())return
  if(!save)return sheet('Расход',selectBox('category','Статья',categories.map(x=>[x,x]),categories[0])+field('expenseAmt','Сумма, ₽')+select()+field('costDate','Дата начисления',dayKey(stamp()),'text').replace('<input','<input type="date" max="'+dayKey(stamp())+'"')+field('comment','Назначение или автомобиль','','text')+'<p>Карго по закупке проводите в разделе поставщиков.</p>'+act('Провести расход','expense(true)'))
  const n=amount('expenseAmt'),from=+val('acc'),title=val('category'),note=val('comment'),at=Date.parse(val('costDate')+'T00:00:00')
- if(!n||!account(from)||balance(from)<n||!categories.includes(title)||!(at<=stamp()))return alert('Проверьте сумму, счёт и дату')
- if(!confirm(title+' · '+fmt(n)+'?'))return
+ if(!n||!account(from)||balance(from)<n||!categories.includes(title)||!(at<=stamp()))return Studio.warn('Проверьте сумму, счёт и дату')
+ if(!await Studio.confirm(title+' · '+fmt(n)+'?'))return
  const e=add(title+(note?' · '+note:''),n,from,null,{category:title})
  expenses.unshift({title,n,at,note,entry:e.id});done('Расход проведён')
 }
-function undoExpense(id){
+async function undoExpense(id){
  if(!office())return
  const x=expenses.find(x=>x.entry===id),e=book.find(x=>x.id===id)
  if(!x||!e||x.void||!categories.includes(x.title))return
- const why=prompt('Вернуть '+fmt(x.n)+' на счёт? Укажите причину');if(!why?.trim())return
+ const why=await Studio.prompt('Вернуть '+fmt(x.n)+' на счёт? Укажите причину');if(!why?.trim())return
  const r=add('Сторно № '+id+' · '+why,x.n,null,e.from,{category:x.title})
  x.void=r.id;expenses.unshift({title:x.title,n:-x.n,at:x.at,note:why,entry:r.id,void:id});done('Сторно проведено')
 }
@@ -349,20 +349,20 @@ function payroll(){
  return '<div data-fin="">'+swRow(link('UserRound',esc(x.name),s?'Выдано '+fmt(s.paid):'Начислить за месяц','salary('+x.id+')',s?fmt(earned(s)-s.paid):icon('ChevronRight')),s?swMain('Изменить',"Fin.salary("+x.id+",'edit')",'Pencil'):'',s&&earned(s)>s.paid?swAction('К выдаче','Fin.salary('+x.id+')','Coins','sw-change'):'')+'</div>'
  }).join('')+empty)
 }
-function salary(id,mode=''){
+async function salary(id,mode=''){
  if(!office()||!staff.some(x=>x.id===id))return
  let s=slips.find(x=>x.worker===id&&x.month===month())
  if(mode==='save'){
  const salary=amount('salary'),premium=amount('premium'),kpi=amount('kpi'),total=salary+premium+kpi
- if(!total||total<(s?.paid||0))return alert('Проверьте начисление и сумму выплат')
- if(!confirm('Начисление за '+month()+' составит '+fmt(total)+'?'))return
+ if(!total||total<(s?.paid||0))return Studio.warn('Проверьте начисление и сумму выплат')
+ if(!await Studio.confirm('Начисление за '+month()+' составит '+fmt(total)+'?'))return
  if(!s){s={id:++seq,worker:id,month:month(),paid:0,at:today()};slips.push(s)}
  Object.assign(s,{salary,premium,kpi});log('Начисление · '+label(id)+' · '+fmt(total)+' · '+who());render();return salaryView(id)
  }
  if(mode==='pay'&&s){
  const from=+val('acc'),n=amount('wage')
- if(!n||!account(from)||n>balance(from)||n>earned(s)-s.paid)return alert('Проверьте сумму к выплате и остаток')
- if(!confirm('Выдать '+label(id)+' '+fmt(n)+'?'))return
+ if(!n||!account(from)||n>balance(from)||n>earned(s)-s.paid)return Studio.warn('Проверьте сумму к выплате и остаток')
+ if(!await Studio.confirm('Выдать '+label(id)+' '+fmt(n)+'?'))return
  add((n===earned(s)-s.paid?'Зарплата':'Аванс')+' · '+label(id),n,from,null,{category:'Зарплата',slip:s.id});s.paid+=n;done('Выплата учтена');return
  }
  if(!s||mode==='edit')return sheet(label(id),field('salary','Оклад, ₽',(s?.salary||0)/100)+field('premium','Премия, ₽',(s?.premium||0)/100)+field('kpi','KPI, ₽',bonus(id)/100)+'<p>KPI рассчитан по оплаченным доставкам за текущий месяц. Проверьте сумму перед сохранением.</p>'+act('Сохранить начисление',"salary("+id+",'save')"))
@@ -414,7 +414,7 @@ function report(){
  return ui(pageTitle('Отчёты','Управленческий учёт')+selectBox('period','Период',[1,7,30,90,180].map(n=>[n,n===1?'Сегодня':'Последние '+n+' дней']),period,'Fin.changePeriod(+this.value)')+
  wrap('<small class="wl-kicker">'+icon('Percent')+'Чистая прибыль по внесённым данным</small><strong>'+fmt(m.profit)+'</strong>'+box('Рентабельность продаж',margin(m.profit,m.revenue))+box('Выручка',fmt(m.revenue))+box('Себестоимость',fmt(m.cost))+box('Валовая прибыль',fmt(m.gross))+link('ClipboardList','Расходы','По статьям','breakdown()',fmt(m.spent))+
  '<small>По отгрузке, за вычетом возвратов. Для '+m.sales.filter(x=>x.estimate).length+' архивных отгрузок без партии взято 57% от опта. Налоги учитываются только при внесении.</small>')+
- h('Валовая прибыль')+[['sku','Товары','Package'],['store','Магазины','Store'],['rep','Торговые','UserRound']].map(([k,t,g])=>link(g,t,'Выручка, прибыль и маржа',"rank('"+k+"')")).join('')+
+ Studio.trend(m.sales,period,ago(period-1))+h('Валовая прибыль')+[['sku','Товары','Package'],['store','Магазины','Store'],['rep','Торговые','UserRound']].map(([k,t,g])=>link(g,t,'Выручка, прибыль и маржа',"rank('"+k+"')")).join('')+
  h('Движение денег')+wrap(box('Деньги на начало',fmt(m.opening))+box('Поступления',fmt(m.income))+box('Выплаты',fmt(m.out))+box('Чистый поток',fmt(m.income-m.out))+box('Деньги на конец',fmt(m.closing))+act('По статьям и счетам','cashflow()',true))+
  h('На сегодня')+wrap(box('Кассы, счета и сотрудники',fmt(m.cash))+box('Расхождения и долги сотрудников',fmt(m.gaps))+box('Товар на складе',fmt(stock))+box('Долги покупателей',fmt(owing))+box('В том числе просрочка',fmt(sum(shops.map((_,i)=>late(i)))))+box('Авансы покупателей',fmt(adv))+box('Поставщики и доставка',fmt(liabilities()))+box('Зарплата к выдаче',fmt(wages()))+box('Оборотный капитал · оценка',fmt(net))+'<small>Остатки и долги на сегодня. Закупки в пути учитываются в обязательствах по плановому курсу. Архив продаж из складского прогноза без накладных в прибыль не включён.</small>'))
 }
@@ -471,15 +471,15 @@ function age(i){
  return [...a,paid.length?Math.round(sum(paid)/paid.length)+' дн.':'—',Math.max(peak,net)/100]
 }
 const roadPaid=id=>expenses.find(x=>x.runId===id&&!x.void)
-function roadPost(id,value,save){
+async function roadPost(id,value,save){
  if(!office()||roadPaid(id)||!trip(id)?.end||value!==Road.calc(trip(id)).cost)return
  const n=c(value),title='Доставка по магазинам',note='Рейс № '+id
  if(!save)return sheet(note,wrap('<b>'+fmt(n)+'</b><p>Топливо и прочие расходы вместе. Проверьте, что их не учли отдельно.</p>')+select()+button('Провести','Road.post('+id+',true)'))
  const from=+val('acc')
- if(!n||!account(from)||balance(from)<n)return alert('Недостаточно средств')
- if(!confirm(note+' · списать '+fmt(n)+'?'))return
+ if(!n||!account(from)||balance(from)<n)return Studio.warn('Недостаточно средств')
+ if(!await Studio.confirm(note+' · списать '+fmt(n)+'?'))return
  const e=add(title+' · '+note,n,from,null,{category:title})
  expenses.unshift({title,n,at:stamp(),note,entry:e.id,runId:id});done('Расход проведён')
 }
-return {roadPaid,roadPost,shipmentPayments,supplierPayments,age,term:()=>days,advanceBalance:i=>credit(i)/100,init,sync,refundCustomer,overdue:i=>late(i)/100,filter,printAct,changePeriod,rank,breakdown,cashflow,homeSheet,pickClient,stock,openCosts,hasPayment,providers,vendor,buyDoc,payVendor,expense,undoExpense,payroll,salary,shopInfo,client,statement,pay,collect,detail,decide,reverse,allocate,wallet,submit,hand,resolve,createAcc,accountView,transfer,entry,setTerm,clients,money,home,shortcuts,report,costs}
+return {snapshot:()=>[fmt(sum(accounts.map(a=>balance(a.id)))),fmt(sum(shops.map((_,i)=>late(i)))),fmt(heldTotal())],addWorker:x=>staff.push(x),roadPaid,roadPost,shipmentPayments,supplierPayments,age,term:()=>days,advanceBalance:i=>credit(i)/100,init,sync,refundCustomer,overdue:i=>late(i)/100,filter,printAct,changePeriod,rank,breakdown,cashflow,homeSheet,pickClient,stock,openCosts,hasPayment,providers,vendor,buyDoc,payVendor,expense,undoExpense,payroll,salary,shopInfo,client,statement,pay,collect,detail,decide,reverse,allocate,wallet,submit,hand,resolve,createAcc,accountView,transfer,entry,setTerm,clients,money,home,shortcuts,report,costs}
 })()

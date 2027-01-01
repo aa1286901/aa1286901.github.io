@@ -617,7 +617,7 @@ html.dark[data-role="guest"]{--bg:#17191b}
 #workline .welcome .brand{margin-bottom:clamp(24px,5vh,48px)}
 #workline .ink-dark,html.dark #workline .ink-light{display:none}
 html.dark #workline .ink-dark{display:block}
-</style><body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script src="./inventory.js?v=desk1220"></script><script src="./finance.js?v=desk1220"></script><script src="./crm.js?v=desk1220"></script><script src="./logistics.js?v=road41"></script><script>
+</style><link rel="stylesheet" href="./team-ui.css?v=31"><script src="./team-ui.js?v=31"></script><body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script src="./inventory.js?v=u31"></script><script src="./finance.js?v=u31"></script><script src="./crm.js?v=u31"></script><script src="./logistics.js?v=u31"></script><script>
 symbols.ChevronDown='<path d="m6 9 6 6 6-6"/>'
 symbols.X='<path d="M6 6l12 12M6 18 18 6"/>'
 symbols.Team='<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2M16 3a4 4 0 0 1 0 8m2 3a6 6 0 0 1 4 6v1"/>'
@@ -635,7 +635,7 @@ function welcome(message='',retry=false){
  if(meta)meta.content=document.documentElement.classList?.contains('dark')?'#17191b':'#f7f7f9'
  $('main').innerHTML='<section class="welcome"><div class="brand"><img class="brand-art ink-light" src="./brand-light.svg" alt="WorkLine — профессиональный инструмент" width="404" height="200"><img class="brand-art ink-dark" src="./brand-dark.svg" alt="WorkLine — профессиональный инструмент" width="404" height="200"></div>'+
  '<h1>Команда</h1><p>'+ (message||'Демонстрационная версия')+'</p>'+
- (retry?button('Повторить загрузку','loadDemo()'):message?'':button('Войти','openPanel(0)'))+'</section>'
+ (retry?button('Повторить загрузку','loadDemo()'):message?'':button('Войти','openPanel(0)')+(Studio.staff.length?secondary('Войти по демо-коду','Studio.login()'):''))+'</section>'
 }
 async function loadDemo(){
  signedIn=false
@@ -652,7 +652,7 @@ async function loadDemo(){
   stops=snapshot.stops
   products=snapshot.products
   addr=stops.map(point=>point[0])
-  d=snapshot.data
+  d=snapshot.data;Studio.reset()
   refreshDemo()
   Stock.init();Fin.init();Road.init();CRM.seed();CRM.remind()
   d.dark=document.documentElement.classList?.contains('dark')||document.documentElement.className==='dark'
@@ -916,6 +916,7 @@ function teamDesk(){
      ['Склад и закупки',[[8,'LayoutGrid','Обзор закупок','Потребность в товаре'],purchase,stock,docs]],['Клиенты и доставка',[contacts,sales,service,logistics]]],
   6:[['Финансы',[...money,[7,'Coins','Расходы','Обязательства'],pay]],['Контрагенты',[supply,contacts,service,logistics]]]
  }[r]
+ if(r===5)return Studio.home(sections)
  return '<section class="repdesk"><small>'+roles[r]+'</small>'+pageTitle('Главная',esc(names[r])+' · '+dateLabel(stamp()))+sections.map(([title,items])=>deskGrid(items,title)).join('')+'</section>'
 }
 // Section renderers reuse the domain modules' markup. Only short forms stay in the dialog.
@@ -959,12 +960,12 @@ function homeTools(){
 function settings(){
  return pageTitle('Профиль','')+'<div class="profile-identity"><span class="profile-avatar">'+esc(names[d.r].split(' ').slice(0,2).map(n=>n[0]).join(''))+'</span><div class="grow"><b>'+esc(names[d.r])+'</b><small>'+roles[d.r]+'</small></div></div>'+
  row(d.dark?'Moon':'Sun','Тема',d.dark?'Тёмная':'Светлая','openPanel(4)')+
- disclosure('О демо',homeTools()+(d.r===3?secondary('Показать рабочий день','openItem(8,2004)'):'')+
+ (d.r===5?Studio.tools():'')+disclosure('О демо',homeTools()+(d.r===3?secondary('Показать рабочий день','openItem(8,2004)'):'')+
  '<p>База загружается с GitHub Pages при каждом открытии. Изменения действуют до перезагрузки вкладки. Адреса демонстрационные.</p>'+
  '<a class="btn alt" href="./">Открыть каталог WorkLine</a>'+secondary('Сбросить демоданные','resetDemo()'))+button(icon('LogOut')+' Выйти из аккаунта','logout()','btn alt exit')
 }
 
-function resetDemo(){if(confirm('Вернуть исходные заказы, визиты и долги?')){loadDemo()}}
+async function resetDemo(){if(await Studio.confirm('Вернуть исходные заказы, визиты и долги?')){loadDemo()}}
 function visitButton(i){
  if(d.active!=null&&d.active!==i)return button('Открыт визит · '+shops[d.active],'openItem(1,'+d.active+')','btn alt')
  return button(icon('MapPin')+(d.active===i?' Завершить визит':' Начать визит'),'toggleVisit()',d.active===i?'btn alt':'btn')
@@ -993,11 +994,11 @@ function shop(){
  CRM.card(i)+disclosure('История визитов',vs.map(v=>'<div class="log">'+v.t+' · '+person(d.reps,v.rep)+' · '+esc(v.text)+'</div>').join('')+(vs.length?'':'<p>Визитов пока нет</p>'))+disclosure('Заказы точки',list(d.orders.filter(o=>o.i===i&&(d.r===3||o.rep===d.rep))))
 }
 function completeTask(){const x=CRM.profile(idx).items.find(x=>x.legacy&&!x.done);if(x)CRM.finish(idx,x.id)}
-function noOrder(){if(d.active!==idx)return alert('Сначала начните визит');const reason=$('input[name=reason]:checked').value;agent().active=null;closePanel();mark('Без заказа · '+reason)}
+function noOrder(){if(d.active!==idx)return Studio.warn('Сначала начните визит');const reason=$('input[name=reason]:checked').value;agent().active=null;closePanel();mark('Без заказа · '+reason)}
 function startOrder(q=products.map(()=>0)){if(d.r!==0||ownerOf(idx)!==d.rep)return;paymentMode=0;approval=null;creditOrder=false;productQuery='';cart=products.map((p,i)=>q[i]||0);detail=3;render(true)}
-function createOrder(){if(d.r!==0||ownerOf(idx)!==d.rep||!sum(cart))return;if(CRM.profile(idx).contact.status===7)return alert('Магазин заблокирован')
-if(approval&&(!CRM.allowedDraft()||total(draftOrder())>approval.n||approval.type&&!creditOrder))return alert('Изменились условия. Повторно запросите согласование.')
-const c=creditOrder?(approval?.type?{ok:true,days:CRM.profile(idx).days}:CRM.check(idx,cart)):null;if(c&&!c.ok)return alert(c.why);if(cart.some((n,i)=>n>Stock.free(i))&&!confirm('Часть позиций превышает доступный остаток. Отправить завскладу на согласование?'))return;let id=Math.max(...d.orders.map(o=>o.id))+1;d.orders.unshift({id,i:idx,rep:d.rep,today:true,created:stamp(),rates:activeRates(),prices:draftOrder().prices,credit:!!c,mode:paymentMode,exception:approval?.type?approval.n:0,creditDays:c?.days??0,q:cart.slice(),picked:[],boxes:0,s:11,events:[time()+' · Ожидает подтверждения склада']});if(approval)approval.status=3;mark('Заказ № '+id,false);openItem(2,id);notifyWL('Заказ № '+id+' отправлен на склад')}
+async function createOrder(){if(d.r!==0||ownerOf(idx)!==d.rep||!sum(cart))return;if(CRM.profile(idx).contact.status===7)return Studio.warn('Магазин заблокирован')
+if(approval&&(!CRM.allowedDraft()||total(draftOrder())>approval.n||approval.type&&!creditOrder))return Studio.warn('Изменились условия. Повторно запросите согласование.')
+const c=creditOrder?(approval?.type?{ok:true,days:CRM.profile(idx).days}:CRM.check(idx,cart)):null;if(c&&!c.ok)return Studio.warn(c.why);if(cart.some((n,i)=>n>Stock.free(i))&&!await Studio.confirm('Часть позиций превышает доступный остаток. Отправить завскладу на согласование?'))return;let id=Math.max(...d.orders.map(o=>o.id))+1;d.orders.unshift({id,i:idx,rep:d.rep,today:true,created:stamp(),rates:activeRates(),prices:draftOrder().prices,credit:!!c,mode:paymentMode,exception:approval?.type?approval.n:0,creditDays:c?.days??0,q:cart.slice(),picked:[],boxes:0,s:11,events:[time()+' · Ожидает подтверждения склада']});if(approval)approval.status=3;mark('Заказ № '+id,false);openItem(2,id);notifyWL('Заказ № '+id+' отправлен на склад')}
 const catalogueGroups=[
  ['Сверление и крепёж',['drill','impact']],
  ['Резка и шлифовка',['body','grinder','other']],
@@ -1005,7 +1006,7 @@ const catalogueGroups=[
 ]
 const normaliseProduct=s=>s.toLowerCase().replaceAll('ё','е').replace(/[^a-zа-я0-9]/g,'')
 function productPhoto(p){
- if(p.photo)return '<span class="photo"><img src="./img/'+p.photo+'.png" alt="'+esc(p.name)+'" loading="lazy" decoding="async"></span>'
+ if(p.preview)return '<span class="photo"><img src="'+p.preview+'" alt=""></span>';if(p.photo)return '<span class="photo"><img src="./img/'+p.photo+'.png" alt="'+esc(p.name)+'" loading="lazy" decoding="async"></span>'
  if(p.local)return '<span class="photo inv-photo">'+icon('Package')+'</span>'
  return '<span class="photo"><img src="./team-products/'+p.id+'.webp" alt="'+esc(p.name)+'" decoding="async" loading="lazy">'+(p.id===201?'<i>Иллюстрация</i>':'')+'</span>'
 }
@@ -1081,10 +1082,10 @@ function refreshDraft(){
  $('#skuReward').textContent=valid?rewardText(i,n,activeRates()[i]):''
  return valid
 }
-function applyProduct(){
+async function applyProduct(){
  if(!refreshDraft())return
  const n=Number($('#skuQty').value)
- if(!n&&!confirm('Убрать '+products[editingProduct].name+' из заказа?'))return
+ if(!n&&!await Studio.confirm('Убрать '+products[editingProduct].name+' из заказа?'))return
  closePanel();setAmount(editingProduct,n);notifyWL(n?'В заказе · '+n+' шт.':'Товар убран')
 }
 function compose(){
@@ -1280,9 +1281,9 @@ function swipeOrder(o){
  const crew=o.workers?.length?'<small>'+esc(o.workers.join(', '))+'</small>':''
  return '<div class="sw-order"><div class="sw-tools start">'+next+'</div><div class="sw-tools end">'+other+'</div>'+button(title+info+crew+packing(o),'openItem(2,'+id+')','sw-face')+'</div>'
 }
-function removeFromTrip(id){
+async function removeFromTrip(id){
  const o=byId(id)
- if(d.r!==1||!canPick(o)||activeTrip(o).id!==runId||!confirm('Убрать заказ № '+id+' из рейса?'))return
+ if(d.r!==1||!canPick(o)||activeTrip(o).id!==runId||!await Studio.confirm('Убрать заказ № '+id+' из рейса?'))return
  idx=id;detach()
 }
 let crewDraft=[]
@@ -1301,7 +1302,7 @@ function saveCrew(){
  if(d.r!==1||t?.phase!=='open'||!(detail===4&&t.id===runId||!detail&&tab===1))return
  if(canPick(o))return giveOrders([o.id],crewDraft)
  if(![7,9].includes(o.s))return
- if(!crewDraft.length)return alert('Выберите сборщика')
+ if(!crewDraft.length)return Studio.warn('Выберите сборщика')
  o.staff=crewDraft.slice();o.workers=o.staff.map(i=>d.team[i].name)
  log('Смена сборщиков · '+o.workers.join(', '),o)
  closePanel();render();notifyWL('Сборщики обновлены')
@@ -1472,7 +1473,7 @@ function assignStaff(o,staff){
 }
 function giveOrders(ids,staff){
  if(d.r!==1||!ids.length||!ids.map(byId).every(canPick))return
- if(!staff.length||staff.some(i=>!d.team[i]))return alert('Выберите сборщика')
+ if(!staff.length||staff.some(i=>!d.team[i]))return Studio.warn('Выберите сборщика')
  ids.forEach(id=>assignStaff(byId(id),staff))
  selected=selected.filter(id=>!ids.includes(id))
  closePanel();render();notifyWL('Передано на сборку · '+ids.length)
@@ -1508,8 +1509,8 @@ function tripForm(){
 }
 function makeRun(){
  const name=$('#dest').value.trim(),date=$('#depart').value,driver=+$('#who').value,car=+$('#car').value
- if(!name||!date)return alert('Укажите направление и дату')
- if(selected.some(id=>byId(id).s))return alert('Выберите свободные заказы')
+ if(!name||!date)return Studio.warn('Укажите направление и дату')
+ if(selected.some(id=>byId(id).s))return Studio.warn('Выберите свободные заказы')
  const t=newTrip([],name)
  Object.assign(t,{date:new Date(date+'T12:00').getTime(),driver,car,who:d.drivers[driver].name,truck:d.cars[car].name,phase:'open',load:[],route:[],plan:[]})
  log(titleOf(t)+' · создан · '+name);const batch=selected;go(2);selected=batch;attach(t.id);notifyWL('Рейс создан')
@@ -1525,26 +1526,26 @@ function detach(){
  if(!t||t.phase!=='open'||o.s!==6||d.r!==1)return
  t.ids=t.ids.filter(n=>n!==o.id);o.run=null;o.s=0;log('Снят с рейса',o);showTrip(t.id)
 }
-function changeStep(action){
+async function changeStep(action){
  const o=current(),t=activeTrip(o)
  if(d.r!==1||!t||t.phase!=='open')return
  if(action===7&&o.s===6){
   const staff=d.team.map((p,i)=>i).filter(i=>$('#staff'+i).checked)
-  if(!staff.length)return alert('Выберите сборщика')
+  if(!staff.length)return Studio.warn('Выберите сборщика')
   assignStaff(o,staff)
  }else if(action===8&&[7,9].includes(o.s)){
   o.actual=o.q.map(()=>0);log('Передано на проверку',o)
  }else if(action===9&&o.s===8){
-  const note=$('#why').value.trim();if(!note)return alert('Укажите причину доработки')
+  const note=$('#why').value.trim();if(!note)return Studio.warn('Укажите причину доработки')
   o.packed=0;o.since=stamp();log('На доработку · '+note+' · '+o.q.map((n,i)=>n&&n!==o.actual[i]?products[i].name+' '+o.actual[i]+'/'+n:'').filter(Boolean).join(', '),o)
  }else if(action===1&&o.s===8){
-  if(!o.q.every((n,i)=>n===o.actual[i]))return alert('Сверьте каждую позицию или верните заказ на доработку')
+  if(!o.q.every((n,i)=>n===o.actual[i]))return Studio.warn('Сверьте каждую позицию или верните заказ на доработку')
   o.checkedBy=names[1];log('Проверил '+names[1],o)
  }else if(action===10&&o.s===1){
   const n=Number($('#boxCount').value),m=Number($('#labelNo').value)
-  if(![n,m].every(v=>Number.isSafeInteger(v)&&v>0))return alert('Укажите целые положительные числа')
-  if(cargo(t).some(x=>x.mark===m))return alert('Номер уже занят в этом рейсе')
-  if(!confirm('На каждом ящике номер '+m+'. Ящиков: '+n+'. Подтвердить погрузку?'))return
+  if(![n,m].every(v=>Number.isSafeInteger(v)&&v>0))return Studio.warn('Укажите целые положительные числа')
+  if(cargo(t).some(x=>x.mark===m))return Studio.warn('Номер уже занят в этом рейсе')
+  if(!await Studio.confirm('На каждом ящике номер '+m+'. Ящиков: '+n+'. Подтвердить погрузку?'))return
   o.boxes=n;o.mark=m;t.load.push(o.id);log('Загрузил '+names[1]+' · маркировка '+m+' · ящиков '+n,o)
  }else return
  o.s=action
@@ -1580,9 +1581,9 @@ function workActions(o){
  if(o.s===1)return wrap('<label>Количество ящиков<input id="boxCount" type="number" min="1" value="'+(o.previousBoxes||1)+'"></label><label>Один номер на всех ящиках заказа<input id="labelNo" type="number" min="1" value="'+nextMark(t)+'"></label>')+button('Загружено в машину','changeStep(10)')
  return ''
 }
-function receiveBack(id){
+async function receiveBack(id){
  const o=byId(id),t=trip(o.run)
- if(d.r!==1||!t?.end||o.s!==5||!confirm('Груз № '+o.mark+' вернулся на склад? Заказ станет доступен для нового рейса.'))return
+ if(d.r!==1||!t?.end||o.s!==5||!await Studio.confirm('Груз № '+o.mark+' вернулся на склад? Заказ станет доступен для нового рейса.'))return
  t.returned??=[];t.returned.push(id);log(titleOf(t)+' · возврат принят · '+o.boxes+' ящ. № '+o.mark,o)
  Stock.ship(o,1);Object.assign(o,{s:0,run:null,workers:null,staff:[],actual:[],mark:null,boxes:0,checkedBy:null});go(1)
 }
@@ -1622,7 +1623,7 @@ function order(){
 function advance(s){
  const o=current(),t=running()
  if(d.r!==2||!t?.ids.includes(o.id)||!(o.s===5?s===3:[2,3].includes(o.s)&&[4,5].includes(s)))return
- if(s===4&&[0,1].includes(o.mode)&&!o.paid)return alert('Сначала подтвердите оплату при получении')
+ if(s===4&&[0,1].includes(o.mode)&&!o.paid)return Studio.warn('Сначала подтвердите оплату при получении')
  if(s===4&&!o.proof)return Road.proof()
  if(s===5)o.failure=$('#failure').value
  if(s===3&&t.arrivals)delete t.arrivals[o.i]
@@ -1645,12 +1646,12 @@ function seal(id){
  if(d.r!==1||t.phase!=='open'||!t.ids.length||t.load.length!==t.ids.length||cargo(t).some(o=>o.s!==10))return
  t.route=unique(t.load.slice().reverse().map(byId));t.phase='ready';log(titleOf(t)+' · погрузка завершена');showTrip(id)
 }
-function sendTrip(id){
+async function sendTrip(id){
  const t=trip(id)
  if(d.r!==1||t.phase!=='ready'||routeEdit!==null||cargo(t).some(o=>o.s!==10))return
- if(Road.load(t).full)return alert("Перегруз. Проверьте вес, объём и число ящиков в логистике рейса.")
- const why=CRM.gate(cargo(t));if(why)return alert(why)
- if(!confirm('Выдать '+titleOf(t)+' водителю '+t.who+'?'))return
+ if(Road.load(t).full)return Studio.warn("Перегруз. Проверьте вес, объём и число ящиков в логистике рейса.")
+ const why=CRM.gate(cargo(t));if(why)return Studio.warn(why)
+ if(!await Studio.confirm('Выдать '+titleOf(t)+' водителю '+t.who+'?'))return
  t.plan=t.route.slice();t.phase='sent'
  for(const o of cargo(t)){Stock.ship(o,-1);o.s=2;o.shipDate=stamp();Fin.sync(o);log(titleOf(t)+' · передан водителю · '+t.who,o)}
  log(titleOf(t)+' · передан водителю');showTrip(id)
@@ -1719,13 +1720,13 @@ function tripView(t){
  })
  return html+disclosure('Деньги по рейсу','<p>Принято '+rub(cashSum(money))+' · Сдано '+rub(cashSum(money.filter(c=>c.received)))+'</p>'+cashLog(money)+(driver&&money.some(c=>!c.received)?secondary('К сдаче денег','go(2)'):''),money.some(c=>!c.received))
 }
-function reopen(id){
+async function reopen(id){
  const t=trip(id)
- if(d.r!==1||t.phase!=='ready'||!confirm('После погрузки порядок доставки будет предложен заново. Продолжить?'))return
+ if(d.r!==1||t.phase!=='ready'||!await Studio.confirm('После погрузки порядок доставки будет предложен заново. Продолжить?'))return
  t.phase='open';t.route=[];log(titleOf(t)+' · погрузка продолжена');showTrip(id)
 }
-function dropRun(id){
- const t=trip(id);if(d.r===1&&t.phase==='open'&&!t.ids.length&&confirm('Удалить пустой рейс?')){d.trips=d.trips.filter(x=>x!==t);go(2)}
+async function dropRun(id){
+ const t=trip(id);if(d.r===1&&t.phase==='open'&&!t.ids.length&&await Studio.confirm('Удалить пустой рейс?')){d.trips=d.trips.filter(x=>x!==t);go(2)}
 }
 
 function people(){
@@ -1744,7 +1745,7 @@ function workProfile(){
 function changeBook(i){book=i;render()}
 function saveEntry(i){
  const a=[d.team,d.drivers,d.cars][book],name=$('#entry'+i).value.trim()
- if(!name||a.some((p,j)=>j!==i&&p.name.toLowerCase()===name.toLowerCase()))return alert('Введите уникальное имя или автомобиль')
+ if(!name||a.some((p,j)=>j!==i&&p.name.toLowerCase()===name.toLowerCase()))return Studio.warn('Введите уникальное имя или автомобиль')
  a[i]={name,...(book===1?{phone:$('#extra'+i).value}:book===2?{driver:+$('#extra'+i).value}:{})}
  log(directories[book]+' · '+name);render()
 }
@@ -1784,11 +1785,11 @@ function begin(id){
  if(d.r!==2||running()||!t||t.start||t.phase!=='sent'||t.driver!==d.driver)return
  t.start=stamp();cargo(t).forEach(o=>{o.s=3;o.events.unshift(time()+' · В пути')});showTrip(id)
 }
-function finish(id){
+async function finish(id){
  const t=trip(id)
  if(!t||d.r!==2||running()!==t||pending(t).length)return
  const missed=boxes(cargo(t).filter(o=>o.s===5))
- if(!confirm('Завершить рейс?'+(missed?' Вернуть на склад ящиков: '+missed:' Работа по точкам закончена.')))return
+ if(!await Studio.confirm('Завершить рейс?'+(missed?' Вернуть на склад ящиков: '+missed:' Работа по точкам закончена.')))return
  Road.stop();t.end=stamp();t.archive=structuredClone(cargo(t));log(titleOf(t)+' · завершён');tab=1;historyDay='';showTrip(id)
 }
 function driver(){
@@ -1940,14 +1941,14 @@ function leadOrders(){
 }
 function addRep(){
  const name=$('#newRep').value.trim()
- if(!name||d.reps.some(p=>p.name.toLowerCase()===name.toLowerCase()))return alert('Введите уникальное имя')
+ if(!name||d.reps.some(p=>p.name.toLowerCase()===name.toLowerCase()))return Studio.warn('Введите уникальное имя')
  d.reps.push({name,active:null,target:5,monthPlan:360000,routes:[[],[]]});openItem(7,d.reps.length-1)
 }
 function setTarget(){
  const n=+$('#goal').value
- if(!Number.isInteger(n)||n<0||n>999)return alert('Укажите от 0 до 999 заказов')
+ if(!Number.isInteger(n)||n<0||n>999)return Studio.warn('Укажите от 0 до 999 заказов')
  const plan=$('#monthPlan').valueAsNumber
- if(!Number.isInteger(plan)||plan<0)return alert('Укажите месячный план в рублях')
+ if(!Number.isInteger(plan)||plan<0)return Studio.warn('Укажите месячный план в рублях')
  Object.assign(d.reps[idx],{target:n,monthPlan:plan});back()
 }
 function swapShop(j,k){
@@ -2063,7 +2064,7 @@ function savePacking(id,value){
  const o=byId(id),n=Number(value)
  if(d.r!==1||![7,9].includes(o.s))return
  if(value!==''&&Number.isInteger(n)&&n>=0&&n<=sum(o.q))o.packed=n
- else alert('Введите от 0 до '+sum(o.q))
+ else Studio.warn('Введите от 0 до '+sum(o.q))
  render()
 }
 
@@ -2088,7 +2089,7 @@ function bonusPanel(os){
 function saveBonusRules(){
  if(d.r!==3)return
  const rates=products.map((_,i)=>$('#rate'+i).valueAsNumber),goal=$('#bonusGoal').valueAsNumber
- if(!rates.every(v=>Number.isFinite(v)&&v>=0&&v<=100)||!Number.isInteger(goal)||goal<1)return alert('Укажите ставки от 0 до 100% и цель в целых штуках')
+ if(!rates.every(v=>Number.isFinite(v)&&v>=0&&v<=100)||!Number.isInteger(goal)||goal<1)return Studio.warn('Укажите ставки от 0 до 100% и цель в целых штуках')
  d.rates=rates;d.unitGoal=goal;render()
 }
 function monthlyBonus(){
@@ -2121,7 +2122,7 @@ function saveCampaign(){
  if(d.r!==3)return
  const brand=$('#campaignBrand').value
  const [rate,from,to]=['campaignRate','campaignFrom','campaignTo'].map(i=>$('#'+i).valueAsNumber)
- if(!Number.isFinite(rate)||rate<0||rate>100||!Number.isInteger(from)||!Number.isInteger(to)||from<1||to>31||to<from)return alert('Укажите процент и даты с 1 по 31 текущего месяца')
+ if(!Number.isFinite(rate)||rate<0||rate>100||!Number.isInteger(from)||!Number.isInteger(to)||from<1||to>31||to<from)return Studio.warn('Укажите процент и даты с 1 по 31 текущего месяца')
  d.brandCampaign={brand,rate,from,to}
  render(true)
 }
@@ -2403,6 +2404,7 @@ function render(top=false){
  const nav='<nav aria-label="Разделы">'+navItems[r].map(([n,label,glyph])=>button(icon(glyph)+'<span>'+label+'</span>','switchTab('+n+')',activeTab===n?'active':'').replace('<button','<button'+(activeTab===n?' aria-current="page"':''))).join('')+'</nav>'
  bindSwipeScroll(body.includes('sw-order'))
  displayScreen(header,body,nav,activeTab,top)
+ Studio.side()
  enableDaySwipe()
  if(top&&!document.createElement)scrollTo(0,0)
 }
@@ -2423,8 +2425,8 @@ async function installApp(){
  installPrompt=null
  try {await prompt.prompt()} catch {openPanel(1)}
 }
-function removeSku(i){
- if(!confirm('Убрать '+products[i].name+' из заказа?'))return
+async function removeSku(i){
+ if(!await Studio.confirm('Убрать '+products[i].name+' из заказа?'))return
  setAmount(i,0)
  if(sum(cart))openPanel(11)
  else closePanel()

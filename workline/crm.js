@@ -58,7 +58,7 @@ const CRM=(()=>{
     label('Кредитный лимит, ₽','limit',p.limit??'','number')+label('Срок отсрочки, дней','days',p.days,'number')+
     '<p>Просроченный долг блокирует новые заказы с отсрочкой. Остальные заказы требуют оплаты до отгрузки или при получении.</p>'+act('Сохранить','edit('+i+',true)'))
   const on=$('#crm-on').checked,limit=get('limit'),days=get('days'),type=+get('type'),discount=get('discount')
-  if(!namesOf()[type]||!integer(discount,20)||on&&(!integer(limit,100000000)||+limit<1||!integer(days,999)))return alert('Проверьте лимит и срок')
+  if(!namesOf()[type]||!integer(discount,20)||on&&(!integer(limit,100000000)||+limit<1||!integer(days,999)))return Studio.warn('Проверьте лимит и срок')
   audit(i,namesOf()[p.type]+' +'+p.discount+'% → '+namesOf()[type]+' +'+discount+'% · лимит '+(on?limit:'выкл.'))
   Object.assign(p,{customTerm:true,type,discount:+discount,limit:on?+limit:null,days:on?+days:p.days});render()
   return open(i)
@@ -135,7 +135,7 @@ function plan(i,id=0,save=false,kind='task'){
  if(!x)return
  if(!save)return sheet('План и контакты',pair('Ответственный',d.reps[ownerOf(i)].name)+selectBox('crm-kind','Действие',Object.entries(labels),x.kind)+label('Описание','text',x.text)+label('Дата','due',x.due,'date')+label('Время','clock',x.clock,'time')+pick('priority','Приоритет',['Обычный','Высокий'],x.priority||0)+label('Обещанный платёж, ₽','promise',x.promise||'','number')+act('Сохранить','plan('+i+','+id+',true)'))
  const k=get('kind'),msg=get('text'),due=get('due'),promise=get('promise')
- if(!labels[k]||!msg||!dateOK(due)||k==='promise'&&(!integer(promise,1e9)||!+promise))return alert('Проверьте описание, дату и сумму обещания')
+ if(!labels[k]||!msg||!dateOK(due)||k==='promise'&&(!integer(promise,1e9)||!+promise))return Studio.warn('Проверьте описание, дату и сумму обещания')
  if(x.legacy)d.tasks[i]=msg
  Object.assign(x,{kind:k,text:msg,due,at:today(),clock:get('clock'),priority:+get('priority'),promise:k==='promise'?+promise:0,done:!['task','visit','promise'].includes(k)})
  if(!id)p.items.unshift(x)
@@ -146,7 +146,7 @@ function finish(i,id,save=false){
  if(!can(i))return
  const x=profile(i).items.find(x=>x.id===id&&todo(x));if(!x)return
  if(!save)return sheet('Результат',wrap(esc(x.text))+label('Комментарий','result','Выполнено')+(x.promise?'<p>Закрытие задачи не проводит оплату.</p>':'')+act('Завершить','finish('+i+','+id+',true)')+nav('Изменить или перенести','plan('+i+','+id+')'))
- if(!get('result'))return alert('Укажите результат')
+ if(!get('result'))return Studio.warn('Укажите результат')
  complete(i,x,get('result'));render();open(i)
 }
 function todoRow(i,x){
@@ -176,10 +176,10 @@ function gate(orders){
  return ''
 }
 function request(i,type,save=false){
- if(!rep(i)||i!==idx||!sum(cart))return alert('Сначала добавьте товары')
+ if(!rep(i)||i!==idx||!sum(cart))return Studio.warn('Сначала добавьте товары')
  if(!save)return sheet(type?'Разовая отсрочка':'Дополнительная скидка',pair('Сумма',rub(total(draftOrder())))+(type?'':label('Дополнительно, %','rate',2,'number'))+label('Обоснование','reason')+act('Отправить','request('+i+','+type+',true)'))
  const rate=type?0:+get('rate')
- if(!get('reason')||!type&&(!Number.isInteger(rate)||rate<1||rate>20))return alert('Укажите причину и скидку от 1 до 20%')
+ if(!get('reason')||!type&&(!Number.isInteger(rate)||rate<1||rate>20))return Studio.warn('Укажите причину и скидку от 1 до 20%')
  state().requests.unshift({id:++state().seq,i,type,rate,why:get('reason'),q:cart.slice(),rep:d.rep,n:total(draftOrder()),status:0})
  note(i,'Запрос · '+get('reason'));closePanel();notifyWL('Запрос отправлен')
 }
@@ -203,7 +203,7 @@ function rules(i,save=false){
  const p=profile(i)
  if(!save)return sheet('Скидки по брендам','<p>Пустое поле оставляет ставку прайса. Для объёма используется большая из двух скидок. Дополнительная скидка суммируется до минимальной цены.</p>'+brands().map((b,j)=>label(b+' · %','brand'+j,p.brand[b]??'','number')).join('')+act('Применить','rules('+i+',true)'))
  const values=brands().map((b,j)=>get('brand'+j))
- if(values.some(v=>v&&!integer(v,100)))return alert('Введите от 0 до 100')
+ if(values.some(v=>v&&!integer(v,100)))return Studio.warn('Введите от 0 до 100')
  const old=JSON.stringify(p.brand);p.brand=Object.fromEntries(brands().flatMap((b,j)=>values[j]?[[b,+values[j]]]:[]));audit(i,old+' → '+JSON.stringify(p.brand));open(i)
 }
 function tariff(j=-1,save=false){
@@ -211,7 +211,7 @@ function tariff(j=-1,save=false){
  const x=state().lists[j]||{name:'',rate:0}
  if(!save)return sheet('Прайс-лист',label('Название','title',x.name)+label('Скидка, %','rate',x.rate,'number')+act('Сохранить','tariff('+j+',true)'))
  const name=get('title'),rate=get('rate')
- if(!name||!integer(rate,100))return alert('Проверьте название и процент')
+ if(!name||!integer(rate,100))return Studio.warn('Проверьте название и процент')
  audit(-1,x.name+' '+x.rate+'% → '+name+' '+rate+'%');state().lists[j<0?state().lists.length:j]={name,rate:+rate};render();hub()
 }
 function override(i,j,save=false){
@@ -219,7 +219,7 @@ function override(i,j,save=false){
  const p=profile(i),v=p.prices[j],m=floor(j),tiers=p.tiers[j]||[]
  if(!save)return sheet(esc(products[j].name),pair('Базовая',rub(price(j)))+label('Фиксированная цена, ₽ · пусто для сброса','price',v??'','number')+(d.r===5?label('Минимум для всех точек, ₽','min',m,'number'):pair('Минимум',rub(m)))+'<p>Количество и скидка в процентах. Например 5=10, 20=15. Фиксированная цена имеет приоритет.</p>'+label('Объёмные скидки','tiers',tiers.map(x=>x.join('=')).join(', '))+act('Сохранить','override('+i+','+j+',true)')+nav('История изменений','historyLog('+i+')'))
  const n=get('price'),min=d.r===5?get('min'):String(m),t=get('tiers')?get('tiers').split(',').map(s=>s.trim().split('=')):[]
- if(!integer(min,price(j))||+min<1||n&&(!integer(n,1e8)||+n<+min)||t.some(a=>a.length!==2||!integer(a[0],1e6)||!+a[0]||!integer(a[1],100)))return alert('Проверьте минимум, цену и пороги')
+ if(!integer(min,price(j))||+min<1||n&&(!integer(n,1e8)||+n<+min)||t.some(a=>a.length!==2||!integer(a[0],1e6)||!+a[0]||!integer(a[1],100)))return Studio.warn('Проверьте минимум, цену и пороги')
  if(m!==+min)audit(-1,products[j].name+' · минимум '+m+' → '+min)
  state().min[j]=+min;p.tiers[j]=t.map(a=>a.map(Number));if(n)p.prices[j]=+n;else delete p.prices[j]
  audit(i,products[j].name+' · '+(v??'прайс')+' → '+(n||'прайс')+' · '+JSON.stringify(tiers)+' → '+JSON.stringify(t));prices(i)
@@ -230,7 +230,7 @@ function historyLog(i){
 function exportList(i,print=false){
  if(!can(i))return
  const rows=[['Товар','Бренд','Цена, ₽','Условия по количеству'],...products.map((p,j)=>[p.name,productBrand(p),cost(i,j),(profile(i).tiers[j]||[]).map(([q])=>q+' шт. — '+cost(i,j,q)+' ₽').join(', ')])]
- if(print){const w=window.open('','_blank');if(!w)return alert('Разрешите всплывающие окна');w.document.write('<meta charset=utf-8><title>Прайс</title><h2>WorkLine · '+esc(shops[i])+' · '+today()+'</h2><table cellpadding=6>'+rows.map(a=>'<tr>'+a.map(v=>'<td>'+esc(String(v))+'</td>').join('')+'</tr>').join('')+'</table>');w.document.close();w.print();return}
+ if(print){const w=window.open('','_blank');if(!w)return Studio.warn('Разрешите всплывающие окна');w.document.write('<meta charset=utf-8><title>Прайс</title><h2>WorkLine · '+esc(shops[i])+' · '+today()+'</h2><table cellpadding=6>'+rows.map(a=>'<tr>'+a.map(v=>'<td>'+esc(String(v))+'</td>').join('')+'</tr>').join('')+'</table>');w.document.close();w.print();return}
  const file=new File(['\ufeff'+rows.map(a=>a.map(v=>'"'+String(v).replace(/^[=+@-]/,"' $&").replaceAll('"','""')+'"').join(';')).join('\r\n')],shops[i]+'.csv',{type:'text/csv'})
  if(navigator.canShare?.({files:[file]}))return navigator.share({files:[file]}).catch(()=>{})
  const a=document.createElement('a');a.download=file.name;a.href=URL.createObjectURL(file);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
@@ -240,7 +240,7 @@ function contacts(i,save=false){
  if(!can(i))return
  const p=profile(i),c=p.contact
  if(!save)return sheet('Торговая точка',pair('Торговый',d.reps[ownerOf(i)].name)+label('Владелец','name',c.name)+label('Телефон WhatsApp','phone',c.phone,'tel')+label('Закупщик и телефон','buyer',c.buyer)+label('Часы работы','hours',c.hours)+label('Адрес','address',c.address)+label('Координаты · широта, долгота','coords',c.coords)+label('Комментарий','comment',c.comment)+(writable()?pick('status','Статус',statuses,c.status):'')+'<label>Фото точки<input type=file accept="image/*" id=crm-photo></label>'+media(c.photo)+act('Сохранить','contacts('+i+',true)'))
- if(/[<>&"']/.test(get('address'))||!get('address')||get('coords')&&!/^-?\d+(\.\d+)?,\s*-?\d+(\.\d+)?$/.test(get('coords')))return alert('Проверьте адрес и координаты')
+ if(/[<>&"']/.test(get('address'))||!get('address')||get('coords')&&!/^-?\d+(\.\d+)?,\s*-?\d+(\.\d+)?$/.test(get('coords')))return Studio.warn('Проверьте адрес и координаты')
  const photo=file();if(photo===false)return
  for(const k of ['name','phone','buyer','hours','address','coords','comment'])c[k]=get(k)
  if(writable())c.status=+get('status')
@@ -253,7 +253,7 @@ function network(i,save=false){
  const g=group(i)
  if(!save)return sheet('Сеть магазинов',label('Владелец сети','owner',g?.name||'')+pick('shared','Учёт',['Раздельный','Сводный долг и общий лимит'],+!!g?.shared)+label('Общий лимит, ₽','limit',g?.limit||0,'number')+'<p>Оплаты относятся к накладным конкретных точек. Для разъединения оставьте одну точку.</p>'+act('Сохранить','network('+i+',true)')+shops.map((s,j)=>j!==i&&(!group(j)||group(j)===g)?'<label><input type=checkbox id="crm-point'+j+'" '+(g?.ids.includes(j)?'checked':'')+'> '+esc(s)+' · '+esc(addr[j])+'</label>':'').join(''))
  const ids=shops.map((_,j)=>j).filter(j=>j===i||$('#crm-point'+j)?.checked),name=get('owner'),shared=!!+get('shared')
- if(ids.length>1&&(!name||shared&&!integer(get('limit'),1e9)))return alert('Проверьте название и лимит')
+ if(ids.length>1&&(!name||shared&&!integer(get('limit'),1e9)))return Studio.warn('Проверьте название и лимит')
  state().groups=state().groups.filter(x=>x!==g)
  if(ids.length>1)state().groups.push({name,shared,limit:+get('limit'),ids})
  audit(i,'Изменена сеть · '+name);open(i)
@@ -290,7 +290,7 @@ function funnel(k=-1,r=-1){
 function file(){
  const f=$('#crm-photo')?.files?.[0]
  if(!f)return
- if(f.size>20e6||!/^image\/(png|jpeg|webp|heic)$|^video\/(mp4|quicktime|webm)$/.test(f.type)){alert('Фото или видео до 20 МБ');return false}
+ if(f.size>20e6||!/^image\/(png|jpeg|webp|heic)$|^video\/(mp4|quicktime|webm)$/.test(f.type)){Studio.warn('Фото или видео до 20 МБ');return false}
  return {url:URL.createObjectURL(f),video:f.type.startsWith('video')}
 }
 const media=f=>f?(f.video?'<video controls src="'+f.url+'"></video>':'<img alt="Фото" src="'+f.url+'">'):''
@@ -303,7 +303,7 @@ function newCase(id,save=false){
  const ids=o.q.flatMap((n,j)=>n?[j]:[])
  if(!save)return sheet('Обращение · № '+id,selectBox('crm-case','Тип',Object.entries(cases),'return',"document.querySelectorAll('.crm-swap').forEach(e=>e.hidden=this.value!=='exchange')")+'<p>Для каждой позиции создаётся отдельная строка общего обращения.</p>'+ids.map((j,k)=>wrap('<b>'+esc(products[j].name)+'</b>'+pair('Доступно',left(o,j))+label('Количество','qty'+j,!k&&left(o,j)>0?1:0,'number')+'<div class="crm-swap" hidden>'+pick('swap'+j,'Заменить на',products.map(x=>x.name),j)+'</div>'+label('Серийный номер','serial'+j))).join('')+label('Причина','why')+label('Гарантия до','warranty','','date')+label('Комплектность','kit')+'<label>Фото или видео<input type=file accept="image/*,video/*" id=crm-photo></label>'+act('Зарегистрировать','newCase('+id+',true)'))
  const kind=get('case'),why=get('why'),lines=ids.filter(j=>get('qty'+j)&&get('qty'+j)!=='0')
- if(!Object.hasOwn(cases,kind)||!why||!lines.length||lines.some(j=>!integer(get('qty'+j),kind==='claim'?netQuantity(o,j):left(o,j))||+get('qty'+j)<1))return alert('Проверьте причину и доступное количество')
+ if(!Object.hasOwn(cases,kind)||!why||!lines.length||lines.some(j=>!integer(get('qty'+j),kind==='claim'?netQuantity(o,j):left(o,j))||+get('qty'+j)<1))return Studio.warn('Проверьте причину и доступное количество')
  const f=file();if(f===false)return
  const batch=++state().seq
  for(const j of lines)profile(o.i).cases.unshift({id:++state().seq,batch,order:id,kind,why,sku:j,swap:kind==='exchange'?+get('swap'+j):j,serial:get('serial'+j),kit:get('kit'),warranty:get('warranty'),photo:f,qty:+get('qty'+j),state:'new',at:today(),due:future(7),log:[staff()+' · '+nowStr()]})
@@ -318,7 +318,7 @@ const findCase=(i,id)=>profile(i).cases.find(x=>x.id===id)
 function assign(i,id,save=false){
  const x=findCase(i,id);if(!writable()||x?.state!=='collect')return
  if(!save)return sheet('Кто заберёт товар',selectBox('crm-worker','Сотрудник',[[-1,'Торговый'],...d.drivers.map((u,j)=>[j,u.name])],x.driver)+label('Срок','due',x.due||future(7),'date')+act('Назначить','assign('+i+','+id+',true)'))
- if(!dateOK(get('due')))return alert('Проверьте срок')
+ if(!dateOK(get('due')))return Studio.warn('Проверьте срок')
  x.driver=+get('worker');x.due=get('due');x.log.push(staff()+' · назначено · '+nowStr());render();caseView(i,id)
 }
 const handler=(i,x)=>({new:[3,5].includes(d.r),collect:x.driver===-1?rep(i):d.r===2&&x.driver===d.driver,stock:d.r===1,account:[5,6].includes(d.r)})[x.state]
@@ -334,22 +334,22 @@ function caseView(i,id){
 }
 function printAct(i,id){
  const x=findCase(i,id);if(!x||!visible(i,x))return
- const w=window.open('','_blank');if(!w)return alert('Разрешите всплывающие окна')
+ const w=window.open('','_blank');if(!w)return Studio.warn('Разрешите всплывающие окна')
  w.document.write('<meta charset=utf-8><h2>WorkLine · Акт приёмки № '+id+'</h2>'+[shops[i],addr[i],'Заказ № '+x.order,products[x.sku].name+' · '+x.qty+' шт.',x.serial,x.kit,x.why,grades[x.grade],...x.log,'Принял __________ Передал __________'].map(s=>'<p>'+esc(s||'')+'</p>').join(''));w.document.close();w.print()
 }
-function resolve(i,id,ok){
+async function resolve(i,id,ok){
  const x=findCase(i,id),decision=get('decision');if(!x||!handler(i,x)||!ok&&x.state!=='new')return
- if(!decision)return alert('Укажите результат')
+ if(!decision)return Studio.warn('Укажите результат')
  const o=byId(x.order),j=x.sku
- if(!o||o.s!==4||x.kind!=='claim'&&netQuantity(o,j)<x.qty)return alert('Проверьте отгрузку')
- if(!confirm('Подтвердить действие по заказу № '+x.order+'?'))return
+ if(!o||o.s!==4||x.kind!=='claim'&&netQuantity(o,j)<x.qty)return Studio.warn('Проверьте отгрузку')
+ if(!await Studio.confirm('Подтвердить действие по заказу № '+x.order+'?'))return
  if(!ok)x.state='reject'
  else if(x.kind==='claim')x.state='done'
  else if(x.state==='new'){x.state='collect';x.driver=-1;x.price=x.swap===j?orderPrice(o,j):cost(i,x.swap,x.qty)}
  else if(x.state==='collect')x.state='stock'
  else if(x.state==='stock'){
  x.grade=+get('grade')
- if(!Number.isInteger(x.grade)||!grades[x.grade])return alert('Выберите состояние товара');if(!x.grade){Stock.customerReturn(o,j,x.qty);o.restocked??={};o.restocked[j]=(o.restocked[j]||0)+x.qty}
+ if(!Number.isInteger(x.grade)||!grades[x.grade])return Studio.warn('Выберите состояние товара');if(!x.grade){Stock.customerReturn(o,j,x.qty);o.restocked??={};o.restocked[j]=(o.restocked[j]||0)+x.qty}
  x.state='account'
  }else if(x.state==='account'){
  o.returned??=o.q.map(()=>0);o.returned[j]=(o.returned[j]||0)+x.qty;Fin.sync(o)
@@ -379,7 +379,7 @@ function hub(filter=0){
 }
 function directory(){
  if(!writable())return
- sheet('Магазины','<input type=search placeholder="Магазин или город" oninput="CRM.filterStores(this)">'+shops.map((s,i)=>'<div data-client>'+swRow(row('Store',esc(s),esc(addr[i]),'CRM.open('+i+')'),swMain('План','CRM.plan('+i+')','Clock'),swAction('Контакты','CRM.contacts('+i+')','UserRound','sw-change'),true)+'</div>').join(''))
+ sheet('Магазины',(d.r===5?Studio.stores():'')+'<input type=search placeholder="Магазин или город" oninput="CRM.filterStores(this)">'+shops.map((s,i)=>'<div data-client>'+swRow(row('Store',esc(s),esc(addr[i]),'CRM.open('+i+')'),swMain('План','CRM.plan('+i+')','Clock'),swAction('Контакты','CRM.contacts('+i+')','UserRound','sw-change'),true)+'</div>').join(''))
 }
 function filterStores(el){for(const node of el.parentNode.querySelectorAll('[data-client]'))node.hidden=!node.textContent.toLowerCase().includes(el.value.toLowerCase())}
 function promiseRow(i){
@@ -393,9 +393,9 @@ function shortcut(){
  return row('ClipboardList',[1,2].includes(d.r)?'Возвраты и обмены':'Продажи и сервис',n?'Требуют внимания · '+n:'Журнал обращений','CRM.hub()')
 }
 
-function permit(id){
+async function permit(id){
  const o=byId(id)
- if(d.r!==5||!o?.credit||!pending(o)||!confirm('Разрешить отгрузку № '+id+' на '+rub(total(o))+' при превышении лимита или просрочке?'))return
+ if(d.r!==5||!o?.credit||!pending(o)||!await Studio.confirm('Разрешить отгрузку № '+id+' на '+rub(total(o))+' при превышении лимита или просрочке?'))return
  o.exception=total(o);log('Разрешение владельца · '+rub(o.exception),o);audit(o.i,'Разовая отгрузка № '+id);hub()
 }
 return {permit,period:i=>open(i,get('from'),get('to')),seed,remind,visited,link,schedule,allowedDraft,checkout,gate,hub,shortcut,contacts,network,review,request,rules,tariff,historyLog,exportList,plan,assign,printAct,funnel,directory,filterStores,upcoming,profile,cost,check,card,open,edit,prices,override,finish,repeat,orderLink,newCase,caseView,resolve}

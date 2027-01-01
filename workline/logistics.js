@@ -48,7 +48,7 @@ function edit(id,save=false){
  if(!fields.length)return
  if(!save)return infoSheet('Рейс № '+id,fields.map(([k,s])=>num(k,s,x[k])).join('')+button('Сохранить','Road.edit('+id+',true)'))
  const values=Object.fromEntries(fields.map(([k])=>[k,read(k)]))
- if(Object.entries(values).some(([k,v])=>!Number.isFinite(v)||(!v&&!['actual','litres','extra'].includes(k))||k==='count'&&!Number.isInteger(v)))return alert('Проверьте значения')
+ if(Object.entries(values).some(([k,v])=>!Number.isFinite(v)||(!v&&!['actual','litres','extra'].includes(k))||k==='count'&&!Number.isInteger(v)))return Studio.warn('Проверьте значения')
  Object.assign(x,values,{sample:false});render();report(id)
 }
 function bar(s,n,max){return line(s,n+' / '+max)+'<progress style="width:100%;accent-color:var(--red)" value="'+n+'" max="'+max+'"></progress>'}
@@ -72,23 +72,23 @@ function journal(){
  infoSheet('Логистика',d.trips.filter(access).slice().sort((a,b)=>b.date-a.date).map(t=>{const id=t.id,open='Road.report('+id+')'
  return swRow(row('Truck','№ '+id+' · '+esc(t.name),dateLabel(t.date)+' · '+esc(t.who)+' · '+phase(t),open,office()?rub(calc(t).cost):icon('ChevronRight')),swMain('Отчёт',open,'ClipboardList'),driver(t)||d.r===1?swAction('Рейс','closePanel();showTrip('+id+')','Truck','sw-change'):'',true)}).join(''))
 }
-function optimize(id){
- const t=trip(id);if(!access(t)||routeEdit!==id||!known(draft))return alert('Уточните координаты точек')
+async function optimize(id){
+ const t=trip(id);if(!access(t)||routeEdit!==id||!known(draft))return Studio.warn('Уточните координаты точек')
  const start=driver(t)&&data(t).track.at(-1)||depot,b=best(draft,start)
- if(!confirm('По прямой от '+(start===depot?'склада':'последней GPS-отметки')+': '+km(draft,start).toFixed(1)+' → '+km(b,start).toFixed(1)+' км. Для адресов без координат взят центр населённого пункта. Проверить порядок?'))return
+ if(!await Studio.confirm('По прямой от '+(start===depot?'склада':'последней GPS-отметки')+': '+km(draft,start).toFixed(1)+' → '+km(b,start).toFixed(1)+' км. Для адресов без координат взят центр населённого пункта. Проверить порядок?'))return
  draft=b;render()
 }
 let watch=null
 function stop(){if(watch!=null)navigator.geolocation?.clearWatch(watch);watch=null}
-function gps(id){
+async function gps(id){
  const t=trip(id);if(!driver(t)||running()!==t)return
  if(watch!=null){stop();report(id);return}
- if(!navigator.geolocation)return alert('GPS недоступен')
- if(!confirm('Сохранять точки GPS до выхода или конца рейса? Их увидят другие роли этого демо в этой вкладке.'))return
+ if(!navigator.geolocation)return Studio.warn('GPS недоступен')
+ if(!await Studio.confirm('Сохранять точки GPS до выхода или конца рейса? Их увидят другие роли этого демо в этой вкладке.'))return
  watch=navigator.geolocation.watchPosition(r=>{if(!driver(t)||running()!==t)return stop()
  const x=data(t);x.track.push([r.coords.latitude,r.coords.longitude,stamp(),Math.round(r.coords.accuracy)]);if(x.track.length>500)x.track.shift()
  const el=$('#road-signal');if(el)el.textContent='GPS · '+clock(stamp())+' · отметок '+x.track.length+' · откройте отчёт заново для карты'
- },()=>{stop();alert('Нет доступа к геопозиции. Проверьте разрешение браузера.')},{enableHighAccuracy:true,maximumAge:15000})
+ },()=>{stop();Studio.warn('Нет доступа к геопозиции. Проверьте разрешение браузера.')},{enableHighAccuracy:true,maximumAge:15000})
  report(id)
 }
 function evidence(o){return o.proof?'<p>'+esc(o.proof.name)+' · '+clock(o.proof.at)+'</p><img alt="Подтверждение доставки" style="max-width:100%;background:white;border-radius:12px" src="'+o.proof.url+'">':''}
@@ -104,8 +104,8 @@ function proof(){
 function clear(){const c=$('#road-sign');c.getContext('2d').clearRect(0,0,640,240);delete c.dataset.ink}
 function submit(id){
  const o=current(),c=$('#road-sign'),file=$('#road-file').files[0],name=$('#road-name').value.trim()
- if(o.id!==id||!driver(running()||{})||!name||(!c.dataset.ink&&!file))return alert('Укажите получателя и добавьте фото или подпись')
- if(file&&(!/^image\/(png|jpeg|webp|heic)$/.test(file.type)||file.size>10000000))return alert('Нужно фото до 10 МБ')
+ if(o.id!==id||!driver(running()||{})||!name||(!c.dataset.ink&&!file))return Studio.warn('Укажите получателя и добавьте фото или подпись')
+ if(file&&(!/^image\/(png|jpeg|webp|heic)$/.test(file.type)||file.size>10000000))return Studio.warn('Нужно фото до 10 МБ')
  o.proof={name,at:stamp(),url:file?URL.createObjectURL(file):c.toDataURL()};closePanel();advance(4)
 }
 function init(){
