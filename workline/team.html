@@ -619,7 +619,7 @@ html.dark[data-role="guest"]{--bg:#17191b}
 html.dark #workline .ink-dark{display:block}
 </style><script>
  // Parser-ordered, same-origin resources. Keep the installed start URL stable.
- const uiVersion='motion43-'+Date.now()
+ const uiVersion='motion44-'+Date.now()
  document.write('<link rel="stylesheet" href="./team-ui.css?v='+uiVersion+'"><script src="./team-ui.js?v='+uiVersion+'"><\/script>')
 </script><body id="workline"><main></main><dialog id="workline-panel" aria-labelledby="panel-title"><div class="panel-inner"></div></dialog><script defer src="https://cdn.jsdelivr.net/npm/framework7@8.3.4/framework7-bundle.min.js"></script><script src="wl-icons.js"></script><script src="./inventory.js?v=u31"></script><script src="./finance.js?v=u31"></script><script src="./crm.js?v=u31"></script><script src="./logistics.js?v=u31"></script><script>
 symbols.ChevronDown='<path d="m6 9 6 6 6-6"/>'
@@ -2307,7 +2307,7 @@ function rootPage(record,top){
  makeView()
  const area=pane.querySelector('.page-content')
  area.scrollTop=record.y
- if(top)animateWL(area,[{opacity:.42,translate:'0 7px'},{opacity:1,translate:'0 0'}],360)
+ if(top)animateWL(area,[{opacity:.42,translate:'0 7px'},{opacity:1,translate:'0 0'}],720)
 }
 function resumePrevious(swiped=false){
  if(stack.length<2)return false
@@ -2501,11 +2501,11 @@ function openPanel(kind){
  panel.querySelector('.panel-inner').innerHTML='<div class="panel-grip" aria-hidden="true"></div><div class="panel-head"><h2 id="panel-title">'+title+'</h2>'+button(icon('X'),'closePanel()','square').replace('<button','<button aria-label="Закрыть" autofocus')+'</div>'+content
  const shown=panel.open
  if(!shown)panel.showModal()
- if(shown&&![0,6,7].includes(kind))animateWL(panel.querySelector('.panel-inner'),[{opacity:.25,translate:'18px 0'},{opacity:1,translate:'0 0'}],360)
+ if(shown&&![0,6,7].includes(kind))animateWL(panel.querySelector('.panel-inner'),[{opacity:.25,translate:'18px 0'},{opacity:1,translate:'0 0'}],720)
  else if([0,6,7].includes(kind)){
   // Keep the tap targets at their final position throughout role selection.
-  animateWL(panel,[{opacity:.25},{opacity:1}],230)
- }else animateWL(panel,[{transform:'translateY(100%)'},{transform:'translateY(0)'}],470)
+  animateWL(panel,[{opacity:.25},{opacity:1}],460)
+ }else animateWL(panel,[{transform:'translateY(100%)'},{transform:'translateY(0)'}],940)
  panel.scrollTop=0
  document.body.classList.add('wl-sheet-open')
 }
