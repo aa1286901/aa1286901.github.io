@@ -55,7 +55,7 @@ html.dark[data-role] #workline{
  #workline #workline-panel{inset:0;margin:auto;border-radius:26px;max-height:86dvh}
 }
 @media screen and (min-width:900px){
- html[data-role="5"] #workline .view{margin-left:224px}
+ html[data-role] #workline .view{margin-left:224px}
  html[data-role="5"] #workline .sheet-body{max-width:960px;padding:28px}
  #workline .owner-side{display:grid;align-content:start;position:absolute;top:calc(78px + env(safe-area-inset-top));left:12px;bottom:18px;width:206px;overflow:auto;padding:10px;background:var(--card);border-radius:23px}
  #workline .owner-side button{display:flex;align-items:center;gap:10px;padding:12px;border:0;border-radius:12px;color:var(--fg);background:none;font-size:16px;min-height:46px}
@@ -147,3 +147,51 @@ html[data-role="guest"] #workline main .welcome{min-height:calc(100dvh - 48px - 
 #workline .sku-camera .photo-choice:before{content:'＋';font-size:26px}
 #workline .sku-camera .photo-choice:after{content:'Фото';font-size:14px}
 #workline .sku-camera #ux-preview img{position:absolute;inset:0;width:100%;height:100%;background:var(--card);pointer-events:none}
+/* Team overview and shared work surfaces */
+#workline .role-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 24px}
+#workline .role-summary button{display:flex;flex-direction:column;align-items:stretch;text-align:left;justify-content:center;min-width:0;padding:14px;gap:6px;border:0;border-radius:20px;margin:0;color:var(--fg);background:var(--card);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#workline .role-summary .role-main{grid-column:1/-1;background:linear-gradient(115deg,#ab1024,#db2334);padding:19px;color:white;gap:11px}
+#workline .role-label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+#workline .role-label svg:last-child{margin-left:auto;width:16px}
+#workline .role-main strong{font-size:clamp(22px,6.6vw,32px);line-height:1.12;letter-spacing:-.03em;color:inherit}
+#workline .role-summary small{color:inherit;font-size:13px;line-height:1.35}
+#workline .role-stat small{color:var(--sub)}
+#workline .role-stat b{font-size:clamp(16px,4.7vw,22px);letter-spacing:-.03em}
+#workline .role-main progress{margin:0;width:100%;height:7px;appearance:none;background:#fff4;border:0;border-radius:8px;overflow:hidden}
+#workline .role-main progress::-webkit-progress-bar{background:transparent}
+#workline .role-main progress::-webkit-progress-value{background:white;border-radius:8px}
+#workline .role-links h2{color:var(--fg);font-size:20px;letter-spacing:-.025em;text-transform:none;margin:22px 4px 10px}
+#workline .role-links .group-list>.row{width:100%;text-align:left;margin:0;padding:12px 14px}
+html:not([data-role="5"]) #workline .screen :is(.focus-card,.hero,.day-switch,.wh-card,.control-list,.store-metrics){border-radius:20px;background:var(--card);color:var(--fg);padding:16px;margin:12px 0;border:0;box-shadow:none}
+html:not([data-role="5"]) #workline .screen :is(.focus-card,.hero) :is(h1,h2,.amount){color:var(--fg);line-height:1.16;letter-spacing:-.03em;overflow-wrap:anywhere}
+html:not([data-role="5"]) #workline .screen :is(.focus-card,.hero) :is(p,small){color:var(--sub)}
+html:not([data-role="5"]) #workline .screen :is(.hero,.focus-card) .wl-kicker{color:var(--red);font-weight:600}
+html:not([data-role="5"]) #workline .screen :is(.flat-list,.control-list)>.row{border-radius:0;margin:0;border-bottom:1px solid var(--line)}
+html:not([data-role="5"]) #workline .screen .flat-list{border-radius:18px;overflow:hidden;background:var(--card)}
+#workline .screen :is(.lead-chips,.tabs){scrollbar-width:none;gap:5px}
+#workline .screen .lead-chips button{border-radius:24px;padding:9px 14px;min-height:38px}
+html[data-role="1"] #workline .screen .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+html[data-role="1"] #workline .screen .tiles>.box{padding:14px;min-height:78px;text-align:left;margin:0}
+html[data-role="1"] #workline .screen .tiles b{font-size:23px}
+html[data-role="2"] #workline .screen .focus-card .btn,html[data-role="0"] #workline .day-switch+.focus-card .btn{min-height:50px}
+html[data-role="2"] #workline .screen progress,html[data-role="0"] #workline .day-switch progress{width:100%;accent-color:var(--red);height:8px}
+html[data-role="6"] #workline .fin .inv-line{padding:10px 0;border-bottom:1px solid var(--line)}
+html[data-role="6"] #workline .fin .inv-line:last-child{border:0}
+html[data-role="4"] #workline .inventory>.box:first-of-type strong{font-size:26px}
+@media(min-width:740px){
+ #workline .role-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+ #workline .role-links section:only-child{grid-column:1/-1}
+ #workline .role-summary{grid-template-columns:1.7fr 1fr 1fr}
+ #workline .role-summary .role-main{grid-column:auto}
+}
+#workline .role-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#workline .role-actions .btn{margin:0;padding:10px 6px;font-size:15px}
+#workline .role-summary{margin-bottom:12px}
+#workline .role-strip{display:flex;gap:6px;overflow:auto;scrollbar-width:none;padding:10px 0}
+#workline .role-strip button{background:var(--card);border:none;color:var(--fg);border-radius:20px;white-space:nowrap;min-height:40px;padding:8px 14px;font-size:14px}
+#workline .role-strip .chosen{background:var(--action);color:white}
+#workline .rep-progress{display:grid;width:100%;padding:10px 0;background:none;color:var(--fg);border:none;gap:6px;font-size:15px}
+#workline .rep-progress span{display:flex;justify-content:space-between;gap:10px;text-align:left}
+#workline .rep-progress progress{width:100%;height:8px;accent-color:var(--red)}
+#workline .role-hub .role-stat b{font-weight:650}
+@media(min-width:740px) and (max-width:1020px){#workline .role-hub .role-links{grid-template-columns:1fr}}

@@ -612,5 +612,10 @@ function supplierBills(){
 function inventoryValue(){return Math.round(sum(lots.flat().map(x=>x.cost*x.n))*100)}
 function fifo(o,i){return journal.find(v=>v.id===o.outbound)?.lines.find(l=>l.i===i)?.cost??null}
 function writeoffs(start){return journal.filter(v=>v.time>=start&&v.adjust).map(v=>({id:v.id,at:v.time,n:Math.round(-sum(v.lines.map(e=>e.n*e.cost))*100)}))}
-return {shipmentDoc,shipmentOrder,customerReturn,supplierBills,inventoryValue,fifo,writeoffs,showBuys,blankReceipt,splitLine,rop,overview,boost,reports,suggest,prices,quick,copyBuy,assemble,timeline,stage,trace,fix,refund,allocate,take,tally,scan,pauseCount,finishCount,filterRows,batch,step,addBatch,recipe,saveRecipe,init,home,list,history,purchases,open,item,events,min,count,hint,post,kit,create,terms,termsSave,edit,delta,saveLine,remove,send,receive,accept,approve,reserve,cancel,ship,free,newItem,addItem}
+function summary(){
+ if(d.r!==4)return
+ const rows=products.map((_,i)=>metrics(i))
+ return {need:rows.filter(m=>m.need).length,wait:docs.filter(waiting).length,slow:rows.filter((m,i)=>m.age>=30&&free(i)>0).length}
+}
+return {summary,shipmentDoc,shipmentOrder,customerReturn,supplierBills,inventoryValue,fifo,writeoffs,showBuys,blankReceipt,splitLine,rop,overview,boost,reports,suggest,prices,quick,copyBuy,assemble,timeline,stage,trace,fix,refund,allocate,take,tally,scan,pauseCount,finishCount,filterRows,batch,step,addBatch,recipe,saveRecipe,init,home,list,history,purchases,open,item,events,min,count,hint,post,kit,create,terms,termsSave,edit,delta,saveLine,remove,send,receive,accept,approve,reserve,cancel,ship,free,newItem,addItem}
 })()
